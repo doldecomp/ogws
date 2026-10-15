@@ -152,7 +152,9 @@ DECL_WEAK void Warning(const char* pFile, int line, const char* pFmt, ...) {
     va_end(argv);
 }
 
-DECL_WEAK void Log(const char* pFmt, ...) {
+namespace detail {
+
+void Log(const char* pFmt, ...) {
     std::va_list argv;
     va_start(argv, pFmt);
 
@@ -164,6 +166,8 @@ DECL_WEAK void Log(const char* pFmt, ...) {
 
     va_end(argv);
 }
+
+} // namespace detail
 
 ConsoleHandle Assertion_SetConsole(ConsoleHandle console) {
     ConsoleHandle old = sAssertionConsole;

@@ -25,7 +25,11 @@ typedef nw4r::db::detail::ConsoleHead* ConsoleHandle;
 /* DECL_WEAK */ void Warning(const char* pFile, int line, const char* pFmt,
                              ...);
 
-/* DECL_WEAK */ void Log(const char* pFmt, ...);
+namespace detail {
+
+void Log(const char* pFmt, ...);
+
+} // namespace detail
 
 ConsoleHandle Assertion_SetConsole(ConsoleHandle console);
 ConsoleHandle Assertion_GetConsole();
@@ -44,7 +48,7 @@ void Assertion_SetWarningTime(OSTick time);
 // clang-format off
 
 //! Logs a message
-#define NW4R_LOG(...) nw4r::db::Log(__VA_ARGS__)
+#define NW4R_LOG(...) nw4r::db::detail::Log(__VA_ARGS__)
 
 //! Emits a warning
 #define NW4R_WARN(...) DECOMP_ASSERT(NW4R_WARN_IMPL, NW4R_LINES, __VA_ARGS__)
