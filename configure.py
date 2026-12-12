@@ -268,14 +268,14 @@ else:
         cflags_base.extend([
             "-DNDEBUG",
             "-DNW4R_PRODUCT",
-            "-DEGG_PRODUCT",
+            "-DEGG_RELEASE",
             "-DRP_PRODUCT",
         ])
     else:
         cflags_base.extend([
             "-DNDEBUG",
             "-DNW4R_DISABLE_MAPFILE",
-            "-DEGG_DEBUG",
+            "-DEGG_RELEASE",
             "-DRP_PRODUCT",
         ])
 
