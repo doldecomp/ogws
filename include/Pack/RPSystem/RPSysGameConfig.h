@@ -44,7 +44,7 @@ private:
     RPSysPrimTagParm<int> mRPSmkPrint; // at 0xA0
     //! Mr. Okamura(?) print setting
     RPSysPrimTagParm<int> mRPOkaPrint; // at 0xB0
-    //! Unknown
+    //! Mr. Okane print setting
     RPSysPrimTagParm<int> mRPOknPrint; // at 0xC0
     //! Mr. Kasamatsu print setting
     RPSysPrimTagParm<int> mRPKasPrint; // at 0xD0
