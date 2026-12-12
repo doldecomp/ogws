@@ -31,7 +31,7 @@
 // >> Parameters <<
 //
 // The 'assert_impl' parameter is the name of the assertion implementation.
-// It must be a function-like macro that accepts at least the following parameters: (file, line, ...).
+// It must be a function-like macro that accepts at least the following parameters: ([file], [line], <strexpr>, <expr>, ...).
 //   - file:     The name of the source file where the macro was expanded.
 //
 //   - line:     The location in the source file where the macro was expanded.
@@ -39,7 +39,9 @@
 //
 //   - strexpr:  The assert condition, stringitized (DECOMP_ASSERT_SIMPLE only).
 //
-//   - ...:      Any variadic arguments provided at the DECOMP_ASSERT invocation.
+//   - expr:     The assert condition (DECOMP_ASSERT_SIMPLE only).
+//
+//   - ...:      Any variadic arguments provided at the invocation (DECOMP_ASSERT only).
 //
 // The 'lines_impl' parameter is the name of the line tuple evaluator.
 // It must be a function-like macro that accepts multiple line numbers.
@@ -163,8 +165,8 @@
  * @brief Counts the number of variadic arguments
  * @note Assumes the list's size is between 1 and 5.
  */
-#define AA_NARGS(...) AA_NARGS_SELECT(__VA_ARGS__, 5, 4, 3, 2, 1, ~)
-#define AA_NARGS_SELECT(a1, a2, a3, a4, a5, n, ...) n
+#define AA_NARGS(...) AA_NARGS_IMPL(__VA_ARGS__, 5, 4, 3, 2, 1, ~)
+#define AA_NARGS_IMPL(p1, p2, p3, p4, p5, count, ...) count
 
 /**
  * @brief Pattern matching primitives
@@ -211,8 +213,8 @@
  */
 // clang-format off
 #define AA_EVAL_ARGS(real_line, lines_impl, ...) AA_CAT(AA_EVAL_ARGS_, AA_IS_TAG(AA_1ST(__VA_ARGS__)))(real_line, lines_impl, __VA_ARGS__)
-#define AA_EVAL_ARGS_0(real_line, lines_impl, ...) (__FILE__, real_line, __VA_ARGS__)                                    /* Not a tag, use the real source location */
-#define AA_EVAL_ARGS_1(real_line, lines_impl, tag, ...) (__FILE__, AA_EVAL_TAG(lines_impl, real_line, tag), __VA_ARGS__) /* Valid tag, extract the hardcoded line number */
+#define AA_EVAL_ARGS_0(real_line, lines_impl, ...) (__FILE__, real_line, __VA_ARGS__)                                        /* Not a tag, use the real source location */
+#define AA_EVAL_ARGS_1(real_line, lines_impl, first, ...) (__FILE__, AA_EVAL_TAG(lines_impl, real_line, first), __VA_ARGS__) /* Valid tag, extract the hardcoded line number */
 // clang-format on
 
 /**
