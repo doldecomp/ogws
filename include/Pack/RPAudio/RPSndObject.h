@@ -126,7 +126,7 @@ public:
     TRPSndAudio3DActor(nw4r::snd::SoundArchivePlayer& rPlayer) {
         for (int i = 0; i < N; i++) {
 #line 375
-            RP_ASSERT(smCommon3DManager[i]);
+            EGG_ASSERT(smCommon3DManager[i]);
 
             mSound3DActors[i] =
                 new nw4r::snd::Sound3DActor(rPlayer, *smCommon3DManager[i]);
@@ -223,7 +223,8 @@ public:
      * @brief Updates the state of all active sounds
      */
     static void update() {
-        RP_NW4R_LIST_FOREACH(RPSndAudioActorBase, it, RPSndAudioActorBase::sActorList) {
+        RP_NW4R_LIST_FOREACH (RPSndAudioActorBase, it,
+                              RPSndAudioActorBase::sActorList) {
             if (it->mVolume.getFrame() > 0) {
                 it->update();
             }
