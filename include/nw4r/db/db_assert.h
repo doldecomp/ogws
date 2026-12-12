@@ -87,7 +87,7 @@ void Assertion_SetWarningTime(OSTick time);
 
 //! Halts the program if the specified pointer is invalid
 #define NW4R_POINTER_ASSERT(...) DECOMP_ASSERT(NW4R_POINTER_ASSERT_IMPL, NW4R_LINES, __VA_ARGS__)
-#define NW4R_POINTER_ASSERT_IMPL(file, line, ptr)                                 \
+#define NW4R_POINTER_ASSERT_IMPL(file, line, ptr)                              \
     (((reinterpret_cast<u32>(ptr) & 0xFF000000) == 0x80000000 ||               \
       (reinterpret_cast<u32>(ptr) & 0xFF800000) == 0x81000000 ||               \
       (reinterpret_cast<u32>(ptr) & 0xF8000000) == 0x90000000 ||               \
