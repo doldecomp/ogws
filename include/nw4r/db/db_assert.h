@@ -61,11 +61,11 @@ void Assertion_SetWarningTime(OSTick time);
     nw4r::db::Panic(file, line, "NW4R:Fatal Error\n" __VA_ARGS__)
 
 //! Halts the program if the specified condition does not hold
-#define NW4R_ASSERT(...) DECOMP_ASSERT(NW4R_ASSERT_IMPL, NW4R_LINES, __VA_ARGS__)
-#define NW4R_ASSERT_IMPL(file, line, exp)                                      \
+#define NW4R_ASSERT(...) DECOMP_ASSERT_SIMPLE(NW4R_ASSERT_IMPL, NW4R_LINES, __VA_ARGS__)
+#define NW4R_ASSERT_IMPL(file, line, strexpr, exp)                             \
     ((exp) && 1 ||                                                             \
         (nw4r::db::Panic(file, line,                                           \
-            "NW4R:Failed assertion " #exp),                                    \
+            "NW4R:Failed assertion " strexpr),                                 \
                 0))
 
 //! Halts the program if the specified value is misaligned
