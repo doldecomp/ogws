@@ -112,6 +112,7 @@ void Assertion_SetWarningTime(OSTick time);
 
 #else
 
+#define NW4R_LOG(...)
 #define NW4R_WARN(...)
 #define NW4R_PANIC(...)
 #define NW4R_ASSERT(...)
