@@ -30,18 +30,25 @@
 //
 // >> Parameters <<
 //
-// The 'assert_impl' parameter is the name of the assertion implementation.
-// It must be a function-like macro that accepts at least the following parameters: ([file], [line], <strexpr>, <expr>, ...).
+// The 'assert_impl' parameter is the name of the assertion implementation (a function-like macro).
+//
+// When using DECOMP_ASSERT, it must be a function-like macro that accepts at least the following parameters: (file, line, ...).
 //   - file:     The name of the source file where the macro was expanded.
 //
 //   - line:     The location in the source file where the macro was expanded.
 //               The LINE/LINES macros are provided to override this value.
 //
-//   - strexpr:  The assert condition, stringitized (DECOMP_ASSERT_SIMPLE only).
+//   - ...:      Any variadic arguments provided at the invocation.
 //
-//   - expr:     The assert condition (DECOMP_ASSERT_SIMPLE only).
+// When using DECOMP_ASSERT_SIMPLE, it must be a function-like macro that accepts at least the following parameters: (file, line, strexpr, expr).
+//   - file:     The name of the source file where the macro was expanded.
 //
-//   - ...:      Any variadic arguments provided at the invocation (DECOMP_ASSERT only).
+//   - line:     The location in the source file where the macro was expanded.
+//               The LINE/LINES macros are provided to override this value.
+//
+//   - strexpr:  The assert condition, stringitized.
+//
+//   - expr:     The assert condition.
 //
 // The 'lines_impl' parameter is the name of the line tuple evaluator.
 // It must be a function-like macro that accepts multiple line numbers.
@@ -222,7 +229,7 @@
  */
 // clang-format off
 #define AA_IS_TAG(x) AA_CAT(AA_IS_TAG_, AA_IS_IN_PARENS(x))(x)
-#define AA_IS_TAG_0(x) 0                                  /* Input must be in parentheses to possibly be a tuple. */ 
+#define AA_IS_TAG_0(x) 0                                  /* Input must be in parentheses to possibly be a tuple. */
 #define AA_IS_TAG_1(x) AA_BOOL(AA_CAT(AA_TAG_, AA_1ST x)) /* Pattern match on the tag name. */
 
 #define AA_TAG_AA_LINE  AA_PROBE()
