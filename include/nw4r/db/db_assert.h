@@ -62,8 +62,8 @@ void Assertion_SetWarningTime(OSTick time);
 
 //! Halts the program if the specified condition does not hold
 #define NW4R_ASSERT(...) DECOMP_ASSERT_SIMPLE(NW4R_ASSERT_IMPL, NW4R_LINES, __VA_ARGS__)
-#define NW4R_ASSERT_IMPL(file, line, strexpr, exp)                             \
-    ((exp) && 1 ||                                                             \
+#define NW4R_ASSERT_IMPL(file, line, strexpr, expr)                            \
+    ((expr) && 1 ||                                                            \
         (nw4r::db::Panic(file, line,                                           \
             "NW4R:Failed assertion " strexpr),                                 \
                 0))
