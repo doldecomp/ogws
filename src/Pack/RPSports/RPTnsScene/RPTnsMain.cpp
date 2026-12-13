@@ -38,32 +38,36 @@ RPTnsMain::~RPTnsMain() {
 }
 
 void RPTnsMain::SndFxSetter::Apply(bool reset) {
-    if (reset) {
-        return;
+    switch (reset) {
+    case false: {
+        EGG::ExpAudioMgr::TAudioSound3DMgrArg arg;
+        arg.maxPrioReduction = 32;
+        arg.interiorSize = 700.0f;
+        arg.maxVolumeDistance = 60.0f;
+        arg.unitDistance = 310.0f;
+        mpAudioMgr->setParam3D(&arg);
+
+        RPSndAudioMgr* pAudioMgr;
+        const nw4r::snd::FxReverbHi::ReverbHiParam* pReverbParam =
+            EGG::AudioFxMgr::getDefaultFxReverbHi();
+        pAudioMgr = mpAudioMgr;
+
+        if (nw4r::snd::detail::AxManager::GetInstance().GetOutputMode() ==
+            nw4r::snd::OUTPUT_MODE_DPL2) {
+            pAudioMgr->setFxReverbHiDpl2(
+                nw4r::snd::AUX_A,
+                reinterpret_cast<
+                    const nw4r::snd::FxReverbHiDpl2::ReverbHiDpl2Param*>(
+                    pReverbParam));
+        } else {
+            pAudioMgr->setFxReverbHi(nw4r::snd::AUX_A, pReverbParam);
+        }
+
+        EGG::AudioFxMgr& rFxMgr = *mpAudioMgr;
+        rFxMgr.setFxChorus(nw4r::snd::AUX_B,
+                           EGG::AudioFxMgr::getDefaultFxChorus());
     }
-
-    EGG::ExpAudioMgr::TAudioSound3DMgrArg arg;
-    arg.maxPrioReduction = 32;
-    arg.interiorSize = 700.0f;
-    arg.maxVolumeDistance = 60.0f;
-    arg.unitDistance = 310.0f;
-    mpAudioMgr->setParam3D(&arg);
-
-    const nw4r::snd::FxReverbHi::ReverbHiParam* pReverbParam =
-        EGG::AudioFxMgr::getDefaultFxReverbHi();
-
-    if (nw4r::snd::detail::AxManager::GetInstance().GetOutputMode() ==
-        nw4r::snd::OUTPUT_MODE_DPL2) {
-        mpAudioMgr->setFxReverbHiDpl2(
-            nw4r::snd::AUX_A,
-            reinterpret_cast<const nw4r::snd::FxReverbHiDpl2::ReverbHiDpl2Param*>(
-                pReverbParam));
-    } else {
-        mpAudioMgr->setFxReverbHi(nw4r::snd::AUX_A, pReverbParam);
     }
-
-    mpAudioMgr->setFxChorus(nw4r::snd::AUX_B,
-                            EGG::AudioFxMgr::getDefaultFxChorus());
 }
 
 void RPTnsMain::Configure() {
@@ -81,7 +85,7 @@ void RPTnsMain::Configure() {
     mpSndFxSetter = new SndFxSetter();
     mpSndFxSetter->Apply(false);
 
-    mpSndActor = new TRPSndAudioActor<6>();
+    mpSndActor = new SndActor();
     mpSeqMgr = new RPTnsSeqMgr();
     mpModelMgr = new RPTnsModelMgr();
 
@@ -115,10 +119,10 @@ void RPTnsMain::LoadResource() {
 }
 
 void RPTnsMain::Create() {
-    void* pBreff = RPUtlGameResourceMgr::instance()->GetFile(
-        "effect/sports_tennis.breff", 0);
-    void* pBreft = RPUtlGameResourceMgr::instance()->GetFile(
-        "effect/sports_tennis.breft", 0);
+    RPUtlGameResourceMgr* pResourceMgr = RPUtlGameResourceMgr::instance();
+
+    void* pBreff = pResourceMgr->GetFile("effect/sports_tennis.breff", 0);
+    void* pBreft = pResourceMgr->GetFile("effect/sports_tennis.breft", 0);
 
     RPSportsBaseScene::getCurrentScene()->getEffectCreator()->setEffectResource(
         pBreff, pBreft);
@@ -204,6 +208,8 @@ void RPTnsMain::CalcView() {
     mpCameraMgr->CalcView();
     mpModelMgr->CalcView();
 
+    // TODO(Sino) Each call is guarded by a camera count check, which is not
+    // accessible from outside of EGG::TAudioSound3DMgr
     RPSndAudioMgr::instance()->setListenerMatrix(0,
                                                  mpCameraMgr->GetViewMtx(0));
     RPSndAudioMgr::instance()->setListenerMatrix(1,
@@ -216,4 +222,10 @@ void RPTnsMain::UserDraw() {
 
 void RPTnsMain::pauseCallBack(bool enter) {
     mpUiMgr->PauseCallBack(enter);
+}
+
+// TODO(Sino) This function is unused and stripped from the final binary,
+// but its string literal remains in the pool.
+const char* RPTnsMain_GetMessageFileName() {
+    return "sports_message.bmg";
 }

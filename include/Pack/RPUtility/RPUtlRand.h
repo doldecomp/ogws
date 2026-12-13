@@ -31,11 +31,10 @@ public:
     static void Advance() {
         sLcgSeed = sLcgSeed * 0x41C64E6D + 12345;
 
-        u32 lfsr = sLfsrSeed;
-        if (lfsr & 1) {
-            lfsr ^= 0x11020;
+        if (sLfsrSeed & 1) {
+            sLfsrSeed ^= 0x11020;
         }
-        sLfsrSeed = lfsr >> 1;
+        sLfsrSeed >>= 1;
     }
 
 private:

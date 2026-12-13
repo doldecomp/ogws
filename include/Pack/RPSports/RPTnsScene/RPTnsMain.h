@@ -33,8 +33,10 @@ public:
      */
     class SndFxSetterBase : public EGG::Disposer {
     public:
-        SndFxSetterBase()
-            : mpAudioMgr(RPSndAudioMgr::instance()), unk10(-1) {}
+        SndFxSetterBase() {
+            mpAudioMgr = RPSndAudioMgr::instance();
+            unk10 = -1;
+        }
         virtual ~SndFxSetterBase() {} // at 0x8
 
         virtual void Apply(bool reset) = 0; // at 0xC
@@ -53,6 +55,11 @@ public:
 
         virtual void Apply(bool reset); // at 0xC
     };
+
+    /**
+     * @brief Tennis non-positional sound actor
+     */
+    class SndActor : public TRPSndAudioActor<6> {};
 
 public:
     void Configure();
@@ -101,7 +108,7 @@ private:
     RPTnsUiMgr* mpUiMgr;               // at 0x30
     UNKWORD unk34;                     // at 0x34
     SndFxSetterBase* mpSndFxSetter;    // at 0x38
-    TRPSndAudioActor<6>* mpSndActor;   // at 0x3C
+    SndActor* mpSndActor;              // at 0x3C
 };
 
 //! @}
