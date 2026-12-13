@@ -3785,11 +3785,15 @@ Pack/RPSports/RPSportsCommon/RPSportsCommon_unsplit.o:
 	.sbss       start:0x804BF718 end:0x804BF768
 	.sdata2     start:0x804C1F70 end:0x804C2338
 
+Pack/RPSports/RPTnsScene/RPTnsScene.cpp:
+	.text       start:0x80214480 end:0x8021462C
+	.data       start:0x803C3730 end:0x803C37B0
+
 Pack/RPSports/RPTnsScene/RPTnsScene_unsplit.o:
-	.text       start:0x80214480 end:0x8024E334
+	.text       start:0x8021462C end:0x8024E334
 	.ctors      start:0x8035516C end:0x803551A8
 	.rodata     start:0x8038B1A8 end:0x8038C8A0
-	.data       start:0x803C3730 end:0x803C4FC8
+	.data       start:0x803C37B0 end:0x803C4FC8
 	.bss        start:0x804A6000 end:0x804A6448
 	.sdata      start:0x804BDDD0 end:0x804BDE10
 	.sbss       start:0x804BF768 end:0x804BF778

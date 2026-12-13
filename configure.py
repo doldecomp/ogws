@@ -1438,6 +1438,7 @@ config.libs = [
         "cflags": cflags_rp_pch,
         "progress_category": "tennis",  # str | List[str]
         "objects": [
+            Object(Matching, "Pack/RPSports/RPTnsScene/RPTnsScene.cpp"),
             Object(NonMatching, "Pack/RPSports/RPTnsScene/RPTnsScene_unsplit.o"),
         ],
     },
