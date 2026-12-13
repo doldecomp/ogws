@@ -16,10 +16,10 @@ public:
     };
 
 public:
-    void reset();
-    void set(f32 frame, f32 endFrame, f32 rate, s32 mode);
-    void update();
-    bool isEnd();
+    void Reset();
+    void Set(f32 frame, f32 endFrame, f32 rate, s32 mode);
+    void Update();
+    bool IsEnd();
 
 private:
     f32 mFrame;    // at 0x0

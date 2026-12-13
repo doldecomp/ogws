@@ -201,6 +201,13 @@ public:
     s32 getCreatorSceneID() const;
 
     /**
+     * @brief Accesses this scene's effect creator
+     */
+    RPSysEffectCreator* getEffectCreator() const {
+        return mpEffectCreator;
+    }
+
+    /**
      * @brief Marks this scene as a child of the previous scene
      */
     void setChildScene();

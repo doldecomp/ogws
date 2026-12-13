@@ -32,7 +32,7 @@ void RPTnsCameraBase::Calculate() {
     OnCalculate();
 }
 
-void RPTnsCameraBase::getYawPitch(f32* pPitch, f32* pYaw) {
+void RPTnsCameraBase::GetYawPitch(f32* pPitch, f32* pYaw) {
     f32 x = mRot.v[2].v.x;
     f32 z = mRot.v[2].v.z;
     f32 len = nw4r::math::FSqrt(x * x + z * z);
@@ -72,7 +72,7 @@ inline f32 RadToDeg(f32 rad) {
 }
 } // namespace
 
-void RPTnsCameraBase::calcDirAngles(const nw4r::math::VEC3* pDir,
+void RPTnsCameraBase::CalcDirAngles(const nw4r::math::VEC3* pDir,
                                     const RPTnsActorBase::Mtx33* pBasis,
                                     f32* pPitch, f32* pYaw) {
     f32 dotY = pDir->x * pBasis->v[1].v.x + pDir->y * pBasis->v[1].v.y +

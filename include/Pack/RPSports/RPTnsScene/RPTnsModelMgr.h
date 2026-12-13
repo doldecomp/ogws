@@ -14,14 +14,14 @@
 template <typename T> class RPTnsLinkedList {
 public:
     struct Node {
-        T* mpData;   // at 0x0
-        Node* mpNext; // at 0x4
-        Node* mpPrev; // at 0x8
+        T* pData;   // at 0x0
+        Node* pNext; // at 0x4
+        Node* pPrev; // at 0x8
 
         Node() {
-            mpData = new T;
-            mpNext = NULL;
-            mpPrev = NULL;
+            pData = new T;
+            pNext = NULL;
+            pPrev = NULL;
         }
     };
 
@@ -29,78 +29,78 @@ public:
     RPTnsLinkedList(s32 capacity) {
         mpPoolBegin = new Node[capacity];
         mpPoolLast = mpPoolBegin + (capacity - 1);
-        clear();
+        Clear();
     }
 
-    void clear() {
-        mHead.mpNext = NULL;
-        mHead.mpPrev = NULL;
-        mFreeHead.mpPrev = NULL;
-        mFreeHead.mpNext = mpPoolBegin;
+    void Clear() {
+        mHead.pNext = NULL;
+        mHead.pPrev = NULL;
+        mFreeHead.pPrev = NULL;
+        mFreeHead.pNext = mpPoolBegin;
 
         Node* pNode = mpPoolBegin;
         do {
-            pNode->mpNext = pNode + 1;
+            pNode->pNext = pNode + 1;
             pNode++;
         } while (pNode < mpPoolLast);
 
-        pNode->mpNext = NULL;
+        pNode->pNext = NULL;
         mpCurr = NULL;
         mpNextIter = NULL;
     }
 
-    BOOL pushFront(T item) {
-        Node* pNode = mFreeHead.mpNext;
+    BOOL PushFront(T item) {
+        Node* pNode = mFreeHead.pNext;
         if (pNode != NULL) {
-            mFreeHead.mpNext = pNode->mpNext;
+            mFreeHead.pNext = pNode->pNext;
         }
         if (pNode == NULL) {
             return FALSE;
         }
 
-        *pNode->mpData = item;
-        pNode->mpNext = mHead.mpNext;
-        pNode->mpPrev = &mHead;
-        if (mHead.mpNext != NULL) {
-            mHead.mpNext->mpPrev = pNode;
+        *pNode->pData = item;
+        pNode->pNext = mHead.pNext;
+        pNode->pPrev = &mHead;
+        if (mHead.pNext != NULL) {
+            mHead.pNext->pPrev = pNode;
         }
-        mHead.mpNext = pNode;
+        mHead.pNext = pNode;
         return TRUE;
     }
 
-    BOOL remove(T item) {
-        for (Node* pNode = mHead.mpNext; pNode != NULL; pNode = pNode->mpNext) {
-            if (*pNode->mpData == item) {
-                if (pNode->mpNext != NULL) {
-                    pNode->mpNext->mpPrev = pNode->mpPrev;
+    BOOL Remove(T item) {
+        for (Node* pNode = mHead.pNext; pNode != NULL; pNode = pNode->pNext) {
+            if (*pNode->pData == item) {
+                if (pNode->pNext != NULL) {
+                    pNode->pNext->pPrev = pNode->pPrev;
                 }
-                if (pNode->mpPrev != NULL) {
-                    pNode->mpPrev->mpNext = pNode->mpNext;
+                if (pNode->pPrev != NULL) {
+                    pNode->pPrev->pNext = pNode->pNext;
                 }
                 if (pNode == mpNextIter) {
-                    mpNextIter = mpNextIter->mpNext;
+                    mpNextIter = mpNextIter->pNext;
                 }
-                pNode->mpNext = mFreeHead.mpNext;
-                mFreeHead.mpNext = pNode;
+                pNode->pNext = mFreeHead.pNext;
+                mFreeHead.pNext = pNode;
                 return TRUE;
             }
         }
         return FALSE;
     }
 
-    void resetIter() {
+    void ResetIter() {
         mpCurr = NULL;
-        mpNextIter = mHead.mpNext;
+        mpNextIter = mHead.pNext;
     }
 
-    T next() {
+    T Next() {
         Node* pNode = mpNextIter;
         if (pNode == NULL) {
             return NULL;
         }
         mpCurr = pNode;
-        mpNextIter = pNode->mpNext;
-        return *pNode->mpData;
+        mpNextIter = pNode->pNext;
+        return *pNode->pData;
     }
 
 private:
@@ -127,10 +127,10 @@ public:
 
     void Create();
     void Reset();
-    void clearActiveList();
-    void activate(s32 id);
-    void deactivate(s32 id);
-    BOOL isActive(s32 id);
+    void ClearActiveList();
+    void Activate(s32 id);
+    void Deactivate(s32 id);
+    BOOL IsActive(s32 id);
 
     void PreCalculate();
     void SubCalculate();

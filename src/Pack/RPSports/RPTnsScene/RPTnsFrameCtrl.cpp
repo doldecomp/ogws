@@ -1,20 +1,20 @@
 #include <Pack/RPSports/RPTnsScene/RPTnsFrameCtrl.h>
 
-void RPTnsFrameCtrl::reset() {
+void RPTnsFrameCtrl::Reset() {
     mFrame = 0.0f;
     mEndFrame = 0.0f;
     mRate = 1.0f;
     mMode = EPlayMode_Once;
 }
 
-void RPTnsFrameCtrl::set(f32 frame, f32 endFrame, f32 rate, s32 mode) {
+void RPTnsFrameCtrl::Set(f32 frame, f32 endFrame, f32 rate, s32 mode) {
     mFrame = frame;
     mEndFrame = endFrame;
     mRate = rate;
     mMode = mode;
 }
 
-void RPTnsFrameCtrl::update() {
+void RPTnsFrameCtrl::Update() {
     mFrame += mRate;
 
     switch (mMode) {
@@ -31,7 +31,7 @@ void RPTnsFrameCtrl::update() {
     }
 }
 
-bool RPTnsFrameCtrl::isEnd() {
+bool RPTnsFrameCtrl::IsEnd() {
     bool ret = false;
     if (mMode == EPlayMode_Once && mFrame == mEndFrame) {
         ret = true;

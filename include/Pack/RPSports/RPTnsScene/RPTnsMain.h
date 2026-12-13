@@ -2,16 +2,57 @@
 #define RP_SPORTS_TNS_MAIN_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAudio.h>
 #include <Pack/RPSingleton.h>
+#include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
+
+#include <egg/core.h>
 
 //! @addtogroup rp_tns
 //! @{
 
+// Forward declarations
+class RPTnsCameraMgr;
+class RPTnsCourtMgr;
+class RPTnsEffectMgr;
+class RPTnsGameConfig;
+class RPTnsModelMgr;
+class RPTnsPlayerMgr;
+class RPTnsSeqMgr;
+class RPTnsUiMgr;
+
 /**
  * @brief Sports Pack Tennis main manager
  */
-class RPTnsMain {
+class RPTnsMain : public RP_DEBUG_STUB_2 {
     RP_SINGLETON_DECL(RPTnsMain);
+
+public:
+    /**
+     * @brief Base class for objects which configure the audio effects
+     */
+    class SndFxSetterBase : public EGG::Disposer {
+    public:
+        SndFxSetterBase()
+            : mpAudioMgr(RPSndAudioMgr::instance()), unk10(-1) {}
+        virtual ~SndFxSetterBase() {} // at 0x8
+
+        virtual void Apply(bool reset) = 0; // at 0xC
+
+    protected:
+        s32 unk10;                  // at 0x10
+        RPSndAudioMgr* mpAudioMgr; // at 0x14
+    };
+
+    /**
+     * @brief Applies the Tennis 3D audio and effect settings
+     */
+    class SndFxSetter : public SndFxSetterBase {
+    public:
+        virtual ~SndFxSetter() {} // at 0x8
+
+        virtual void Apply(bool reset); // at 0xC
+    };
 
 public:
     void Configure();
@@ -25,42 +66,42 @@ public:
     void UserDraw();
     void pauseCallBack(bool enter);
 
-    BOOL isPaused() const {
+    BOOL IsPaused() const {
         return mIsPaused;
     }
 
-    void* getCameraMgr() const {
+    RPTnsCameraMgr* GetCameraMgr() const {
         return mpCameraMgr;
     }
-
-    void* getPlayerMgr() const {
+    RPTnsPlayerMgr* GetPlayerMgr() const {
         return mpPlayerMgr;
     }
-
-    void* getCourtMgr() const {
+    RPTnsCourtMgr* GetCourtMgr() const {
         return mpCourtMgr;
     }
-
-    void* getEffectMgr() const {
+    RPTnsEffectMgr* GetEffectMgr() const {
         return mpEffectMgr;
     }
-
-    void* getUiMgr() const {
+    RPTnsUiMgr* GetUiMgr() const {
         return mpUiMgr;
     }
 
 private:
-    char unk4[0x10 - 0x4];
-    BOOL mIsPaused;    // at 0x10
-    void* mpCameraMgr; // at 0x14
-    void* mpPlayerMgr; // at 0x18
-    void* mpCourtMgr;  // at 0x1C
-    void* mpConfig;    // at 0x20
-    void* mpSeqMgr;    // at 0x24
-    void* mpBallMgr;   // at 0x28
-    void* mpEffectMgr; // at 0x2C
-    void* mpUiMgr;     // at 0x30
-    char unk34[0x40 - 0x34];
+    f32 unk4;                          // at 0x4
+    s32 mWaitTimer;                    // at 0x8
+    s32 mWaitRequest;                  // at 0xC
+    BOOL mIsPaused;                    // at 0x10
+    RPTnsCameraMgr* mpCameraMgr;       // at 0x14
+    RPTnsPlayerMgr* mpPlayerMgr;       // at 0x18
+    RPTnsCourtMgr* mpCourtMgr;         // at 0x1C
+    RPTnsGameConfig* mpConfig;         // at 0x20
+    RPTnsSeqMgr* mpSeqMgr;             // at 0x24
+    RPTnsModelMgr* mpModelMgr;         // at 0x28
+    RPTnsEffectMgr* mpEffectMgr;       // at 0x2C
+    RPTnsUiMgr* mpUiMgr;               // at 0x30
+    UNKWORD unk34;                     // at 0x34
+    SndFxSetterBase* mpSndFxSetter;    // at 0x38
+    TRPSndAudioActor<6>* mpSndActor;   // at 0x3C
 };
 
 //! @}

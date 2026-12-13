@@ -28,7 +28,7 @@ void RPTnsRuleBase::Reset() {
 
     OnReset();
 
-    updateSeatMap();
+    UpdateSeatMap();
 }
 
 void RPTnsRuleBase::OnStart() {}
@@ -41,19 +41,19 @@ void RPTnsRuleBase::OnCalculate() {}
 
 void RPTnsRuleBase::Calculate() {
     OnCalculate();
-    fn_80220D34(RPTnsMain::instance()->getPlayerMgr());
-    fn_8022CD70(RPTnsMain::instance()->getCourtMgr());
+    fn_80220D34(RPTnsMain::instance()->GetPlayerMgr());
+    fn_8022CD70(RPTnsMain::instance()->GetCourtMgr());
 }
 
-bool RPTnsRuleBase::isServer(s32 player) {
+bool RPTnsRuleBase::IsServer(s32 player) {
     return mPlayerToSeat[mServerSlot] == player;
 }
 
-s32 RPTnsRuleBase::getServer() {
+s32 RPTnsRuleBase::GetServer() {
     return mPlayerToSeat[mServerSlot];
 }
 
-void RPTnsRuleBase::updateSeatMap() {
+void RPTnsRuleBase::UpdateSeatMap() {
     s32 i = 3;
     do {
         mPlayerToSeat[mSeatOrder[i]] = i;
@@ -71,10 +71,10 @@ void RPTnsRuleBase::OnEvent(s32 /* arg */, s32 /* type */) {}
 void RPTnsRuleBase::NotifyEvent(s32 arg, s32 type) {
     switch (type) {
     case 7:
-        fn_801C7E80(RPTnsMain::instance()->getEffectMgr(), 0, 0, 0);
+        fn_801C7E80(RPTnsMain::instance()->GetEffectMgr(), 0, 0, 0);
         break;
     case 8:
-        fn_801C7E80(RPTnsMain::instance()->getEffectMgr(), 0, 0, 0);
+        fn_801C7E80(RPTnsMain::instance()->GetEffectMgr(), 0, 0, 0);
         break;
     }
 
@@ -85,16 +85,16 @@ void RPTnsRuleBase::PlaySystemSe(u32 soundId) {
     RP_GET_INSTANCE(RPSndAudioMgr)->startSystemSe(soundId);
 }
 
-s32 RPTnsRuleBase::getPartner(s32 player) {
+s32 RPTnsRuleBase::GetPartner(s32 player) {
     return mPlayerToSeat[mSeatOrder[player] ^ 1];
 }
 
 void RPTnsRuleBase::ShowCallout(const BallEvent* pEvent, s32 type, s32 player) {
     EGG::Vector3f pos(pEvent->pos);
     pos.y -= *reinterpret_cast<f32*>(
-        reinterpret_cast<u8*>(RPTnsMain::instance()->getCourtMgr()) + 0xC);
+        reinterpret_cast<u8*>(RPTnsMain::instance()->GetCourtMgr()) + 0xC);
     fn_80241FD4(
         *reinterpret_cast<void**>(
-            reinterpret_cast<u8*>(RPTnsMain::instance()->getUiMgr()) + 0xC),
+            reinterpret_cast<u8*>(RPTnsMain::instance()->GetUiMgr()) + 0xC),
         &pos, type, player);
 }

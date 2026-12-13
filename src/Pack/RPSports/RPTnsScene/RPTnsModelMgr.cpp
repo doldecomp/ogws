@@ -64,12 +64,12 @@ RPTnsModelMgr::RPTnsModelMgr() {
 
     mpModels[3] = mpProp3 = new RPTnsModelProp3();
 
-    switch (RPTnsGameConfig::instance()->getGameMode()) {
+    switch (RPTnsGameConfig::instance()->GetGameMode()) {
     case RPTnsGameConfig::EGameMode_Match:
         mpModels[1] = mpProp1 = new RPTnsModelProp1();
         mpModels[8] = mpProp8 = new RPTnsModelProp8();
         mpModels[4] = mpProp4 = new RPTnsModelProp4(0);
-        if (RPTnsGameConfig::instance()->getCourtType() ==
+        if (RPTnsGameConfig::instance()->GetCourtType() ==
             RPTnsGameConfig::ECourtType_Blue) {
             mpModels[5] = mpProp5 = new RPTnsModelProp4(1);
             mpModels[6] = mpProp6 = new RPTnsModelProp4(2);
@@ -104,118 +104,118 @@ void RPTnsModelMgr::Create() {
 void RPTnsModelMgr::Reset() {
     for (s32 i = MODEL_MAX - 1; i >= 0; i--) {
         if (mpModels[i] != NULL) {
-            mpModels[i]->setActive(FALSE);
+            mpModels[i]->SetActive(FALSE);
             mpModels[i]->Reset();
         }
     }
 }
 
-void RPTnsModelMgr::clearActiveList() {
-    mpActiveList->clear();
+void RPTnsModelMgr::ClearActiveList() {
+    mpActiveList->Clear();
 }
 
-void RPTnsModelMgr::activate(s32 id) {
-    if (mpModels[id]->isActive()) {
+void RPTnsModelMgr::Activate(s32 id) {
+    if (mpModels[id]->IsActive()) {
         return;
     }
-    if (mpActiveList->pushFront(mpModels[id])) {
+    if (mpActiveList->PushFront(mpModels[id])) {
         RPTnsModelBase* pObj = mpModels[id];
-        pObj->setActive(TRUE);
+        pObj->SetActive(TRUE);
         pObj->OnActivate();
     }
 }
 
-void RPTnsModelMgr::deactivate(s32 id) {
-    if (mpActiveList->remove(mpModels[id])) {
+void RPTnsModelMgr::Deactivate(s32 id) {
+    if (mpActiveList->Remove(mpModels[id])) {
         RPTnsModelBase* pObj = mpModels[id];
-        pObj->setActive(FALSE);
+        pObj->SetActive(FALSE);
         pObj->OnDeactivate();
     }
 }
 
-BOOL RPTnsModelMgr::isActive(s32 id) {
+BOOL RPTnsModelMgr::IsActive(s32 id) {
     if (mpModels[id] != NULL) {
-        return mpModels[id]->isActive();
+        return mpModels[id]->IsActive();
     }
     return FALSE;
 }
 
 void RPTnsModelMgr::PreCalculate() {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x14();
     }
 }
 
 void RPTnsModelMgr::SubCalculate() {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x18();
     }
 }
 
 void RPTnsModelMgr::PostCalculate() {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x1C();
     }
 }
 
 void RPTnsModelMgr::CalcView() {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x20();
     }
 }
 
 void RPTnsModelMgr::UpdateModels() {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x24();
     }
 }
 
 void RPTnsModelMgr::VF_0x2C() {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x2C();
     }
 }
 
 void RPTnsModelMgr::VF_0x30() {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x30();
     }
 }
 
 void RPTnsModelMgr::VF_0x28() {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x28();
     }
 }
 
 void RPTnsModelMgr::VF_0x34(s32 a, s32 b) {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x34(a, b);
     }
 }
 
 void RPTnsModelMgr::VF_0x38(s32 a, s32 b, s32 c, s32 d, f32 e) {
     RPTnsModelBase* pObj;
-    mpActiveList->resetIter();
-    while ((pObj = mpActiveList->next()) != NULL) {
+    mpActiveList->ResetIter();
+    while ((pObj = mpActiveList->Next()) != NULL) {
         pObj->VF_0x38(a, b, c, d, e);
     }
 }

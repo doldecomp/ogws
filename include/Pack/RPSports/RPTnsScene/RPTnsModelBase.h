@@ -32,11 +32,11 @@ public:
 
     void Reset();
 
-    BOOL isActive() const {
+    BOOL IsActive() const {
         return mIsActive;
     }
 
-    void setActive(BOOL active) {
+    void SetActive(BOOL active) {
         mIsActive = active;
     }
 

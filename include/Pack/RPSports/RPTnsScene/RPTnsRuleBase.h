@@ -36,13 +36,13 @@ public:
     void Reset();
     void Start();
     void Calculate();
-    bool isServer(s32 player);
-    s32 getServer();
-    void updateSeatMap();
+    bool IsServer(s32 player);
+    s32 GetServer();
+    void UpdateSeatMap();
     void PointEnd();
     void NotifyEvent(s32 arg, s32 type);
     void PlaySystemSe(u32 soundId);
-    s32 getPartner(s32 player);
+    s32 GetPartner(s32 player);
     void ShowCallout(const BallEvent* pEvent, s32, s32);
 
 protected:

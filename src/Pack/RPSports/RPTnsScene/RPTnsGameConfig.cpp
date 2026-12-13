@@ -5,7 +5,6 @@
 
 #include <egg/core.h>
 
-extern RPSportsBaseScene* lbl_804BF730;
 extern void* lbl_804BF740;
 extern "C" s32 fn_801F9410(void*);
 
@@ -23,8 +22,7 @@ RPTnsGameConfig::RPTnsGameConfig()
       mMatchType(1),
       mPlayerNum(4),
       unk28(0) {
-    s32 sceneMode = *reinterpret_cast<s32*>(
-        reinterpret_cast<u8*>(lbl_804BF730) + 0x44);
+    s32 sceneMode = RPSportsBaseScene::getCurrentScene()->getUnk44();
 
     if (sceneMode == 2) {
         mGameMode = EGameMode_Match;
@@ -38,8 +36,7 @@ RPTnsGameConfig::RPTnsGameConfig()
             break;
         }
 
-        s32 trainingType = *reinterpret_cast<s32*>(
-            reinterpret_cast<u8*>(lbl_804BF730) + 0x48);
+        s32 trainingType = RPSportsBaseScene::getCurrentScene()->getUnk48();
         switch (trainingType) {
         case 0:
             mGameMode = EGameMode_Training_ReturningBalls;
@@ -83,7 +80,7 @@ RPTnsGameConfig::RPTnsGameConfig()
 
     mPlayerNum = fn_801F9410(lbl_804BF740);
 
-    if (lbl_804BF730->getCreatorSceneID() !=
+    if (RPSportsBaseScene::getCurrentScene()->getCreatorSceneID() !=
         RPSysSceneCreator::ESceneID_RPTnsScene) {
         sPlayerSlots[0] = 0;
         sPlayerSlots[1] = 0;

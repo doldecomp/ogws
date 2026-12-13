@@ -23,7 +23,7 @@ public:
     virtual void VF_0x14() {}   // at 0x14
     virtual void VF_0x18() {}   // at 0x18
     virtual void OnCalculate(); // at 0x1C
-    virtual void getCameraParams(nw4r::math::VEC3* pPos,
+    virtual void GetCameraParams(nw4r::math::VEC3* pPos,
                                  RPTnsActorBase::Mtx33* pRot,
                                  f32* pFov) { // at 0x20
         *pPos = mPos;
@@ -33,8 +33,8 @@ public:
 
     void Reset();
     void Calculate();
-    void getYawPitch(f32* pPitch, f32* pYaw);
-    void calcDirAngles(const nw4r::math::VEC3* pDir,
+    void GetYawPitch(f32* pPitch, f32* pYaw);
+    void CalcDirAngles(const nw4r::math::VEC3* pDir,
                        const RPTnsActorBase::Mtx33* pBasis, f32* pPitch,
                        f32* pYaw);
 

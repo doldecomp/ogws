@@ -29,11 +29,11 @@ public:
 public:
     void Reset();
 
-    s32 getGameMode() const {
+    s32 GetGameMode() const {
         return mGameMode;
     }
 
-    s32 getCourtType() const {
+    s32 GetCourtType() const {
         return mCourtType;
     }
 

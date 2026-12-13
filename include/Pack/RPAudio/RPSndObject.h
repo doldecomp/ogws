@@ -3,7 +3,10 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPAssert.h>
+#include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPSndMoveParam.h>
+#include <Pack/RPAudio/RPSndSpeakerMgr.h>
+#include <Pack/RPAudio/RPSndUtility.h>
 
 #include <egg/audio.h>
 #include <egg/core.h>
@@ -58,7 +61,7 @@ protected:
 public:
     NW4R_UT_LIST_LINK_DECL(); // at 0x18
 
-private:
+protected:
     RPSndMoveValueF32 mVolume; // at 0x20
 
 private:
@@ -92,6 +95,43 @@ public:
     } // at 0xC
 
 protected:
+    nw4r::snd::SoundHandle* getHandle(int index) {
+#line 159
+        RP_ASSERT(index<mHandleCount);
+
+        if (index < mHandleCount) {
+            nw4r::snd::SoundHandle* pHandle = &mSoundHandles[index];
+            if (pHandle->IsAttachedSound()) {
+                pHandle->Stop(0);
+            }
+            return pHandle;
+        }
+
+        return NULL;
+    }
+
+    nw4r::snd::SoundHandle* findFreeHandle() {
+        for (int i = 0; i < mHandleCount; i++) {
+            if (!mSoundHandles[i].IsAttachedSound()) {
+                return &mSoundHandles[i];
+            }
+        }
+
+        return NULL;
+    }
+
+    nw4r::snd::SoundHandle* findHandle(u32 id) {
+        for (int i = 0; i < mHandleCount; i++) {
+            if (mSoundHandles[i].IsAttachedSound() &&
+                mSoundHandles[i].GetId() == id) {
+                return &mSoundHandles[i];
+            }
+        }
+
+        return NULL;
+    }
+
+protected:
     s32 mHandleCount;
     s32 unkC;
     nw4r::snd::SoundHandle mSoundHandles[N];
@@ -112,6 +152,307 @@ public:
     virtual const nw4r::math::VEC3* get3DPosition(int /* idx */) { // at 0x10
         return NULL;
     }
+};
+
+/******************************************************************************
+ *
+ * TRPSndAudioActor
+ *
+ ******************************************************************************/
+
+/**
+ * @brief Audio actor which owns a fixed number of sound handles
+ *
+ * @tparam N Sound handle count
+ */
+template <int N>
+class TRPSndAudioActor : public TRPSndAudioActorBaseWithHandles<N, 0> {
+public:
+    TRPSndAudioActor() : TRPSndAudioActorBaseWithHandles<N, 0>(1) {}
+    virtual ~TRPSndAudioActor() {} // at 0x8
+
+    virtual void stopSound(u32 id, int frames) { // at 0xC
+        for (int i = 0; i < this->mHandleCount; i++) {
+            if (this->mSoundHandles[i].IsAttachedSound() &&
+                this->mSoundHandles[i].GetId() == id) {
+                this->mSoundHandles[i].Stop(frames);
+            }
+        }
+    }
+    virtual void stopSound(unsigned int id, int frames) { // at 0x10
+        for (int i = 0; i < this->mHandleCount; i++) {
+            if (this->mSoundHandles[i].IsAttachedSound() &&
+                this->mSoundHandles[i].GetId() == id) {
+                this->mSoundHandles[i].Stop(frames);
+            }
+        }
+    }
+    virtual void stopSound(const char* pName, int frames) { // at 0x14
+        u32 id = getSoundId(pName);
+        if (id == -1) {
+            return;
+        }
+
+        for (int i = 0; i < this->mHandleCount; i++) {
+            if (this->mSoundHandles[i].IsAttachedSound() &&
+                this->mSoundHandles[i].GetId() == id) {
+                this->mSoundHandles[i].Stop(frames);
+            }
+        }
+    }
+
+    virtual void stopAllSound(int frames) { // at 0x18
+        for (int i = 0; i < this->mHandleCount; i++) {
+            if (this->mSoundHandles[i].IsAttachedSound()) {
+                this->mSoundHandles[i].Stop(frames);
+            }
+        }
+    }
+
+    virtual void setActorVolume(f32 volume, int frames) { // at 0x1C
+        this->mVolume.moveValue(volume, frames);
+    }
+
+    virtual void update() { // at 0x20
+        if (!this->mVolume.doUpdate()) {
+            return;
+        }
+
+        for (int i = 0; i < this->mHandleCount; i++) {
+            if (this->mSoundHandles[i].IsAttachedSound()) {
+                nw4r::snd::SeqSoundHandle handle(&this->mSoundHandles[i]);
+                handle.SetTrackVolume(0xFFFF, this->mVolume.getValue());
+            }
+        }
+    }
+
+    virtual void calc() { // at 0x14
+        if (!this->mVolume.doUpdate()) {
+            return;
+        }
+
+        for (int i = 0; i < this->mHandleCount; i++) {
+            if (this->mSoundHandles[i].IsAttachedSound()) {
+                nw4r::snd::SeqSoundHandle handle(&this->mSoundHandles[i]);
+                handle.SetTrackVolume(0xFFFF, this->mVolume.getValue());
+            }
+        }
+    }
+
+    virtual nw4r::snd::SoundHandle* startSound(u32 id) { // at 0x18
+        if (this->mIsSilenced) {
+            return NULL;
+        }
+
+        nw4r::snd::SoundHandle* pHandle = this->findFreeHandle();
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().StartSound(pHandle, id);
+        setHandleParam(pHandle);
+        setRemoteSend(pHandle, getUserParam(id), mPlayerFlag);
+        return pHandle;
+    }
+
+    virtual nw4r::snd::SoundHandle*
+    startSoundWithRemotePlayer(u32 id, u32 playerFlag) { // at 0x1C
+        if (this->mIsSilenced) {
+            return NULL;
+        }
+
+        nw4r::snd::SoundHandle* pHandle = this->findFreeHandle();
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().StartSound(pHandle, id);
+        setHandleParam(pHandle);
+        setRemoteSend(pHandle, getUserParam(id), playerFlag);
+        return pHandle;
+    }
+
+    virtual nw4r::snd::SoundHandle* startSound(u32 id, int index) { // at 0x20
+        if (this->mIsSilenced) {
+            return NULL;
+        }
+
+        nw4r::snd::SoundHandle* pHandle = this->getHandle(index);
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().StartSound(pHandle, id);
+        setHandleParam(pHandle);
+        setRemoteSend(pHandle, getUserParam(id), mPlayerFlag);
+        return pHandle;
+    }
+
+    virtual nw4r::snd::SoundHandle* holdSound(u32 id) { // at 0x24
+        nw4r::snd::SoundHandle* pHandle = findHoldHandle(id);
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().HoldSound(pHandle, id);
+        setRemoteSend(pHandle, getUserParam(id), mPlayerFlag);
+        return pHandle;
+    }
+
+    virtual nw4r::snd::SoundHandle* holdSound(unsigned int id) { // at 0x28
+        nw4r::snd::SoundHandle* pHandle = findHoldHandle(id);
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().HoldSound(pHandle, id);
+        setRemoteSend(pHandle, getUserParam(id), mPlayerFlag);
+        return pHandle;
+    }
+
+    virtual nw4r::snd::SoundHandle* holdSound(const char* pName) { // at 0x2C
+        u32 id = getSoundId(pName);
+        if (id == -1) {
+            return NULL;
+        }
+
+        nw4r::snd::SoundHandle* pHandle = findHoldHandle(id);
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().HoldSound(pHandle, id);
+        setRemoteSend(pHandle, getUserParam(pName), mPlayerFlag);
+        return pHandle;
+    }
+
+    virtual nw4r::snd::SoundHandle*
+    holdSoundWithRemotePlayer(u32 id, u32 playerFlag) { // at 0x30
+        nw4r::snd::SoundHandle* pHandle = findHoldHandle(id);
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().HoldSound(pHandle, id);
+        setRemoteSend(pHandle, getUserParam(id), playerFlag);
+        return pHandle;
+    }
+
+    virtual nw4r::snd::SoundHandle*
+    holdSoundWithRemotePlayer(const char* pName, u32 playerFlag) { // at 0x34
+        u32 id = getSoundId(pName);
+        if (id == -1) {
+            return NULL;
+        }
+
+        nw4r::snd::SoundHandle* pHandle = findHoldHandle(id);
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().HoldSound(pHandle, id);
+        setRemoteSend(pHandle, getUserParam(pName), playerFlag);
+        return pHandle;
+    }
+
+    virtual nw4r::snd::SoundHandle* prepareSound(u32 id) { // at 0x38
+        if (this->mIsSilenced) {
+            return NULL;
+        }
+
+        nw4r::snd::SoundHandle* pHandle = this->findFreeHandle();
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().PrepareSound(pHandle, id);
+        setHandleParam(pHandle);
+        setRemoteSend(pHandle, getUserParam(id), mPlayerFlag);
+        return pHandle;
+    }
+
+    virtual nw4r::snd::SoundHandle* prepareSound(u32 id, int index) { // at 0x3C
+        if (this->mIsSilenced) {
+            return NULL;
+        }
+
+        nw4r::snd::SoundHandle* pHandle = this->getHandle(index);
+        if (pHandle == NULL) {
+            return NULL;
+        }
+
+        getStartable().PrepareSound(pHandle, id);
+        setHandleParam(pHandle);
+        setRemoteSend(pHandle, getUserParam(id), mPlayerFlag);
+        return pHandle;
+    }
+
+    virtual f32 getOuterVolume() { // at 0x40
+        return this->mVolume.getValue();
+    }
+
+private:
+    static nw4r::snd::SoundStartable& getStartable() {
+        return *RPSndUtility::getPlayer();
+    }
+
+    static u32 getSoundId(const char* pName) {
+        return RPSndUtility::getPlayer()
+            ->GetSoundArchive()
+            .ConvertLabelStringToSoundId(pName);
+    }
+
+    static u32 getUserParam(u32 id) {
+        return RPSndAudioMgr::instance()->getUserParam(
+            RPSndUtility::getPlayer()->GetSoundArchive(), id);
+    }
+
+    static u32 getUserParam(const char* pName) {
+        u32 id = getSoundId(pName);
+        if (id == -1) {
+            return 0;
+        }
+
+        return getUserParam(id);
+    }
+
+    static void setRemoteSend(nw4r::snd::SoundHandle* pHandle, u32 param,
+                              u32 playerFlag) {
+        if ((param & 0xFFFF0000) == 0) {
+            return;
+        }
+
+        RPSndSpeakerMgr::instance()->setRemoteSend(
+            pHandle, playerFlag, ((param >> 16) & 0x7F) / 127.0f,
+            (param >> 24) / 127.0f, ((param >> 8) & 0x7F) / 127.0f);
+    }
+
+    nw4r::snd::SoundHandle* findHoldHandle(u32 id) {
+        nw4r::snd::SoundHandle* pHandle = this->findHandle(id);
+
+        if (pHandle == NULL) {
+            if (this->mIsSilenced) {
+                return NULL;
+            }
+
+            pHandle = this->findFreeHandle();
+        }
+
+        return pHandle;
+    }
+
+    void setHandleParam(nw4r::snd::SoundHandle* pHandle) {
+        if (pHandle != NULL) {
+            pHandle->SetVolume(this->getOuterVolume() * 1.0f, 0);
+        }
+
+        if (pHandle != NULL) {
+            pHandle->SetPitch(this->getOuterPitch() * 1.0f);
+        }
+    }
+
+private:
+    u32 mPlayerFlag; // at 0x60
 };
 
 /******************************************************************************

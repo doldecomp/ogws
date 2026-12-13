@@ -20,7 +20,7 @@ void RPTnsScene::OnReset() {
 }
 
 void RPTnsScene::OnCalculate() {
-    if (mpMain->isPaused()) {
+    if (mpMain->IsPaused()) {
         mpMain->CalcView();
     } else {
         mpMain->PreCalculate();
