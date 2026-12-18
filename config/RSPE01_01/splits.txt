@@ -3442,15 +3442,15 @@ Pack/RPUtility/RPUtlAccAnalyzer.cpp:
 	.sdata      start:0x804BDC18 end:0x804BDC20
 	.sdata2     start:0x804C19D0 end:0x804C19F0
 
-Pack/RPUtility/RPUtlCollisionModel.cpp:
+Pack/RPUtility/RPUtlKCol.cpp:
 	.text       start:0x801BB9B8 end:0x801BC384
 	.sdata2     start:0x804C19F0 end:0x804C19F8
 
-Pack/RPUtility/RP_DEBUG_STUB_2.cpp:
+Pack/RPUtility/RPUtlClassBase.cpp:
 	.text       start:0x801BC384 end:0x801BC418
 	.data       start:0x803C17C8 end:0x803C17D8
 
-Pack/RPUtility/RPUtlCollisionChecker.cpp:
+Pack/RPUtility/RPUtlKColChecker.cpp:
 	.text       start:0x801BC418 end:0x801BD51C
 	.sdata2     start:0x804C19F8 end:0x804C1A08
 
@@ -3463,15 +3463,12 @@ Pack/RPUtility/RPUtlGameResourceMgr.cpp:
 	.data       start:0x803C17D8 end:0x803C17E8
 	.sbss       start:0x804BF668 end:0x804BF670
 
-Pack/RPUtility/RPUtlDirMath.cpp:
+Pack/RPUtility/RPUtlMath.cpp:
 	.text       start:0x801BD7E0 end:0x801BE340
 	.ctors      start:0x80355144 end:0x80355148
 	.bss        start:0x804A4770 end:0x804A4800
-	.sbss       start:0x804BF670 end:0x804BF678
+	.sbss       start:0x804BF670 end:0x804BF680
 	.sdata2     start:0x804C1A20 end:0x804C1A38
-
-Pack/RPUtility/RPUtlRand.cpp:
-	.sbss       start:0x804BF678 end:0x804BF680
 
 Pack/RPUtility/RPUtlModel.cpp:
 	.text       start:0x801BE340 end:0x801BE574
@@ -3487,32 +3484,36 @@ Pack/RPUtility/RPUtlRandom.cpp:
 	.sbss       start:0x804BF688 end:0x804BF690
 	.sdata2     start:0x804C1A50 end:0x804C1A60
 
-Pack/RPUtility/RPUtlMath.cpp:
-	.text       start:0x801BEA7C end:0x801BF564
-	.sdata2     start:0x804C1A60 end:0x804C1A90
+Pack/RPUtility/RPUtlMtx.cpp:
+	.text       start:0x801BEA7C end:0x801BEB1C
+	.sdata2     start:0x804C1A60 end:0x804C1A68
+
+Pack/RPUtility/RPUtlVec.cpp:
+	.text       start:0x801BEB1C end:0x801BF564
+	.sdata2     start:0x804C1A68 end:0x804C1A90
 
 Pack/RPUtility/RPUtlMapData.cpp:
 	.text       start:0x801BF564 end:0x801BF9D0
 
-Pack/RPUtility/RPUtlShadowDrawer.cpp:
+Pack/RPUtility/RPUtlShadowVolume.cpp:
 	.text       start:0x801BF9D0 end:0x801BFAE4
 	.ctors      start:0x80355148 end:0x8035514C
 	.bss        start:0x804A4800 end:0x804A4830
 
-Pack/RPUtility/RPUtlObject.cpp:
+Pack/RPUtility/RPUtlObjBase.cpp:
 	.text       start:0x801BFAE4 end:0x801BFEA8
 	.ctors      start:0x8035514C end:0x80355150
 	.data       start:0x803C17F8 end:0x803C1820
 	.bss        start:0x804A4830 end:0x804A4848
 	.sbss       start:0x804BF690 end:0x804BF698
 
-Pack/RPUtility/RPUtl_801BFEA8.cpp:
+Pack/RPUtility/RPUtlDohCollision.cpp:
 	.text       start:0x801BFEA8 end:0x801C0D90
 	.ctors      start:0x80355150 end:0x80355154
 	.bss        start:0x804A4848 end:0x804A4880
 	.sdata2     start:0x804C1A90 end:0x804C1AA0
 
-Pack/RPUtility/RPUtl_801C0D90.cpp:
+Pack/RPUtility/RPUtlDohRigidBody.cpp:
 	.text       start:0x801C0D90 end:0x801C141C
 	.data       start:0x803C1820 end:0x803C1848
 	.sdata2     start:0x804C1AA0 end:0x804C1AA8
@@ -3527,7 +3528,7 @@ Pack/RPUtility/RPUtlResourceManager.cpp:
 	.data       start:0x803C1860 end:0x803C1870
 	.sbss       start:0x804BF698 end:0x804BF6A0
 
-Pack/RPUtility/RPUtlModelDebug.cpp:
+Pack/RPUtility/RPUtlModelSimpleBase.cpp:
 	.text       start:0x801C177C end:0x801C194C
 	.data       start:0x803C1870 end:0x803C1880
 	.sdata2     start:0x804C1AA8 end:0x804C1AB0
@@ -3538,65 +3539,87 @@ Pack/RPUtility/RPUtlDohGraphSun.cpp:
 	.data       start:0x803C1880 end:0x803C18A0
 	.sdata2     start:0x804C1AB0 end:0x804C1B18
 
-Pack/RPUtility/RPUtlDebugStub1.cpp:
+Pack/RPUtility/RPUtlDohObjBase.cpp:
 	.text       start:0x801C29B4 end:0x801C2B00
 	.data       start:0x803C18A0 end:0x803C18C8
 	.sbss       start:0x804BF6A0 end:0x804BF6B0
 
-Pack/RPUtility/RPUtlDebugStub2.cpp:
+Pack/RPUtility/RPUtlDohObjMgrBase.cpp:
 	.text       start:0x801C2B00 end:0x801C2EB4
 	.data       start:0x803C18C8 end:0x803C1900
 	.sdata      start:0x804BDC28 end:0x804BDC38
 	.sbss       start:0x804BF6B0 end:0x804BF6C0
 	.sdata2     start:0x804C1B18 end:0x804C1B20
 
-Pack/RPUtility/RPUtlDebugStub3.cpp:
+Pack/RPUtility/RPUtlDohStateMgr.cpp:
 	.text       start:0x801C2EB4 end:0x801C2EF4
 	.data       start:0x803C1900 end:0x803C1910
 
-Pack/RPUtility/RPSportsUtlModel_unsplit.cpp:
+Pack/RPUtility/RPUtlModelObjBase.cpp:
 	.text       start:0x801C2EF4 end:0x801C3250
 	.data       start:0x803C1910 end:0x803C1988
 	.sdata2     start:0x804C1B20 end:0x804C1B30
 
-Pack/RPUtility/RPUtlLytBase.cpp:
-	.text       start:0x801C3250 end:0x801C40C4
-	.ctors      start:0x80355154 end:0x80355158
-	.data       start:0x803C1988 end:0x803C19A8
-	.sdata2     start:0x804C1B30 end:0x804C1B68
+Pack/RPUtility/RPUtlMathLib.cpp:
+	.text       start:0x801C3250 end:0x801C3374
+	.sdata2     start:0x804C1B30 end:0x804C1B40
 
-Pack/RPUtility/RPUtlLyt.cpp:
+Pack/RPUtility/RPUtlLayoutSimpleInOut.cpp:
+	.text       start:0x801C3374 end:0x801C3490
+	.sdata2     start:0x804C1B40 end:0x804C1B50
+
+Pack/RPUtility/RPUtlDraw.cpp:
+	.text       start:0x801C3490 end:0x801C4034
+	.ctors      start:0x80355154 end:0x80355158
+	.sdata2     start:0x804C1B50 end:0x804C1B68
+
+Pack/RPUtility/RPUtlLayoutSimpleBase.cpp:
+	.text       start:0x801C4034 end:0x801C40C4
+	.data       start:0x803C1988 end:0x803C19A8
+
+Pack/RPUtility/RPUtlLayoutObjBase.cpp:
 	.text       start:0x801C40C4 end:0x801C4704
 	.data       start:0x803C19A8 end:0x803C19E0
 	.sdata2     start:0x804C1B68 end:0x804C1B80
 
-Pack/RPUtility/RPUtl_801C4704.cpp:
-	.text       start:0x801C4704 end:0x801C4828
-	.data       start:0x803C19E0 end:0x803C19F8
+Pack/RPUtility/RPUtlLayoutSimpleAnm.cpp:
+	.text       start:0x801C4704 end:0x801C4784
 	.sdata2     start:0x804C1B80 end:0x804C1B88
 
-Pack/RPUtility/RPUtl_801C4828.cpp:
-	.text       start:0x801C4828 end:0x801C4900
+Pack/RPUtility/RPUtlExcelDataHostIO.cpp:
+	.text       start:0x801C4784 end:0x801C4828
+	.data       start:0x803C19E0 end:0x803C19F8
+
+Pack/RPUtility/RP_DEBUG_STUB_2.cpp:
+	.text       start:0x801C4828 end:0x801C48F4
 	.data       start:0x803C19F8 end:0x803C1A08
 	.sbss       start:0x804BF6C0 end:0x804BF6C8
 
-Pack/RPUtility/RPUtlBaseSequence.cpp:
-	.text       start:0x801C4900 end:0x801C4B7C
+Pack/RPUtility/RPUtlSequenceBase.cpp:
+	.text       start:0x801C48F4 end:0x801C4B7C
 	.data       start:0x803C1A08 end:0x803C1A60
 
-Pack/RPUtility/RPUtl_801C4B7C.cpp:
-	.text       start:0x801C4B7C end:0x801C6464
-	.sdata2     start:0x804C1B88 end:0x804C1B98
-
-Pack/RPUtility/RPSportsUtlModelRigid.cpp:
-	.text       start:0x801C6464 end:0x801C67B8
+Pack/RPUtility/RPUtlModelRigid.cpp:
+	.text       start:0x801C4B7C end:0x801C67B8
 	.data       start:0x803C1A60 end:0x803C1AD8
-	.sdata2     start:0x804C1B98 end:0x804C1BA0
+	.sdata2     start:0x804C1B88 end:0x804C1BA0
 
-Pack/RPUtility/RPUtl_801C67B8.cpp:
-	.text       start:0x801C67B8 end:0x801C8330
+Pack/RPUtility/RPUtlAccComplementer.cpp:
+	.text       start:0x801C67B8 end:0x801C72A0
+	.sdata2     start:0x804C1BA0 end:0x804C1BD0
+
+Pack/RPUtility/RPUtl_801C72A0.cpp:
+	.text       start:0x801C72A0 end:0x801C734C
+	.sdata2     start:0x804C1BD0 end:0x804C1BD8
+
+Pack/RPUtility/RPUtlStableValue.cpp:
+	.text       start:0x801C734C end:0x801C73B0
+	.sdata2     start:0x804C1BD8 end:0x804C1BE0
+
+Pack/RPUtility/RPUtlReplay.cpp:
+	.text       start:0x801C73B0 end:0x801C8330
 	.data       start:0x803C1AD8 end:0x803C1B18
-	.sdata2     start:0x804C1BA0 end:0x804C1C10
+	.sdata2     start:0x804C1BE0 end:0x804C1C10
 
 Pack/RPUtility/RPUtlLytFrameCursor.cpp:
 	.text       start:0x801C8330 end:0x801C9E7C
@@ -3607,7 +3630,7 @@ Pack/RPUtility/RPUtlLytFrameCursor.cpp:
 	.sbss       start:0x804BF6C8 end:0x804BF6D8
 	.sdata2     start:0x804C1C10 end:0x804C1C40
 
-Pack/RPUtility/RPUtl_801C9E7C.cpp:
+Pack/RPUtility/RPUtlLytCircleCursor.cpp:
 	.text       start:0x801C9E7C end:0x801CB500
 	.ctors      start:0x8035515C end:0x80355160
 	.rodata     start:0x80383948 end:0x80383990
@@ -3616,19 +3639,30 @@ Pack/RPUtility/RPUtl_801C9E7C.cpp:
 	.sbss       start:0x804BF6D8 end:0x804BF6E8
 	.sdata2     start:0x804C1C40 end:0x804C1C70
 
-Pack/RPUtility/RPUtlLoadSaveDataScene.cpp:
-	.text       start:0x801CB500 end:0x801CCB70
-	.data       start:0x803C1B88 end:0x803C1BF0
-	.sdata2     start:0x804C1C70 end:0x804C1C98
+Pack/RPUtility/RPUtlLytButton.cpp:
+	.text       start:0x801CB500 end:0x801CBB98
+	.data       start:0x803C1B88 end:0x803C1BA8
+	.sdata2     start:0x804C1C70 end:0x804C1C88
 
-Pack/RPSports/RPSportsCommon/RPSports_801CCB70.cpp:
-	.text       start:0x801CCB70 end:0x801CD384
+Pack/RPUtility/RPUtlCollisionBox.cpp:
+	.text       start:0x801CBB98 end:0x801CC0BC
+	.sdata2     start:0x804C1C88 end:0x804C1C98
+
+Pack/RPUtility/RPUtlLoadSaveDataScene.cpp:
+	.text       start:0x801CC0BC end:0x801CCB70
+	.data       start:0x803C1BA8 end:0x803C1BF0
+
+Pack/RPUtility/RPUtlVarTable.cpp:
+	.text       start:0x801CCB70 end:0x801CCC00
+
+Pack/RPSports/RPSportsCommon/RPSportsLytPlayerChange.cpp:
+	.text       start:0x801CCC00 end:0x801CD384
 	.rodata     start:0x80383990 end:0x80383AC0
 	.data       start:0x803C1BF0 end:0x803C1C20
 	.sbss       start:0x804BF6E8 end:0x804BF6F0
 	.sdata2     start:0x804C1C98 end:0x804C1CA8
 
-Pack/RPSports/RPSportsCommon/RPSports_801CD384.cpp:
+Pack/RPSports/RPSportsCommon/RPSportsLytPlayerRecord.cpp:
 	.text       start:0x801CD384 end:0x801CDD90
 	.rodata     start:0x80383AC0 end:0x80383BD8
 	.data       start:0x803C1C20 end:0x803C1C50
