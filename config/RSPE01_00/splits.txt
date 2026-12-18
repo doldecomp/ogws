@@ -478,6 +478,18 @@ egg/audio/eggAudioFxMgr.cpp:
 	.text       start:0x80088958 end:0x8008977C
 	.rodata     start:0x80343A28 end:0x80343C60
 
+egg/core/eggAsyncDisplay.cpp:
+	.text       start:0x8008AB48 end:0x8008B254
+	.data       start:0x80361BC0 end:0x80361C20
+	.bss        start:0x803D0480 end:0x803D04A0
+	.sbss       start:0x804DF318 end:0x804DF320
+	.sdata2     start:0x804E0B98 end:0x804E0BB8
+
+egg/util/eggEffect.cpp:
+	.text       start:0x8008BBC0 end:0x8008BC24
+	.ctors      start:0x80330124 end:0x80330128
+	.sbss       start:0x804DF320 end:0x804DF328
+
 runtime/__mem.c:
 	.init       start:0x80004000 end:0x80004134
 	.text       start:0x8008BD5C end:0x8008BD78
@@ -832,7 +844,7 @@ Pack/RPSystem/RPSysSaveDataMgr.cpp:
 	.text       start:0x8015A354 end:0x8015C91C
 	.rodata     start:0x8034BFD8 end:0x8034C030
 	.data       start:0x80381970 end:0x80381988
-	.sdata      start:0x804DE2A8 end:0x804DE2B8
+	.sdata      start:0x804DE2A8 end:0x804DE2B0
 	.sbss       start:0x804DFA80 end:0x804DFA88
 
 Pack/RPSystem/RPSportsSystemData.cpp:
@@ -890,6 +902,19 @@ Pack/RPKernel/RPSysTextWriter.cpp:
 	.sbss       start:0x804DFAB0 end:0x804DFAB4
 	.sdata2     start:0x804E16B8 end:0x804E16CC
 
+Pack/RPKernel/RPSysMessage.cpp:
+	.text       start:0x80163240 end:0x80163A64
+
+Pack/RPKernel/RPSysKokeshi.cpp:
+	.text       start:0x80163A64 end:0x80164214
+	.data       start:0x80381A80 end:0x80381A98
+
+Pack/RPKernel/RPSysKokeshiManager.cpp:
+	.text       start:0x80164214 end:0x801653C8
+	.data       start:0x80381A98 end:0x80381C60
+	.sdata      start:0x804DE2B0 end:0x804DE2D8
+	.sbss       start:0x804DFAB8 end:0x804DFAC0
+
 Pack/RPKernel/RPSysWideTextWriter.cpp:
 	.text       start:0x8016983C end:0x80169864
 	.sbss       start:0x804DFAD0 end:0x804DFAD4
@@ -935,12 +960,23 @@ Pack/RPKernel/RPSysKokeshiIcon.cpp:
 	.text       start:0x8016D500 end:0x8016EBF4
 	.data       start:0x80381DA0 end:0x80381DB4
 
+Pack/RPGraphics/RPGrpModel.cpp:
+	.text       start:0x801809E8 end:0x80181190
+
 Pack/RPGraphics/RPGrpModelAnm.cpp:
 	.text       start:0x80181190 end:0x80181984
 	.data       start:0x803823B0 end:0x80382438
+	.sdata2     start:0x804E1A88 end:0x804E1A90
 
 Pack/RPGraphics/RPGrpModelResManager.cpp:
 	.text       start:0x80185AE4 end:0x80186924
+	.data       start:0x803826F0 end:0x803827A4
+
+Pack/RPGraphics/RPGrpCpuTexture.cpp:
+	.text       start:0x8018F1A0 end:0x801900F0
+
+Pack/RPGraphics/RPGrpFog.cpp:
+	.text       start:0x801900F0 end:0x80190344
 
 Pack/RPAudio/RPSndAudioMgr.cpp:
 	.text       start:0x8019C7E0 end:0x8019E630
@@ -951,3 +987,78 @@ Pack/RPAudio/RPSndSpeakerMgr.cpp:
 	.data       start:0x80383060 end:0x8038306C
 	.sbss       start:0x804DFC68 end:0x804DFC6C
 	.sdata2     start:0x804E1EA8 end:0x804E1EAC
+
+Pack/RPAudio/RPSndObject.cpp:
+	.text       start:0x8019F068 end:0x8019F0E8
+	.bss        start:0x804D6EE8 end:0x804D6EF8
+
+Pack/RPAudio/RPSndUtility.cpp:
+	.text       start:0x8019F0E8 end:0x8019F1E0
+	.sbss       start:0x804DFC70 end:0x804DFC78
+	.sdata2     start:0x804E1EB0 end:0x804E1EC0
+
+Pack/RPUtility/RPUtlDohMath.cpp:
+	.text       start:0x8019F8D4 end:0x8019FE84
+	.ctors      start:0x80330160 end:0x80330164
+	.bss        start:0x804D6F08 end:0x804D6FC8
+	.sbss       start:0x804DFC78 end:0x804DFC80
+	.sdata2     start:0x804E1EE0 end:0x804E1EF0
+
+Pack/RPUtility/RPUtlAccAnalyzer.cpp:
+	.text       start:0x8019FE84 end:0x801A1470
+	.ctors      start:0x80330164 end:0x80330168
+
+Pack/RPUtility/RPUtlCollisionModel.cpp:
+	.text       start:0x801A1470 end:0x801A1E3C
+
+Pack/RPUtility/RP_DEBUG_STUB_2.cpp:
+	.text       start:0x801A1E3C end:0x801A1ED0
+
+Pack/RPUtility/RPUtlCollisionChecker.cpp:
+	.text       start:0x801A1ED0 end:0x801A2FD8
+
+Pack/RPUtility/RPUtlSimpleShadow.cpp:
+	.text       start:0x801A2FD8 end:0x801A3104
+
+Pack/RPUtility/RPUtlGameResourceMgr.cpp:
+	.text       start:0x801A3104 end:0x801A329C
+
+Pack/RPUtility/RPUtlDirMath.cpp:
+	.text       start:0x801A329C end:0x801A3DFC
+	.ctors      start:0x80330168 end:0x8033016C
+
+Pack/RPUtility/RPUtlModel.cpp:
+	.text       start:0x801A3DFC end:0x801A4020
+
+Pack/RPUtility/RPUtlViewClipper.cpp:
+	.text       start:0x801A4020 end:0x801A44D4
+
+Pack/RPUtility/RPUtlRandom.cpp:
+	.text       start:0x801A44D4 end:0x801A4528
+	.sbss       start:0x804DFCA0 end:0x804DFCA8
+	.sdata2     start:0x804E1F88 end:0x804E1F90
+
+Pack/RPUtility/RPUtlMath.cpp:
+	.text       start:0x801A4528 end:0x801A5000
+
+Pack/RPUtility/RPUtlMapData.cpp:
+	.text       start:0x801A5000 end:0x801A546C
+
+Pack/RPUtility/RPUtlShadowDrawer.cpp:
+	.text       start:0x801A546C end:0x801A5580
+	.ctors      start:0x8033016C end:0x80330170
+	.bss        start:0x804D7078 end:0x804D70A8
+
+Pack/RPUtility/RPUtlObject.cpp:
+	.text       start:0x801A5580 end:0x801A5944
+	.ctors      start:0x80330170 end:0x80330174
+
+Pack/RPUtility/RPUtl_801A5944.cpp:
+	.text       start:0x801A5944 end:0x801A6910
+	.ctors      start:0x80330174 end:0x80330178
+
+Pack/RPSports/RPSportsCommon/RPSysPlayerSelectScene.cpp:
+	.text       start:0x801B8778 end:0x801BB064
+
+Pack/RPSports/RPSportsCommon/RPSportsMenuBgModel.cpp:
+	.text       start:0x801BB064 end:0x801BB644
