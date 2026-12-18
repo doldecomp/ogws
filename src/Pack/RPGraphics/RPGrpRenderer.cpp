@@ -1,5 +1,5 @@
 #include <RPGraphics.h>
-#include <RPKernel.h>
+#include <RPSystem.h>
 
 static bool renderState;
 

@@ -114,15 +114,22 @@ void RPSysKokeshiManager::CreateLightTexture(u8 drawScene) {
  */
 void RPSysKokeshiManager::ChangeExpression(RPGrpModel* pModel,
                                            RFLExpression expr) {
+//! TODO(texline) Fix this
+#if defined(VERSION_RSPE01_00)
+#pragma unused(expr)
+#endif
+
     if (pModel->GetKind() != RPGrpModel::Kind_RFL) {
         return;
     }
 
+#if defined(VERSION_RSPE01_01)
     nw4r::g3d::ScnRfl* pScnRfl = pModel->GetScnRfl();
 
     if (pScnRfl->GetExpressionFlag() & (1 << expr)) {
         pScnRfl->SetExpression(expr);
     }
+#endif
 }
 
 /**
@@ -131,15 +138,20 @@ void RPSysKokeshiManager::ChangeExpression(RPGrpModel* pModel,
  * @param pModel Mii model
  */
 RFLExpression RPSysKokeshiManager::GetExpression(RPGrpModel* pModel) {
+    //! TODO(texline) Fix this
     if (pModel->GetKind() != RPGrpModel::Kind_RFL) {
         return RFLExp_Normal;
     }
+
+#if defined(VERSION_RSPE01_01)
 
     nw4r::g3d::ScnRfl* pScnRfl = pModel->GetScnRfl();
 
     RFLExpression expr;
     pScnRfl->GetExpression(&expr);
-    return expr;
+
+#endif
+    return RFLExp_Max;
 }
 
 /**
