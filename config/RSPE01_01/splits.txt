@@ -3979,262 +3979,299 @@ Pack/RPSports/RPBoxScene/RPBoxScene_unsplit.o:
 	.sbss       start:0x804BF958 end:0x804BF998
 	.sdata2     start:0x804C4CB8 end:0x804C5AC0
 
-Pack/RPSports/RPBowScene/RPBow_80313028.cpp:
-	.text       start:0x80313028 end:0x80315998
+Pack/RPSports/RPBowScene/RPBowScene.cpp:
+	.text       start:0x80313028 end:0x80315990
 	.rodata     start:0x80392190 end:0x803924A0
-	.data       start:0x803CA1B8 end:0x803CA940
-	.sbss       start:0x804BF998 end:0x804BFA10
+	.data       start:0x803CA1B8 end:0x803CA3B0
+	.sbss       start:0x804BF998 end:0x804BF9A0
 	.sdata2     start:0x804C5AC0 end:0x804C5B00
 
-Pack/RPSports/RPBowScene/RPBow_80315998.cpp:
-	.text       start:0x80315998 end:0x8031641C
+Pack/RPSports/RPBowScene/RPBowSound.cpp:
+	.text       start:0x80315990 end:0x80316418
+	.sbss       start:0x804BF9A0 end:0x804BF9A8
 	.sdata2     start:0x804C5B00 end:0x804C5B48
 
-Pack/RPSports/RPBowScene/RPBowSceneObjectManager.cpp:
-	.text       start:0x8031641C end:0x80319C98
+Pack/RPSports/RPBowScene/RPBowObjManager.cpp:
+	.text       start:0x80316418 end:0x80319C98
 	.rodata     start:0x803924A0 end:0x803929C8
-	.data       start:0x803CA940 end:0x803CAF00
+	.data       start:0x803CA3B0 end:0x803CA3E8
 	.sdata2     start:0x804C5B48 end:0x804C5B80
 
-Pack/RPSports/RPBowScene/RPBowCameraTransform.cpp:
+Pack/RPSports/RPBowScene/RPBowCamera.cpp:
 	.text       start:0x80319C98 end:0x8031C388
+	.data       start:0x803CA3E8 end:0x803CA430
 	.sdata2     start:0x804C5B80 end:0x804C5CB8
 
-Pack/RPSports/RPBowScene/RPBowSwing.cpp:
-	.text       start:0x8031C388 end:0x8031ECB4
+Pack/RPSports/RPBowScene/RPBowAccAnalyzer.cpp:
+	.text       start:0x8031C388 end:0x8031ECB0
 	.sdata2     start:0x804C5CB8 end:0x804C5D28
 
-Pack/RPSports/RPBowScene/RPBowAlleyModelManager.cpp:
-	.text       start:0x8031ECB4 end:0x8031EFE4
-	.rodata     start:0x803929C8 end:0x803929E0
+Pack/RPSports/RPBowScene/RPBowField.cpp:
+	.text       start:0x8031ECB0 end:0x8031EFE0
+	.data       start:0x803CA430 end:0x803CA458
 	.sdata2     start:0x804C5D28 end:0x804C5D30
 
-Pack/RPSports/RPBowScene/RPBowLaneDataHolder.cpp:
-	.text       start:0x8031EFE4 end:0x80320EFC
+Pack/RPSports/RPBowScene/RPBowPlayer.cpp:
+	.text       start:0x8031EFE0 end:0x80320D9C
+	.data       start:0x803CA458 end:0x803CA570
 	.sdata2     start:0x804C5D30 end:0x804C5DC8
 
-Pack/RPSports/RPBowScene/RPBow_80320EFC.cpp:
-	.text       start:0x80320EFC end:0x80323790
+Pack/RPSports/RPBowScene/RPBowResourceManager.cpp:
+	.text       start:0x80320D9C end:0x80320EF8
+	.rodata     start:0x803929C8 end:0x803929E0
+	.data       start:0x803CA570 end:0x803CA588
+	.sbss       start:0x804BF9A8 end:0x804BF9B0
+
+Pack/RPSports/RPBowScene/RPBowCtrl.cpp:
+	.text       start:0x80320EF8 end:0x80323734
 	.rodata     start:0x803929E0 end:0x80392A80
+	.data       start:0x803CA588 end:0x803CA5F0
+	.sbss       start:0x804BF9B0 end:0x804BF9B8
 	.sdata2     start:0x804C5DC8 end:0x804C5EF8
 
-Pack/RPSports/RPBowScene/RPBow_80323790.cpp:
-	.text       start:0x80323790 end:0x80327F0C
+Pack/RPSports/RPBowScene/RPBowLane.cpp:
+	.text       start:0x80323734 end:0x80327F0C
 	.ctors      start:0x8035524C end:0x80355250
 	.rodata     start:0x80392A80 end:0x80392B20
+	.data       start:0x803CA5F0 end:0x803CA640
 	.bss        start:0x804A9DE8 end:0x804BC218
+	.sbss       start:0x804BF9B8 end:0x804BF9D0
 	.sdata2     start:0x804C5EF8 end:0x804C6078
 
-Pack/RPSports/RPBowScene/RPBow_80327F0C.cpp:
+Pack/RPSports/RPBowScene/RPBowRigid.cpp:
 	.text       start:0x80327F0C end:0x80329350
+	.data       start:0x803CA640 end:0x803CA650
 	.sdata2     start:0x804C6078 end:0x804C6098
 
-Pack/RPSports/RPBowScene/RPBow_80329350.cpp:
+Pack/RPSports/RPBowScene/RPBowKColManager.cpp:
 	.text       start:0x80329350 end:0x80329658
 
-Pack/RPSports/RPBowScene/RPBow_80329658.cpp:
-	.text       start:0x80329658 end:0x8032A9E8
+Pack/RPSports/RPBowScene/RPBowPin.cpp:
+	.text       start:0x80329658 end:0x8032A9E4
 	.rodata     start:0x80392B20 end:0x80392B30
+	.data       start:0x803CA650 end:0x803CA660
 	.sdata2     start:0x804C6098 end:0x804C60E0
 
-Pack/RPSports/RPBowScene/RPBowActiveBall.cpp:
-	.text       start:0x8032A9E8 end:0x8032AE54
+Pack/RPSports/RPBowScene/RPBowBallModel.cpp:
+	.text       start:0x8032A9E4 end:0x8032AE54
+	.data       start:0x803CA660 end:0x803CA688
 	.sdata2     start:0x804C60E0 end:0x804C6100
 
-Pack/RPSports/RPBowScene/RPBowScoreManager.cpp:
+Pack/RPSports/RPBowScene/RPBowScoreCalc.cpp:
 	.text       start:0x8032AE54 end:0x8032B3D8
-	.rodata     start:0x80392B30 end:0x80392B58
 	.sdata2     start:0x804C6100 end:0x804C6128
 
-Pack/RPSports/RPBowScene/RPBowGameManager.cpp:
+Pack/RPSports/RPBowScene/RPBowSequenceStandard.cpp:
 	.text       start:0x8032B3D8 end:0x8032F514
+	.rodata     start:0x80392B30 end:0x80392BA8
+	.data       start:0x803CA688 end:0x803CA6C8
 	.sdata2     start:0x804C6128 end:0x804C6158
 
-Pack/RPSports/RPBowScene/RPBowGameModeState.cpp:
+Pack/RPSports/RPBowScene/RPBowDirector.cpp:
 	.text       start:0x8032F514 end:0x80330830
-	.rodata     start:0x80392B58 end:0x80392C08
-	.bss        start:0x804BC218 end:0x804BD2E8
+	.rodata     start:0x80392BA8 end:0x80392C08
+	.bss        start:0x804BC218 end:0x804BCE80
+	.sbss       start:0x804BF9D0 end:0x804BF9D8
 	.sdata2     start:0x804C6158 end:0x804C6178
 
-Pack/RPSports/RPBowScene/RPBowGlobalLaneManager.cpp:
+Pack/RPSports/RPBowScene/RPBowLaneManager.cpp:
 	.text       start:0x80330830 end:0x80330FE8
+	.data       start:0x803CA6C8 end:0x803CA6E8
 	.sdata2     start:0x804C6178 end:0x804C6188
 
-Pack/RPSports/RPBowScene/RPBow_80330FE8.cpp:
-	.text       start:0x80330FE8 end:0x80331654
-	.sdata2     start:0x804C6188 end:0x804C61B8
+Pack/RPSports/RPBowScene/RPBowNPC.cpp:
+	.text       start:0x80330FE8 end:0x803327FC
+	.rodata     start:0x80392C08 end:0x80392C98
+	.sdata2     start:0x804C6188 end:0x804C61C8
 
-Pack/RPSports/RPBowScene/RPBowNpcManager.cpp:
-	.text       start:0x80331654 end:0x803327FC
-	.sdata2     start:0x804C61B8 end:0x804C61C8
-
-Pack/RPSports/RPBowScene/RPBowManagerContext.cpp:
+Pack/RPSports/RPBowScene/RPBowNPCManager.cpp:
 	.text       start:0x803327FC end:0x80332C24
-	.rodata     start:0x80392C08 end:0x80392CC0
-	.bss        start:0x804BD2E8 end:0x804BD328
+	.rodata     start:0x80392C98 end:0x80392CC0
+	.data       start:0x803CA6E8 end:0x803CA700
 	.sdata2     start:0x804C61C8 end:0x804C61D8
 
-Pack/RPSports/RPBowScene/RPBowNpcContext.cpp:
+Pack/RPSports/RPBowScene/RPBowNPCPlayer.cpp:
 	.text       start:0x80332C24 end:0x803345F0
+	.data       start:0x803CA700 end:0x803CA738
+	.sbss       start:0x804BF9D8 end:0x804BF9E0
 	.sdata2     start:0x804C61D8 end:0x804C6260
 
-Pack/RPSports/RPBowScene/RPBowPinSetterManager.cpp:
+Pack/RPSports/RPBowScene/RPBowPinsetterLane.cpp:
 	.text       start:0x803345F0 end:0x803349E0
 	.sdata2     start:0x804C6260 end:0x804C6288
 
-Pack/RPSports/RPBowScene/RPBow_803349E0.cpp:
-	.text       start:0x803349E0 end:0x803363D0
-	.rodata     start:0x80392CC0 end:0x80392D28
+Pack/RPSports/RPBowScene/RPBowKCol.cpp:
+	.text       start:0x803349E0 end:0x80335DB0
 	.sdata2     start:0x804C6288 end:0x804C62A0
 
-Pack/RPSports/RPBowScene/RPBow_803363D0.cpp:
-	.text       start:0x803363D0 end:0x803381DC
+Pack/RPSports/RPBowScene/RPBowSequenceNagitaoshi.cpp:
+	.text       start:0x80335DB0 end:0x803381DC
+	.rodata     start:0x80392CC0 end:0x80392D28
+	.data       start:0x803CA738 end:0x803CA7C0
+	.bss        start:0x804BCE80 end:0x804BD150
 	.sdata2     start:0x804C62A0 end:0x804C62B8
 
-Pack/RPSports/RPBowScene/RPBow_803381DC.cpp:
-	.text       start:0x803381DC end:0x8033A558
-	.sdata2     start:0x804C62B8 end:0x804C6320
-
-Pack/RPSports/RPBowScene/RPBow_8033A558.cpp:
-	.text       start:0x8033A558 end:0x8033B690
+Pack/RPSports/RPBowScene/RPBowLaneNagitaoshi.cpp:
+	.text       start:0x803381DC end:0x8033B690
 	.rodata     start:0x80392D28 end:0x80392EE8
-	.sdata2     start:0x804C6320 end:0x804C6390
+	.sdata2     start:0x804C62B8 end:0x804C6390
 
-Pack/RPSports/RPBowScene/RPBow_8033B690.cpp:
+Pack/RPSports/RPBowScene/RPBowCollisionLane.cpp:
 	.text       start:0x8033B690 end:0x8033FD0C
 	.rodata     start:0x80392EE8 end:0x80392EF8
 	.sdata2     start:0x804C6390 end:0x804C6440
 
-Pack/RPSports/RPBowScene/RPBowPowerThrowsPinManager.cpp:
-	.text       start:0x8033FD0C end:0x80340308
+Pack/RPSports/RPBowScene/RPBowPinModelNagitaoshi.cpp:
+	.text       start:0x8033FD0C end:0x80340304
+	.data       start:0x803CA7C0 end:0x803CA808
 	.sdata2     start:0x804C6440 end:0x804C6450
 
-Pack/RPSports/RPBowScene/RPBowObstacleManager.cpp:
-	.text       start:0x80340308 end:0x80340C34
+Pack/RPSports/RPBowScene/RPBowChallengeDataManager.cpp:
+	.text       start:0x80340304 end:0x803415A4
 	.rodata     start:0x80392EF8 end:0x803930D0
 	.sdata2     start:0x804C6450 end:0x804C6478
 
-Pack/RPSports/RPBowScene/RPBow_80340C34.cpp:
-	.text       start:0x80340C34 end:0x803433E4
+Pack/RPSports/RPBowScene/RPBowLaneChallenge.cpp:
+	.text       start:0x803415A4 end:0x80342E9C
 	.rodata     start:0x803930D0 end:0x803930E8
+	.data       start:0x803CA808 end:0x803CA858
 	.sdata2     start:0x804C6478 end:0x804C64D8
 
-Pack/RPSports/RPBowScene/RPBow_803433E4.cpp:
-	.text       start:0x803433E4 end:0x8034656C
+Pack/RPSports/RPBowScene/RPBowSequenceChallenge.cpp:
+	.text       start:0x80342E9C end:0x80346568
 	.rodata     start:0x803930E8 end:0x80393168
+	.data       start:0x803CA858 end:0x803CA898
 	.sdata2     start:0x804C64D8 end:0x804C6518
 
-Pack/RPSports/RPBowScene/RPBow_8034656C.cpp:
-	.text       start:0x8034656C end:0x80346E60
+Pack/RPSports/RPBowScene/RPBowNPCMove.cpp:
+	.text       start:0x80346568 end:0x80346E5C
 	.ctors      start:0x80355250 end:0x80355254
 	.rodata     start:0x80393168 end:0x80393180
+	.data       start:0x803CA898 end:0x803CA8B0
+	.bss        start:0x804BD150 end:0x804BD270
 	.sdata2     start:0x804C6518 end:0x804C65C0
 
-Pack/RPSports/RPBowScene/RPBowPlayerLaneNpc.cpp:
-	.text       start:0x80346E60 end:0x803475E4
+Pack/RPSports/RPBowScene/RPBowWaitPlayer.cpp:
+	.text       start:0x80346E5C end:0x803475E4
 	.ctors      start:0x80355254 end:0x80355258
+	.rodata     start:0x80393180 end:0x803931A0
+	.data       start:0x803CA8B0 end:0x803CA8E8
+	.bss        start:0x804BD270 end:0x804BD2A0
+	.sbss       start:0x804BF9E0 end:0x804BF9E8
 	.sdata2     start:0x804C65C0 end:0x804C6610
 
-Pack/RPSports/RPBowScene/RPBow_80347574.cpp:
-	.text       start:0x803475E4 end:0x80347D0C
-	.rodata     start:0x80393180 end:0x803931A0
+Pack/RPSports/RPBowScene/RPBowRemote.cpp:
+	.text       start:0x803475E4 end:0x80347D08
 
-Pack/RPSports/RPBowScene/RPBowPinSetterModel.cpp:
-	.text       start:0x80347D0C end:0x80348158
+Pack/RPSports/RPBowScene/RPBowPinsetter.cpp:
+	.text       start:0x80347D08 end:0x80348158
 	.rodata     start:0x803931A0 end:0x803931C0
+	.data       start:0x803CA8E8 end:0x803CA910
+	.sbss       start:0x804BF9E8 end:0x804BF9F0
 	.sdata2     start:0x804C6610 end:0x804C6628
 
-Pack/RPSports/RPBowScene/RPBowCameraController.cpp:
-	.text       start:0x80348158 end:0x80348858
+Pack/RPSports/RPBowScene/RPBowCameraData.cpp:
+	.text       start:0x80348158 end:0x8034C1AC
 	.rodata     start:0x803931C0 end:0x80393350
-	.sdata2     start:0x804C6628 end:0x804C6660
+	.sdata2     start:0x804C6628 end:0x804C67C8
 
-Pack/RPSports/RPBowScene/RPBow_80348858.cpp:
-	.text       start:0x80348858 end:0x8034C1AC
-	.sdata2     start:0x804C6660 end:0x804C67C8
-
-Pack/RPSports/RPBowScene/RPBowSceneDirector.cpp:
+Pack/RPSports/RPBowScene/RPBowSequenceEditor.cpp:
 	.text       start:0x8034C1AC end:0x8034C95C
+	.data       start:0x803CA910 end:0x803CA940
 	.sdata2     start:0x804C67C8 end:0x804C67E0
 
-Pack/RPSports/RPBowScene/RPBow_8034C95C.cpp:
-	.text       start:0x8034C95C end:0x8034D128
+Pack/RPSports/RPBowScene/RPBowIdleAnm.cpp:
+	.text       start:0x8034C95C end:0x8034D124
+	.bss        start:0x804BD2A0 end:0x804BD2E8
+	.sbss       start:0x804BF9F0 end:0x804BF9F8
 	.sdata2     start:0x804C67E0 end:0x804C6838
 
-Pack/RPSports/RPBowScene/RPBowMotionBlur.cpp:
-	.text       start:0x8034D128 end:0x8034D4F4
+Pack/RPSports/RPBowScene/RPBowGate.cpp:
+	.text       start:0x8034D124 end:0x8034D4F0
+	.data       start:0x803CA940 end:0x803CA968
 	.sdata2     start:0x804C6838 end:0x804C6848
 
-Pack/RPSports/RPBowScene/RPBowBallReturnRack.cpp:
-	.text       start:0x8034D4F4 end:0x8034DD08
+Pack/RPSports/RPBowScene/RPBowNPCBall.cpp:
+	.text       start:0x8034D4F0 end:0x8034DD14
+	.ctors      start:0x80355258 end:0x8035525C
+	.data       start:0x803CA968 end:0x803CA9A0
+	.bss        start:0x804BD2E8 end:0x804BD328
 	.sdata2     start:0x804C6848 end:0x804C6898
 
-Pack/RPSports/RPBowScene/RPBowBackgroundNpcManager.cpp:
-	.text       start:0x8034DD08 end:0x8034E974
-	.ctors      start:0x80355258 end:0x8035525C
+Pack/RPSports/RPBowScene/RPBowAudience.cpp:
+	.text       start:0x8034DD14 end:0x8034E974
+	.data       start:0x803CA9A0 end:0x803CA9D8
 	.bss        start:0x804BD328 end:0x804BD36C
+	.sbss       start:0x804BF9F8 end:0x804BFA00
 	.sdata2     start:0x804C6898 end:0x804C68F8
 
-Pack/RPSports/RPBowScene/RPBowRegularPinManager.cpp:
+Pack/RPSports/RPBowScene/RPBowPinModel.cpp:
 	.text       start:0x8034E974 end:0x8034F53C
-	.rodata     start:0x80393350 end:0x80393360
+	.data       start:0x803CA9D8 end:0x803CAA20
 	.sdata2     start:0x804C68F8 end:0x804C6930
 
-Pack/RPSports/RPBowScene/RPBow_8034F710.cpp:
+Pack/RPSports/RPBowScene/RPBowLayoutManager.cpp:
 	.text       start:0x8034F53C end:0x80350120
-	.rodata     start:0x80393360 end:0x80393398
+	.rodata     start:0x80393350 end:0x80393398
+	.data       start:0x803CAA20 end:0x803CAA30
+	.sbss       start:0x804BFA00 end:0x804BFA08
 	.sdata2     start:0x804C6930 end:0x804C6948
 
-Pack/RPSports/RPBowScene/RPBow_803501D8.cpp:
-	.text       start:0x80350120 end:0x80350F78
-	.rodata     start:0x80393398 end:0x80393410
+Pack/RPSports/RPBowScene/RPBowLytScore.cpp:
+	.text       start:0x80350120 end:0x8035142C
+	.rodata     start:0x80393398 end:0x803934F8
+	.data       start:0x803CAA30 end:0x803CAB88
 	.sdata      start:0x804BE968 end:0x804BE9D0
-	.sdata2     start:0x804C6948 end:0x804C6950
+	.sdata2     start:0x804C6948 end:0x804C6958
 
-Pack/RPSports/RPBowScene/RPBowScoreLayout.cpp:
-	.text       start:0x80350F78 end:0x8035142C
-	.rodata     start:0x80393410 end:0x803934F8
-	.sdata2     start:0x804C6950 end:0x804C6958
-
-Pack/RPSports/RPBowScene/RPBowNormalPinLayout.cpp:
+Pack/RPSports/RPBowScene/RPBowLytPin.cpp:
 	.text       start:0x8035142C end:0x80351818
 	.rodata     start:0x803934F8 end:0x80393520
+	.data       start:0x803CAB88 end:0x803CABF0
 	.sdata2     start:0x804C6958 end:0x804C6960
 
-Pack/RPSports/RPBowScene/RPBowPowerThrowsPinLayout.cpp:
+Pack/RPSports/RPBowScene/RPBowLytPinNagitaoshi.cpp:
 	.text       start:0x80351818 end:0x80351D10
 	.rodata     start:0x80393520 end:0x80393578
+	.data       start:0x803CABF0 end:0x803CAC58
 	.sdata2     start:0x804C6960 end:0x804C6968
 
-Pack/RPSports/RPBowScene/RPBowLayoutManager.cpp:
+Pack/RPSports/RPBowScene/RPBowLytText.cpp:
 	.text       start:0x80351D10 end:0x803531FC
 	.rodata     start:0x80393578 end:0x803937C0
+	.data       start:0x803CAC58 end:0x803CADA8
 	.sdata2     start:0x804C6968 end:0x804C6978
 
-Pack/RPSports/RPBowScene/RPBowTrainingLivesLayout.cpp:
+Pack/RPSports/RPBowScene/RPBowLytCount.cpp:
 	.text       start:0x803531FC end:0x803536CC
 	.rodata     start:0x803937C0 end:0x80393848
+	.data       start:0x803CADA8 end:0x803CAE10
 	.sdata2     start:0x804C6978 end:0x804C6980
 
-Pack/RPSports/RPBowScene/RPBowPowerThrowsRoundsLayout.cpp:
+Pack/RPSports/RPBowScene/RPBowLytCountNagitaoshi.cpp:
 	.text       start:0x803536CC end:0x80353C8C
 	.rodata     start:0x80393848 end:0x803938C8
+	.data       start:0x803CAE10 end:0x803CAE40
 	.sdata2     start:0x804C6980 end:0x804C6988
 
-Pack/RPSports/RPBowScene/RPBowAimGuideLayout.cpp:
-	.text       start:0x80353C8C end:0x803543A8
+Pack/RPSports/RPBowScene/RPBowLytMoveExplain.cpp:
+	.text       start:0x80353C8C end:0x803543A4
 	.rodata     start:0x803938C8 end:0x803939F0
+	.data       start:0x803CAE40 end:0x803CAEA8
+	.sbss       start:0x804BFA08 end:0x804BFA10
 	.sdata2     start:0x804C6988 end:0x804C6998
 
-Pack/RPSports/RPBowScene/RPBowTrajectoryGuide.cpp:
-	.text       start:0x803543A8 end:0x803547A4
+Pack/RPSports/RPBowScene/RPBowThrowLine.cpp:
+	.text       start:0x803543A4 end:0x80354768
+	.data       start:0x803CAEA8 end:0x803CAED0
 	.sdata2     start:0x804C6998 end:0x804C69C0
 
-Pack/RPSports/RPBowScene/RPBowBallHistoryEntry.cpp:
-	.text       start:0x803547A4 end:0x80354CA4
+Pack/RPSports/RPBowScene/RPBowDebugRecord.cpp:
+	.text       start:0x80354768 end:0x80354C94
 	.sdata2     start:0x804C69C0 end:0x804C69C8
 
-Pack/RPSports/RPBowScene/RPBowPerfectGameUI.cpp:
-	.text       start:0x80354CA4 end:0x8035507C
+Pack/RPSports/RPBowScene/RPBowLytPerfect.cpp:
+	.text       start:0x80354C94 end:0x8035507C
 	.rodata     start:0x803939F0 end:0x80393A70
+	.data       start:0x803CAED0 end:0x803CAF00
 	.sdata2     start:0x804C69C8 end:0x804C69D0
