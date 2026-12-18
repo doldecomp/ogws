@@ -4913,10 +4913,11 @@ Pack/RPSports/RPGolScene/RPGolCameraManager.cpp:
 	.sbss       start:0x804BF860 end:0x804BF868
 	.sdata2     start:0x804C3EA8 end:0x804C3ED0
 
-Pack/RPSports/RPGolScene/RPGolMapObjBase.cpp:
+Pack/RPSports/RPGolScene/RPGolModel.cpp:
 	.text       start:0x8028F9FC end:0x80290B44
 	.ctors      start:0x803551F4 end:0x803551F8
 	.data       start:0x803C77E8 end:0x803C77F8
+	.bss        start:0x804A8900 end:0x804A8930
 	.sdata2     start:0x804C3ED0 end:0x804C3ED8
 
 Pack/RPSports/RPGolScene/RPGolFieldManager.cpp:
@@ -4937,30 +4938,34 @@ Pack/RPSports/RPGolScene/RPGolDrawManager.cpp:
 Pack/RPSports/RPGolScene/RPGolUtlMtx.cpp:
 	.text       start:0x8029528C end:0x80295CB0
 	.ctors      start:0x803551FC end:0x80355200
-	.bss        start:0x804A8900 end:0x804A8960
-	.sdata2     start:0x804C3FA8 end:0x804C3FC0
+	.bss        start:0x804A8930 end:0x804A8960
+	.sdata2     start:0x804C3FA8 end:0x804C3FB8
+
+Pack/RPSports/RPGolScene/RPGolUtlMtx2.cpp:
+	.text       start:0x80295CB0 end:0x80295D74
+	.sdata2     start:0x804C3FB8 end:0x804C3FC0
 
 Pack/RPSports/RPGolScene/RPGolUtlVec.cpp:
-	.text       start:0x80295CB0 end:0x80296238
+	.text       start:0x80295D74 end:0x80296238
 	.ctors      start:0x80355200 end:0x80355204
-	.bss        start:0x804A8960 end:0x804A8AC0
+	.bss        start:0x804A8960 end:0x804A8A38
 	.sdata2     start:0x804C3FC0 end:0x804C3FE0
 
-Pack/RPSports/RPGolScene/RPGolMapObjTree.cpp:
+Pack/RPSports/RPGolScene/RPGolTree.cpp:
 	.text       start:0x80296238 end:0x80296EA8
 	.rodata     start:0x8038E4A0 end:0x8038E4E8
 	.data       start:0x803C78F8 end:0x803C7908
 	.sdata2     start:0x804C3FE0 end:0x804C4030
 
-Pack/RPSports/RPGolScene/RPGolMapObjTreeWater.cpp:
+Pack/RPSports/RPGolScene/RPGolTreeWater.cpp:
 	.text       start:0x80296EA8 end:0x80296F50
 	.rodata     start:0x8038E4E8 end:0x8038E510
 
-Pack/RPSports/RPGolScene/RPGolMapObjTee.cpp:
+Pack/RPSports/RPGolScene/RPGolTee.cpp:
 	.text       start:0x80296F50 end:0x80296FD8
 	.data       start:0x803C7908 end:0x803C7918
 
-Pack/RPSports/RPGolScene/RPGolMapObjBall.cpp:
+Pack/RPSports/RPGolScene/RPGolBall.cpp:
 	.text       start:0x80296FD8 end:0x8029B240
 	.rodata     start:0x8038E510 end:0x8038E610
 	.data       start:0x803C7918 end:0x803C7A50
@@ -4969,20 +4974,20 @@ Pack/RPSports/RPGolScene/RPGolMapObjBall.cpp:
 	.sbss       start:0x804BF878 end:0x804BF890
 	.sdata2     start:0x804C4030 end:0x804C4108
 
-Pack/RPSports/RPGolScene/RPGolSimulateManager.cpp:
+Pack/RPSports/RPGolScene/RPGolBallManager.cpp:
 	.text       start:0x8029B240 end:0x8029BBB4
 	.data       start:0x803C7A50 end:0x803C7A60
 	.sbss       start:0x804BF890 end:0x804BF898
 	.sdata2     start:0x804C4108 end:0x804C4110
 
-Pack/RPSports/RPGolScene/RPGolCamera.cpp:
-	.text       start:0x8029BBB4 end:0x8029C2F8
+Pack/RPSports/RPGolScene/RPGolCameraBase.cpp:
+	.text       start:0x8029BBB4 end:0x8029C178
 	.data       start:0x803C7A60 end:0x803C7A80
 	.sbss       start:0x804BF898 end:0x804BF8B8
 	.sdata2     start:0x804C4110 end:0x804C4140
 
-Pack/RPSports/RPGolScene/RPGolCameraStatic.cpp:
-	.text       start:0x8029C2F8 end:0x8029CA4C
+Pack/RPSports/RPGolScene/RPGolCameraShot.cpp:
+	.text       start:0x8029C178 end:0x8029CA4C
 	.ctors      start:0x80355204 end:0x80355208
 	.data       start:0x803C7A80 end:0x803C7AA0
 	.sbss       start:0x804BF8B8 end:0x804BF8C0
@@ -5019,7 +5024,7 @@ Pack/RPSports/RPGolScene/RPGolMath.cpp:
 	.sbss       start:0x804BF8D8 end:0x804BF8E8
 	.sdata2     start:0x804C42E0 end:0x804C42F8
 
-Pack/RPSports/RPGolScene/RPGol_802a3a6c.cpp:
+Pack/RPSports/RPGolScene/RPGolMath2.cpp:
 	.text       start:0x802A3A6C end:0x802A3B84
 	.ctors      start:0x80355214 end:0x80355218
 	.bss        start:0x804A8BB8 end:0x804A8CD0
@@ -5034,26 +5039,288 @@ Pack/RPSports/RPGolScene/RPGolKCol.cpp:
 	.text       start:0x802A3DE4 end:0x802A7444
 	.ctors      start:0x80355218 end:0x8035521C
 	.data       start:0x803C7DE0 end:0x803C7DF0
-	.bss        start:0x804A8CD0 end:0x804A8D68
+	.bss        start:0x804A8CD0 end:0x804A8CE0
 	.sbss       start:0x804BF8F0 end:0x804BF8F8
 	.sdata2     start:0x804C4318 end:0x804C4338
 
-Pack/RPSports/RPGolScene/RPGolCameraTilt.cpp:
+Pack/RPSports/RPGolScene/RPGolCameraZoom.cpp:
 	.text       start:0x802A7444 end:0x802A79F8
 	.ctors      start:0x8035521C end:0x80355220
 	.data       start:0x803C7DF0 end:0x803C7E10
 	.sbss       start:0x804BF8F8 end:0x804BF900
 	.sdata2     start:0x804C4338 end:0x804C4388
 
-Pack/RPSports/RPGolScene/RPGolScene_unsplit.o:
-	.text       start:0x802A79F8 end:0x802C7924
-	.ctors      start:0x80355220 end:0x8035522C
-	.rodata     start:0x8038E698 end:0x8038FB10
-	.data       start:0x803C7E10 end:0x803C8958
-	.bss        start:0x804A8D68 end:0x804A92D0
-	.sdata      start:0x804BE858 end:0x804BE8D0
-	.sbss       start:0x804BF900 end:0x804BF958
-	.sdata2     start:0x804C4388 end:0x804C4CB8
+Pack/RPSports/RPGolScene/RPGolCameraChanger.cpp:
+	.text       start:0x802A79F8 end:0x802A7A40
+	.sdata2     start:0x804C4388 end:0x804C4390
+
+Pack/RPSports/RPGolScene/RPGolClub.cpp:
+	.text       start:0x802A7A40 end:0x802A7BFC
+	.data       start:0x803C7E10 end:0x803C7E50
+	.sdata2     start:0x804C4390 end:0x804C4398
+
+Pack/RPSports/RPGolScene/RPGolClubManager.cpp:
+	.text       start:0x802A7BFC end:0x802AA614
+	.rodata     start:0x8038E698 end:0x8038E928
+	.data       start:0x803C7E50 end:0x803C7E88
+	.sdata      start:0x804BE858 end:0x804BE860
+	.sbss       start:0x804BF900 end:0x804BF908
+	.sdata2     start:0x804C4398 end:0x804C4450
+
+Pack/RPSports/RPGolScene/RPGolKColManager.cpp:
+	.text       start:0x802AA614 end:0x802AAC44
+	.rodata     start:0x8038E928 end:0x8038E9A8
+	.data       start:0x803C7E88 end:0x803C7E98
+	.bss        start:0x804A8CE0 end:0x804A8D68
+	.sbss       start:0x804BF908 end:0x804BF910
+	.sdata2     start:0x804C4450 end:0x804C44A8
+
+Pack/RPSports/RPGolScene/RPGolGlobal.cpp:
+	.text       start:0x802AAC44 end:0x802AAD34
+	.data       start:0x803C7E98 end:0x803C7EA8
+	.sbss       start:0x804BF910 end:0x804BF918
+	.sdata2     start:0x804C44A8 end:0x804C44B8
+
+Pack/RPSports/RPGolScene/RPGolString.cpp:
+	.text       start:0x802AAD34 end:0x802AAF88
+	.rodata     start:0x8038E9A8 end:0x8038E9C0
+	.data       start:0x803C7EA8 end:0x803C7EB8
+	.sbss       start:0x804BF918 end:0x804BF920
+
+Pack/RPSports/RPGolScene/RPGolPhaseBase.cpp:
+	.text       start:0x802AAF88 end:0x802AB388
+	.sdata2     start:0x804C44B8 end:0x804C44C0
+
+Pack/RPSports/RPGolScene/RPGolSequenceDebug.cpp:
+	.text       start:0x802AB388 end:0x802ABD08
+	.rodata     start:0x8038E9C0 end:0x8038EA00
+	.data       start:0x803C7EB8 end:0x803C7F08
+	.sdata2     start:0x804C44C0 end:0x804C44D0
+
+Pack/RPSports/RPGolScene/RPGolSequenceManager.cpp:
+	.text       start:0x802ABD08 end:0x802ADB7C
+	.data       start:0x803C7F08 end:0x803C7F50
+	.sbss       start:0x804BF920 end:0x804BF928
+
+Pack/RPSports/RPGolScene/RPGolPin.cpp:
+	.text       start:0x802ADB7C end:0x802AE9EC
+	.rodata     start:0x8038EA00 end:0x8038EAE0
+	.data       start:0x803C7F50 end:0x803C7F88
+	.sdata      start:0x804BE860 end:0x804BE870
+	.sdata2     start:0x804C44D0 end:0x804C4540
+
+Pack/RPSports/RPGolScene/RPGolCourseSelectScene.cpp:
+	.text       start:0x802AE9EC end:0x802AF8E8
+	.rodata     start:0x8038EAE0 end:0x8038EC28
+	.data       start:0x803C7F88 end:0x803C7FE8
+	.sdata2     start:0x804C4540 end:0x804C4558
+
+Pack/RPSports/RPGolScene/RPGolClubSW.cpp:
+	.text       start:0x802AF8E8 end:0x802AFDD8
+	.data       start:0x803C7FE8 end:0x803C8028
+	.bss        start:0x804A8D68 end:0x804A8DB0
+	.sdata2     start:0x804C4558 end:0x804C45A0
+
+Pack/RPSports/RPGolScene/RPGolClubPT.cpp:
+	.text       start:0x802AFDD8 end:0x802B020C
+	.data       start:0x803C8028 end:0x803C8068
+	.bss        start:0x804A8DB0 end:0x804A8DF8
+	.sdata2     start:0x804C45A0 end:0x804C45D0
+
+Pack/RPSports/RPGolScene/RPGolBalloon.cpp:
+	.text       start:0x802B020C end:0x802B08A0
+	.rodata     start:0x8038EC28 end:0x8038ECF8
+	.data       start:0x803C8068 end:0x803C8098
+	.sdata      start:0x804BE870 end:0x804BE880
+	.sdata2     start:0x804C45D0 end:0x804C4618
+
+Pack/RPSports/RPGolScene/RPGolAvatar.cpp:
+	.text       start:0x802B08A0 end:0x802B1A0C
+	.rodata     start:0x8038ECF8 end:0x8038EE00
+	.data       start:0x803C8098 end:0x803C8108
+	.sbss       start:0x804BF928 end:0x804BF930
+	.sdata2     start:0x804C4618 end:0x804C4640
+
+Pack/RPSports/RPGolScene/RPGolSwing.cpp:
+	.text       start:0x802B1A0C end:0x802B4F2C
+	.ctors      start:0x80355220 end:0x80355224
+	.rodata     start:0x8038EE00 end:0x8038EEB0
+	.data       start:0x803C8108 end:0x803C8118
+	.bss        start:0x804A8DF8 end:0x804A9230
+	.sdata      start:0x804BE880 end:0x804BE888
+	.sbss       start:0x804BF930 end:0x804BF940
+	.sdata2     start:0x804C4640 end:0x804C4810
+
+Pack/RPSports/RPGolScene/RPGolCameraMap.cpp:
+	.text       start:0x802B4F2C end:0x802B5638
+	.data       start:0x803C8118 end:0x803C8138
+	.sdata2     start:0x804C4810 end:0x804C4838
+
+Pack/RPSports/RPGolScene/RPGolTeeObj.cpp:
+	.text       start:0x802B5638 end:0x802B56B8
+	.rodata     start:0x8038EEB0 end:0x8038EED0
+	.sdata      start:0x804BE888 end:0x804BE890
+
+Pack/RPSports/RPGolScene/RPGolSky.cpp:
+	.text       start:0x802B56B8 end:0x802B5764
+	.rodata     start:0x8038EED0 end:0x8038EEF8
+	.sdata      start:0x804BE890 end:0x804BE8A0
+
+Pack/RPSports/RPGolScene/RPGolClubIR.cpp:
+	.text       start:0x802B5764 end:0x802B5C58
+	.data       start:0x803C8138 end:0x803C8178
+	.bss        start:0x804A9230 end:0x804A9278
+	.sdata2     start:0x804C4838 end:0x804C4880
+
+Pack/RPSports/RPGolScene/RPGolClubWD.cpp:
+	.text       start:0x802B5C58 end:0x802B614C
+	.data       start:0x803C8178 end:0x803C81B8
+	.bss        start:0x804A9278 end:0x804A92C0
+	.sdata2     start:0x804C4880 end:0x804C48D0
+
+Pack/RPSports/RPGolScene/RPGolViewClipper.cpp:
+	.text       start:0x802B614C end:0x802B66C4
+	.sdata2     start:0x804C48D0 end:0x804C48F0
+
+Pack/RPSports/RPGolScene/RPGolCollision.cpp:
+	.text       start:0x802B66C4 end:0x802B697C
+	.sdata2     start:0x804C48F0 end:0x804C48F8
+
+Pack/RPSports/RPGolScene/RPGolCameraDemo.cpp:
+	.text       start:0x802B697C end:0x802B6BD0
+	.data       start:0x803C81B8 end:0x803C81D8
+	.sdata2     start:0x804C48F8 end:0x804C4900
+
+Pack/RPSports/RPGolScene/RPGolTarget.cpp:
+	.text       start:0x802B6BD0 end:0x802B7448
+	.ctors      start:0x80355224 end:0x80355228
+	.rodata     start:0x8038EEF8 end:0x8038EFA0
+	.data       start:0x803C81D8 end:0x803C81F8
+	.bss        start:0x804A92C0 end:0x804A92D0
+	.sdata      start:0x804BE8A0 end:0x804BE8A8
+	.sbss       start:0x804BF940 end:0x804BF948
+	.sdata2     start:0x804C4900 end:0x804C4928
+
+Pack/RPSports/RPGolScene/RPGolCup.cpp:
+	.text       start:0x802B7448 end:0x802B7770
+	.rodata     start:0x8038EFA0 end:0x8038EFC8
+	.sdata      start:0x804BE8A8 end:0x804BE8B8
+	.sdata2     start:0x804C4928 end:0x804C4938
+
+Pack/RPSports/RPGolScene/RPGolSound.cpp:
+	.text       start:0x802B7770 end:0x802B7E9C
+	.data       start:0x803C81F8 end:0x803C82C8
+	.sdata2     start:0x804C4938 end:0x804C4968
+
+Pack/RPSports/RPGolScene/RPGolEffect.cpp:
+	.text       start:0x802B7E9C end:0x802B831C
+	.data       start:0x803C82C8 end:0x803C8360
+
+Pack/RPSports/RPGolScene/RPGolCameraTilt.cpp:
+	.text       start:0x802B831C end:0x802B8474
+	.data       start:0x803C8360 end:0x803C8380
+	.sdata2     start:0x804C4968 end:0x804C4980
+
+Pack/RPSports/RPGolScene/RPGolCameraStatic.cpp:
+	.text       start:0x802B8474 end:0x802B8568
+	.data       start:0x803C8380 end:0x803C83A0
+	.sdata2     start:0x804C4980 end:0x804C4990
+
+Pack/RPSports/RPGolScene/RPGolWind.cpp:
+	.text       start:0x802B8568 end:0x802B8FDC
+	.rodata     start:0x8038EFC8 end:0x8038F008
+	.data       start:0x803C83A0 end:0x803C83B0
+	.sdata      start:0x804BE8B8 end:0x804BE8C8
+	.sdata2     start:0x804C4990 end:0x804C49E8
+
+Pack/RPSports/RPGolScene/RPGolSequenceTarget.cpp:
+	.text       start:0x802B8FDC end:0x802BA7D4
+	.data       start:0x803C83B0 end:0x803C8430
+	.sdata2     start:0x804C49E8 end:0x804C4A08
+
+Pack/RPSports/RPGolScene/RPGolLayoutManager.cpp:
+	.text       start:0x802BA7D4 end:0x802BB458
+	.rodata     start:0x8038F008 end:0x8038F058
+	.data       start:0x803C8430 end:0x803C8470
+	.sbss       start:0x804BF948 end:0x804BF950
+	.sdata2     start:0x804C4A08 end:0x804C4A18
+
+Pack/RPSports/RPGolScene/RPGolLayoutArg.cpp:
+	.text       start:0x802BB458 end:0x802BB608
+	.sdata2     start:0x804C4A18 end:0x804C4A38
+
+Pack/RPSports/RPGolScene/RPGolSequenceNearpin.cpp:
+	.text       start:0x802BB608 end:0x802BCA94
+	.data       start:0x803C8470 end:0x803C84F0
+	.sdata2     start:0x804C4A38 end:0x804C4A80
+
+Pack/RPSports/RPGolScene/RPGolSequenceOnepat.cpp:
+	.text       start:0x802BCA94 end:0x802BDD70
+	.data       start:0x803C84F0 end:0x803C85A0
+	.sdata2     start:0x804C4A80 end:0x804C4A88
+
+Pack/RPSports/RPGolScene/RPGolLytShotInfo.cpp:
+	.text       start:0x802BDD70 end:0x802BF4F8
+	.rodata     start:0x8038F058 end:0x8038F468
+	.data       start:0x803C85A0 end:0x803C85D0
+	.sdata2     start:0x804C4A88 end:0x804C4A98
+
+Pack/RPSports/RPGolScene/RPGolLytParts.cpp:
+	.text       start:0x802BF4F8 end:0x802C0C38
+	.rodata     start:0x8038F468 end:0x8038F7E0
+	.data       start:0x803C85D0 end:0x803C8720
+	.sdata2     start:0x804C4A98 end:0x804C4AA0
+
+Pack/RPSports/RPGolScene/RPGolLytScorecard.cpp:
+	.text       start:0x802C0C38 end:0x802C16A4
+	.rodata     start:0x8038F7E0 end:0x8038F9B8
+	.data       start:0x803C8720 end:0x803C8750
+	.sdata2     start:0x804C4AA0 end:0x804C4AB8
+
+Pack/RPSports/RPGolScene/RPGolSequenceStroke.cpp:
+	.text       start:0x802C16A4 end:0x802C441C
+	.ctors      start:0x80355228 end:0x8035522C
+	.rodata     start:0x8038F9B8 end:0x8038F9C8
+	.data       start:0x803C8750 end:0x803C88B8
+	.sbss       start:0x804BF950 end:0x804BF958
+	.sdata2     start:0x804C4AB8 end:0x804C4B08
+
+Pack/RPSports/RPGolScene/RPGolCameraPlace.cpp:
+	.text       start:0x802C441C end:0x802C58D4
+	.rodata     start:0x8038F9C8 end:0x8038F9D0
+	.data       start:0x803C88B8 end:0x803C88D8
+	.sdata2     start:0x804C4B08 end:0x804C4BA0
+
+Pack/RPSports/RPGolScene/RPGolCameraPursuit.cpp:
+	.text       start:0x802C58D4 end:0x802C68A4
+	.data       start:0x803C88D8 end:0x803C88F8
+	.sdata2     start:0x804C4BA0 end:0x804C4C20
+
+Pack/RPSports/RPGolScene/RPGolCollisionCone.cpp:
+	.text       start:0x802C68A4 end:0x802C6974
+	.sdata2     start:0x804C4C20 end:0x804C4C28
+
+Pack/RPSports/RPGolScene/RPGolLytExplain.cpp:
+	.text       start:0x802C6974 end:0x802C6E28
+	.rodata     start:0x8038F9D0 end:0x8038FAA0
+	.data       start:0x803C88F8 end:0x803C8928
+	.sdata2     start:0x804C4C28 end:0x804C4C30
+
+Pack/RPSports/RPGolScene/RPGolTargetPin.cpp:
+	.text       start:0x802C6E28 end:0x802C7384
+	.rodata     start:0x8038FAA0 end:0x8038FB00
+	.data       start:0x803C8928 end:0x803C8938
+	.sdata      start:0x804BE8C8 end:0x804BE8D0
+	.sdata2     start:0x804C4C30 end:0x804C4C40
+
+Pack/RPSports/RPGolScene/RPGolCameraResult.cpp:
+	.text       start:0x802C7384 end:0x802C7660
+	.rodata     start:0x8038FB00 end:0x8038FB10
+	.data       start:0x803C8938 end:0x803C8958
+	.sdata2     start:0x804C4C40 end:0x804C4CA8
+
+Pack/RPSports/RPGolScene/RPGolRumble.cpp:
+	.text       start:0x802C7660 end:0x802C7924
 
 Pack/RPSports/RPBoxScene/RPBoxScene_unsplit.o:
 	.text       start:0x802C7924 end:0x80313028
