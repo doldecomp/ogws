@@ -15,9 +15,9 @@
  * @param heapSize Size of the controller data heap
  * @param chan Remote channel
  */
-RPSysKokeshiCtrlDataMgr::RPSysKokeshiCtrlDataMgr(
-    IRPSysKokeshiCtrlDataCallback* pCallback, EGG::Heap* pParentHeap,
-    u32 heapSize, s32 chan) {
+RPSysConKokeStore::RPSysConKokeStore(IRPSysConKokeStoreCallback* pCallback,
+                                     EGG::Heap* pParentHeap, u32 heapSize,
+                                     s32 chan) {
 
     mHeapSize = heapSize;
 
@@ -40,12 +40,12 @@ RPSysKokeshiCtrlDataMgr::RPSysKokeshiCtrlDataMgr(
 /**
  * @brief Destructor
  */
-RPSysKokeshiCtrlDataMgr::~RPSysKokeshiCtrlDataMgr() {}
+RPSysConKokeStore::~RPSysConKokeStore() {}
 
 /**
  * @brief Notifies the user that all resources will be destroyed
  */
-void RPSysKokeshiCtrlDataMgr::notifyReleaseResource() {
+void RPSysConKokeStore::notifyReleaseResource() {
     if (mState != EState_Idle) {
         return;
     }
@@ -60,7 +60,7 @@ void RPSysKokeshiCtrlDataMgr::notifyReleaseResource() {
 /**
  * @brief Resets the internal state for creating resources
  */
-void RPSysKokeshiCtrlDataMgr::resetResource() {
+void RPSysConKokeStore::resetResource() {
     if (mState != EState_Idle) {
         return;
     }
@@ -76,21 +76,21 @@ void RPSysKokeshiCtrlDataMgr::resetResource() {
 /**
  * @brief Tests whether the manager is in an idle state
  */
-BOOL RPSysKokeshiCtrlDataMgr::isIdle() const {
+BOOL RPSysConKokeStore::isIdle() const {
     return mState == EState_Idle ? TRUE : FALSE;
 }
 
 /**
  * @brief Tests whether an error occured while loading data
  */
-BOOL RPSysKokeshiCtrlDataMgr::isLoadError() const {
+BOOL RPSysConKokeStore::isLoadError() const {
     return mpLoader->isError();
 }
 
 /**
  * @brief Creates resources for the next Mii in the database
  */
-void RPSysKokeshiCtrlDataMgr::createResource() {
+void RPSysConKokeStore::createResource() {
     if (mState != EState_Create) {
         return;
     }
@@ -119,7 +119,7 @@ void RPSysKokeshiCtrlDataMgr::createResource() {
  *
  * @param handle Resource handle
  */
-void RPSysKokeshiCtrlDataMgr::appendFile(RPGrpHandle handle) {
+void RPSysConKokeStore::appendFile(RPGrpHandle handle) {
     FileResource* pResFile = new (mpHeap) FileResource();
     pResFile->handle = handle;
     nw4r::ut::List_Append(&mResourceList, pResFile);
@@ -130,7 +130,7 @@ void RPSysKokeshiCtrlDataMgr::appendFile(RPGrpHandle handle) {
  *
  * @param pModel New model
  */
-void RPSysKokeshiCtrlDataMgr::appendModel(RPGrpModel* pModel) {
+void RPSysConKokeStore::appendModel(RPGrpModel* pModel) {
     ModelResource* pResModel = new (mpHeap) ModelResource();
     pResModel->pModel = pModel;
     nw4r::ut::List_Append(&mModelList, pResModel);
@@ -139,7 +139,7 @@ void RPSysKokeshiCtrlDataMgr::appendModel(RPGrpModel* pModel) {
 /**
  * @brief Updates the manager state
  */
-void RPSysKokeshiCtrlDataMgr::calc() {
+void RPSysConKokeStore::calc() {
     mpLoader->calc();
 
     switch (mState) {
@@ -181,7 +181,7 @@ void RPSysKokeshiCtrlDataMgr::calc() {
 /**
  * @brief Releases resources and attempts to reload controller Mii data
  */
-void RPSysKokeshiCtrlDataMgr::resetData() {
+void RPSysConKokeStore::resetData() {
     RPGrpModelResManager* pResManager = RPGrpModelResManager::GetCurrent();
 
     NW4R_UT_LIST_FOREACH_SAFE (FileResource, it, mResourceList, {

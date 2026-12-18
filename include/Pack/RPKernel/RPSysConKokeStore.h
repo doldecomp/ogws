@@ -1,5 +1,5 @@
-#ifndef RP_KERNEL_KOKESHI_CTRL_DATA_MGR_H
-#define RP_KERNEL_KOKESHI_CTRL_DATA_MGR_H
+#ifndef RP_KERNEL_CON_KOKE_STORE_H
+#define RP_KERNEL_CON_KOKE_STORE_H
 #include <Pack/types_pack.h>
 
 #include <Pack/RPGraphics.h>
@@ -12,14 +12,14 @@
 //! @{
 
 // Forward declarations
-class IRPSysKokeshiCtrlDataCallback;
-class RPSysKokeshiCtrlDataLoader;
+class IRPSysConKokeStoreCallback;
+class RPSysCoreconDB;
 class RPSysKokeshiIterater;
 
 /**
- * @brief Controller Mii data manager
+ * @brief Controller memory Mii data store
  */
-class RPSysKokeshiCtrlDataMgr {
+class RPSysConKokeStore {
 private:
     /**
      * @brief Mii file resource
@@ -59,11 +59,11 @@ private:
     u32 mHeapSize; // at 0x4
 
     //! Controller data loader
-    RPSysKokeshiCtrlDataLoader* mpLoader; // at 0x8
+    RPSysCoreconDB* mpLoader; // at 0x8
     //! Controller Mii iterator
     RPSysKokeshiIterater* mpIterator; // at 0xC
     //! Controller data callback
-    IRPSysKokeshiCtrlDataCallback* mpCallback; // at 0x10
+    IRPSysConKokeStoreCallback* mpCallback; // at 0x10
 
     //! Parent of the controller data heap
     EGG::Heap* mpParentHeap; // at 0x14
@@ -86,13 +86,13 @@ public:
      * @param heapSize Size of the controller data heap
      * @param chan Remote channel
      */
-    RPSysKokeshiCtrlDataMgr(IRPSysKokeshiCtrlDataCallback* pCallback,
-                            EGG::Heap* pParentHeap, u32 heapSize, s32 chan);
+    RPSysConKokeStore(IRPSysConKokeStoreCallback* pCallback,
+                      EGG::Heap* pParentHeap, u32 heapSize, s32 chan);
 
     /**
      * @brief Destructor
      */
-    virtual ~RPSysKokeshiCtrlDataMgr(); // at 0x8
+    virtual ~RPSysConKokeStore(); // at 0x8
 
     /**
      * @brief Notifies the user that all resources will be destroyed

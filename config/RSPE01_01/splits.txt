@@ -2859,7 +2859,7 @@ homebuttonMiniLib/HBMRemoteSpk.cpp:
 	.data       start:0x803B9568 end:0x803B9578
 	.bss        start:0x804A3D48 end:0x804A3D50
 
-Pack/RPKernel/RPSysSystem.cpp:
+Pack/RPSystem/RPSysSystem.cpp:
 	.text       start:0x80182BAC end:0x80183EE4
 	.ctors      start:0x8035510C end:0x80355110
 	.rodata     start:0x803820B8 end:0x803820F8
@@ -2911,14 +2911,15 @@ Pack/RPSystem/RPSysTagParms.cpp:
 	.data       start:0x803B9828 end:0x803B9850
 
 Pack/RPSystem/RPSysLoadScene.cpp:
-	.text       start:0x80186878 end:0x80186E40
-	.rodata     start:0x80382568 end:0x803825C0
-	.sdata2     start:0x804C1538 end:0x804C1548
+	.text       start:0x80186878 end:0x80186D30
+	.rodata     start:0x80382568 end:0x803825B0
 
-Pack/RPSystem/RP_80186E40.cpp:
-	.text       start:0x80186E40 end:0x80186EB4
+Pack/RPSystem/RPSysDrawScene.cpp:
+	.text       start:0x80186D30 end:0x80186EB4
 	.ctors      start:0x80355114 end:0x80355118
+	.rodata     start:0x803825B0 end:0x803825C0
 	.bss        start:0x804A3DA0 end:0x804A3DE0
+	.sdata2     start:0x804C1538 end:0x804C1548
 
 Pack/RPSystem/RPSysResourceManager.cpp:
 	.text       start:0x80186EB4 end:0x80187B54
@@ -2927,7 +2928,7 @@ Pack/RPSystem/RPSysResourceManager.cpp:
 	.sdata      start:0x804BDB78 end:0x804BDB80
 	.sbss       start:0x804BF4F0 end:0x804BF4F8
 
-Pack/RPSystem/RPSysQueuedScene.cpp:
+Pack/RPSystem/RPSysGameOption.cpp:
 	.text       start:0x80187B54 end:0x80187C10
 	.data       start:0x803B9870 end:0x803B9880
 	.sbss       start:0x804BF4F8 end:0x804BF500
@@ -3091,7 +3092,7 @@ Pack/RPKernel/RPSysAvatar.cpp:
 	.data       start:0x803B9C08 end:0x803B9C20
 	.sdata2     start:0x804C1688 end:0x804C1698
 
-Pack/RPKernel/RPSysTutorialWinMgr.cpp:
+Pack/RPKernel/RPSysMessageWinMgr.cpp:
 	.text       start:0x80199A4C end:0x8019A6B8
 	.rodata     start:0x80382D80 end:0x80382E98
 	.data       start:0x803B9C20 end:0x803B9C30
@@ -3172,7 +3173,7 @@ Pack/RPKernel/RPSysStringUtility.cpp:
 	.data       start:0x803B9D68 end:0x803B9D80
 	.sdata2     start:0x804C1798 end:0x804C17B0
 
-Pack/RPKernel/RPSysKokeshiCtrlDataLoader.cpp:
+Pack/RPKernel/RPSysCoreconDB.cpp:
 	.text       start:0x801A0A60 end:0x801A0BE0
 	.data       start:0x803B9D80 end:0x803B9DC0
 
@@ -3205,11 +3206,11 @@ Pack/RPKernel/RPSysOfficialDB.cpp:
 Pack/RPKernel/RPSysLytWindow.cpp:
 	.text       start:0x801A59EC end:0x801A5B48
 
-Pack/RPKernel/RPSysKokeshiCtrlDataMgr.cpp:
+Pack/RPKernel/RPSysConKokeStore.cpp:
 	.text       start:0x801A5B48 end:0x801A60AC
 	.data       start:0x803B9E68 end:0x803B9E78
 
-Pack/RPKernel/RPSysKokeshiCtrlMgr.cpp:
+Pack/RPKernel/RPSysConKokeStoreManager.cpp:
 	.text       start:0x801A60AC end:0x801A6360
 	.data       start:0x803B9E78 end:0x803B9E90
 
@@ -3226,7 +3227,7 @@ Pack/RPKernel/RPSysControllerMgr.cpp:
 	.data       start:0x803B9EA0 end:0x803B9EB0
 	.sbss       start:0x804BF5B8 end:0x804BF5C8
 
-Pack/RPKernel/RPSysNWC24Manager.cpp:
+Pack/RPKernel/RPSysNwc24Manager.cpp:
 	.text       start:0x801A6F00 end:0x801A7638
 	.data       start:0x803B9EB0 end:0x803B9F58
 	.sdata      start:0x804BDC00 end:0x804BDC08

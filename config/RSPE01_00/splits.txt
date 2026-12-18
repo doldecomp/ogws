@@ -823,7 +823,7 @@ Pack/RPSystem/RPSysResourceManager.cpp:
 	.rodata     start:0x8034B850 end:0x8034B900
 	.data       start:0x80381830 end:0x80381850
 
-Pack/RPSystem/RPSysQueuedScene.cpp:
+Pack/RPSystem/RPSysGameOption.cpp:
 	.text       start:0x80159B0C end:0x80159BC8
 	.data       start:0x80381850 end:0x80381860
 	.sbss       start:0x804DFA70 end:0x804DFA78

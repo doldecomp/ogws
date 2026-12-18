@@ -1,12 +1,12 @@
-#ifndef RP_SYSTEM_QUEUED_SCENE_H
-#define RP_SYSTEM_QUEUED_SCENE_H
+#ifndef RP_SYSTEM_GAME_OPTION_H
+#define RP_SYSTEM_GAME_OPTION_H
 
 #include <Pack/types_pack.h>
 
 #include <Pack/RPSingleton.h>
 
-class RPSysQueuedScene {
-    RP_SINGLETON_DECL_EX(RPSysQueuedScene);
+class RPSysGameOption {
+    RP_SINGLETON_DECL_EX(RPSysGameOption);
 
 public:
     void reset();

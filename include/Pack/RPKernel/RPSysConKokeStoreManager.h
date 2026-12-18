@@ -1,5 +1,5 @@
-#ifndef RP_KERNEL_KOKESHI_CONTROLLER_MGR_H
-#define RP_KERNEL_KOKESHI_CONTROLLER_MGR_H
+#ifndef RP_KERNEL_CON_KOKE_STORE_MANAGER_H
+#define RP_KERNEL_CON_KOKE_STORE_MANAGER_H
 #include <Pack/types_pack.h>
 
 #include <Pack/RPGraphics.h>
@@ -13,13 +13,13 @@
 //! @{
 
 // Forward declarations
-class IRPSysKokeshiCtrlDataCallback;
-class RPSysKokeshiCtrlDataMgr;
+class IRPSysConKokeStoreCallback;
+class RPSysConKokeStore;
 
 /**
- * @brief Controller Mii manager
+ * @brief Controller memory Mii data store manager
  */
-class RPSysKokeshiCtrlMgr {
+class RPSysConKokeStoreManager {
 private:
     /**
      * @brief Lifetime manager
@@ -30,7 +30,7 @@ private:
          * @brief Destructor
          */
         virtual ~T__Disposer() override { // at 0x8
-            RP_GET_INSTANCE(RPSysKokeshiManager)->ClearCtrlMgr();
+            RP_GET_INSTANCE(RPSysKokeshiManager)->ClearStoreManager();
         }
     };
 
@@ -41,7 +41,7 @@ private:
     void* unk10;
 
     //! Data manager for each controller
-    RPSysKokeshiCtrlDataMgr* mpDataMgrs[RP_MAX_CONTROLLERS]; // at 0x14
+    RPSysConKokeStore* mpDataMgrs[RP_MAX_CONTROLLERS]; // at 0x14
 
 public:
     /**
@@ -51,13 +51,13 @@ public:
      * @param pParentHeap Heap to use as the parent of the controller data heap
      * @param heapSize Size of the controller data heap
      */
-    RPSysKokeshiCtrlMgr(IRPSysKokeshiCtrlDataCallback* pCallback,
-                        EGG::Heap* pParentHeap, u32 heapSize);
+    RPSysConKokeStoreManager(IRPSysConKokeStoreCallback* pCallback,
+                             EGG::Heap* pParentHeap, u32 heapSize);
 
     /**
      * @brief Destructor
      */
-    virtual ~RPSysKokeshiCtrlMgr(); // at 0x8
+    virtual ~RPSysConKokeStoreManager(); // at 0x8
 
     /**
      * @brief Notifies the user that all resources will be destroyed

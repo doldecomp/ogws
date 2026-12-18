@@ -1,5 +1,5 @@
-#ifndef RP_KERNEL_I_KOKESHI_CTRL_DATA_CALLBACK_H
-#define RP_KERNEL_I_KOKESHI_CTRL_DATA_CALLBACK_H
+#ifndef RP_KERNEL_I_CON_KOKE_STORE_CALLBACK_H
+#define RP_KERNEL_I_CON_KOKE_STORE_CALLBACK_H
 #include <Pack/types_pack.h>
 
 //! @addtogroup rp_kernel
@@ -8,7 +8,7 @@
 /**
  * @brief Controller Mii data callback
  */
-class IRPSysKokeshiCtrlDataCallback {
+class IRPSysConKokeStoreCallback {
 public:
     /**
      * @brief Called when new controller Mii data is available

@@ -10,31 +10,30 @@
  * @param pParentHeap Heap to use as the parent of the controller data heap
  * @param heapSize Size of the controller data heap
  */
-RPSysKokeshiCtrlMgr::RPSysKokeshiCtrlMgr(
-    IRPSysKokeshiCtrlDataCallback* pCallback, EGG::Heap* pParentHeap,
-    u32 heapSize)
+RPSysConKokeStoreManager::RPSysConKokeStoreManager(
+    IRPSysConKokeStoreCallback* pCallback, EGG::Heap* pParentHeap, u32 heapSize)
     : unk10(NULL) {
 
     for (u8 i = 0; i < ARRAY_SIZE(mpDataMgrs); i++) {
         mpDataMgrs[i] =
-            new RPSysKokeshiCtrlDataMgr(pCallback, pParentHeap, heapSize, i);
+            new RPSysConKokeStore(pCallback, pParentHeap, heapSize, i);
     }
 
     unk10 = this;
-    RP_GET_INSTANCE(RPSysKokeshiManager)->SetCtrlMgr(this);
+    RP_GET_INSTANCE(RPSysKokeshiManager)->SetStoreManager(this);
 }
 
 /**
  * @brief Destructor
  */
-RPSysKokeshiCtrlMgr::~RPSysKokeshiCtrlMgr() {}
+RPSysConKokeStoreManager::~RPSysConKokeStoreManager() {}
 
 /**
  * @brief Notifies the user that all resources will be destroyed
  *
  * @param chan WPAD channel of the data manager
  */
-void RPSysKokeshiCtrlMgr::notifyReleaseResource(s32 chan) {
+void RPSysConKokeStoreManager::notifyReleaseResource(s32 chan) {
     mpDataMgrs[chan]->notifyReleaseResource();
 }
 
@@ -43,7 +42,7 @@ void RPSysKokeshiCtrlMgr::notifyReleaseResource(s32 chan) {
  *
  * @param chan WPAD channel of the data manager
  */
-void RPSysKokeshiCtrlMgr::resetResource(s32 chan) {
+void RPSysConKokeStoreManager::resetResource(s32 chan) {
     mpDataMgrs[chan]->resetResource();
 }
 
@@ -52,7 +51,7 @@ void RPSysKokeshiCtrlMgr::resetResource(s32 chan) {
  *
  * @param chan WPAD channel of the data manager
  */
-BOOL RPSysKokeshiCtrlMgr::isIdle(s32 chan) const {
+BOOL RPSysConKokeStoreManager::isIdle(s32 chan) const {
     return mpDataMgrs[chan]->isIdle();
 }
 
@@ -61,14 +60,14 @@ BOOL RPSysKokeshiCtrlMgr::isIdle(s32 chan) const {
  *
  * @param chan WPAD channel of the data manager
  */
-BOOL RPSysKokeshiCtrlMgr::isLoadError(s32 chan) const {
+BOOL RPSysConKokeStoreManager::isLoadError(s32 chan) const {
     return mpDataMgrs[chan]->isLoadError();
 }
 
 /**
  * @brief Creates resources for the next Mii in each database
  */
-void RPSysKokeshiCtrlMgr::createResource() {
+void RPSysConKokeStoreManager::createResource() {
     for (u8 i = 0; i < ARRAY_SIZE(mpDataMgrs); i++) {
         mpDataMgrs[i]->createResource();
     }
@@ -80,7 +79,7 @@ void RPSysKokeshiCtrlMgr::createResource() {
  *
  * @param chan WPAD channel of the data manager
  */
-EGG::Heap* RPSysKokeshiCtrlMgr::getResourceHeap(s32 chan) {
+EGG::Heap* RPSysConKokeStoreManager::getResourceHeap(s32 chan) {
     return mpDataMgrs[chan]->getHeap();
 }
 
@@ -90,7 +89,7 @@ EGG::Heap* RPSysKokeshiCtrlMgr::getResourceHeap(s32 chan) {
  * @param chan WPAD channel of the data manager
  * @param handle Resource handle
  */
-void RPSysKokeshiCtrlMgr::appendFile(s32 chan, RPGrpHandle handle) {
+void RPSysConKokeStoreManager::appendFile(s32 chan, RPGrpHandle handle) {
     mpDataMgrs[chan]->appendFile(handle);
 }
 
@@ -100,14 +99,14 @@ void RPSysKokeshiCtrlMgr::appendFile(s32 chan, RPGrpHandle handle) {
  * @param chan WPAD channel of the data manager
  * @param pModel New model
  */
-void RPSysKokeshiCtrlMgr::appendModel(s32 chan, RPGrpModel* pModel) {
+void RPSysConKokeStoreManager::appendModel(s32 chan, RPGrpModel* pModel) {
     mpDataMgrs[chan]->appendModel(pModel);
 }
 
 /**
  * @brief Updates each data manager's state
  */
-void RPSysKokeshiCtrlMgr::calc() {
+void RPSysConKokeStoreManager::calc() {
     for (u8 i = 0; i < ARRAY_SIZE(mpDataMgrs); i++) {
         mpDataMgrs[i]->calc();
     }

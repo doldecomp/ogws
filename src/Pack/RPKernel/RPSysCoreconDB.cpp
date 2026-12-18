@@ -7,25 +7,25 @@
  *
  * @param chan Remote channel
  */
-RPSysKokeshiCtrlDataLoader::RPSysKokeshiCtrlDataLoader(s32 chan)
+RPSysCoreconDB::RPSysCoreconDB(s32 chan)
     : mChannel(chan), mLoadState(ELoadState_Start) {}
 
 /**
  * @brief Destructor
  */
-RPSysKokeshiCtrlDataLoader::~RPSysKokeshiCtrlDataLoader() {}
+RPSysCoreconDB::~RPSysCoreconDB() {}
 
 /**
  * @brief Tests whether an error occurred during loading
  */
-BOOL RPSysKokeshiCtrlDataLoader::isError() const {
+BOOL RPSysCoreconDB::isError() const {
     return mLoadState != ELoadState_Finish ? TRUE : FALSE;
 }
 
 /**
  * @brief Begins loading Mii data from the controller
  */
-void RPSysKokeshiCtrlDataLoader::load() {
+void RPSysCoreconDB::load() {
     if (mLoadState == ELoadState_Wait) {
         return;
     }
@@ -52,14 +52,14 @@ void RPSysKokeshiCtrlDataLoader::load() {
 /**
  * @brief Tests whether the loader is in an idle state
  */
-BOOL RPSysKokeshiCtrlDataLoader::isIdle() const {
+BOOL RPSysCoreconDB::isIdle() const {
     return mLoadState != ELoadState_Wait ? TRUE : FALSE;
 }
 
 /**
  * @brief Updates the loader state
  */
-void RPSysKokeshiCtrlDataLoader::calc() {
+void RPSysCoreconDB::calc() {
     switch (mLoadState) {
     case ELoadState_Start: {
         break;

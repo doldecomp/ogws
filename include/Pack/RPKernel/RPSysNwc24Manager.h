@@ -13,7 +13,7 @@ class RPSysAvatar;
 /**
  * @brief WiiConnect24 library manager
  */
-class RPSysNWC24Manager {
+class RPSysNwc24Manager {
 protected:
     //! Work buffer for NWC24
     u8* mpNwc24Work; // at 0x0
@@ -31,12 +31,12 @@ public:
      *
      * @param pHeap Heap to use for allocations
      */
-    explicit RPSysNWC24Manager(EGG::Heap* pHeap);
+    explicit RPSysNwc24Manager(EGG::Heap* pHeap);
 
     /**
      * @brief Destructor
      */
-    virtual ~RPSysNWC24Manager(); // at 0x8
+    virtual ~RPSysNwc24Manager(); // at 0x8
 
     /**
      * @brief Attempts to commit a message to the Wii Message Board

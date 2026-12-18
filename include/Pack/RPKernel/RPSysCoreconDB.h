@@ -1,14 +1,14 @@
-#ifndef RP_KERNEL_KOKESHI_CTRL_DATA_LOADER_H
-#define RP_KERNEL_KOKESHI_CTRL_DATA_LOADER_H
+#ifndef RP_KERNEL_CORECON_DB_H
+#define RP_KERNEL_CORECON_DB_H
 #include <Pack/types_pack.h>
 
 //! @addtogroup rp_kernel
 //! @{
 
 /**
- * @brief Controller Mii data loader
+ * @brief Controller memory Mii database
  */
-class RPSysKokeshiCtrlDataLoader {
+class RPSysCoreconDB {
 private:
     /**
      * @brief Data loading state
@@ -31,12 +31,12 @@ public:
      *
      * @param chan Remote channel
      */
-    explicit RPSysKokeshiCtrlDataLoader(s32 chan);
+    explicit RPSysCoreconDB(s32 chan);
 
     /**
      * @brief Destructor
      */
-    virtual ~RPSysKokeshiCtrlDataLoader(); // at 0x8
+    virtual ~RPSysCoreconDB(); // at 0x8
 
     /**
      * @brief Tests whether an error occurred while loading data

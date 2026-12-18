@@ -12,12 +12,12 @@
 /**
  * @brief Whether the last NWC24 operation was successful
  */
-BOOL RPSysNWC24Manager::sSuccess = true;
+BOOL RPSysNwc24Manager::sSuccess = true;
 
 /**
  * @brief Suspends the WiiConnect24 scheduler so the library can be opened
  */
-void RPSysNWC24Manager::initialize() {
+void RPSysNwc24Manager::initialize() {
     s32 err = NWC24SuspendScheduler();
     if (err >= 0) {
         return;
@@ -46,7 +46,7 @@ void RPSysNWC24Manager::initialize() {
  *
  * @param pHeap Heap to use for allocations
  */
-RPSysNWC24Manager::RPSysNWC24Manager(EGG::Heap* pHeap) {
+RPSysNwc24Manager::RPSysNwc24Manager(EGG::Heap* pHeap) {
     mpNwc24Work = new (pHeap, 32) u8[sizeof(NWC24Work)];
     mpMsgWork = new (pHeap) wchar_t[MSG_BUFFER_SIZE];
 }
@@ -54,7 +54,7 @@ RPSysNWC24Manager::RPSysNWC24Manager(EGG::Heap* pHeap) {
 /**
  * @brief Destructor
  */
-RPSysNWC24Manager::~RPSysNWC24Manager() {}
+RPSysNwc24Manager::~RPSysNwc24Manager() {}
 
 /**
  * @brief Attempts to commit a message to the Wii Message Board
@@ -67,7 +67,7 @@ RPSysNWC24Manager::~RPSysNWC24Manager() {}
  * @param argv Message format arguments
  * @return Success
  */
-bool RPSysNWC24Manager::commitMail(const wchar_t* pAltName, const wchar_t* pMsg,
+bool RPSysNwc24Manager::commitMail(const wchar_t* pAltName, const wchar_t* pMsg,
                                    RPTime16 date, const RPSysAvatar* pAvatar,
                                    int argc, va_list argv) {
     if (!sSuccess) {
@@ -220,7 +220,7 @@ bool RPSysNWC24Manager::commitMail(const wchar_t* pAltName, const wchar_t* pMsg,
  *
  * @return True if the library is opened, false if not
  */
-bool RPSysNWC24Manager::openLib() {
+bool RPSysNwc24Manager::openLib() {
     NWC24Work* pNwc24Work = reinterpret_cast<NWC24Work*>(mpNwc24Work);
     bool finished;
 
@@ -264,7 +264,7 @@ bool RPSysNWC24Manager::openLib() {
 /**
  * @brief Closes the WiiConnect24 library
  */
-void RPSysNWC24Manager::closeLib() {
+void RPSysNwc24Manager::closeLib() {
     switch (NWC24CloseLib()) {
     case NWC24_ERR_FILE_OTHER:
     case NWC24_ERR_FILE_NOEXISTS:
