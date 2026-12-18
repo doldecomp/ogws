@@ -263,7 +263,7 @@ public:
         u32 id = mArchive->ConvertLabelStringToSoundId(pName);
 
 #line 206
-        RP_ASSERT_MSG(id != nw4r::snd::SoundArchive::INVALID_ID, "Wrong Sound Name < %s >\n", pName);
+        EGG_ASSERT_MSG(id != nw4r::snd::SoundArchive::INVALID_ID, "Wrong Sound Name < %s >\n", pName);
         return id;
     }
 

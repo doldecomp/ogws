@@ -31,11 +31,14 @@ from tools.project import (
 )
 
 # Game versions
-DEFAULT_VERSION = 1
+RSPE01_00 = "RSPE01_00" # USA, Revision 0
+RSPE01_01 = "RSPE01_01" # USA, Revision 1
+
 VERSIONS = [
-    "RSPE01_00",
-    "RSPE01_01",  # USA Rev 1
+    RSPE01_00,
+    RSPE01_01,
 ]
+DEFAULT_VERSION = VERSIONS.index(RSPE01_01)
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -246,15 +249,46 @@ cflags_base = [
     f"-i build/{config.version}/include",
     f"-DBUILD_VERSION={version_num}",
     f"-DVERSION_{config.version}",
+    "-DNW4R_BIG_ENDIAN",
     "-ir include/revolution/BTE",  # thanks broadcom...
     "-DREVOLUTION",  # BTE changes
 ]
 
 # Debug flags
 if args.debug:
-    cflags_base.extend(["-sym dwarf-2", "-DDEBUG=1"])
+    cflags_base.extend([
+        "-sym dwarf-2",
+        "-DDEBUG",
+        "-DNW4R_DEBUG",
+        "-DEGG_DEBUG",
+        "-DRP_DEBUG",
+    ])
 else:
-    cflags_base.append("-DNDEBUG=1")
+    if config.non_matching:
+        cflags_base.extend([
+            "-DNDEBUG",
+            "-DNW4R_PRODUCT",
+            "-DEGG_RELEASE",
+            "-DRP_PRODUCT",
+        ])
+    else:
+        cflags_base.extend([
+            "-DNDEBUG",
+            "-DNW4R_DISABLE_MAPFILE",
+            "-DEGG_RELEASE",
+            "-DRP_PRODUCT",
+        ])
+
+        # USA, Rev 0 enables the exception handler
+        cflags_base.append({
+            RSPE01_00: "-DNW4R_RELEASE",
+            RSPE01_01: "-DNW4R_PRODUCT",
+        }[config.version])
+
+        cflags_base.append({
+            RSPE01_00: "-DNW4R_VERSION=0",
+            RSPE01_01: "-DNW4R_VERSION=20070608",
+        }[config.version])
 
 # Warning flags
 if args.warn == "all":
@@ -710,7 +744,9 @@ config.libs = [
         "cflags": cflags_libnw4r_db,
         "progress_category": "nw4r",
         "objects": [
-            Object(NonMatching, "nw4r/db/db_exception.cpp"),
+            Object(Matching, "nw4r/db/db_directPrint.cpp"),
+            Object(Matching, "nw4r/db/db_console.cpp"),
+            Object(Matching, "nw4r/db/db_exception.cpp"),
         ]
     },
     {
@@ -1466,60 +1502,60 @@ config.libs = [
         "objects": [
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80313028.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80315998.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8031641C.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80319C98.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowSceneObjectManager.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowCameraTransform.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowSwing.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8031C388.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8031EFE4.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowAlleyModelManager.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLaneDataHolder.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80320EFC.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80323790.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80327F0C.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80329350.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80329658.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowActiveBall.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8032ADD8.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8032EA58.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowScoreManager.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowGameManager.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowGameModeState.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowGlobalLaneManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80330EBC.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80330FE8.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowNpcManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowManagerContext.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80332C24.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80332D14.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowPinSetter.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowNpcContext.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowPinSetterManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_803349E0.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_803363D0.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_803381DC.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8033A558.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8033B690.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8033FD0C.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowPowerThrowsPinManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowObstacleManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80340C34.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_803433E4.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8034656C.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowPlayerLaneNpc.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80347574.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80347D0C.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80348158.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowPinSetterModel.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowCameraController.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80348858.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8034C1AC.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowSceneDirector.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8034C95C.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowMotionBlur.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowBallReturnRack.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowBackgroundNpcManager.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8034E974.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowRegularPinManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_8034F710.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_803501D8.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80350F78.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80351D58.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_803520F0.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80353214.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_803536C4.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80353C8C.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowScoreLayout.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowNormalPinLayout.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowPowerThrowsPinLayout.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLayoutManager.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowTrainingLivesLayout.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowPowerThrowsRoundsLayout.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowAimGuideLayout.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowTrajectoryGuide.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_803547A4.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80354C78.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBow_80354CAC.cpp")
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowBallHistoryEntry.cpp"),
+            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowPerfectGameUI.cpp")
         ],
     },
 ]

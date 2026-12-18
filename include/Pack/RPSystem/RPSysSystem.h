@@ -1,5 +1,5 @@
-#ifndef RP_KERNEL_SYSTEM_H
-#define RP_KERNEL_SYSTEM_H
+#ifndef RP_SYSTEM_SYSTEM_H
+#define RP_SYSTEM_SYSTEM_H
 #include <Pack/types_pack.h>
 
 #include <Pack/RPSystem/RPSysRenderMode.h>
@@ -18,7 +18,6 @@
 /**
  * @brief Pack Project configuration data. Derives from EGG::ConfigurationData.
  */
-
 class RPSysConfigData {
     friend class RPSysSystem;
 
