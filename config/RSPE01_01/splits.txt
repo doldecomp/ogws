@@ -4108,15 +4108,432 @@ Pack/RPSports/RPSportsCommon/RPSportsMailMgr.cpp:
 	.sbss       start:0x804BF760 end:0x804BF768
 	.sdata2     start:0x804C2330 end:0x804C2338
 
-Pack/RPSports/RPTnsScene/RPTnsScene_unsplit.o:
-	.text       start:0x80214480 end:0x8024E334
-	.ctors      start:0x8035516C end:0x803551A8
-	.rodata     start:0x8038B1A8 end:0x8038C8A0
-	.data       start:0x803C3730 end:0x803C4FC8
-	.bss        start:0x804A6000 end:0x804A6448
-	.sdata      start:0x804BDDD0 end:0x804BDE10
-	.sbss       start:0x804BF768 end:0x804BF778
-	.sdata2     start:0x804C2338 end:0x804C32A8
+Pack/RPSports/RPTnsScene/RPTnsScene.cpp:
+	.text       start:0x80214480 end:0x8021463C
+	.data       start:0x803C3730 end:0x803C37B0
+
+Pack/RPSports/RPTnsScene/RPTnsMain.cpp:
+	.text       start:0x8021463C end:0x80216810
+	.rodata     start:0x8038B1A8 end:0x8038B228
+	.data       start:0x803C37B0 end:0x803C38C8
+	.sbss       start:0x804BF768 end:0x804BF770
+	.sdata2     start:0x804C2338 end:0x804C2358
+
+Pack/RPSports/RPTnsScene/RPTnsConfig.cpp:
+	.text       start:0x80216810 end:0x80216B98
+	.data       start:0x803C38C8 end:0x803C38D8
+	.bss        start:0x804A6000 end:0x804A6018
+	.sbss       start:0x804BF770 end:0x804BF778
+
+Pack/RPSports/RPTnsScene/RPTnsRuleBase.cpp:
+	.text       start:0x80216B98 end:0x80216F3C
+	.data       start:0x803C38D8 end:0x803C38F8
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerMoveWalkBase.cpp:
+	.text       start:0x80216F3C end:0x80218E84
+	.data       start:0x803C38F8 end:0x803C3950
+	.sdata2     start:0x804C2358 end:0x804C2400
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerMoveBase.cpp:
+	.text       start:0x80218E84 end:0x80218F9C
+	.data       start:0x803C3950 end:0x803C3998
+	.sdata2     start:0x804C2400 end:0x804C2408
+
+Pack/RPSports/RPTnsScene/RPTnsAvatarBase.cpp:
+	.text       start:0x80218F9C end:0x802190E0
+	.data       start:0x803C3998 end:0x803C39C8
+
+Pack/RPSports/RPTnsScene/RPTnsBallPredict.cpp:
+	.text       start:0x802190E0 end:0x8021958C
+	.data       start:0x803C39C8 end:0x803C39D8
+	.sdata2     start:0x804C2408 end:0x804C2430
+
+Pack/RPSports/RPTnsScene/RPTnsCtrl.cpp:
+	.text       start:0x8021958C end:0x80219DA8
+	.data       start:0x803C39D8 end:0x803C3CD8
+	.sdata      start:0x804BDDD0 end:0x804BDDD8
+	.sdata2     start:0x804C2430 end:0x804C2498
+
+Pack/RPSports/RPTnsScene/RPTnsCtrlPlayer.cpp:
+	.text       start:0x80219DA8 end:0x8021A6B0
+	.sdata2     start:0x804C2498 end:0x804C24D0
+
+Pack/RPSports/RPTnsScene/RPTnsCtrlCpu.cpp:
+	.text       start:0x8021A6B0 end:0x8021BA24
+	.data       start:0x803C3CD8 end:0x803C3D38
+	.sdata2     start:0x804C24D0 end:0x804C2540
+
+Pack/RPSports/RPTnsScene/RPTnsPlayer.cpp:
+	.text       start:0x8021BA24 end:0x80220994
+	.ctors      start:0x8035516C end:0x80355170
+	.rodata     start:0x8038B228 end:0x8038B358
+	.data       start:0x803C3D38 end:0x803C40A8
+	.bss        start:0x804A6018 end:0x804A6030
+	.sdata2     start:0x804C2540 end:0x804C25A8
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerManager.cpp:
+	.text       start:0x80220994 end:0x802218FC
+	.data       start:0x803C40A8 end:0x803C40B8
+
+Pack/RPSports/RPTnsScene/RPTnsSwing.cpp:
+	.text       start:0x802218FC end:0x80222B04
+	.data       start:0x803C40B8 end:0x803C40C8
+	.sdata2     start:0x804C25A8 end:0x804C2608
+
+Pack/RPSports/RPTnsScene/RPTnsBall.cpp:
+	.text       start:0x80222B04 end:0x80224CF8
+	.rodata     start:0x8038B358 end:0x8038B3A0
+	.data       start:0x803C40C8 end:0x803C4108
+	.sdata      start:0x804BDDD8 end:0x804BDDE0
+	.sdata2     start:0x804C2608 end:0x804C26C0
+
+Pack/RPSports/RPTnsScene/RPTnsField.cpp:
+	.text       start:0x80224CF8 end:0x80225530
+	.rodata     start:0x8038B3A0 end:0x8038B448
+	.data       start:0x803C4108 end:0x803C4150
+	.sdata2     start:0x804C26C0 end:0x804C26E8
+
+Pack/RPSports/RPTnsScene/RPTnsAvatar.cpp:
+	.text       start:0x80225530 end:0x80227918
+	.ctors      start:0x80355170 end:0x80355174
+	.rodata     start:0x8038B448 end:0x8038B5F8
+	.data       start:0x803C4150 end:0x803C4260
+	.bss        start:0x804A6030 end:0x804A6058
+	.sdata      start:0x804BDDE0 end:0x804BDDE8
+	.sdata2     start:0x804C26E8 end:0x804C2780
+
+Pack/RPSports/RPTnsScene/RPTnsRuleMatch.cpp:
+	.text       start:0x80227918 end:0x802281FC
+	.data       start:0x803C4260 end:0x803C42A8
+
+Pack/RPSports/RPTnsScene/RPTnsCameraBase.cpp:
+	.text       start:0x802281FC end:0x8022870C
+	.data       start:0x803C42A8 end:0x803C42D0
+	.sdata2     start:0x804C2780 end:0x804C27A0
+
+Pack/RPSports/RPTnsScene/RPTnsCameraManager.cpp:
+	.text       start:0x8022870C end:0x80228DD8
+	.data       start:0x803C42D0 end:0x803C42E0
+	.sdata2     start:0x804C27A0 end:0x804C27C8
+
+Pack/RPSports/RPTnsScene/RPTnsCameraNormal.cpp:
+	.text       start:0x80228DD8 end:0x8022A17C
+	.data       start:0x803C42E0 end:0x803C4308
+	.sdata2     start:0x804C27C8 end:0x804C2860
+
+Pack/RPSports/RPTnsScene/RPTnsSound.cpp:
+	.text       start:0x8022A17C end:0x8022A7C0
+	.sdata      start:0x804BDDE8 end:0x804BDDF0
+	.sdata2     start:0x804C2860 end:0x804C2878
+
+Pack/RPSports/RPTnsScene/RPTnsAudience.cpp:
+	.text       start:0x8022A7C0 end:0x8022C11C
+	.rodata     start:0x8038B5F8 end:0x8038B630
+	.data       start:0x803C4308 end:0x803C4368
+	.sdata2     start:0x804C2878 end:0x804C28E0
+
+Pack/RPSports/RPTnsScene/RPTnsFrameCtrl.cpp:
+	.text       start:0x8022C11C end:0x8022C1D0
+	.sdata2     start:0x804C28E0 end:0x804C28E8
+
+Pack/RPSports/RPTnsScene/RPTnsCameraSelect.cpp:
+	.text       start:0x8022C1D0 end:0x8022C304
+	.ctors      start:0x80355174 end:0x80355178
+	.data       start:0x803C4368 end:0x803C4390
+	.bss        start:0x804A6058 end:0x804A6068
+	.sdata2     start:0x804C28E8 end:0x804C2900
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerMoveFixed.cpp:
+	.text       start:0x8022C304 end:0x8022C4C8
+	.ctors      start:0x80355178 end:0x8035517C
+	.data       start:0x803C4390 end:0x803C43D8
+	.bss        start:0x804A6068 end:0x804A6078
+	.sdata2     start:0x804C2900 end:0x804C2910
+
+Pack/RPSports/RPTnsScene/RPTnsBallManager.cpp:
+	.text       start:0x8022C4C8 end:0x8022D590
+	.data       start:0x803C43D8 end:0x803C43F0
+	.sdata2     start:0x804C2910 end:0x804C2928
+
+Pack/RPSports/RPTnsScene/RPTnsCtrlCpuTrainer.cpp:
+	.text       start:0x8022D590 end:0x8022E3F8
+	.data       start:0x803C43F0 end:0x803C4468
+	.sdata      start:0x804BDDF0 end:0x804BDDF8
+	.sdata2     start:0x804C2928 end:0x804C2988
+
+Pack/RPSports/RPTnsScene/RPTnsAccAnalyzerServe.cpp:
+	.text       start:0x8022E3F8 end:0x8022E93C
+	.data       start:0x803C4468 end:0x803C4478
+	.sdata2     start:0x804C2988 end:0x804C29A0
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerMoveNormal.cpp:
+	.text       start:0x8022E93C end:0x8022EF18
+	.ctors      start:0x8035517C end:0x80355180
+	.data       start:0x803C4478 end:0x803C44D0
+	.bss        start:0x804A6078 end:0x804A60C0
+	.sdata2     start:0x804C29A0 end:0x804C29E0
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerMoveTraining.cpp:
+	.text       start:0x8022EF18 end:0x8022F2B8
+	.ctors      start:0x80355180 end:0x80355184
+	.data       start:0x803C44D0 end:0x803C4528
+	.bss        start:0x804A60C0 end:0x804A60F0
+	.sdata      start:0x804BDDF8 end:0x804BDE00
+	.sdata2     start:0x804C29E0 end:0x804C2A08
+
+Pack/RPSports/RPTnsScene/RPTnsPole.cpp:
+	.text       start:0x8022F2B8 end:0x80230904
+	.rodata     start:0x8038B630 end:0x8038B670
+	.data       start:0x803C4528 end:0x803C45B8
+	.sdata2     start:0x804C2A08 end:0x804C2A68
+
+Pack/RPSports/RPTnsScene/RPTnsRuleRenzoku.cpp:
+	.text       start:0x80230904 end:0x80230F74
+	.rodata     start:0x8038B670 end:0x8038B698
+	.data       start:0x803C45B8 end:0x803C4600
+	.sdata2     start:0x804C2A68 end:0x804C2A80
+
+Pack/RPSports/RPTnsScene/RPTnsRuleNeraiuchi.cpp:
+	.text       start:0x80230F74 end:0x802318A4
+	.rodata     start:0x8038B698 end:0x8038B6E8
+	.data       start:0x803C4600 end:0x803C4658
+	.sdata2     start:0x804C2A80 end:0x804C2AB8
+
+Pack/RPSports/RPTnsScene/RPTnsDrawManager.cpp:
+	.text       start:0x802318A4 end:0x80232A20
+	.rodata     start:0x8038B6E8 end:0x8038B828
+	.data       start:0x803C4658 end:0x803C4668
+	.sdata2     start:0x804C2AB8 end:0x804C2AE0
+
+Pack/RPSports/RPTnsScene/RPTnsObjBase.cpp:
+	.text       start:0x80232A20 end:0x80232A84
+	.data       start:0x803C4668 end:0x803C46B0
+
+Pack/RPSports/RPTnsScene/RPTnsObjManager.cpp:
+	.text       start:0x80232A84 end:0x802336A0
+	.data       start:0x803C46B0 end:0x803C46C0
+
+Pack/RPSports/RPTnsScene/RPTnsPhaseBase.cpp:
+	.text       start:0x802336A0 end:0x80233738
+	.data       start:0x803C46C0 end:0x803C46D0
+
+Pack/RPSports/RPTnsScene/RPTnsSequenceRenzoku.cpp:
+	.text       start:0x80233738 end:0x80233EE8
+	.data       start:0x803C46D0 end:0x803C4720
+	.sdata2     start:0x804C2AE0 end:0x804C2AF0
+
+Pack/RPSports/RPTnsScene/RPTnsSequenceManager.cpp:
+	.text       start:0x80233EE8 end:0x802356E4
+	.rodata     start:0x8038B828 end:0x8038B878
+	.data       start:0x803C4720 end:0x803C4768
+
+Pack/RPSports/RPTnsScene/RPTnsSequenceNeraiuchi.cpp:
+	.text       start:0x802356E4 end:0x80235CD0
+	.data       start:0x803C4768 end:0x803C47B8
+	.sdata2     start:0x804C2AF0 end:0x804C2B00
+
+Pack/RPSports/RPTnsScene/RPTnsSequenceVs.cpp:
+	.text       start:0x80235CD0 end:0x80237944
+	.rodata     start:0x8038B878 end:0x8038B908
+	.data       start:0x803C47B8 end:0x803C4838
+	.sdata2     start:0x804C2B00 end:0x804C2B50
+
+Pack/RPSports/RPTnsScene/RPTnsSequenceSelect.cpp:
+	.text       start:0x80237944 end:0x802385EC
+	.data       start:0x803C4838 end:0x803C4898
+	.sdata2     start:0x804C2B50 end:0x804C2B68
+
+Pack/RPSports/RPTnsScene/RPTnsRuleKabeuchi.cpp:
+	.text       start:0x802385EC end:0x80238A18
+	.rodata     start:0x8038B908 end:0x8038B940
+	.data       start:0x803C4898 end:0x803C48F0
+	.sdata2     start:0x804C2B68 end:0x804C2B90
+
+Pack/RPSports/RPTnsScene/RPTnsSequenceKabeuchi.cpp:
+	.text       start:0x80238A18 end:0x802390B0
+	.data       start:0x803C48F0 end:0x803C4940
+	.sdata2     start:0x804C2B90 end:0x804C2BA0
+
+Pack/RPSports/RPTnsScene/RPTnsWall.cpp:
+	.text       start:0x802390B0 end:0x8023BB84
+	.rodata     start:0x8038B940 end:0x8038BA10
+	.data       start:0x803C4940 end:0x803C49A0
+	.sdata2     start:0x804C2BA0 end:0x804C2C30
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerMoveKabeuchi.cpp:
+	.text       start:0x8023BB84 end:0x8023BD9C
+	.ctors      start:0x80355184 end:0x80355188
+	.data       start:0x803C49A0 end:0x803C49F8
+	.bss        start:0x804A60F0 end:0x804A6100
+	.sdata2     start:0x804C2C30 end:0x804C2C40
+
+Pack/RPSports/RPTnsScene/RPTnsNet.cpp:
+	.text       start:0x8023BD9C end:0x8023C74C
+	.rodata     start:0x8038BA10 end:0x8038BA80
+	.data       start:0x803C49F8 end:0x803C4A40
+	.sdata2     start:0x804C2C40 end:0x804C2C80
+
+Pack/RPSports/RPTnsScene/RPTnsTarget.cpp:
+	.text       start:0x8023C74C end:0x8023E934
+	.ctors      start:0x80355188 end:0x8035518C
+	.rodata     start:0x8038BA80 end:0x8038BAE0
+	.data       start:0x803C4A40 end:0x803C4AC0
+	.bss        start:0x804A6100 end:0x804A6118
+	.sdata2     start:0x804C2C80 end:0x804C2CF0
+
+Pack/RPSports/RPTnsScene/RPTnsCameraPlace.cpp:
+	.text       start:0x8023E934 end:0x8023EF1C
+	.data       start:0x803C4AC0 end:0x803C4AE8
+	.sdata2     start:0x804C2CF0 end:0x804C2D20
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerMoveSelect.cpp:
+	.text       start:0x8023EF1C end:0x8023F660
+	.ctors      start:0x8035518C end:0x80355190
+	.data       start:0x803C4AE8 end:0x803C4B30
+	.bss        start:0x804A6118 end:0x804A6178
+	.sdata2     start:0x804C2D20 end:0x804C2D80
+
+Pack/RPSports/RPTnsScene/RPTnsLayoutManager.cpp:
+	.text       start:0x8023F660 end:0x80240138
+	.data       start:0x803C4B30 end:0x803C4B68
+
+Pack/RPSports/RPTnsScene/RPTnsReplay.cpp:
+	.text       start:0x80240138 end:0x80240454
+	.rodata     start:0x8038BAE0 end:0x8038BB08
+	.data       start:0x803C4B68 end:0x803C4B78
+	.sdata2     start:0x804C2D80 end:0x804C2D98
+
+Pack/RPSports/RPTnsScene/RPTnsCameraReplay.cpp:
+	.text       start:0x80240454 end:0x80240FE0
+	.ctors      start:0x80355190 end:0x80355194
+	.data       start:0x803C4B78 end:0x803C4BE0
+	.bss        start:0x804A6178 end:0x804A61B8
+	.sdata2     start:0x804C2D98 end:0x804C2E18
+
+Pack/RPSports/RPTnsScene/RPTnsServerIcon2D.cpp:
+	.text       start:0x80240FE0 end:0x80241D88
+	.rodata     start:0x8038BB08 end:0x8038BBC0
+	.data       start:0x803C4BE0 end:0x803C4C38
+	.sdata2     start:0x804C2E18 end:0x804C2E30
+
+Pack/RPSports/RPTnsScene/RPTnsMiss2D.cpp:
+	.text       start:0x80241D88 end:0x80242C90
+	.rodata     start:0x8038BBC0 end:0x8038BC18
+	.data       start:0x803C4C38 end:0x803C4C90
+	.sdata2     start:0x804C2E30 end:0x804C2E48
+
+Pack/RPSports/RPTnsScene/RPTnsBallScore2D.cpp:
+	.text       start:0x80242C90 end:0x802434B0
+	.rodata     start:0x8038BC18 end:0x8038BDF0
+	.data       start:0x803C4C90 end:0x803C4CD8
+	.sdata2     start:0x804C2E48 end:0x804C2E50
+
+Pack/RPSports/RPTnsScene/RPTnsCameraIntro.cpp:
+	.text       start:0x802434B0 end:0x802437CC
+	.data       start:0x803C4CD8 end:0x803C4D00
+	.sdata2     start:0x804C2E50 end:0x804C2E88
+
+Pack/RPSports/RPTnsScene/RPTnsLytVsScore.cpp:
+	.text       start:0x802437CC end:0x80244198
+	.rodata     start:0x8038BDF0 end:0x8038BF58
+	.data       start:0x803C4D00 end:0x803C4D28
+	.sdata2     start:0x804C2E88 end:0x804C2EA0
+
+Pack/RPSports/RPTnsScene/RPTnsLytPosSelect.cpp:
+	.text       start:0x80244198 end:0x80246EEC
+	.rodata     start:0x8038BF58 end:0x8038C3F8
+	.data       start:0x803C4D28 end:0x803C4D98
+	.sdata2     start:0x804C2EA0 end:0x804C2F08
+
+Pack/RPSports/RPTnsScene/RPTnsLytTrainingPoint.cpp:
+	.text       start:0x80246EEC end:0x80247450
+	.rodata     start:0x8038C3F8 end:0x8038C498
+	.data       start:0x803C4D98 end:0x803C4DC0
+	.sdata2     start:0x804C2F08 end:0x804C2F18
+
+Pack/RPSports/RPTnsScene/RPTnsLytTrainingRemains.cpp:
+	.text       start:0x80247450 end:0x802479CC
+	.rodata     start:0x8038C498 end:0x8038C568
+	.data       start:0x803C4DC0 end:0x803C4DE8
+	.sdata2     start:0x804C2F18 end:0x804C2F28
+
+Pack/RPSports/RPTnsScene/RPTnsLytText.cpp:
+	.text       start:0x802479CC end:0x80248050
+	.rodata     start:0x8038C568 end:0x8038C608
+	.data       start:0x803C4DE8 end:0x803C4E10
+	.sdata2     start:0x804C2F28 end:0x804C2F40
+
+Pack/RPSports/RPTnsScene/RPTnsCameraResult.cpp:
+	.text       start:0x80248050 end:0x80248BB8
+	.ctors      start:0x80355194 end:0x80355198
+	.data       start:0x803C4E10 end:0x803C4E38
+	.bss        start:0x804A61B8 end:0x804A6398
+	.sdata2     start:0x804C2F40 end:0x804C30A8
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerData.cpp:
+	.text       start:0x80248BB8 end:0x80249284
+	.data       start:0x803C4E38 end:0x803C4E48
+	.sdata      start:0x804BDE00 end:0x804BDE10
+	.sdata2     start:0x804C30A8 end:0x804C30D8
+
+Pack/RPSports/RPTnsScene/RPTnsRacket.cpp:
+	.text       start:0x80249284 end:0x802499F8
+	.ctors      start:0x80355198 end:0x8035519C
+	.rodata     start:0x8038C608 end:0x8038C670
+	.data       start:0x803C4E48 end:0x803C4E58
+	.bss        start:0x804A6398 end:0x804A63A8
+	.sdata2     start:0x804C30D8 end:0x804C30E8
+
+Pack/RPSports/RPTnsScene/RPTnsNameIcon2D.cpp:
+	.text       start:0x802499F8 end:0x8024A5CC
+	.rodata     start:0x8038C670 end:0x8038C7E0
+	.data       start:0x803C4E58 end:0x803C4EA0
+	.sdata2     start:0x804C30E8 end:0x804C3120
+
+Pack/RPSports/RPTnsScene/RPTnsCameraDemo.cpp:
+	.text       start:0x8024A5CC end:0x8024B0A4
+	.ctors      start:0x8035519C end:0x803551A0
+	.data       start:0x803C4EA0 end:0x803C4EC8
+	.bss        start:0x804A63A8 end:0x804A63B8
+	.sdata2     start:0x804C3120 end:0x804C31A8
+
+Pack/RPSports/RPTnsScene/RPTnsDemoCameraCtrl.cpp:
+	.text       start:0x8024B0A4 end:0x8024B728
+	.rodata     start:0x8038C7E0 end:0x8038C820
+	.data       start:0x803C4EC8 end:0x803C4F10
+	.sdata2     start:0x804C31A8 end:0x804C31C8
+
+Pack/RPSports/RPTnsScene/RPTnsAccAnalyzer.cpp:
+	.text       start:0x8024B728 end:0x8024C194
+	.data       start:0x803C4F10 end:0x803C4F20
+	.sdata2     start:0x804C31C8 end:0x804C3200
+
+Pack/RPSports/RPTnsScene/RPTnsLytCamera.cpp:
+	.text       start:0x8024C194 end:0x8024C450
+	.rodata     start:0x8038C820 end:0x8038C878
+	.data       start:0x803C4F20 end:0x803C4F48
+	.sdata2     start:0x804C3200 end:0x804C3220
+
+Pack/RPSports/RPTnsScene/RPTnsMiiManager.cpp:
+	.text       start:0x8024C450 end:0x8024DD74
+	.rodata     start:0x8038C878 end:0x8038C890
+	.data       start:0x803C4F48 end:0x803C4F58
+	.sdata2     start:0x804C3220 end:0x804C3228
+
+Pack/RPSports/RPTnsScene/RPTnsCameraGameSet.cpp:
+	.text       start:0x8024DD74 end:0x8024E180
+	.ctors      start:0x803551A0 end:0x803551A4
+	.data       start:0x803C4F58 end:0x803C4F80
+	.bss        start:0x804A63B8 end:0x804A6418
+	.sdata2     start:0x804C3228 end:0x804C3290
+
+Pack/RPSports/RPTnsScene/RPTnsPlayerMoveGameSet.cpp:
+	.text       start:0x8024E180 end:0x8024E334
+	.ctors      start:0x803551A4 end:0x803551A8
+	.rodata     start:0x8038C890 end:0x8038C8A0
+	.data       start:0x803C4F80 end:0x803C4FC8
+	.bss        start:0x804A6418 end:0x804A6448
+	.sdata2     start:0x804C3290 end:0x804C32A8
 
 Pack/RPSports/RPBsbScene/RPBsbScene_unsplit.o:
 	.text       start:0x8024E334 end:0x8028DF74
