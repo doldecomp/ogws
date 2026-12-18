@@ -5322,15 +5322,298 @@ Pack/RPSports/RPGolScene/RPGolCameraResult.cpp:
 Pack/RPSports/RPGolScene/RPGolRumble.cpp:
 	.text       start:0x802C7660 end:0x802C7924
 
-Pack/RPSports/RPBoxScene/RPBoxScene_unsplit.o:
-	.text       start:0x802C7924 end:0x80313028
-	.ctors      start:0x8035522C end:0x8035524C
-	.rodata     start:0x8038FB10 end:0x80392190
-	.data       start:0x803C8958 end:0x803CA1B8
-	.bss        start:0x804A92D0 end:0x804A9DE8
-	.sdata      start:0x804BE8D0 end:0x804BE968
-	.sbss       start:0x804BF958 end:0x804BF998
-	.sdata2     start:0x804C4CB8 end:0x804C5AC0
+Pack/RPSports/RPBoxScene/RPBoxAccAnalyzer.cpp:
+	.text       start:0x802C7924 end:0x802C9BCC
+	.data       start:0x803C8958 end:0x803C89A0
+	.bss        start:0x804A92D0 end:0x804A95F0
+	.sdata2     start:0x804C4CA8 end:0x804C4D08
+
+Pack/RPSports/RPBoxScene/RPBoxObjManager.cpp:
+	.text       start:0x802C9BCC end:0x802CA8D0
+	.data       start:0x803C89A0 end:0x803C8A00
+	.sdata      start:0x804BE8D0 end:0x804BE8D8
+	.sbss       start:0x804BF958 end:0x804BF960
+	.sdata2     start:0x804C4D08 end:0x804C4D20
+
+Pack/RPSports/RPBoxScene/RPBoxScene.cpp:
+	.text       start:0x802CA8D0 end:0x802CB9F4
+	.rodata     start:0x8038FB10 end:0x8038FB58
+	.data       start:0x803C8A00 end:0x803C8A80
+	.sdata2     start:0x804C4D20 end:0x804C4D58
+
+Pack/RPSports/RPBoxScene/RPBoxMain.cpp:
+	.text       start:0x802CB9F4 end:0x802CF93C
+	.rodata     start:0x8038FB58 end:0x8038FBC8
+	.data       start:0x803C8A80 end:0x803C8B20
+	.sdata2     start:0x804C4D58 end:0x804C4DF0
+
+Pack/RPSports/RPBoxScene/RPBoxBoxer.cpp:
+	.text       start:0x802CF93C end:0x802DE63C
+	.ctors      start:0x8035522C end:0x80355230
+	.rodata     start:0x8038FBC8 end:0x8038FE88
+	.data       start:0x803C8B20 end:0x803C90B8
+	.bss        start:0x804A95F0 end:0x804A97A8
+	.sdata2     start:0x804C4DF0 end:0x804C4F18
+
+Pack/RPSports/RPBoxScene/RPBoxField.cpp:
+	.text       start:0x802DE63C end:0x802E0DD4
+	.rodata     start:0x8038FE88 end:0x80390128
+	.data       start:0x803C90B8 end:0x803C9178
+	.sdata      start:0x804BE8D8 end:0x804BE900
+	.sdata2     start:0x804C4F18 end:0x804C4F70
+
+Pack/RPSports/RPBoxScene/RPBoxSound3DActor.cpp:
+	.text       start:0x802E0DD4 end:0x802E1B18
+	.sdata      start:0x804BE900 end:0x804BE908
+	.sbss       start:0x804BF960 end:0x804BF968
+	.sdata2     start:0x804C4F70 end:0x804C4FA0
+
+Pack/RPSports/RPBoxScene/RPBoxSoundActor.cpp:
+	.text       start:0x802E1B18 end:0x802E2A84
+	.sdata      start:0x804BE908 end:0x804BE910
+	.sbss       start:0x804BF968 end:0x804BF970
+	.sdata2     start:0x804C4FA0 end:0x804C4FD0
+
+Pack/RPSports/RPBoxScene/RPBoxGlove.cpp:
+	.text       start:0x802E2A84 end:0x802E5AAC
+	.rodata     start:0x80390128 end:0x80390308
+	.data       start:0x803C9178 end:0x803C9260
+	.bss        start:0x804A97A8 end:0x804A97E0
+	.sdata      start:0x804BE910 end:0x804BE920
+	.sbss       start:0x804BF970 end:0x804BF980
+	.sdata2     start:0x804C4FD0 end:0x804C5028
+
+Pack/RPSports/RPBoxScene/RPBoxEffect.cpp:
+	.text       start:0x802E5AAC end:0x802E7B88
+	.rodata     start:0x80390308 end:0x80390628
+	.data       start:0x803C9260 end:0x803C9330
+	.sdata2     start:0x804C5028 end:0x804C5078
+
+Pack/RPSports/RPBoxScene/RPBoxPosition.cpp:
+	.text       start:0x802E7B88 end:0x802E8C00
+	.rodata     start:0x80390628 end:0x80390708
+	.data       start:0x803C9330 end:0x803C9340
+	.sdata      start:0x804BE920 end:0x804BE928
+	.sdata2     start:0x804C5078 end:0x804C50C0
+
+Pack/RPSports/RPBoxScene/RPBoxCameraBase.cpp:
+	.text       start:0x802E8C00 end:0x802E9774
+	.ctors      start:0x80355230 end:0x80355234
+	.data       start:0x803C9340 end:0x803C9378
+	.bss        start:0x804A97E0 end:0x804A9858
+	.sdata2     start:0x804C50C0 end:0x804C50F0
+
+Pack/RPSports/RPBoxScene/RPBoxCameraNormal.cpp:
+	.text       start:0x802E9774 end:0x802EB834
+	.ctors      start:0x80355234 end:0x80355238
+	.rodata     start:0x80390708 end:0x80390878
+	.data       start:0x803C9378 end:0x803C93A0
+	.bss        start:0x804A9858 end:0x804A9920
+	.sdata2     start:0x804C50F0 end:0x804C51A0
+
+Pack/RPSports/RPBoxScene/RPBoxCameraChanger.cpp:
+	.text       start:0x802EB834 end:0x802EC8D4
+	.data       start:0x803C93A0 end:0x803C93E8
+	.sdata2     start:0x804C51A0 end:0x804C51D8
+
+Pack/RPSports/RPBoxScene/RPBoxSound.cpp:
+	.text       start:0x802EC8D4 end:0x802F1CEC
+	.rodata     start:0x80390878 end:0x80390B30
+	.data       start:0x803C93E8 end:0x803C96E8
+	.sdata2     start:0x804C51D8 end:0x804C5218
+
+Pack/RPSports/RPBoxScene/RPBoxCameraManager.cpp:
+	.text       start:0x802F1CEC end:0x802F438C
+	.ctors      start:0x80355238 end:0x8035523C
+	.rodata     start:0x80390B30 end:0x80390CB0
+	.data       start:0x803C96E8 end:0x803C9810
+	.bss        start:0x804A9920 end:0x804A9948
+	.sdata2     start:0x804C5218 end:0x804C52E8
+
+Pack/RPSports/RPBoxScene/RPBoxAudience.cpp:
+	.text       start:0x802F438C end:0x802F56A4
+	.rodata     start:0x80390CB0 end:0x80390D00
+	.data       start:0x803C9810 end:0x803C9860
+	.sdata2     start:0x804C52E8 end:0x804C5368
+
+Pack/RPSports/RPBoxScene/RPBoxMtxBlend.cpp:
+	.text       start:0x802F56A4 end:0x802F57A0
+	.data       start:0x803C9860 end:0x803C9878
+	.sdata2     start:0x804C5368 end:0x804C5370
+
+Pack/RPSports/RPBoxScene/RPBoxSlowManager.cpp:
+	.text       start:0x802F57A0 end:0x802F5A6C
+	.rodata     start:0x80390D00 end:0x80390D48
+	.sdata2     start:0x804C5370 end:0x804C5390
+
+Pack/RPSports/RPBoxScene/RPBoxCtrl.cpp:
+	.text       start:0x802F5A6C end:0x802F6CD8
+	.rodata     start:0x80390D48 end:0x80390DF0
+	.data       start:0x803C9878 end:0x803C9890
+	.sdata2     start:0x804C5390 end:0x804C53D0
+
+Pack/RPSports/RPBoxScene/RPBoxReplay.cpp:
+	.text       start:0x802F6CD8 end:0x802F71B0
+	.data       start:0x803C9890 end:0x803C98A0
+	.sdata2     start:0x804C53D0 end:0x804C53F8
+
+Pack/RPSports/RPBoxScene/RPBoxSandbag.cpp:
+	.text       start:0x802F71B0 end:0x802F9F50
+	.rodata     start:0x80390DF0 end:0x80390FE8
+	.data       start:0x803C98A0 end:0x803C99A0
+	.bss        start:0x804A9948 end:0x804A9958
+	.sdata2     start:0x804C53F8 end:0x804C54C8
+
+Pack/RPSports/RPBoxScene/RPBoxBallManager.cpp:
+	.text       start:0x802F9F50 end:0x802FC7F8
+	.rodata     start:0x80390FE8 end:0x80391348
+	.data       start:0x803C99A0 end:0x803C9A70
+	.sdata      start:0x804BE928 end:0x804BE930
+	.sdata2     start:0x804C54C8 end:0x804C5558
+
+Pack/RPSports/RPBoxScene/RPBoxMtxComplementer.cpp:
+	.text       start:0x802FC7F8 end:0x802FCA7C
+	.sdata2     start:0x804C5558 end:0x804C5560
+
+Pack/RPSports/RPBoxScene/RPBoxSpring.cpp:
+	.text       start:0x802FCA7C end:0x802FD2B8
+	.data       start:0x803C9A70 end:0x803C9A80
+	.sdata2     start:0x804C5560 end:0x804C5578
+
+Pack/RPSports/RPBoxScene/RPBoxPunch.cpp:
+	.text       start:0x802FD2B8 end:0x802FE93C
+	.ctors      start:0x8035523C end:0x80355240
+	.rodata     start:0x80391348 end:0x80391498
+	.data       start:0x803C9A80 end:0x803C9AC8
+	.bss        start:0x804A9958 end:0x804A9CC8
+	.sdata2     start:0x804C5578 end:0x804C5608
+
+Pack/RPSports/RPBoxScene/RPBoxMittPattern.cpp:
+	.text       start:0x802FE93C end:0x802FFE04
+	.rodata     start:0x80391498 end:0x803914C8
+	.data       start:0x803C9AC8 end:0x803C9B08
+	.sdata2     start:0x804C5608 end:0x804C5670
+
+Pack/RPSports/RPBoxScene/RPBoxMtxBlendParts.cpp:
+	.text       start:0x802FFE04 end:0x803001BC
+	.rodata     start:0x803914C8 end:0x803914D8
+	.data       start:0x803C9B08 end:0x803C9B50
+	.sdata2     start:0x804C5670 end:0x804C5688
+
+Pack/RPSports/RPBoxScene/RPBoxLeg.cpp:
+	.text       start:0x803001BC end:0x803024C0
+	.ctors      start:0x80355240 end:0x80355244
+	.rodata     start:0x803914D8 end:0x80391570
+	.data       start:0x803C9B50 end:0x803C9BD0
+	.bss        start:0x804A9CC8 end:0x804A9D98
+	.sbss       start:0x804BF980 end:0x804BF990
+	.sdata2     start:0x804C5688 end:0x804C5708
+
+Pack/RPSports/RPBoxScene/RPBoxPosture.cpp:
+	.text       start:0x803024C0 end:0x80303DB4
+	.ctors      start:0x80355244 end:0x80355248
+	.rodata     start:0x80391570 end:0x803915B8
+	.data       start:0x803C9BD0 end:0x803C9BF8
+	.bss        start:0x804A9D98 end:0x804A9DC0
+	.sdata2     start:0x804C5708 end:0x804C5790
+
+Pack/RPSports/RPBoxScene/RPBoxWeave.cpp:
+	.text       start:0x80303DB4 end:0x803048BC
+	.rodata     start:0x803915B8 end:0x80391630
+	.data       start:0x803C9BF8 end:0x803C9C08
+	.sdata2     start:0x804C5790 end:0x804C57C0
+
+Pack/RPSports/RPBoxScene/RPBox_803048BC.cpp:
+	.text       start:0x803048BC end:0x80304914
+	.data       start:0x803C9C08 end:0x803C9C18
+
+Pack/RPSports/RPBoxScene/RPBoxMiiManager.cpp:
+	.text       start:0x80304914 end:0x803053C4
+	.rodata     start:0x80391630 end:0x80391858
+	.data       start:0x803C9C18 end:0x803C9CB8
+	.sdata      start:0x804BE930 end:0x804BE938
+	.sdata2     start:0x804C57C0 end:0x804C57D8
+
+Pack/RPSports/RPBoxScene/RPBoxAvoid.cpp:
+	.text       start:0x803053C4 end:0x803057B8
+	.data       start:0x803C9CB8 end:0x803C9CE8
+	.sdata2     start:0x804C57D8 end:0x804C57E8
+
+Pack/RPSports/RPBoxScene/RPBoxCondition.cpp:
+	.text       start:0x803057B8 end:0x80305BCC
+	.rodata     start:0x80391858 end:0x80391888
+	.data       start:0x803C9CE8 end:0x803C9CF8
+	.sdata2     start:0x804C57E8 end:0x804C5828
+
+Pack/RPSports/RPBoxScene/RPBoxStamina.cpp:
+	.text       start:0x80305BCC end:0x80305E5C
+	.data       start:0x803C9CF8 end:0x803C9D28
+	.sdata2     start:0x804C5828 end:0x804C5848
+
+Pack/RPSports/RPBoxScene/RPBoxDirector.cpp:
+	.text       start:0x80305E5C end:0x80306A48
+	.rodata     start:0x80391888 end:0x80391900
+	.data       start:0x803C9D28 end:0x803C9D38
+	.sdata2     start:0x804C5848 end:0x804C5858
+
+Pack/RPSports/RPBoxScene/RPBoxLayoutArg.cpp:
+	.text       start:0x80306A48 end:0x80306A8C
+	.sdata2     start:0x804C5858 end:0x804C5860
+
+Pack/RPSports/RPBoxScene/RPBoxCombination.cpp:
+	.text       start:0x80306A8C end:0x80306C74
+	.rodata     start:0x80391900 end:0x80391910
+	.data       start:0x803C9D38 end:0x803C9D48
+	.sdata2     start:0x804C5860 end:0x804C5870
+
+Pack/RPSports/RPBoxScene/RPBoxLayoutManager.cpp:
+	.text       start:0x80306C74 end:0x80307610
+	.rodata     start:0x80391910 end:0x80391988
+	.data       start:0x803C9D48 end:0x803C9E40
+	.sbss       start:0x804BF990 end:0x804BF998
+	.sdata2     start:0x804C5870 end:0x804C5878
+
+Pack/RPSports/RPBoxScene/RPBoxLytFTest.cpp:
+	.text       start:0x80307610 end:0x803085EC
+	.rodata     start:0x80391988 end:0x80391B38
+	.data       start:0x803C9E40 end:0x803C9EF0
+	.sdata      start:0x804BE938 end:0x804BE940
+	.sdata2     start:0x804C5878 end:0x804C58D8
+
+Pack/RPSports/RPBoxScene/RPBoxLytJudge.cpp:
+	.text       start:0x803085EC end:0x803095AC
+	.rodata     start:0x80391B38 end:0x80391CD0
+	.data       start:0x803C9EF0 end:0x803C9FC8
+	.sdata      start:0x804BE940 end:0x804BE948
+	.sdata2     start:0x804C58D8 end:0x804C58E8
+
+Pack/RPSports/RPBoxScene/RPBoxLytGauge.cpp:
+	.text       start:0x803095AC end:0x8030A6E8
+	.rodata     start:0x80391CD0 end:0x80391E38
+	.data       start:0x803C9FC8 end:0x803CA050
+	.sdata      start:0x804BE948 end:0x804BE950
+	.sdata2     start:0x804C58E8 end:0x804C5910
+
+Pack/RPSports/RPBoxScene/RPBoxLytExplain.cpp:
+	.text       start:0x8030A6E8 end:0x8030C014
+	.rodata     start:0x80391E38 end:0x80391F98
+	.data       start:0x803CA050 end:0x803CA148
+	.sdata      start:0x804BE950 end:0x804BE968
+	.sdata2     start:0x804C5910 end:0x804C5948
+
+Pack/RPSports/RPBoxScene/RPBoxCtrlCpu.cpp:
+	.text       start:0x8030C014 end:0x8031125C
+	.ctors      start:0x80355248 end:0x8035524C
+	.rodata     start:0x80391F98 end:0x803920E8
+	.data       start:0x803CA148 end:0x803CA170
+	.bss        start:0x804A9DC0 end:0x804A9DE8
+	.sdata2     start:0x804C5948 end:0x804C5A30
+
+Pack/RPSports/RPBoxScene/RPBoxLifeRing.cpp:
+	.text       start:0x8031125C end:0x80313028
+	.rodata     start:0x803920E8 end:0x80392190
+	.data       start:0x803CA170 end:0x803CA1B8
+	.sdata2     start:0x804C5A30 end:0x804C5AC0
 
 Pack/RPSports/RPBowScene/RPBowScene.cpp:
 	.text       start:0x80313028 end:0x80315990
