@@ -117,12 +117,11 @@ void RPSysEffectMgr::setCaptureEfb(void* pTexture, const EfbTexData& data) {
  * @brief Draws the specified set of effects
  *
  * @param viewMtx View matrix
- * @param drawScene Effect draw scene
+ * @param drawSceneID Effect draw scene ID
  * @param type Effect creator type
  */
-void RPSysEffectMgr::draw(const nw4r::math::MTX34& viewMtx, u32 drawScene,
+void RPSysEffectMgr::draw(const nw4r::math::MTX34& viewMtx, u32 drawSceneID,
                           u32 type) {
-
     nw4r::ef::DrawInfo drawInfo;
     drawInfo.SetViewMtx(viewMtx);
 
@@ -144,13 +143,13 @@ void RPSysEffectMgr::draw(const nw4r::math::MTX34& viewMtx, u32 drawScene,
 
     drawInfo.SetProjMtx(proj);
 
-    if (drawScene < 16) {
+    if (drawSceneID < 16) {
         for (int i = 0; i < cCreatorType_Max; i++) {
             if (mpEffectCreators[i] == NULL) {
                 continue;
             }
 
-            mpEffectCreators[i]->draw(drawInfo, drawScene, type);
+            mpEffectCreators[i]->draw(drawInfo, drawSceneID, type);
         }
     }
 }
@@ -164,15 +163,15 @@ DECOMP_FORCELITERAL(RPSysEffectMgr_cpp,
  * @brief Creates an instance of the specified effect
  *
  * @param pName Effect name
- * @param drawScene Effect draw scene
+ * @param drawSceneID Effect draw scene ID
  * @param type Effect creator type
  */
-nw4r::ef::Effect* RPSysEffectMgr::createEffect(const char* pName, u32 drawScene,
-                                               u32 type) {
+nw4r::ef::Effect* RPSysEffectMgr::createEffect(const char* pName,
+                                               u32 drawSceneID, u32 type) {
     RP_ASSERT(mpEffectCreators[type] != NULL);
-    RP_ASSERT(drawScene < cDrawScene_Max);
+    RP_ASSERT(drawSceneID < cDrawScene_Max);
 
-    return mpEffectCreators[type]->createEffect(pName, drawScene);
+    return mpEffectCreators[type]->createEffect(pName, drawSceneID);
 }
 
 /**
@@ -219,7 +218,7 @@ u32 RPSysEffectMgr::createMemoryManager(EffectArg* pArg) {
 }
 
 /**
- * @brief Loads the assets required by system effect scenes
+ * @brief Loads the assets required by system effects
  */
 void RPSysEffectMgr::LoadResource() {
     if (mpEffectCreators[cCreatorType_Cursor] != NULL &&
@@ -279,8 +278,8 @@ void RPSysEffectMgr::LoadResource() {
             pCursorEffect, pCursorTexture);
     }
 
-    if (mpEffectCreators[cCreatorType_Static] != NULL &&
-        !mpEffectCreators[cCreatorType_Static]->isActive()) {
+    if (mpEffectCreators[cCreatorType_Shared] != NULL &&
+        !mpEffectCreators[cCreatorType_Shared]->isActive()) {
 
         EGG::Archive* pStaticArchive = NULL;
 
@@ -334,7 +333,7 @@ void RPSysEffectMgr::LoadResource() {
             pStaticTexture = RPSysResourceManager::GetFileFromArchive(
                 pStaticArchive, pFileNames[pack][1]);
 
-            mpEffectCreators[cCreatorType_Static]->setEffectResource(
+            mpEffectCreators[cCreatorType_Shared]->setEffectResource(
                 pStaticEffect, pStaticTexture);
         }
     }

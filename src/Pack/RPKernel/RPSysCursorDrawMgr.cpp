@@ -638,17 +638,17 @@ RPSysCursorDrawMgr::RPSysCursorDrawMgr(EGG::Heap* pHeap)
 
         mpEffCursorNormal[i] = new (pHeap) RPSysEffect( //
             pNormalNames[i][cursorType],                //
-            RPSysEffectMgr::cDrawScene_Cursor,          //
+            RPSysEffectDefine::cDrawScene_Cursor,       //
             RPSysEffectMgr::cCreatorType_Cursor);
 
         mpEffCursorBlur[i] = new (pHeap) RPSysEffect( //
             pBlurNames[i],                            //
-            RPSysEffectMgr::cDrawScene_Cursor,        //
+            RPSysEffectDefine::cDrawScene_Cursor,     //
             RPSysEffectMgr::cCreatorType_Cursor);
 
         mpEffCursorShadow[i] = new (pHeap) RPSysEffect( //
             "def_cursor_normal_sd",                     //
-            RPSysEffectMgr::cDrawScene_Cursor,          //
+            RPSysEffectDefine::cDrawScene_Cursor,       //
             RPSysEffectMgr::cCreatorType_Cursor);
     }
 }

@@ -265,7 +265,12 @@ public:
      */
     virtual bool getUserFlag(int idx) const; // at 0x8C
 
-    //! TODO(kiwi) Needs verification.
+    /**
+     * @brief Gets the value of the specified userdata slider
+     *
+     * @param idx Slider index
+     * @return Slider strength value (0-255)
+     */
     virtual u8 getSlider(int idx) const; // at 0x90
 
     /**

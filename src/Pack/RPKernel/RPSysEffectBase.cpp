@@ -755,6 +755,12 @@ bool RPSysEffect::getUserFlag(int idx) const {
     return 1 << idx & flags;
 }
 
+/**
+ * @brief Gets the value of the specified userdata slider
+ *
+ * @param idx Slider index
+ * @return Slider strength value (0-255)
+ */
 u8 RPSysEffect::getSlider(int idx) const {
     if (isValid()) {
         if (mHandle.GetPtr()->GetNumEmitter() > 0) {

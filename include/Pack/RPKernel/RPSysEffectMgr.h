@@ -21,18 +21,8 @@ class RPSysEffectMgr : public IRPSysHostIOSocket {
     RP_SINGLETON_DECL_EX(RPSysEffectMgr);
 
 public:
-    /**
-     * @brief Effect draw scene ID
-     */
-    enum EDrawScene {
-        cDrawScene_0,
-        cDrawScene_1,
-        cDrawScene_2,
-        cDrawScene_3,
-
-        cDrawScene_Cursor = 15,
-        cDrawScene_Max = 16,
-    };
+    //! Maximum effect draw scene index
+    static const int cDrawScene_Max = 16;
 
     /**
      * @brief Effect creator type
@@ -40,7 +30,7 @@ public:
     enum ECreatorType {
         cCreatorType_Scene,  //!< Scene effects
         cCreatorType_Cursor, //!< Cursor effects
-        cCreatorType_Static, //!< Static/common effects
+        cCreatorType_Shared, //!< Static/common effects
 
         cCreatorType_Max
     };
@@ -122,19 +112,20 @@ public:
      * @brief Draws the specified set of effects
      *
      * @param viewMtx View matrix
-     * @param drawScene Effect draw scene
+     * @param drawSceneID Effect draw scene ID
      * @param type Effect creator type
      */
-    void draw(const nw4r::math::MTX34& viewMtx, u32 drawScene, u32 type);
+    void draw(const nw4r::math::MTX34& viewMtx, u32 drawSceneID, u32 type);
 
     /**
      * @brief Creates an instance of the specified effect
      *
      * @param pName Effect name
-     * @param drawScene Effect draw scene
+     * @param drawSceneID Effect draw scene ID
      * @param type Effect creator type
      */
-    nw4r::ef::Effect* createEffect(const char* pName, u32 drawScene, u32 type);
+    nw4r::ef::Effect* createEffect(const char* pName, u32 drawSceneID,
+                                   u32 type);
 
     /**
      * @brief Creates a memory manager using the specified settings
@@ -145,7 +136,7 @@ public:
     u32 createMemoryManager(EffectArg* pArg);
 
     /**
-     * @brief Loads the assets required by system Effect draw scenes
+     * @brief Loads the assets required by system effects
      */
     void LoadResource();
 

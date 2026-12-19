@@ -11,6 +11,13 @@
 namespace RPSysEffectDefine {
 
 /**
+ * @brief System effect draw scene IDs (< RPSysEffectMgr::cDrawSceneID_Max)
+ */
+enum EDrawScene {
+    cDrawScene_Cursor = 15, //!< Cursor manager effects
+};
+
+/**
  * @brief Effect userdata flags
  */
 enum EUserFlag {
