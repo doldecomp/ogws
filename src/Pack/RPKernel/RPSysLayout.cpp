@@ -285,9 +285,9 @@ RPSysLytAnmObj* RPSysLayout::createAnmObj(EGG::Heap* pHeap,
         nw4r::lyt::Layout::SetAllocator(NULL);
 
         if (p->mpAnimTrans->IsLoopData()) {
-            p->setPlayMode(RPSysFrameCtrl::EPlayMode_Loop);
+            p->setPlayMode(RPSysFrameCtrl::cPlayMode_Loop);
         } else {
-            p->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+            p->setPlayMode(RPSysFrameCtrl::cPlayMode_OneTime);
         }
 
         appendAnmObj(p);
