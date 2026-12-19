@@ -18,7 +18,7 @@ class RPSysMessage;
 class RPSysLytTextBox : public nw4r::lyt::TextBox {
 public:
     /**
-     * @brief Sets a formatted string to the textbox
+     * @brief Writes a formatted string to this textbox
      *
      * @param pFmt Format string
      * @param argc Number of format arguments
@@ -27,19 +27,19 @@ public:
     void setText(const wchar_t* pFmt, int argc = 0, ...);
 
     /**
-     * @brief Sets a formatted string to the textbox
+     * @brief Writes a formatted string to this textbox
      *
      * @param pFmt Format string
      * @param argc Number of format arguments
      * @param argv Format arguments
      */
-    void setText(const wchar_t* pFmt, int argc, va_list argv);
+    void setText(const wchar_t* pFmt, int argc, std::va_list argv);
 
     /**
-     * @brief Sets a formatted message to the textbox
+     * @brief Writes a formatted message to this textbox
      *
      * @param pMessage Message holder
-     * @param group Group ID
+     * @param group Message group ID
      * @param idx Message index
      * @param argc Number of format arguments
      * @param ... Format arguments
@@ -48,31 +48,30 @@ public:
                     ...);
 
     /**
-     * @brief Sets a formatted message to the textbox
+     * @brief Writes a formatted message to this textbox
      *
      * @param pMessage Message holder
-     * @param group Group ID
+     * @param group Message group ID
      * @param idx Message index
      * @param argc Number of format arguments
      * @param argv Format arguments
      */
     void setMessage(RPSysMessage* pMessage, u32 group, u32 idx, int argc,
-                    va_list argv);
+                    std::va_list argv);
 
     /**
-     * @brief Sets the horizontal scale of the font
+     * @brief Sets the horizontal scale of this textbox's font
      *
      * @param scale New horizontal scale
      */
     void setScaleX(f32 scale);
 
     /**
-     * @brief Sets a string to the textbox
-     * @details This function also applies the attributes from the specified
-     * message.
+     * @brief Writes a string to this textbox, and applies the specified
+     * message's attributes
      *
      * @param pMessage Message holder
-     * @param group Group ID
+     * @param group Message group ID
      * @param idx Message index
      * @param pText New text
      */
@@ -80,19 +79,19 @@ public:
                     const wchar_t* pText);
 
     /**
-     * @brief Copies the front color from the specified textbox
+     * @brief Copies the font color from the specified textbox
      *
-     * @param rOther Textbox to copy from
+     * @param other Textbox to copy from
      */
-    void copyFontColor(const RPSysLytTextBox& rOther);
+    void copyFontColor(const RPSysLytTextBox& other);
 
 private:
     //! Size of the text work buffer
-    static const int TEXT_BUFFER_SIZE = 512;
+    static const int cStrExpBufferSize = 512;
 
 private:
     //! Work buffer for string formatting
-    static wchar_t sTextBuffer[TEXT_BUFFER_SIZE];
+    static wchar_t sStrExpBuffer[cStrExpBufferSize];
 };
 
 //! @}

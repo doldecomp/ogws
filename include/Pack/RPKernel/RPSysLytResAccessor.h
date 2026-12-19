@@ -10,8 +10,8 @@
 //! @{
 
 /**
- * @brief ArcResourceAccessor wrapper
- * @details Allows interacting with the engine's font manager
+ * @brief NW4R layout resource accessor extension
+ * @details Supports fonts from the engine's font manager
  */
 class RPSysLytResAccessor {
     friend class RPSysLayout;
