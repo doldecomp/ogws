@@ -67,7 +67,7 @@ public:
      *
      * @param alpha Whether to enable the raster alpha channel
      */
-    void BeginDrawQuadTexture(bool alpha) const;
+    void BeginDrawQuadTexture(bool alpha = false) const;
 
     /**
      * @brief Draws a textured quad to this screen
@@ -112,6 +112,14 @@ public:
      */
     static RPGrpScreen& GetRootScreen() {
         return sRootScreen;
+    }
+
+    /**
+     * @brief Gets the ratio of the current TV mode's width to the 4:3 width
+     */
+    static f32 GetSizeXRatio() {
+        return static_cast<f32>(GetSizeXMax()) /
+               static_cast<f32>(GetSizeXMax(TV_MODE_STD));
     }
 
 private:

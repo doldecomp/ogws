@@ -142,9 +142,9 @@ private:
     RPSysFrameCtrl mFrameCtrl; // at 0x4
 
     //! Number of animation contents
-    u16 mNumAnimContent; // at 0x18
+    u16 mNumAnimLinks; // at 0x18
     //! Animation contents
-    nw4r::lyt::AnimationLink* mpAnimContent; // at 0x1C
+    nw4r::lyt::AnimationLink* mpAnimLinks; // at 0x1C
 
 public:
     //! Linked-list node

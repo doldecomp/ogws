@@ -7,8 +7,8 @@
 RPSysLytAnmObj::RPSysLytAnmObj() {
     mFrameCtrl.init(1);
     mpAnimTrans = NULL;
-    mNumAnimContent = 0;
-    mpAnimContent = NULL;
+    mNumAnimLinks = 0;
+    mpAnimLinks = NULL;
 }
 
 /**

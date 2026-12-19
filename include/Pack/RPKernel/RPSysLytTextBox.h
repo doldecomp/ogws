@@ -24,7 +24,7 @@ public:
      * @param argc Number of format arguments
      * @param ... Format arguments
      */
-    void setText(const wchar_t* pFmt, int argc, ...);
+    void setText(const wchar_t* pFmt, int argc = 0, ...);
 
     /**
      * @brief Sets a formatted string to the textbox
@@ -44,7 +44,8 @@ public:
      * @param argc Number of format arguments
      * @param ... Format arguments
      */
-    void setMessage(RPSysMessage* pMessage, u32 group, u32 idx, int argc, ...);
+    void setMessage(RPSysMessage* pMessage, u32 group, u32 idx, int argc = 0,
+                    ...);
 
     /**
      * @brief Sets a formatted message to the textbox
