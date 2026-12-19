@@ -225,7 +225,7 @@ RPSysLayout* RPSysLayout::create(EGG::Heap* pHeap,
 
             RP_ASSERT(pBinary != NULL);
 
-            p->mpNWLayout->Build(pBinary, pAccessor->mpImpl);
+            p->mpNWLayout->Build(pBinary, pAccessor->mpNWAccessor);
 
             allocStringBuffer(p->getRootPane());
         }
@@ -273,8 +273,8 @@ RPSysLytAnmObj* RPSysLayout::createAnmObj(EGG::Heap* pHeap,
 
             RP_ASSERT(pBinary != NULL);
 
-            p->mpAnimTrans =
-                mpNWLayout->CreateAnimTransform(pBinary, pAccessor->mpImpl);
+            p->mpAnimTrans = mpNWLayout->CreateAnimTransform(
+                pBinary, pAccessor->mpNWAccessor);
 
             p->mFrameCtrl.init(p->mpAnimTrans->GetFrameMax() - 1.0f);
 
