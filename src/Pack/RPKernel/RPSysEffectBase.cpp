@@ -22,7 +22,7 @@ const nw4r::ef::Handle<nw4r::ef::Effect> RPSysEffect::cInvalidHandle;
 RPSysEffect::RPSysEffect(const char* pName, u32 drawSceneID, u32 creatorType) {
     RP_ASSERT(pName != NULL);
     RP_ASSERT(std::strlen(pName) < cNameMax);
-    RP_ASSERT(drawSceneID < RPSysEffectMgr::cDrawScene_Max);
+    RP_ASSERT(drawSceneID < RPSysEffectMgr::cDrawSceneID_Max);
     RP_ASSERT(creatorType < RPSysEffectMgr::cCreatorType_Max);
 
     // @bug Unsafe string operations

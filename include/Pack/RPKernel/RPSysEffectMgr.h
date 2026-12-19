@@ -22,7 +22,7 @@ class RPSysEffectMgr : public IRPSysHostIOSocket {
 
 public:
     //! Maximum effect draw scene index
-    static const int cDrawScene_Max = 16;
+    static const int cDrawSceneID_Max = 16;
 
     /**
      * @brief Effect draw group

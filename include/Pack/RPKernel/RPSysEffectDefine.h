@@ -14,16 +14,16 @@ namespace RPSysEffectDefine {
  * @brief System effect draw scene IDs (< RPSysEffectMgr::cDrawSceneID_Max)
  */
 enum EDrawScene {
-    cDrawScene_Cursor = 15, //!< Cursor manager effects
+    cDrawSceneID_Cursor = 15, //!< Cursor manager effects
 };
 
 /**
  * @brief Effect userdata flags
  */
 enum EUserDataFlag {
-    cUserDataFlag_Capture = 1 << 0, //! Effect requires a framebuffer capture
-    cUserDataFlag_Slow = 1 << 14,   //! Effect renders in slow motion
-    cUserDataFlag_2D = 1 << 15,     //! Effect renders in 2D views
+    cUserDataFlag_Capture = 1 << 0, //!< Effect requires a framebuffer capture
+    cUserDataFlag_Slow = 1 << 14,   //!< Effect renders in slow motion
+    cUserDataFlag_2D = 1 << 15,     //!< Effect renders in 2D views
 };
 
 /**

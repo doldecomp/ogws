@@ -169,7 +169,7 @@ DECOMP_FORCELITERAL(RPSysEffectMgr_cpp,
 nw4r::ef::Effect* RPSysEffectMgr::createEffect(const char* pName,
                                                u32 drawSceneID, u32 type) {
     RP_ASSERT(mpEffectCreators[type] != NULL);
-    RP_ASSERT(drawSceneID < cDrawScene_Max);
+    RP_ASSERT(drawSceneID < cDrawSceneID_Max);
 
     return mpEffectCreators[type]->createEffect(pName, drawSceneID);
 }
@@ -230,7 +230,7 @@ void RPSysEffectMgr::LoadResource() {
         EGG::Archive* pCursorArchive = NULL;
 
         switch (pack) {
-        case RPSysSceneCreator::EPackID_SportsPack: {
+        case RPSysSceneCreator::EPackID_SportsPack:
         case RPSysSceneCreator::EPackID_PartyPack: {
             pCursorArchive =
                 RP_GET_INSTANCE(RPSysResourceManager)->GetStaticCommonArchive();
@@ -242,7 +242,6 @@ void RPSysEffectMgr::LoadResource() {
             pCursorArchive =
                 RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLayoutArchive();
             break;
-        }
         }
         }
 

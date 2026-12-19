@@ -37,8 +37,8 @@ public:
         cClothesType_Random = 0xFFFF, //!< Use a random color
         cClothesType_P1,              //!< Use Player 1's blue color
         cClothesType_P2,              //!< Use Player 2's red color
-        cClothesType_P3,              //!< Use Player 3's yellow color
-        cClothesType_P4,              //!< Use Player 4's green color
+        cClothesType_P3,              //!< Use Player 3's green color
+        cClothesType_P4,              //!< Use Player 4's yellow color
         cClothesType_Favorite,        //!< Use the Mii's favorite color
     };
 
