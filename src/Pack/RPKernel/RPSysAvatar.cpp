@@ -2,7 +2,9 @@
 #include <Pack/RPUtility.h>
 
 #include <RVLFaceLib.h>
+
 #include <cwchar>
+
 
 /**
  * @brief Constructor
@@ -40,7 +42,7 @@ GXColor RPSysAvatar::GetFavoriteColor() const {
 }
 
 /**
- * @brief Handles post-constructor initialization
+ * @brief Performs post-constructor initialization
  */
 void RPSysAvatar::Construct() {}
 

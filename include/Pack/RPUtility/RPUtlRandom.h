@@ -42,18 +42,14 @@ public:
         return sRandom.getRandF32();
     }
     f32 getRandF32() {
-        // Limited to u16 bounds
+        // Limited to u16 bounds, then converted to a percentage
 #if defined(VERSION_RSPE01_00)
-        u16 iRnd = static_cast<u16>(RANDF_MAX & getRandU32());
+        return static_cast<u16>(RANDF_MAX & getU32()) /
+               static_cast<f32>(RANDF_MAX + 1);
 #else
-        u16 iRnd = static_cast<u16>(RANDF_MAX & (getRandU32() >> RANDF_SHIFT));
+        return static_cast<u16>(RANDF_MAX & (getU32() >> RANDF_SHIFT)) /
+               static_cast<f32>(RANDF_MAX + 1);
 #endif
-
-        // Convert to float
-        f32 fRnd = static_cast<f32>(iRnd);
-
-        // Convert to percentage (+1 makes the upper bound exclusive!)
-        return fRnd / static_cast<f32>(RANDF_MAX + 1);
     }
 
 private:

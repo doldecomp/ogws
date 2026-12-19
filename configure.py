@@ -1229,7 +1229,7 @@ config.libs = [
             Object(Matching, "Pack/RPKernel/RP_DEBUG_STUB_0.cpp"),
             Object(MatchingFor("RSPE01_01"), "Pack/RPKernel/RPSysTextWriter.cpp"),
             Object(MatchingFor("RSPE01_01"), "Pack/RPKernel/RPSysMessage.cpp"),
-            Object(NonMatching, "Pack/RPKernel/RPSysKokeshi.cpp"),
+            Object(MatchingFor("RSPE01_01"), "Pack/RPKernel/RPSysKokeshi.cpp"),
             Object(NonMatching, "Pack/RPKernel/RPSysKokeshiManager.cpp"),
             Object(Matching, "Pack/RPKernel/RP_DEBUG_STUB_1.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysEffectMgr.cpp"),

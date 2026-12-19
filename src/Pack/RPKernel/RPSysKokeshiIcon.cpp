@@ -61,8 +61,8 @@ void RPSysKokeshiIcon::SetupModel(RPGrpModel* pModel) {
 
         RPGrpTexture tex(static_cast<EGG::ResTIMG*>(pTexFile));
 
-        pModel->ReplaceTexture(RPSysKokeshiManager::GetLightTextureName(i), tex,
-                               true);
+        pModel->ReplaceTexture(RPSysKokeshiManager::GetLightMapTextureName(i),
+                               tex, true);
     }
 
     if (pModel->GetKind() == RPGrpModel::Kind_RFL) {
@@ -611,7 +611,7 @@ void RPSysKokeshiIcon::ModifyBgColor(const RPSysKokeshiLocation& rLocation,
 }
 
 /**
- * @brief Handles post-constructor initialization
+ * @brief Performs post-constructor initialization
  */
 void RPSysKokeshiIcon::Construct() {
     RPSysAvatar::Construct();

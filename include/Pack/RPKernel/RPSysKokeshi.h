@@ -11,7 +11,7 @@
 //! @{
 
 /**
- * @brief Mii avatar model
+ * @brief Mii avatar doll
  */
 class RPSysKokeshi : public RPSysAvatar {
 public:
@@ -64,44 +64,36 @@ public:
     void GetRightHandJointMtx(EGG::Matrix34f* pMtx);
 
     /**
-     * @brief Gets the face model
-     *
-     * @return Face model
+     * @brief Gets this avatar's face model
      */
-    RPGrpModel* GetNigaoeModel() {
+    RPGrpModel* GetNigaoeModel() const {
         return mpNigaoeModel;
     }
 
     /**
-     * @brief Gets the avatar body model
-     *
-     * @return Avatar body model
+     * @brief Gets this avatar's body model
      */
-    RPGrpModel* GetBodyModel() {
+    RPGrpModel* GetBodyModel() const {
         return mpBodyModel;
     }
 
     /**
-     * @brief Gets the left-hand model
-     *
-     * @return Left-hand model
+     * @brief Gets this avatar's left-hand model
      */
-    RPGrpModel* GetLeftHandModel() {
+    RPGrpModel* GetLeftHandModel() const {
         return mpLeftHandModel;
     }
 
     /**
-     * @brief Gets the right-hand model
-     *
-     * @return Right-hand model
+     * @brief Gets this avatar's right-hand model
      */
-    RPGrpModel* GetRightHandModel() {
+    RPGrpModel* GetRightHandModel() const {
         return mpRightHandModel;
     }
 
 private:
     /**
-     * @brief Handles post-constructor initialization
+     * @brief Performs post-constructor initialization
      */
     void Construct();
 

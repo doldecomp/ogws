@@ -149,7 +149,7 @@ private:
                        GXColor bgColor);
 
     /**
-     * @brief Handles post-constructor initialization
+     * @brief Performs post-constructor initialization
      */
     void Construct();
 

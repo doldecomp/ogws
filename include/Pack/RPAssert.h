@@ -12,6 +12,9 @@
 //! Logs a message to the terminal
 #define RP_PRINT(...) EGG_PRINT(__VA_ARGS__)
 
+//! Displays an error and halts the program
+#define RP_PANIC(...) RP_ASSERT_MSG(false, __VA_ARGS__)
+
 //! Halts the program if the condition fails
 #define RP_ASSERT(expr) EGG_ASSERT(expr)
 //! Displays a message and halts the program if the condition fails
@@ -23,6 +26,7 @@
 #else
 
 #define RP_PRINT(...) ((void)0)
+#define RP_PANIC(...) ((void)0)
 #define RP_ASSERT(...) ((void)0)
 #define RP_ASSERT_MSG(...) ((void)0)
 #define RP_NULL_ASSERT(...) ((void)0)

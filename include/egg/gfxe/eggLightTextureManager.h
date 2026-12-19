@@ -12,7 +12,7 @@ class LightManager;
 class LightTexture;
 class LightObject;
 
-class LightTextureManager : IBinary<LightTextureManager> {
+class LightTextureManager : public IBinary<LightTextureManager> {
 public:
     struct BinData {
         char unk10[0x20 - 0x10];
@@ -41,8 +41,30 @@ public:
     void drawAndCaptureTexture(LightManager*, const Screen::DataEfb&, f32, f32,
                                f32, f32);
 
+    void setEnable(bool enable) {
+        if (enable) {
+            mFlags |= cFlag_Enable;
+        } else {
+            mFlags &= ~cFlag_Enable;
+        }
+    }
+
+    bool isEnable() const {
+        return mFlags & cFlag_Enable;
+    }
+
+    void setFlag2() {
+        mFlags |= cFlag_2;
+    }
+
     bool isEnableClearWorkSpace() const {
         return mFlags & cFlag_ClearWorkSpace;
+    }
+
+    LightTexture* getTexture(u16 index) const {
+#line 112
+        EGG_ASSERT(index < mTexNum);
+        return mppLightTextures[index];
     }
 
     u32 getMax() const {
@@ -51,8 +73,9 @@ public:
 
 private:
     enum {
+        cFlag_2 = 1 << 2,
         cFlag_ClearWorkSpace = 1 << 3,
-        cFlag_4 = 1 << 4,
+        cFlag_Enable = 1 << 4,
         cFlag_5 = 1 << 5,
         cFlag_6 = 1 << 6,
     };
