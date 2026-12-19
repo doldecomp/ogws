@@ -31,8 +31,8 @@ from tools.project import (
 )
 
 # Game versions
-RSPE01_00 = "RSPE01_00" # USA, Revision 0
-RSPE01_01 = "RSPE01_01" # USA, Revision 1
+RSPE01_00 = "RSPE01_00"  # USA, Revision 0
+RSPE01_01 = "RSPE01_01"  # USA, Revision 1
 
 VERSIONS = [
     RSPE01_00,
@@ -149,8 +149,11 @@ version_num = VERSIONS.index(config.version)
 # Extra flags for clangd parser
 config.extra_clang_flags = [
     "-Iinclude/MSL/internal",  # Allow clangd to see internal MSL headers
-    "-Wno-invalid-offsetof",  # Silence non-POD offsetof
-    "-fshort-wchar",          # Force wide characters as 16-bit
+    "-Wno-invalid-offsetof",   # Silence non-POD offsetof
+    "-fshort-wchar",           # Force wide characters as 16-bit
+    "-DRP_DEBUG",              # Expand debug features in IDEs
+    "-DEGG_DEBUG",             # Expand debug features in IDEs
+    "-DNW4R_DEBUG",            # Expand debug features in IDEs
 ]
 
 
@@ -660,7 +663,7 @@ config.libs = [
             Object(Matching, "nw4r/g3d/res/g3d_resfile.cpp"),
             Object(Matching, "nw4r/g3d/res/g3d_resmdl.cpp"),
             Object(Matching, "nw4r/g3d/res/g3d_resshp.cpp"),
-            Object(Matching, "nw4r/g3d/res/g3d_restev.cpp", mw_version = "GC/3.0a5.2"),
+            Object(Matching, "nw4r/g3d/res/g3d_restev.cpp", mw_version="GC/3.0a5.2"),
             Object(Matching, "nw4r/g3d/res/g3d_resmat.cpp"),
             Object(Matching, "nw4r/g3d/res/g3d_resvtx.cpp"),
             Object(Matching, "nw4r/g3d/res/g3d_restex.cpp"),

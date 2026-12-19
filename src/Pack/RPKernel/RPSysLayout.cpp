@@ -866,9 +866,9 @@ void RPSysLayout::startDynAnmOut(s16 frame) {
  *
  * @param reverse Whether to reverse the horizontal direction
  */
-void RPSysLayout::reverseAnmHDirection(bool reverse) {
+void RPSysLayout::reverseDynAnmHDirection(bool reverse) {
     NW4R_UT_LIST_FOREACH (RPSysLytDynamicAnm, it, mDynamicAnmList, {
-        it->reverseAnmHDirection(reverse); //
+        it->reverseDynAnmHDirection(reverse); //
     })
 }
 

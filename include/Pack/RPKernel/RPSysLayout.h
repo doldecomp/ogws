@@ -303,7 +303,7 @@ public:
      *
      * @param reverse Whether to reverse the horizontal direction
      */
-    void reverseAnmHDirection(bool reverse);
+    void reverseDynAnmHDirection(bool reverse);
 
     /**
      * @brief Tests whether all dynamic animations have finished animating

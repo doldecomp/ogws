@@ -92,7 +92,7 @@ void RPSysLytDynamicAnm::reset() {
  *
  * @param reverse Whether to reverse the horizontal direction
  */
-void RPSysLytDynamicAnm::reverseAnmHDirection(bool reverse) {
+void RPSysLytDynamicAnm::reverseDynAnmHDirection(bool reverse) {
     EDirection reverseDir = mDirection;
 
     if (reverse) {

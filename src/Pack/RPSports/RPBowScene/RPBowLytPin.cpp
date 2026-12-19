@@ -55,7 +55,7 @@ void RPBowLytPin::update(SceneContext* pContext) {
     }
 
     int playerIdx = -pContext->mUnkC34;
-    mpLayout->reverseAnmHDirection(revAnm);
+    mpLayout->reverseDynAnmHDirection(revAnm);
 
     if (mAnimationState == 0 || mAnimationState == 3) {
         if (mUnk4) {

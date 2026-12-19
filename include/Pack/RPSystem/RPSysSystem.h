@@ -83,7 +83,7 @@ public:
     /**
      * @brief Gets this class's singleton instance
      */
-    static RPSysSystem* instance() {
+    static RPSysSystem* GetInstance() {
         return spInstance;
     }
 
@@ -273,7 +273,7 @@ public:
     /**
      * @brief Gets the thread for asynchronous WiiConnect24 operations
      */
-    EGG::TaskThread* getWc24Thread();
+    EGG::TaskThread* getNWC24Thread();
 
     /**
      * @brief Gets the task-end thread message for asynchronous NAND operations

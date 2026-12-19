@@ -50,7 +50,7 @@ public:
      *
      * @param reverse Whether to reverse the horizontal direction
      */
-    void reverseAnmHDirection(bool reverse);
+    void reverseDynAnmHDirection(bool reverse);
 
     /**
      * @brief Starts playing the animation inwards
