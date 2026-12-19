@@ -147,7 +147,7 @@ public:
     static s16 GetOfficialDBIndexFromCreateID(const RFLCreateID* pCreateID);
 
     /**
-     * @brief Resets the manager state
+     * @brief Resets this manager's state
      */
     void Reset();
 
@@ -412,7 +412,7 @@ private:
     //! Mii model offset
     nw4r::math::VEC3 mNigaoeOffset; // at 0x28
 
-    //! Light effect output alpha?
+    //! Light effect output alpha
     u8 mOutputAlpha; // at 0x34
     //! Common message file
     RPSysMessage* mpMessage; // at 0x38

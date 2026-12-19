@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPGraphics.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
@@ -11,47 +12,31 @@
 RP_SINGLETON_IMPL_EX(RPSysEffectMgr);
 
 /**
- * @brief Constructor
- *
- * @param pHeap Parent heap
- */
-RPSysEffectMgr::RPSysEffectMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
-    for (int i = 0; i < EDrawScene_Max; i++) {
-        mpEffectCreators[i] = NULL;
-    }
-
-    unk14 = NULL;
-    nw4r::ef::EffectSystem::GetInstance()->SetXFFlushSafe(true);
-}
-
-/**
- * @brief Attaches a new effect creator to the specified scene
+ * @brief Attaches a new effect creator
  *
  * @param pCreator Effect creator
- * @param scene Effect draw scene
+ * @param type Creator type
  */
-void RPSysEffectMgr::setCreator(RPSysEffectCreator* pCreator, u32 scene) {
-    if (pCreator == NULL) {
-        return;
-    }
+void RPSysEffectMgr::setCreator(RPSysEffectCreator* pCreator, u32 type) {
+    RP_ASSERT(type < cCreatorType_Max);
 
-    mpEffectCreators[scene] = pCreator;
+    if (pCreator != NULL) {
+        mpEffectCreators[type] = pCreator;
+    }
 }
 
 /**
- * @brief Releases the specified effect creator from its scene
+ * @brief Releases the specified effect creator
  *
  * @param pCreator Effect creator
  */
 void RPSysEffectMgr::resetCreator(RPSysEffectCreator* pCreator) {
-    if (pCreator == NULL) {
-        return;
-    }
-
-    for (int i = 0; i < EDrawScene_Max; i++) {
-        if (mpEffectCreators[i] == pCreator) {
-            mpEffectCreators[i] = NULL;
-            break;
+    if (pCreator != NULL) {
+        for (int i = 0; i < cCreatorType_Max; i++) {
+            if (mpEffectCreators[i] == pCreator) {
+                mpEffectCreators[i] = NULL;
+                break;
+            }
         }
     }
 }
@@ -61,13 +46,14 @@ void RPSysEffectMgr::resetCreator(RPSysEffectCreator* pCreator) {
  */
 void RPSysEffectMgr::stopAllEffect() {
     nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
+    RP_ASSERT(pSystem);
 
     for (int i = 0; i < RPSysEffectDefine::MAX_GROUP_ID; i++) {
         pSystem->RetireEmitterAll(i);
         pSystem->RetireParticleAll(i);
     }
 
-    for (int i = 0; i < EDrawScene_Max; i++) {
+    for (int i = 0; i < cCreatorType_Max; i++) {
         if (mpEffectCreators[i] == NULL) {
             continue;
         }
@@ -84,31 +70,33 @@ void RPSysEffectMgr::stopAllEffect() {
  * @param setting Effect update type
  */
 void RPSysEffectMgr::update(ECalcSetting setting) {
-    (void)nw4r::ef::EffectSystem::GetInstance();
+    nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
+    RP_ASSERT(pSystem);
 
-    for (int i = 0; i < EDrawScene_Max; i++) {
+    for (int i = 0; i < cCreatorType_Max; i++) {
         if (mpEffectCreators[i] == NULL) {
             continue;
         }
 
-        if (i == EDrawScene_Cursor) {
+        if (i == cCreatorType_Cursor) {
             mpEffectCreators[i]->update();
-        } else if (setting == ECalcSetting_All) {
+        } else if (setting == cCalcSetting_All) {
             mpEffectCreators[i]->update();
         }
     }
 }
 
 /**
- * @brief Applies a framebuffer capture texture to all effects
+ * @brief Applies a framebuffer capture texture to dummy_tex effects
  *
  * @param pTexture Framebuffer texture
- * @param rData Framebuffer texture information
+ * @param data Framebuffer texture information
  */
-void RPSysEffectMgr::setCaptureEfb(void* pTexture, const EfbTexData& rData) {
+void RPSysEffectMgr::setCaptureEfb(void* pTexture, const EfbTexData& data) {
     nw4r::ef::Resource* pResource = nw4r::ef::Resource::GetInstance();
+    RP_ASSERT(pResource);
 
-    for (int i = 0; i < EDrawScene_Max; i++) {
+    for (int i = 0; i < cCreatorType_Max; i++) {
         if (mpEffectCreators[i] == NULL || !mpEffectCreators[i]->isActive()) {
             continue;
         }
@@ -117,9 +105,9 @@ void RPSysEffectMgr::setCaptureEfb(void* pTexture, const EfbTexData& rData) {
             "dummy_tex", mpEffectCreators[i]->getTextureProject());
 
         if (res.IsValid()) {
-            res.ptr()->format = rData.format;
-            res.ptr()->width = rData.width;
-            res.ptr()->height = rData.height;
+            res.ptr()->format = data.format;
+            res.ptr()->width = data.width;
+            res.ptr()->height = data.height;
             res.ptr()->texture = static_cast<u8*>(pTexture);
         }
     }
@@ -128,18 +116,21 @@ void RPSysEffectMgr::setCaptureEfb(void* pTexture, const EfbTexData& rData) {
 /**
  * @brief Draws the specified set of effects
  *
- * @param rViewMtx Graphics configuration
- * @param drawGroup Effect draw group
- * @param scene Effect draw scene
+ * @param viewMtx View matrix
+ * @param drawScene Effect draw scene
+ * @param type Effect creator type
  */
-void RPSysEffectMgr::draw(const nw4r::math::MTX34& rViewMtx, u32 drawGroup,
-                          u32 scene) {
+void RPSysEffectMgr::draw(const nw4r::math::MTX34& viewMtx, u32 drawScene,
+                          u32 type) {
 
     nw4r::ef::DrawInfo drawInfo;
-    drawInfo.SetViewMtx(rViewMtx);
+    drawInfo.SetViewMtx(viewMtx);
+
+    RPGrpView* pView = RPGrpRenderer::GetCurrentView();
+    RP_ASSERT(pView != NULL);
 
     RPGrpScreen* pScreen = RPGrpRenderer::GetCurrentScreen();
-    RPGrpView* pView = RPGrpRenderer::GetCurrentView();
+    RP_ASSERT(pScreen != NULL);
 
     nw4r::math::MTX34 proj;
     if (pView->GetProjType() == RPGrpView::EProjType_Persp) {
@@ -153,13 +144,13 @@ void RPSysEffectMgr::draw(const nw4r::math::MTX34& rViewMtx, u32 drawGroup,
 
     drawInfo.SetProjMtx(proj);
 
-    if (drawGroup < EDrawGroup_16) {
-        for (int i = 0; i < EDrawScene_Max; i++) {
+    if (drawScene < 16) {
+        for (int i = 0; i < cCreatorType_Max; i++) {
             if (mpEffectCreators[i] == NULL) {
                 continue;
             }
 
-            mpEffectCreators[i]->draw(drawInfo, drawGroup, scene);
+            mpEffectCreators[i]->draw(drawInfo, drawScene, type);
         }
     }
 }
@@ -173,20 +164,15 @@ DECOMP_FORCELITERAL(RPSysEffectMgr_cpp,
  * @brief Creates an instance of the specified effect
  *
  * @param pName Effect name
- * @param drawGroup Effect draw group
- * @param scene Effect draw scene
+ * @param drawScene Effect draw scene
+ * @param type Effect creator type
  */
-nw4r::ef::Effect* RPSysEffectMgr::createEffect(const char* pName, u32 drawGroup,
-                                               u32 scene) {
-    // @bug Effect creator is not validated
-#if defined(BUG_FIX)
-    if (mpEffectCreators[scene] == NULL ||
-        !mpEffectCreators[scene]->isActive()) {
-        return NULL;
-    }
-#endif
+nw4r::ef::Effect* RPSysEffectMgr::createEffect(const char* pName, u32 drawScene,
+                                               u32 type) {
+    RP_ASSERT(mpEffectCreators[type] != NULL);
+    RP_ASSERT(drawScene < cDrawScene_Max);
 
-    return mpEffectCreators[scene]->createEffect(pName, drawGroup);
+    return mpEffectCreators[type]->createEffect(pName, drawScene);
 }
 
 /**
@@ -196,6 +182,8 @@ nw4r::ef::Effect* RPSysEffectMgr::createEffect(const char* pName, u32 drawGroup,
  * @return Effect work memory size
  */
 u32 RPSysEffectMgr::createMemoryManager(EffectArg* pArg) {
+    RP_ASSERT(pArg != NULL);
+
     u32 workSize = RPSysEffectMemoryManager::CalcMemorySize( //
         pArg->maxEffect,                                     //
         pArg->maxEmitter,                                    //
@@ -203,17 +191,26 @@ u32 RPSysEffectMgr::createMemoryManager(EffectArg* pArg) {
         pArg->maxParticle,                                   //
         RPSysEffectDefine::MAX_GROUP_ID);
 
-    void* pEffectWork = EGG::Heap::alloc(workSize + 32, 32, pArg->pHeap);
-    pEffectWork = nw4r::ut::RoundUp(pEffectWork, 32);
+    // @bug Member variable was hidden by accident, leaking the work buffer
+#if defined(BUG_FIX)
+    mpResourceHeap = EGG::Heap::alloc(workSize + 32, 32, pArg->pHeap);
+#else
+    void* mpResourceHeap = EGG::Heap::alloc(workSize + 32, 32, pArg->pHeap);
+#endif
+
+    RP_ASSERT(mpResourceHeap != NULL);
+    mpResourceHeap = nw4r::ut::RoundUp(mpResourceHeap, 32);
 
     RPSysEffectMemoryManager* pMemoryManager =
         new (pArg->pHeap) RPSysEffectMemoryManager( //
-            pEffectWork,                            //
+            mpResourceHeap,                         //
             workSize,                               //
             pArg->maxEffect,                        //
             pArg->maxEmitter,                       //
             pArg->maxParticleManager,               //
             pArg->maxParticle);
+
+    RP_ASSERT(pMemoryManager != NULL);
 
     nw4r::ef::EffectSystem::GetInstance()->SetMemoryManager(
         pMemoryManager, RPSysEffectDefine::MAX_GROUP_ID);
@@ -225,8 +222,8 @@ u32 RPSysEffectMgr::createMemoryManager(EffectArg* pArg) {
  * @brief Loads the assets required by system effect scenes
  */
 void RPSysEffectMgr::LoadResource() {
-    if (mpEffectCreators[EDrawScene_Cursor] != NULL &&
-        !mpEffectCreators[EDrawScene_Cursor]->isActive()) {
+    if (mpEffectCreators[cCreatorType_Cursor] != NULL &&
+        !mpEffectCreators[cCreatorType_Cursor]->isActive()) {
 
         RPSysSceneCreator::EPackID pack =
             RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
@@ -249,6 +246,8 @@ void RPSysEffectMgr::LoadResource() {
         }
         }
         }
+
+        RP_ASSERT(pCursorArchive != NULL);
 
         void* pCursorEffect = NULL;
         void* pCursorTexture = NULL;
@@ -276,12 +275,12 @@ void RPSysEffectMgr::LoadResource() {
         }
         }
 
-        mpEffectCreators[EDrawScene_Cursor]->setEffectResource(pCursorEffect,
-                                                               pCursorTexture);
+        mpEffectCreators[cCreatorType_Cursor]->setEffectResource(
+            pCursorEffect, pCursorTexture);
     }
 
-    if (mpEffectCreators[EDrawScene_Static] != NULL &&
-        !mpEffectCreators[EDrawScene_Static]->isActive()) {
+    if (mpEffectCreators[cCreatorType_Static] != NULL &&
+        !mpEffectCreators[cCreatorType_Static]->isActive()) {
 
         EGG::Archive* pStaticArchive = NULL;
 
@@ -304,6 +303,8 @@ void RPSysEffectMgr::LoadResource() {
         }
         }
         }
+
+        RP_ASSERT(pStaticArchive != NULL);
 
         void* pStaticEffect;
         void* pStaticTexture;
@@ -333,10 +334,27 @@ void RPSysEffectMgr::LoadResource() {
             pStaticTexture = RPSysResourceManager::GetFileFromArchive(
                 pStaticArchive, pFileNames[pack][1]);
 
-            mpEffectCreators[EDrawScene_Static]->setEffectResource(
+            mpEffectCreators[cCreatorType_Static]->setEffectResource(
                 pStaticEffect, pStaticTexture);
         }
     }
+}
+
+/**
+ * @brief Constructor
+ *
+ * @param pHeap Parent heap
+ */
+RPSysEffectMgr::RPSysEffectMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
+    for (int i = 0; i < cCreatorType_Max; i++) {
+        mpEffectCreators[i] = NULL;
+    }
+
+    mpResourceHeap = NULL;
+
+    nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
+    RP_ASSERT(pSystem != NULL);
+    pSystem->SetXFFlushSafe(true);
 }
 
 /**
@@ -345,12 +363,15 @@ void RPSysEffectMgr::LoadResource() {
 RPSysEffectMgr::~RPSysEffectMgr() {
     stopAllEffect();
 
-    for (int i = 0; i < EDrawScene_Max; i++) {
+    for (int i = 0; i < cCreatorType_Max; i++) {
         if (mpEffectCreators[i] != NULL) {
             delete mpEffectCreators[i];
         }
     }
 
-    nw4r::ef::Resource::GetInstance()->Initialize();
-    EGG::Heap::free(unk14, NULL);
+    nw4r::ef::Resource* pResource = nw4r::ef::Resource::GetInstance();
+    RP_ASSERT(pResource != NULL);
+    pResource->Initialize();
+
+    EGG::Heap::free(mpResourceHeap, NULL);
 }

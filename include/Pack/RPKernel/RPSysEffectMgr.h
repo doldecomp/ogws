@@ -25,34 +25,32 @@ public:
      * @brief Effect draw scene ID
      */
     enum EDrawScene {
-        EDrawScene_Scene,  //!< Scene effects
-        EDrawScene_Cursor, //!< Cursor effects
-        EDrawScene_Static, //!< Static/common effects
+        cDrawScene_0,
+        cDrawScene_1,
+        cDrawScene_2,
+        cDrawScene_3,
 
-        EDrawScene_Max
+        cDrawScene_Cursor = 15,
+        cDrawScene_Max = 16,
     };
 
     /**
-     * @brief Effect draw group ID
+     * @brief Effect creator type
      */
-    enum EDrawGroup {
-        EDrawGroup_Layer0,
-        EDrawGroup_Layer1,
-        EDrawGroup_Layer2,
-        EDrawGroup_Layer3,
+    enum ECreatorType {
+        cCreatorType_Scene,  //!< Scene effects
+        cCreatorType_Cursor, //!< Cursor effects
+        cCreatorType_Static, //!< Static/common effects
 
-        EDrawGroup_Cursor = 15,
-        EDrawGroup_16 = 16,
-
-        EDrawGroup_Max = 64,
+        cCreatorType_Max
     };
 
     /**
      * @brief Effect update type
      */
     enum ECalcSetting {
-        ECalcSetting_All,    //!< Update all effects
-        ECalcSetting_Cursor, //!< Only update cursor effects
+        cCalcSetting_All,    //!< Update all effects
+        cCalcSetting_Cursor, //!< Only update cursor effects
     };
 
     /**
@@ -86,15 +84,15 @@ public:
 
 public:
     /**
-     * @brief Attaches a new effect creator to the specified scene
+     * @brief Attaches a new effect creator
      *
      * @param pCreator Effect creator
-     * @param scene Effect draw scene
+     * @param type Creator type
      */
-    void setCreator(RPSysEffectCreator* pCreator, u32 scene);
+    void setCreator(RPSysEffectCreator* pCreator, u32 type);
 
     /**
-     * @brief Releases the specified effect creator from its scene
+     * @brief Releases the specified effect creator
      *
      * @param pCreator Effect creator
      */
@@ -113,30 +111,30 @@ public:
     void update(ECalcSetting setting);
 
     /**
-     * @brief Applies a framebuffer capture texture to all effects
+     * @brief Applies a framebuffer capture texture to dummy_tex effects
      *
      * @param pTexture Framebuffer texture
-     * @param rData Framebuffer texture information
+     * @param data Framebuffer texture information
      */
-    void setCaptureEfb(void* pTexture, const EfbTexData& rData);
+    void setCaptureEfb(void* pTexture, const EfbTexData& data);
 
     /**
      * @brief Draws the specified set of effects
      *
-     * @param rViewMtx View matrix
-     * @param drawGroup Effect draw group
-     * @param scene Effect draw scene
+     * @param viewMtx View matrix
+     * @param drawScene Effect draw scene
+     * @param type Effect creator type
      */
-    void draw(const nw4r::math::MTX34& rViewMtx, u32 drawGroup, u32 scene);
+    void draw(const nw4r::math::MTX34& viewMtx, u32 drawScene, u32 type);
 
     /**
      * @brief Creates an instance of the specified effect
      *
      * @param pName Effect name
-     * @param drawGroup Effect draw group
-     * @param scene Effect draw scene
+     * @param drawScene Effect draw scene
+     * @param type Effect creator type
      */
-    nw4r::ef::Effect* createEffect(const char* pName, u32 drawGroup, u32 scene);
+    nw4r::ef::Effect* createEffect(const char* pName, u32 drawScene, u32 type);
 
     /**
      * @brief Creates a memory manager using the specified settings
@@ -152,10 +150,10 @@ public:
     void LoadResource();
 
 private:
-    //! Scene effect creators
-    RPSysEffectCreator* mpEffectCreators[EDrawScene_Max]; // at 0x8
-
-    void* unk14;
+    //! Effect creator set
+    RPSysEffectCreator* mpEffectCreators[cCreatorType_Max]; // at 0x8
+    //! Effect resource heap
+    void* mpResourceHeap; // at 0x14
 };
 
 //! @}

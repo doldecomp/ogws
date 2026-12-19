@@ -160,14 +160,14 @@ bool RPSysEffectCreator::isSlowEffect() const {
 void RPSysEffectCreator::stopAllEffect() {
     nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
 
-    for (int i = 0; i < RPSysEffectMgr::EDrawGroup_Max; i++) {
+    for (int i = 0; i < RPSysEffectMgr::cDrawScene_Max; i++) {
         u32 groupID = mBaseGroupID | i;
         pSystem->RetireEmitterAll(groupID);
         pSystem->RetireParticleAll(groupID);
     }
 
     if (mpSlowSystem != NULL) {
-        for (int i = 0; i < RPSysEffectMgr::EDrawGroup_Max; i++) {
+        for (int i = 0; i < RPSysEffectMgr::cDrawScene_Max; i++) {
             u32 groupID = mBaseGroupID | i;
             mpSlowSystem->RetireEmitterAll(groupID);
             mpSlowSystem->RetireParticleAll(groupID);
@@ -218,7 +218,7 @@ nw4r::ef::Effect* RPSysEffectCreator::createEffect(const char* pName,
 void RPSysEffectCreator::update() {
     nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
 
-    for (int i = 0; i < RPSysEffectMgr::EDrawGroup_Max; i++) {
+    for (int i = 0; i < RPSysEffectMgr::cDrawScene_Max; i++) {
         pSystem->Calc(mBaseGroupID | i, false);
     }
 
@@ -245,7 +245,7 @@ void RPSysEffectCreator::update() {
         pListParticle = &mpMemoryManager->mParticleOM->mLeasedList;
 
         if (mIsSlowEffect) {
-            for (int i = 0; i < RPSysEffectMgr::EDrawGroup_Max; i++) {
+            for (int i = 0; i < RPSysEffectMgr::cDrawScene_Max; i++) {
                 mpSlowSystem->Calc(mBaseGroupID | i, false);
             }
 

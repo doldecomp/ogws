@@ -1236,7 +1236,7 @@ config.libs = [
             Object(Matching, "Pack/RPKernel/RPSysEffectBase.cpp"),
             Object(NonMatching, "Pack/RPKernel/RPSysLayout.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysFrameCtrl.cpp"),
-            Object(Matching, "Pack/RPKernel/RPSysEffectCreator.cpp"),
+            Object(NonMatching, "Pack/RPKernel/RPSysEffectCreator.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysWideTextWriter.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysLytAnmObj.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysLytResAccessor.cpp"),

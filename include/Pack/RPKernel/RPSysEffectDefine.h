@@ -30,8 +30,8 @@ static const u32 MAX_SYSTEM = 2;
 /**
  * @brief Maximum effect system group ID
  */
-static const u32 MAX_GROUP_ID = RPSysEffectMgr::EDrawGroup_Max * MAX_SYSTEM *
-                                RPSysEffectMgr::EDrawScene_Max;
+static const u32 MAX_GROUP_ID = RPSysEffectMgr::cDrawScene_Max * MAX_SYSTEM *
+                                RPSysEffectMgr::cCreatorType_Max * 4;
 
 } // namespace RPSysEffectDefine
 

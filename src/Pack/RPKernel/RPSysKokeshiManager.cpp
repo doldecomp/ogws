@@ -174,7 +174,7 @@ s16 RPSysKokeshiManager::GetOfficialDBIndexFromCreateID(
 }
 
 /**
- * @brief Resets the manager state
+ * @brief Resets this manager's state
  */
 void RPSysKokeshiManager::Reset() {
     mpOfficialDB->Reset();
