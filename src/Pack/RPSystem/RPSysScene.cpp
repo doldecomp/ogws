@@ -219,7 +219,7 @@ void RPSysScene::calc() {
  * @brief Renders the scene state
  */
 void RPSysScene::draw() {
-    RP_GET_INSTANCE(RPSysKokeshiManager)->UpdateCtrlMgr();
+    RP_GET_INSTANCE(RPSysKokeshiManager)->UpdateStoreManager();
 
     RPGrpRenderer::Begin();
     {

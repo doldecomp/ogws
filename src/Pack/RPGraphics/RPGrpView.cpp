@@ -23,6 +23,11 @@ GXColor RPGrpView::DEFAULT_CLEAR_COLOR = {0, 0, 0, 255};
 RPGrpView::Clipper RPGrpView::sClipper;
 
 /**
+ * @brief Maximum model scene index
+ */
+u8 RPGrpView::sDrawSceneMax = 0;
+
+/**
  * @brief Constructor
  *
  * @param no View ID

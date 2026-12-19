@@ -204,6 +204,9 @@ private:
     //! View clipper instance
     static Clipper sClipper;
 
+    //! Maximum model scene index
+    static u8 sDrawSceneMax;
+
 public:
     /**
      * @brief Constructor
@@ -381,6 +384,15 @@ public:
      */
     ScreenEffect* GetScreenEffect() const {
         return mpScreenEffect;
+    }
+
+    /**
+     * @brief Sets the maximum model scene index
+     *
+     * @param max Maximum model scene index
+     */
+    static void SetDrawSceneMax(u8 max) {
+        sDrawSceneMax = max;
     }
 };
 
