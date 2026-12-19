@@ -39,9 +39,9 @@ public:
     /**
      * @brief Applies all lightmap textures to this avatar
      *
-     * @param drawScene Draw scene index
+     * @param scene Model scene index
      */
-    virtual void ApplyLightTexture(u8 drawScene) = 0; // at 0x10
+    virtual void ApplyLightTexture(u8 scene) = 0; // at 0x10
 
     /**
      * @brief Gets the RFL favorite color of this avatar

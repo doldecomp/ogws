@@ -12,7 +12,7 @@
 /**
  * @brief Lightmap texture file names
  */
-const char* RPSysKokeshiIcon::LIGHT_TEXTURE_FILE_NAMES[ELightMap_Max] = {
+const char* RPSysKokeshiIcon::LIGHT_TEXTURE_FILE_NAMES[cLightMap_Max] = {
     "lm_0.bti",
     "lm_1.bti",
 };
@@ -55,7 +55,7 @@ void RPSysKokeshiIcon::SetupModel(RPGrpModel* pModel) {
 
     EGG::Archive* pCommonArchive = pResourceManager->GetStaticCommonArchive();
 
-    for (u8 i = 0; i < ELightMap_Max; i++) {
+    for (u8 i = 0; i < cLightMap_Max; i++) {
         void* pTexFile = RPSysResourceManager::GetFileFromArchive(
             pCommonArchive, LIGHT_TEXTURE_FILE_NAMES[i]);
 
@@ -70,7 +70,8 @@ void RPSysKokeshiIcon::SetupModel(RPGrpModel* pModel) {
             SetMaterialType(RPGrpModelRfl::MaterialType_1);
     }
 
-    f32 scale = 1.0f / RP_GET_INSTANCE(RPSysKokeshiManager)->GetBaseScale();
+    // Convert to original model scale
+    f32 scale = 1.0f / RP_GET_INSTANCE(RPSysKokeshiManager)->GetNigaoeScale();
     pModel->SetBaseScale(scale);
     pModel->Calc();
 
@@ -107,9 +108,9 @@ EGG::ResTIMG* RPSysKokeshiIcon::GetResTIMG() {
 /**
  * @brief Applies all lightmap textures to this avatar
  *
- * @param drawScene Draw scene index
+ * @param scene Model scene index
  */
-void RPSysKokeshiIcon::ApplyLightTexture(u8 /* drawScene */) {}
+void RPSysKokeshiIcon::ApplyLightTexture(u8 /* scene */) {}
 
 /**
  * @brief Configures a NW4R camera to capture view this icon's model
@@ -122,17 +123,17 @@ void RPSysKokeshiIcon::ApplyLightTexture(u8 /* drawScene */) {}
 void RPSysKokeshiIcon::SetupCamera(nw4r::g3d::Camera cam, u16 width, u16 height,
                                    RPSysKokeshiManager::IconView view) {
     switch (view) {
-    case RPSysKokeshiManager::IconView_Front: {
+    case RPSysKokeshiManager::cIconView_Front: {
         cam.SetPosition(32.5f, 600.0f, 0.0f);
         break;
     }
 
-    case RPSysKokeshiManager::IconView_Back: {
+    case RPSysKokeshiManager::cIconView_Back: {
         cam.SetPosition(32.5f, -600.0f, 0.0f);
         break;
     }
 
-    case RPSysKokeshiManager::IconView_CloseUp: {
+    case RPSysKokeshiManager::cIconView_CloseUp: {
         cam.SetPosition(32.5f, 450.0f, 0.0f);
         break;
     }
@@ -642,13 +643,13 @@ void RPSysKokeshiIcon::Construct() {
     RPSysKokeshiLocation location;
 
     switch (mGenInfo.GetGenType()) {
-    case RPSysKokeshiManager::GenType_Player: {
+    case RPSysKokeshiManager::cGenType_Player: {
         pKokeshiManager->GetLocationPlayer(mGenInfo.GetPlayerNo(), &location);
         mGenInfo.SetLocation(location);
         break;
     }
 
-    case RPSysKokeshiManager::GenType_Friend: {
+    case RPSysKokeshiManager::cGenType_Friend: {
         pKokeshiManager->GetLocationFriend(
             mGenInfo.GetLocation().GetDataSource(),
             mGenInfo.GetLocation().GetMiddleDB(), &location);
@@ -657,7 +658,7 @@ void RPSysKokeshiIcon::Construct() {
         break;
     }
 
-    case RPSysKokeshiManager::GenType_Direct: {
+    case RPSysKokeshiManager::cGenType_Direct: {
         location = mGenInfo.GetLocation();
         break;
     }

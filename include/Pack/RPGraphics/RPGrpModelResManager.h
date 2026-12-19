@@ -2,6 +2,9 @@
 #define RP_GRAPHICS_MODEL_RES_MANAGER_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAssert.h>
+
+#include <egg/gfx.h>
 #include <egg/math.h>
 
 #include <nw4r/g3d.h>
@@ -16,18 +19,27 @@ typedef u16 RPGrpHandle;
  * @brief Model resource manager
  */
 class RPGrpModelResManager {
-    //! Only the model manager can change the current instance
-    friend class RPGrpModelManager;
-
 public:
     /**
      * @brief Resource file type
      */
     enum Type {
-        Type_None = 0,
-        Type_1,
+        Type_None,
 
-        Type_Unknown = 11,
+        // TODO(kiwi) My best guess is raw data outside of ResFile
+        Type_Mdl,
+        Type_Pltt,
+        Type_Tex,
+        Type_AnmChr,
+        Type_AnmVis,
+        Type_AnmClr,
+        Type_AnmTexPat,
+        Type_AnmTexSrt,
+        Type_AnmShp,
+        Type_AnmScn,
+
+        //! JSystem texture (.bti)
+        Type_Image,
 
         Type_ResFile,
         Type_ResMdl,
@@ -46,22 +58,46 @@ public:
 
 private:
     // Forward declarations
-    struct Resource;
-    template <Type> struct Int2Type;
+    struct Data;
+    template <int N> struct Int2Type;
     template <Type E, typename TInt2Type = Int2Type<E> > struct ResType;
 
 private:
     //! Resource file list
-    Resource* mpResList; // at 0x0
+    Data* mpData; // at 0x0
     //! Capacity of the resource list
-    u16 mResNum; // at 0x4
+    u16 mBufferMax; // at 0x4
 
 public:
     /**
-     * @brief Gets the currently active manager instance
+     * @brief Gets the currently active instance
      */
     static RPGrpModelResManager* GetCurrent() {
         return spCurrent;
+    }
+
+    /**
+     * @brief Constructor
+     */
+    RPGrpModelResManager();
+
+    /**
+     * @brief Destructor
+     */
+    virtual ~RPGrpModelResManager() {} // at 0x8
+
+    /**
+     * @brief Becomes the currently active instance
+     */
+    void BecomeCurrent() {
+        spCurrent = this;
+    }
+
+    /**
+     * @brief Clears the currently active instance
+     */
+    static void SetCurrentNull() {
+        spCurrent = NULL;
     }
 
     /**
@@ -103,10 +139,25 @@ public:
      *
      * @param type Resource type
      * @param pBinary Binary resource data
-     * @param arg2
+     * @param userData User-specific data
      * @return New resource handle
      */
-    RPGrpHandle CreateData(Type type, void* pBinary, u32 arg2 = 0);
+    RPGrpHandle CreateData(Type type, void* pBinary, u32 userData = 0);
+
+    /**
+     * @brief Attempts to create a new resource from the specified subfile
+     * @details If the resource already exists, this function returns the
+     * existing handle.
+     *
+     * @param type Subfile type
+     * @param fileHandle File resource handle
+     * @param pName Subfile name
+     * @return New resource handle
+     */
+    RPGrpHandle CreateData(Type type, RPGrpHandle fileHandle,
+                           const char* pName) {
+        return CreateData(type, GetPtr(type, fileHandle, pName));
+    }
 
     /**
      * @brief Gets the raw data of the specified resource subfile
@@ -174,18 +225,19 @@ public:
      * @param handle Resource handle
      */
     Type GetType(RPGrpHandle handle) const {
-        return mpResList[handle].type;
+        RP_ASSERT(handle < mBufferMax);
+        return mpData[handle].type;
     }
 
     /**
      * @brief Gets the specified NW4R resource using the file handle
-     * @details This function accesses the resource at index zero.
+     * @details The handle must refer to a resource of the requested type.
      *
      * @tparam E Resource type
      * @param handle File resource handle
      */
-    template <Type E>                              //
-    inline typename ResType<E, Int2Type<E> >::TRes //
+    template <Type E>                //
+    inline typename ResType<E>::TRes //
     GetData(RPGrpHandle handle) const;
 
     /**
@@ -196,8 +248,8 @@ public:
      * @param handle File resource handle
      * @param idx Resource index
      */
-    template <Type E>                              //
-    inline typename ResType<E, Int2Type<E> >::TRes //
+    template <Type E>                //
+    inline typename ResType<E>::TRes //
     GetData(RPGrpHandle handle, int idx) const;
 
     /**
@@ -208,8 +260,8 @@ public:
      * @param handle File resource handle
      * @param pName Resource name
      */
-    template <Type E>                              //
-    inline typename ResType<E, Int2Type<E> >::TRes //
+    template <Type E>                //
+    inline typename ResType<E>::TRes //
     GetData(RPGrpHandle handle, const char* pName) const;
 
     /**
@@ -252,64 +304,40 @@ public:
 
 private:
     /**
-     * @brief Generic resource type
+     * @brief Generic resource data
      */
-    struct Resource {
+    struct Data {
         //! File type
         Type type; // at 0x0
         //! Raw file data
         void* pBinary; // at 0x4
-
-        //! Resource accessors
-        union {
-            ResType<Type_ResFile>* pResFile;
-            ResType<Type_ResMdl>* pResMdl;
-            ResType<Type_ResPltt>* pResPltt;
-            ResType<Type_ResTex>* pResTex;
-            ResType<Type_ResAnmChr>* pResAnmChr;
-            ResType<Type_ResAnmVis>* pResAnmVis;
-            ResType<Type_ResAnmClr>* pResAnmClr;
-            ResType<Type_ResAnmTexPat>* pResAnmTexPat;
-            ResType<Type_ResAnmTexSrt>* pResAnmTexSrt;
-            ResType<Type_ResAnmShp>* pResAnmShp;
-            ResType<Type_ResAnmScn>* pResAnmScn;
-            ResType<Type_Unknown>* pResUnknown;
-        }; // at 0x8
-
-        u32 unkC;
+        //! NW4R resource
+        void* pRes; // at 0x8
+        //! User-specific data
+        u32 userData; // at 0xC
 
         /**
-         * @brief Clears the data of this resource
+         * @brief Clears this data
          */
         void Reset() {
             pBinary = NULL;
-            pResUnknown = NULL;
+            pRes = NULL;
             type = Type_None;
-            unkC = 0;
+            userData = 0;
         }
     };
 
 private:
-    /**
-     * @brief Constructor
-     */
-    RPGrpModelResManager();
-
-    /**
-     * @brief Destructor
-     */
-    virtual ~RPGrpModelResManager() {} // at 0x8
-
     /**
      * @brief Creates a new resource from the specified data
      *
      * @param handle Handle for the new resource
      * @param type Resource type
      * @param pBinary Binary resource data
-     * @param arg3
+     * @param userData User-specific data
      */
     void InternalCreateData(RPGrpHandle handle, Type type, void* pBinary,
-                            u32 arg3 = 0);
+                            u32 userData = 0);
 
     /**
      * @brief Gets an animation's transform result at the specified frame
@@ -336,36 +364,16 @@ private:
 
 /******************************************************************************
  *
- * ResType specializations
+ * ResType
  *
  ******************************************************************************/
 
+/**
+ * @brief Traits for RPGrpModelResManager::Type values
+ */
 template <RPGrpModelResManager::Type E, typename TInt2Type>
 struct RPGrpModelResManager::ResType {
     typedef typename TInt2Type::TRes TRes;
-    typedef typename TInt2Type::TResData TResData;
-
-    //! Raw resource data (like ResCommon)
-    TResData* pResData; // at 0x0
-
-    ResType() : pResData(NULL) {}
-
-    explicit ResType(void* pResData_)
-        : pResData(static_cast<TResData*>(pResData_)) {}
-
-    const TRes Get() const {
-        return TRes(pResData);
-    }
-};
-
-template <>
-struct RPGrpModelResManager::ResType<RPGrpModelResManager::Type_None> {
-    void* pResData; // at 0x0
-};
-
-template <>
-struct RPGrpModelResManager::ResType<RPGrpModelResManager::Type_Unknown> {
-    void* pResData; // at 0x0
 };
 
 /******************************************************************************
@@ -374,84 +382,87 @@ struct RPGrpModelResManager::ResType<RPGrpModelResManager::Type_Unknown> {
  *
  ******************************************************************************/
 
-#define SUBFILE_NAME_LIST                                                      \
-    X(ResMdl)                                                                  \
-    X(ResPltt)                                                                 \
-    X(ResTex)                                                                  \
-    X(ResAnmChr)                                                               \
-    X(ResAnmVis)                                                               \
-    X(ResAnmClr)                                                               \
-    X(ResAnmTexPat)                                                            \
-    X(ResAnmTexSrt)                                                            \
-    X(ResAnmShp)                                                               \
-    X(ResAnmScn)
+// Int2Type for nw4r::g3d::ResFile
+template <>
+struct RPGrpModelResManager::Int2Type<RPGrpModelResManager::Type_ResFile> {
+    typedef const nw4r::g3d::ResFile TRes;
+};
 
-#define ALL_NAME_LIST                                                          \
-    X(ResFile)                                                                 \
-    SUBFILE_NAME_LIST
+// Int2Type for JSystem textures (.bti)
+template <>
+struct RPGrpModelResManager::Int2Type<RPGrpModelResManager::Type_Image> {
+    typedef EGG::ResTIMG* TRes;
+};
 
+// Int2Type for nw4r::g3d resources
 #define X(Y)                                                                   \
     template <>                                                                \
     struct RPGrpModelResManager::Int2Type<RPGrpModelResManager::Type_##Y> {    \
         typedef const nw4r::g3d::Y TRes;                                       \
-        typedef nw4r::g3d::Y##Data TResData;                                   \
     };
 
-ALL_NAME_LIST;
+X(ResMdl)
+X(ResPltt)
+X(ResTex)
+X(ResAnmChr)
+X(ResAnmVis)
+X(ResAnmClr)
+X(ResAnmTexPat)
+X(ResAnmTexSrt)
+X(ResAnmShp)
+X(ResAnmScn)
+
 #undef X
 
 /******************************************************************************
  *
- * GetData specializations
+ * GetData
  *
  ******************************************************************************/
 
-template <>
-inline RPGrpModelResManager::ResType<RPGrpModelResManager::Type_ResFile>::TRes
-RPGrpModelResManager::GetData<RPGrpModelResManager::Type_ResFile>(
-    RPGrpHandle handle) const {
+// GetData for accessing resources by handle
+template <RPGrpModelResManager::Type E>
+inline typename RPGrpModelResManager::ResType<E>::TRes
+RPGrpModelResManager::GetData(RPGrpHandle handle) const {
+    RP_ASSERT(handle < mBufferMax);
+    RP_ASSERT(mpData[handle].type == E);
 
-    return mpResList[handle].pResFile->Get();
+    return *static_cast<typename ResType<E>::TRes*>(mpData[handle].pRes);
 }
 
+// GetData for accessing resources by name/index
 #define X(Y)                                                                   \
     template <>                                                                \
     inline RPGrpModelResManager::ResType<RPGrpModelResManager::Type_##Y>::TRes \
     RPGrpModelResManager::GetData<RPGrpModelResManager::Type_##Y>(             \
-        RPGrpHandle handle) const {                                            \
+        RPGrpHandle handle, int idx) const {                                   \
                                                                                \
-        return mpResList[handle].p##Y->Get();                                  \
-    }
-
-SUBFILE_NAME_LIST;
-#undef X
-
-#define X(Y)                                                                   \
-    template <>                                                                \
-    inline RPGrpModelResManager::ResType<RPGrpModelResManager::Type_##Y>::TRes \
-    RPGrpModelResManager::GetData<RPGrpModelResManager::Type_##Y>(             \
-        RPGrpHandle handle, int index) const {                                 \
+        return GetData<Type_ResFile>(handle).Get##Y(idx);                      \
+    }                                                                          \
                                                                                \
-        return GetData<Type_ResFile>(handle).Get##Y(index);                    \
-    }
-
-SUBFILE_NAME_LIST;
-#undef X
-
-#define X(Y)                                                                   \
     template <>                                                                \
     inline RPGrpModelResManager::ResType<RPGrpModelResManager::Type_##Y>::TRes \
     RPGrpModelResManager::GetData<RPGrpModelResManager::Type_##Y>(             \
         RPGrpHandle handle, const char* pName) const {                         \
                                                                                \
+        RP_ASSERT_MSG(GetData<Type_ResFile>(handle).Get##Y(pName).IsValid(),   \
+                      "File not found.");     \
+                                                                               \
         return GetData<Type_ResFile>(handle).Get##Y(pName);                    \
     }
 
-SUBFILE_NAME_LIST;
-#undef X
+X(ResMdl)
+X(ResPltt)
+X(ResTex)
+X(ResAnmChr)
+X(ResAnmVis)
+X(ResAnmClr)
+X(ResAnmTexPat)
+X(ResAnmTexSrt)
+X(ResAnmShp)
+X(ResAnmScn)
 
-#undef ALL_NAME_LIST
-#undef SUBFILE_NAME_LIST
+#undef X
 
 /******************************************************************************
  *
@@ -476,7 +487,7 @@ inline void RPGrpModelResManager::GetResultTransform(
     EGG::Vector3f* pScale) {
 
     const nw4r::g3d::ResAnmChr chr =
-        spCurrent->GetData<Type_ResAnmChr>(handle, pName);
+        GetCurrent()->GetData<Type_ResAnmChr>(handle, pName);
 
     return InternalGetResultTransform(chr, idx, frame, pRotTrans, pTrans,
                                       pRotate, pScale);

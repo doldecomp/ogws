@@ -7,7 +7,7 @@
  */
 RPSysOfficialDB::RPSysOfficialDB() {
     for (u16 i = 0; i < ARRAY_SIZE(mStates); i++) {
-        mStates[i] = RPSysKokeshiManager::OfficialDBState_Unused;
+        mStates[i] = RPSysKokeshiManager::cOfficialDBState_Unused;
     }
 }
 
@@ -37,9 +37,9 @@ s16 RPSysOfficialDB::GetIndexFromCreateID(const RFLCreateID* pCreateID) {
 void RPSysOfficialDB::Reset() {
     for (u16 i = 0; i < ARRAY_SIZE(mStates); i++) {
         if (RFLIsAvailableOfficialData(i)) {
-            mStates[i] = RPSysKokeshiManager::OfficialDBState_Valid;
+            mStates[i] = RPSysKokeshiManager::cOfficialDBState_Valid;
         } else {
-            mStates[i] = RPSysKokeshiManager::OfficialDBState_Unused;
+            mStates[i] = RPSysKokeshiManager::cOfficialDBState_Unused;
         }
     }
 }
@@ -51,7 +51,7 @@ u16 RPSysOfficialDB::GetValidNum() {
     u16 num = 0;
 
     for (u16 i = 0; i < ARRAY_SIZE(mStates); i++) {
-        if (mStates[i] == RPSysKokeshiManager::OfficialDBState_Valid) {
+        if (mStates[i] == RPSysKokeshiManager::cOfficialDBState_Valid) {
             num++;
         }
     }

@@ -12,11 +12,11 @@
 /**
  * @brief Constructor
  *
- * @param drawScene Effect draw scene
+ * @param scene Effect draw scene
  */
-RPSysEffectCreator::RPSysEffectCreator(u32 drawScene) {
+RPSysEffectCreator::RPSysEffectCreator(u32 scene) {
     // 6 bits needed to represent [0, MAX_GROUP_ID]
-    mBaseGroupID = drawScene << 7;
+    mBaseGroupID = scene << 7;
 
     mpEffectProject = NULL;
     mpTextureProject = NULL;
@@ -363,15 +363,15 @@ void RPSysEffectCreator::update() {
  *
  * @param rDrawInfo Graphics configuration
  * @param drawGroup Effect draw group
- * @param drawScene Effect draw scene
+ * @param scene Effect draw scene
  */
 void RPSysEffectCreator::draw(const nw4r::ef::DrawInfo& rDrawInfo,
-                              u32 drawGroup, u32 drawScene) {
+                              u32 drawGroup, u32 scene) {
 
     nw4r::ef::EffectSystem::GetInstance() //
-        ->Draw(rDrawInfo, mBaseGroupID | drawScene | drawGroup);
+        ->Draw(rDrawInfo, mBaseGroupID | scene | drawGroup);
 
     if (mpSlowSystem != NULL) {
-        mpSlowSystem->Draw(rDrawInfo, mBaseGroupID | drawScene | drawGroup);
+        mpSlowSystem->Draw(rDrawInfo, mBaseGroupID | scene | drawGroup);
     }
 }

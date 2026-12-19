@@ -106,7 +106,7 @@ public:
      * @param chan WPAD channel of the data manager
      * @param handle Resource handle
      */
-    void appendFile(s32 chan, RPGrpHandle handle);
+    void appendRes(s32 chan, RPGrpHandle handle);
 
     /**
      * @brief Appends a new model to the model resource list

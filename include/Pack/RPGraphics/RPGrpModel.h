@@ -307,8 +307,8 @@ public:
         return mDrawScene;
     }
 
-    void SetDrawScene(u8 drawScene) {
-        mDrawScene = drawScene;
+    void SetDrawScene(u8 scene) {
+        mDrawScene = scene;
     }
 
     u8 GetUnk4() const {

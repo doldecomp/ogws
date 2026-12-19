@@ -89,9 +89,9 @@ public:
      * @brief Attaches a new effect creator to the specified scene
      *
      * @param pCreator Effect creator
-     * @param drawScene Effect draw scene
+     * @param scene Effect draw scene
      */
-    void setCreator(RPSysEffectCreator* pCreator, u32 drawScene);
+    void setCreator(RPSysEffectCreator* pCreator, u32 scene);
 
     /**
      * @brief Releases the specified effect creator from its scene
@@ -125,19 +125,18 @@ public:
      *
      * @param rViewMtx View matrix
      * @param drawGroup Effect draw group
-     * @param drawScene Effect draw scene
+     * @param scene Effect draw scene
      */
-    void draw(const nw4r::math::MTX34& rViewMtx, u32 drawGroup, u32 drawScene);
+    void draw(const nw4r::math::MTX34& rViewMtx, u32 drawGroup, u32 scene);
 
     /**
      * @brief Creates an instance of the specified effect
      *
      * @param pName Effect name
      * @param drawGroup Effect draw group
-     * @param drawScene Effect draw scene
+     * @param scene Effect draw scene
      */
-    nw4r::ef::Effect* createEffect(const char* pName, u32 drawGroup,
-                                   u32 drawScene);
+    nw4r::ef::Effect* createEffect(const char* pName, u32 drawGroup, u32 scene);
 
     /**
      * @brief Creates a memory manager using the specified settings

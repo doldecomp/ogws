@@ -31,7 +31,7 @@ RPGrpModel* RPGrpModel::Construct(RPGrpHandle handle, u8 viewNo, u32 typeOption,
         break;
     }
 
-    case RPGrpModelResManager::Type_1:
+    case RPGrpModelResManager::Type_Mdl:
     default: {
         break;
     }

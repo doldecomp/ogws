@@ -2,6 +2,7 @@
 #define RP_KERNEL_OFFICIAL_DB_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel/RPSysKokeshiManager.h>
 
 #include <RVLFaceLib.h>
@@ -15,7 +16,7 @@
 class RPSysOfficialDB {
 private:
     //! Mii states by database index
-    RPSysKokeshiManager::OfficialDBState mStates[RFL_DB_CHAR_MAX]; // at 0x0
+    RPSysKokeshiManager::OfficialDBState mStates[RFL_DATABASE_SIZE]; // at 0x0
 
 public:
     /**
@@ -52,6 +53,7 @@ public:
      * @param index Database index
      */
     RPSysKokeshiManager::OfficialDBState GetState(u16 index) {
+        RP_ASSERT(index < RFL_DATABASE_SIZE);
         return mStates[index];
     }
 

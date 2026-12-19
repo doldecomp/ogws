@@ -28,14 +28,14 @@ RPSysEffectMgr::RPSysEffectMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
  * @brief Attaches a new effect creator to the specified scene
  *
  * @param pCreator Effect creator
- * @param drawScene Effect draw scene
+ * @param scene Effect draw scene
  */
-void RPSysEffectMgr::setCreator(RPSysEffectCreator* pCreator, u32 drawScene) {
+void RPSysEffectMgr::setCreator(RPSysEffectCreator* pCreator, u32 scene) {
     if (pCreator == NULL) {
         return;
     }
 
-    mpEffectCreators[drawScene] = pCreator;
+    mpEffectCreators[scene] = pCreator;
 }
 
 /**
@@ -130,10 +130,10 @@ void RPSysEffectMgr::setCaptureEfb(void* pTexture, const EfbTexData& rData) {
  *
  * @param rViewMtx Graphics configuration
  * @param drawGroup Effect draw group
- * @param drawScene Effect draw scene
+ * @param scene Effect draw scene
  */
 void RPSysEffectMgr::draw(const nw4r::math::MTX34& rViewMtx, u32 drawGroup,
-                          u32 drawScene) {
+                          u32 scene) {
 
     nw4r::ef::DrawInfo drawInfo;
     drawInfo.SetViewMtx(rViewMtx);
@@ -159,7 +159,7 @@ void RPSysEffectMgr::draw(const nw4r::math::MTX34& rViewMtx, u32 drawGroup,
                 continue;
             }
 
-            mpEffectCreators[i]->draw(drawInfo, drawGroup, drawScene);
+            mpEffectCreators[i]->draw(drawInfo, drawGroup, scene);
         }
     }
 }
@@ -174,19 +174,19 @@ DECOMP_FORCELITERAL(RPSysEffectMgr_cpp,
  *
  * @param pName Effect name
  * @param drawGroup Effect draw group
- * @param drawScene Effect draw scene
+ * @param scene Effect draw scene
  */
 nw4r::ef::Effect* RPSysEffectMgr::createEffect(const char* pName, u32 drawGroup,
-                                               u32 drawScene) {
+                                               u32 scene) {
     // @bug Effect creator is not validated
 #if defined(BUG_FIX)
-    if (mpEffectCreators[drawScene] == NULL ||
-        !mpEffectCreators[drawScene]->isActive()) {
+    if (mpEffectCreators[scene] == NULL ||
+        !mpEffectCreators[scene]->isActive()) {
         return NULL;
     }
 #endif
 
-    return mpEffectCreators[drawScene]->createEffect(pName, drawGroup);
+    return mpEffectCreators[scene]->createEffect(pName, drawGroup);
 }
 
 /**

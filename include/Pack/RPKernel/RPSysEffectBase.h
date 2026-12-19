@@ -20,9 +20,9 @@ public:
      *
      * @param pName Effect name
      * @param drawGroup Effect draw group
-     * @param drawScene Effect draw scene
+     * @param scene Effect draw scene
      */
-    RPSysEffect(const char* pName, u32 drawGroup, u32 drawScene);
+    RPSysEffect(const char* pName, u32 drawGroup, u32 scene);
 
     /**
      * @brief Destructor

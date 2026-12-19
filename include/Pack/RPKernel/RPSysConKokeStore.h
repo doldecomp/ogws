@@ -124,7 +124,7 @@ public:
      *
      * @param handle Resource handle
      */
-    void appendFile(RPGrpHandle handle);
+    void appendRes(RPGrpHandle handle);
 
     /**
      * @brief Appends a new model to the model resource list

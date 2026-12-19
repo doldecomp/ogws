@@ -2,7 +2,6 @@
 
 #include <string.h>
 
-
 static void writeData_(RFLiHiddenCharData* data) DECOMP_DONT_INLINE;
 
 static void initWritableList_(void) {
@@ -262,7 +261,7 @@ static u8 getCtrlWritableCount_(const RFLiCtrlBuf* buf, volatile s64 ch) {
     RFLiHDBManager* mgr = RFLiGetHDBManager();
     RFLiHiddenCharData* dst;
 
-    for (i = 0; i < RFL_CTRL_CHAR_MAX; i++) {
+    for (i = 0; i < RFL_CONTROLLERDB_SIZE; i++) {
         if (checkCtrlWritableData_(buf, ch, i)) {
 
             RFLiHiddenCharData temp;

@@ -2,6 +2,7 @@
 #define RP_KERNEL_KOKESHI_MANAGER_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAssert.h>
 #include <Pack/RPGraphics.h>
 #include <Pack/RPKernel/IRPSysHostIOSocket.h>
 #include <Pack/RPSingleton.h>
@@ -15,8 +16,8 @@
 
 // Forward declarations
 class IRPSysKokeshiBodyManager;
-class RPSysCoreconDB;
 class RPSysConKokeStoreManager;
+class RPSysCoreconDB;
 class RPSysKokeshiLocation;
 class RPSysMessage;
 class RPSysMiddleDB;
@@ -33,79 +34,88 @@ public:
      * @brief Mii clothes type
      */
     enum ClothesType {
-        ClothesType_Random = 0xFFFF, //!< Use a random color
-        ClothesType_P1,              //!< Use Player 1's blue color
-        ClothesType_P2,              //!< Use Player 2's red color
-        ClothesType_P3,              //!< Use Player 3's yellow color
-        ClothesType_P4,              //!< Use Player 4's green color
-        ClothesType_Favorite,        //!< Use the Mii's favorite color
+        cClothesType_Random = 0xFFFF, //!< Use a random color
+        cClothesType_P1,              //!< Use Player 1's blue color
+        cClothesType_P2,              //!< Use Player 2's red color
+        cClothesType_P3,              //!< Use Player 3's yellow color
+        cClothesType_P4,              //!< Use Player 4's green color
+        cClothesType_Favorite,        //!< Use the Mii's favorite color
     };
 
     /**
-     * @brief Clothing texture index
+     * @brief Mii clothing texture index
      */
     enum ClothingTexture {
-        ClothingTexture_A, //!< "dummy_tex_a" texture
-        ClothingTexture_B, //!< "dummy_tex_b" texture
+        cClothingTexture_FavoriteColor, //!< For applying the favorite color
+        cClothingTexture_SkinBloom,     //!< For applying the skin bloom effect
 
-        ClothingTexture_Max
+        cClothingTexture_Max
     };
 
     /**
      * @brief Generation parameter type
      */
     enum GenType {
-        GenType_Player, //!< Use the Mii associated with the info's player
-        GenType_Friend, //!< Pick a random friend Mii
-        GenType_Direct, //!< Use the Mii already set in the gen info
-        GenType_None,   //!< Use the default location values
+        cGenType_Player,  //!< Use the Mii associated with the info's player
+        cGenType_Friend,  //!< Pick a random friend Mii
+        cGenType_Direct,  //!< Use the Mii already set in the gen info
+        cGenType_Invalid, //!< Dummy configuration
     };
 
     /**
      * @brief Mii icon camera view
      */
     enum IconView {
-        IconView_Front,   //!< Camera sees the front of the Mii
-        IconView_Back,    //!< Camera sees the back of the Mii
-        IconView_CloseUp, //!< Camera sees a close-up of the front of the Mii
+        cIconView_Front,   //!< Camera sees the front of the Mii
+        cIconView_Back,    //!< Camera sees the back of the Mii
+        cIconView_CloseUp, //!< Camera sees a close-up of the front of the Mii
     };
 
     /**
      * @brief Light map texture index
      */
     enum LightMap {
-        LightMap_lm_0, //!< "lm_0" texture
-        LightMap_lm_1, //!< "lm_1" texture
+        cLightMap_Lm0, //!< "lm_0" texture
+        cLightMap_Lm1, //!< "lm_1" texture
 
-        LightMap_Max
+        cLightMap_Max
     };
 
     /**
      * @brief Official DB Mii state
      */
     enum OfficialDBState {
-        OfficialDBState_Unused,     //!< Database index is unused
-        OfficialDBState_Valid,      //!< Database index holds a valid Mii
-        OfficialDBState_Registered, //!< A location has been registered here
+        cOfficialDBState_Unused,     //!< Database index is unused
+        cOfficialDBState_Valid,      //!< Database index holds a valid Mii
+        cOfficialDBState_Registered, //!< A location has been registered here
     };
 
     /**
      * @brief Hand model type
      */
     enum HandType {
-        HandType_Human,  //!< Model with fingers
-        HandType_Sphere, //!< Spherical model
+        cHandType_Human,  //!< Model with fingers
+        cHandType_Sphere, //!< Spherical model
 
-        HandType_Max
+        cHandType_Max
+    };
+
+    /**
+     * @brief Resource loading state
+     */
+    enum LoadResult {
+        cLoadResult_Success, //!< Load successful
+        cLoadResult_Fail,    //!< Load failed
+        cLoadResult_Busy,    //!< Processor is busy
     };
 
 public:
     /**
      * @brief Creates all lightmap textures
      *
-     * @param drawScene Draw scene index
+     * @param scene Model scene index
      */
-    static void CreateLightTexture(u8 drawScene);
+    static void CreateLightTexture(u8 scene);
 
     /**
      * @brief Applies the specified expression to the Mii model
@@ -155,7 +165,7 @@ public:
      * @param pModel Mii model
      * @param color New brightness color
      */
-    void SetBrightnessColor(RPGrpModel* pModel, GXColor color);
+    void SetBrightnessColor(RPGrpModel* pModel, const GXColor& color);
 
     /**
      * @brief Loads all static lifetime resources required by this manager
@@ -165,51 +175,51 @@ public:
     /**
      * @brief Creates a Kokeshi-related model
      *
-     * @param pFile Resource file
+     * @param pData Resource file data
      * @param index Model index
      * @param viewNo Renderer view ID
      * @param typeOption Model type option
      * @param bufferOption nw4r::g3d replacement buffer option
      */
-    RPGrpModel* CreateModel(void* pFile, u16 index, u8 viewNo, u32 typeOption,
+    RPGrpModel* CreateModel(void* pData, u16 index, u8 viewNo, u32 typeOption,
                             u32 bufferOption);
 
     /**
      * @brief Creates a Kokeshi face model
      *
-     * @param rLocation Mii location
+     * @param location Mii location
      * @param resolution Texture resolution
      * @param exprFlag Facial expression flags
      * @param viewNo Renderer view ID
      */
-    RPGrpModel* CreateNigaoeModel(const RPSysKokeshiLocation& rLocation,
+    RPGrpModel* CreateNigaoeModel(const RPSysKokeshiLocation& location,
                                   RFLResolution resolution, u32 exprFlag,
                                   u8 viewNo);
 
     /**
-     * @brief Creates a Kokeshi-related texture
+     * @brief Creates a texture from a resource file
      *
-     * @param pFile Resource file
+     * @param pData Resource file data
      * @param pName Texture name
      */
-    RPGrpTexture* CreateTexture(void* pFile, const char* pName);
+    RPGrpTexture* CreateTexture(void* pData, const char* pName);
 
     /**
-     * @brief Creates a Kokeshi-related texture
+     * @brief Creates a texture from an image
      *
-     * @param pTexData Texture data
+     * @param pData Texture image data
      */
-    RPGrpTexture* CreateTexture(void* pTexData);
+    EGG::ResTIMG* CreateTexture(void* pData);
 
     /**
      * @brief Changes the clothing textures of the specified Mii model
      *
      * @param pModel Mii model
-     * @param pTextureA Clothing texture A
-     * @param pTextureB Clothing texture B
+     * @param pColorFavoriteTex Texture used to apply the favorite color
+     * @param pSkinBloomTex Texture used to apply the skin bloom effect
      */
-    void ChangeTexture(RPGrpModel* pModel, RPGrpTexture* pTextureA,
-                       RPGrpTexture* pTextureB);
+    void ChangeTexture(RPGrpModel* pModel, RPGrpTexture* pColorFavoriteTex,
+                       RPGrpTexture* pSkinBloomTex);
 
     /**
      * @brief Sets the material colors of the specified Mii model
@@ -234,10 +244,10 @@ public:
     /**
      * @brief Gets the additional info about the specified Mii
      *
-     * @param rLocation Mii location
+     * @param location Mii location
      * @param[out] pInfo Additional info
      */
-    void GetAdditionalInfo(const RPSysKokeshiLocation& rLocation,
+    void GetAdditionalInfo(const RPSysKokeshiLocation& location,
                            RFLAdditionalInfo* pInfo);
 
     /**
@@ -263,11 +273,10 @@ public:
      * @details If the specified index is invalid, this function provides a
      * random guest Mii location.
      *
-     * @param idx Player index
+     * @param playerNo Player index
      * @param[out] pLocation Mii location
      */
-    void GetLocationPlayer(u8 idx, RPSysKokeshiLocation* pLocation)
-        DECOMP_DONT_INLINE;
+    void GetLocationPlayer(u8 playerNo, RPSysKokeshiLocation* pLocation);
 
     /**
      * @brief Gets the Mii location of a "friend" Mii
@@ -280,44 +289,44 @@ public:
                            RPSysKokeshiLocation* pLocation);
 
     /**
-     * @brief Registers the specified Mii location with the in-memory official
-     * database
+     * @brief Registers the specified Mii location with the official database
      *
-     * @param rLocation Mii location
+     * @param location Mii location
      */
-    void RegistLocation(const RPSysKokeshiLocation& rLocation);
+    void RegistLocation(const RPSysKokeshiLocation& location);
 
     /**
-     * @brief Sets the active controller manager
+     * @brief Sets the controller Mii store manager
      *
-     * @param pStoreManager Controller manager
+     * @param pStoreManager Store manager
      */
     void SetStoreManager(RPSysConKokeStoreManager* pStoreManager);
 
     /**
-     * @brief Clears the active controller manager
+     * @brief Clears the controller Mii store manager
      */
     void ClearStoreManager();
 
     /**
-     * @brief Updates the active controller manager's state
+     * @brief Updates the controller Mii store manager's state
      */
     void UpdateStoreManager();
 
     /**
      * @brief Accesses the specified guest Mii's name
      *
-     * @param index Default database index
+     * @param idx Default database index
      */
-    const wchar_t* GetGuestName(u16 index) const {
-        return mpGuestNames[index];
+    const wchar_t* GetGuestName(u16 idx) const {
+        RP_ASSERT(idx < RFL_DEFAULTDB_SIZE);
+        return mpGuestNames[idx];
     }
 
     /**
      * @brief Gets the base scale of Mii models
      */
-    f32 GetBaseScale() const {
-        return mBaseScale;
+    f32 GetNigaoeScale() const {
+        return mNigaoeScale;
     }
 
     /**
@@ -328,12 +337,20 @@ public:
     }
 
     /**
-     * @brief Accesses the specified controller data loader
+     * @brief Gets the last resource load error
+     */
+    LoadResult GetLoadResult() const {
+        return mLoadResult;
+    }
+
+    /**
+     * @brief Accesses the specified Mii controller database
      *
      * @param chan WPAD channel
      */
-    RPSysCoreconDB* GetCtrlDataLoader(s32 chan) const {
-        return mppCtrlDataLoaders[chan];
+    RPSysCoreconDB* GetCoreconDB(s32 chan) const {
+        RP_ASSERT(chan < RP_MAX_CONTROLLERS);
+        return mpCoreconDBSet[chan];
     }
 
     /**
@@ -348,80 +365,66 @@ public:
      * @param pBodyManager New body manager
      */
     void SetBodyManager(IRPSysKokeshiBodyManager* pBodyManager) {
+        RP_ASSERT(pBodyManager != NULL);
         mpBodyManager = pBodyManager;
     }
 
     /**
      * @brief Gets the name of the specified lightmap texture
      *
-     * @param i Lightmap texture index
+     * @param idx Lightmap texture index
      */
-    static const char* GetLightMapTextureName(u32 i) {
-        return LIGHT_TEXTURE_NAMES[i];
+    static const char* GetLightMapTextureName(u8 idx) {
+        return cLightMapTextureNames[idx];
     }
 
 private:
     /**
-     * @brief Resource loading error
-     */
-    enum LoadError {
-        LoadError_Success, //!< Load successful
-        LoadError_Fail,    //!< Load failed
-        LoadError_Busy,    //!< Processor is busy
-    };
-
-private:
-    /**
-     * @brief Gets the index of the controller resource heap that is the current
-     * global heap
+     * @brief Gets the controller channel of the active store manager
      *
-     * @return Controller channel, or -1 if not applicable
+     * @return Controller channel
      */
-    s32 GetCurrentCtrlHeap() const;
+    s32 GetCurrentStoreChan() const;
 
 private:
-    //! Default value for output alpha
-    static const u8 DEFAULT_OUTPUT_ALPHA;
-
     //! Clothing texture filenames
-    static const char* CLOTHING_TEXTURE_NAMES[ClothingTexture_Max];
-    //! Lightmap texture names
-    static const char* LIGHT_TEXTURE_NAMES[LightMap_Max];
+    static const char* cClothingTextureNames[cClothingTexture_Max];
+    //! Light map texture names
+    static const char* cLightMapTextureNames[cLightMap_Max];
     //! Main material name
-    static const char* MAIN_MATERIAL_NAME;
-    //! Face library resource filename
-    static const char* RFL_RES_NAME;
+    static const char* cMainMaterialName;
+    //! Face library resource file dataname
+    static const char* cRflResName;
     //! Common message filename
-    static const char* COMMON_MESSAGE_NAME;
+    static const char* cCommonMessageName;
     //! Hand model filenames
-    static const char* HAND_FILE_NAMES[HandType_Max];
+    static const char* cHandFileNames[cHandType_Max];
 
     //! Face library work buffer
-    u8* mpNglBuffer; // at 0x4
+    u8* mpWork; // at 0x4
     //! Names for default database ("Guest") Miis
-    const wchar_t* mpGuestNames[RFL_DEFAULT_CHAR_MAX]; // at 0x8
-    //! Number of attempts before giving up on picking a random friend Mii
-    u16 mFriendRandomNum; // at 0x20
-    //! Mii model base scale
-    f32 mBaseScale; // at 0x24
+    const wchar_t* mpGuestNames[RFL_DEFAULTDB_SIZE]; // at 0x8
+    //! Maximum number of attempts at picking a random official database Mii
+    u16 mRandomRetryNum; // at 0x20
 
-    f32 unk28;
-    f32 unk2C;
-    f32 unk30;
+    //! Mii model base scale
+    f32 mNigaoeScale; // at 0x24
+    //! Mii model offset
+    nw4r::math::VEC3 mNigaoeOffset; // at 0x28
 
     //! Light effect output alpha?
     u8 mOutputAlpha; // at 0x34
     //! Common message file
-    RPSysMessage* mpCommonMessage; // at 0x38
+    RPSysMessage* mpMessage; // at 0x38
     //! Official database
     RPSysOfficialDB* mpOfficialDB; // at 0x3C
 
-    //! Last resource load error
-    LoadError mLoadError; // at 0x40
+    //! Resource loading result
+    LoadResult mLoadResult; // at 0x40
 
-    //! Mii data loaders per controller
-    RPSysCoreconDB* mppCtrlDataLoaders[RP_MAX_CONTROLLERS]; // at 0x44
-    //! Controller Mii manager
+    //! Controller Mii databases
+    RPSysCoreconDB* mpCoreconDBSet[RP_MAX_CONTROLLERS]; // at 0x44
+    //! Controller Mii store manager
     RPSysConKokeStoreManager* mpStoreManager; // at 0x48
 
     //! Application body manager

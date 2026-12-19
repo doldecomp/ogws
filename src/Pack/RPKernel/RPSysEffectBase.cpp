@@ -16,9 +16,9 @@ const nw4r::ef::Handle<nw4r::ef::Effect> RPSysEffect::INVALID_HANDLE;
  *
  * @param pName Effect name
  * @param drawGroup Effect draw group
- * @param drawScene Effect draw scene
+ * @param scene Effect draw scene
  */
-RPSysEffect::RPSysEffect(const char* pName, u32 drawGroup, u32 drawScene) {
+RPSysEffect::RPSysEffect(const char* pName, u32 drawGroup, u32 scene) {
     // @bug Unsafe string operations
 #if defined(BUG_FIX)
     std::strncpy(mName, pName, ARRAY_SIZE(mName));
@@ -27,7 +27,7 @@ RPSysEffect::RPSysEffect(const char* pName, u32 drawGroup, u32 drawScene) {
 #endif
 
     mDrawGroup = drawGroup;
-    mDrawScene = drawScene;
+    mDrawScene = scene;
 
     reset();
 }

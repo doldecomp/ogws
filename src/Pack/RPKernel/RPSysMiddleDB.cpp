@@ -106,8 +106,8 @@ RPSysMiddleDB::RPSysMiddleDB(const RPSysMiddleDBGenInfo* pGenInfo)
     mpRandomDB = new RFLMiddleDB();
 
     u16 randomSize = pGenInfo->GetSize();
-    if (randomSize > RFL_DB_CHAR_MAX) {
-        randomSize = RFL_DB_CHAR_MAX;
+    if (randomSize > RFL_DATABASE_SIZE) {
+        randomSize = RFL_DATABASE_SIZE;
     }
 
     RFLInitMiddleDB(mpRandomDB, RFLMiddleDBType_Random, pRandomBuf, randomSize);

@@ -27,10 +27,10 @@ public:
      * @brief Light map texture index
      */
     enum ELightMap {
-        ELightMap_lm_0, //!< "lm_0.bti" texture
-        ELightMap_lm_1, //!< "lm_1.bti" texture
+        cLightMap_Lm0, //!< "lm_0.bti" texture
+        cLightMap_Lm1, //!< "lm_1.bti" texture
 
-        ELightMap_Max
+        cLightMap_Max
     };
 
 public:
@@ -57,9 +57,9 @@ public:
     /**
      * @brief Applies all lightmap textures to this avatar
      *
-     * @param drawScene Draw scene index
+     * @param scene Model scene index
      */
-    virtual void ApplyLightTexture(u8 drawScene) override; // at 0x10
+    virtual void ApplyLightTexture(u8 scene) override; // at 0x10
 
     /**
      * @brief Gets the texture created for this icon
@@ -155,7 +155,7 @@ private:
 
 private:
     //! Lightmap texture file names
-    static const char* LIGHT_TEXTURE_FILE_NAMES[ELightMap_Max];
+    static const char* LIGHT_TEXTURE_FILE_NAMES[cLightMap_Max];
 
 private:
     //! Mii capture texture

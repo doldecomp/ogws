@@ -19,9 +19,9 @@ public:
     /**
      * @brief Constructor
      *
-     * @param drawScene Effect draw scene
+     * @param scene Effect draw scene
      */
-    explicit RPSysEffectCreator(u32 drawScene);
+    explicit RPSysEffectCreator(u32 scene);
 
     /**
      * @brief Destructor
@@ -86,10 +86,9 @@ public:
      *
      * @param rDrawInfo Graphics configuration
      * @param drawGroup Effect draw group
-     * @param drawScene Effect draw scene
+     * @param scene Effect draw scene
      */
-    void draw(const nw4r::ef::DrawInfo& rDrawInfo, u32 drawGroup,
-              u32 drawScene);
+    void draw(const nw4r::ef::DrawInfo& rDrawInfo, u32 drawGroup, u32 scene);
 
     /**
      * @brief Tests whether this creator has resource files attached

@@ -21,7 +21,7 @@ RPSysConKokeStore::RPSysConKokeStore(IRPSysConKokeStoreCallback* pCallback,
 
     mHeapSize = heapSize;
 
-    mpLoader = RP_GET_INSTANCE(RPSysKokeshiManager)->GetCtrlDataLoader(chan);
+    mpLoader = RP_GET_INSTANCE(RPSysKokeshiManager)->GetCoreconDB(chan);
     mpIterator = new RPSysKokeshiIterater(
         static_cast<RFLDataSource>(RFLDataSource_Controller1 + chan));
 
@@ -52,7 +52,7 @@ void RPSysConKokeStore::notifyReleaseResource() {
 
     mState = EState_Release;
 
-    for (u8 i = 0; i < RFL_CTRL_CHAR_MAX; i++) {
+    for (u8 i = 0; i < RFL_CONTROLLERDB_SIZE; i++) {
         mpCallback->onReleaseResource(mpLoader->getChannel(), i);
     }
 }
@@ -119,7 +119,7 @@ void RPSysConKokeStore::createResource() {
  *
  * @param handle Resource handle
  */
-void RPSysConKokeStore::appendFile(RPGrpHandle handle) {
+void RPSysConKokeStore::appendRes(RPGrpHandle handle) {
     FileResource* pResFile = new (mpHeap) FileResource();
     pResFile->handle = handle;
     nw4r::ut::List_Append(&mResourceList, pResFile);

@@ -89,8 +89,8 @@ EGG::Heap* RPSysConKokeStoreManager::getResourceHeap(s32 chan) {
  * @param chan WPAD channel of the data manager
  * @param handle Resource handle
  */
-void RPSysConKokeStoreManager::appendFile(s32 chan, RPGrpHandle handle) {
-    mpDataMgrs[chan]->appendFile(handle);
+void RPSysConKokeStoreManager::appendRes(s32 chan, RPGrpHandle handle) {
+    mpDataMgrs[chan]->appendRes(handle);
 }
 
 /**

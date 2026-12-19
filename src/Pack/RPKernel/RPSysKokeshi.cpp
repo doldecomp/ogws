@@ -28,7 +28,7 @@ RPSysKokeshi::~RPSysKokeshi() {}
 /**
  * @brief Loads the assets necessary for this avatar
  *
- * @param pOverloadInfo Overload parameters
+ * @param pOverloadInfo Avatar overload parameters
  */
 void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     RPSysAvatar::LoadResource(pOverloadInfo);
@@ -63,9 +63,13 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
         mGenInfo.GetBodyType(), static_cast<RFLSex>(mAdditionalInfo.sex),
         mAdditionalInfo.height, mAdditionalInfo.build);
 
-    mpBodyModel = pKokeshiManager->CreateModel(
-        pData, bodyIdx, mGenInfo.GetViewNo(), mGenInfo.GetTypeOption(),
-        mGenInfo.GetBufferOption());
+    mpBodyModel = pKokeshiManager->CreateModel( //
+        pData,                                  //
+        bodyIdx,                                //
+        mGenInfo.GetViewNo(),                   //
+        mGenInfo.GetTypeOption(),               //
+        mGenInfo.GetBufferOption()              //
+    );
     RP_ASSERT(mpBodyModel != NULL);
 
     //
@@ -79,14 +83,22 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
                                                      pHandFileName);
     RP_ASSERT(pData != NULL);
 
-    mpLeftHandModel = pKokeshiManager->CreateModel(
-        pData, 0, mGenInfo.GetViewNo(), mGenInfo.GetTypeOption(),
-        mGenInfo.GetBufferOption());
+    mpLeftHandModel = pKokeshiManager->CreateModel( //
+        pData,                                      //
+        0,                                          //
+        mGenInfo.GetViewNo(),                       //
+        mGenInfo.GetTypeOption(),                   //
+        mGenInfo.GetBufferOption()                  //
+    );
     RP_ASSERT(mpLeftHandModel != NULL);
 
-    mpRightHandModel = pKokeshiManager->CreateModel(
-        pData, 0, mGenInfo.GetViewNo(), mGenInfo.GetTypeOption(),
-        mGenInfo.GetBufferOption());
+    mpRightHandModel = pKokeshiManager->CreateModel( //
+        pData,                                       //
+        0,                                           //
+        mGenInfo.GetViewNo(),                        //
+        mGenInfo.GetTypeOption(),                    //
+        mGenInfo.GetBufferOption()                   //
+    );
     RP_ASSERT(mpRightHandModel != NULL);
 
     //
@@ -96,15 +108,15 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     // Assign random clothes if requested via the overload info
     u16 clothesType = mOverloadInfo.GetClothesType();
 
-    if (clothesType == RPSysKokeshiManager::ClothesType_Random) {
+    if (clothesType == RPSysKokeshiManager::cClothesType_Random) {
         switch (mGenInfo.GetGenType()) {
-        case RPSysKokeshiManager::GenType_Player: {
+        case RPSysKokeshiManager::cGenType_Player: {
             clothesType = mGenInfo.GetPlayerNo();
             break;
         }
 
-        case RPSysKokeshiManager::GenType_Friend:
-        case RPSysKokeshiManager::GenType_Direct: {
+        case RPSysKokeshiManager::cGenType_Friend:
+        case RPSysKokeshiManager::cGenType_Direct: {
             clothesType = static_cast<u8>(
                 pBodyManager->GetFriendClothesStartIndex() +
                 RPUtlRandom::getU32(
@@ -153,8 +165,8 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     pKokeshiManager->SetMatColor(mpLeftHandModel, favColor, skinColor);
     pKokeshiManager->SetMatColor(mpRightHandModel, favColor, skinColor);
 
-    if (mpNigaoeModel->GetKind() == RPGrpModel::Kind_RFL) {
-        static_cast<RPGrpModelRfl*>(mpNigaoeModel)
+    if (mpHeadModel->GetKind() == RPGrpModel::Kind_RFL) {
+        static_cast<RPGrpModelRfl*>(mpHeadModel)
             ->SetOutputAlpha(pKokeshiManager->GetOutputAlpha());
     }
 }
@@ -162,16 +174,22 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
 /**
  * @brief Applies all lightmap textures to this avatar
  *
- * @param drawScene Draw scene index
+ * @param scene Model scene index
  */
-void RPSysKokeshi::ApplyLightTexture(u8 drawScene) {
-    RPGrpDrawPathLightMap* pLightMap = RPGrpModelManager::GetCurrent()
-                                           ->GetDrawPathManager(drawScene)
-                                           ->GetDrawPathLightMap();
+void RPSysKokeshi::ApplyLightTexture(u8 scene) {
+    RPGrpModelManager* pModelManager = RPGrpModelManager::GetCurrent();
+    RP_ASSERT(pModelManager != NULL);
 
-    for (u8 i = 0; i < RPSysKokeshiManager::LightMap_Max; i++) {
+    RPGrpDrawPathManager* pDrawPathManager =
+        pModelManager->GetDrawPathManager(scene);
+    RP_ASSERT(pDrawPathManager != NULL);
+
+    RPGrpDrawPathLightMap* pLightMap = pDrawPathManager->GetDrawPathLightMap();
+    RP_ASSERT(pLightMap != NULL);
+
+    for (u8 i = 0; i < RPSysKokeshiManager::cLightMap_Max; i++) {
         pLightMap->ReplaceModelTexture(
-            RPSysKokeshiManager::GetLightMapTextureName(i), mpNigaoeModel);
+            RPSysKokeshiManager::GetLightMapTextureName(i), mpHeadModel);
 
         pLightMap->ReplaceModelTexture(
             RPSysKokeshiManager::GetLightMapTextureName(i), mpBodyModel);
@@ -185,36 +203,56 @@ void RPSysKokeshi::ApplyLightTexture(u8 drawScene) {
 }
 
 /**
- * @brief Gets the transformation matrix of the head joint/node
+ * @brief Gets the transformation matrix of the head joint
  *
- * @param[out] pMtx Transformation matrix
+ * @param[out] pDst Transformation matrix
  */
-void RPSysKokeshi::GetHeadJointMtx(EGG::Matrix34f* pMtx) {
-    RP_GET_INSTANCE(RPSysKokeshiManager)
-        ->GetBodyManager()
-        ->GetHeadJointMtx(mGenInfo.GetBodyType(), mpBodyModel, pMtx);
+void RPSysKokeshi::GetHeadJointMtx(EGG::Matrix34f* pDst) {
+    RP_ASSERT(pDst != NULL);
+
+    RPSysKokeshiManager* pKokeshiManager = RP_GET_INSTANCE(RPSysKokeshiManager);
+    RP_ASSERT(pKokeshiManager != NULL);
+
+    IRPSysKokeshiBodyManager* pBodyManager = pKokeshiManager->GetBodyManager();
+    RP_ASSERT(pBodyManager != NULL);
+
+    pBodyManager->GetHeadJointMtx(mGenInfo.GetBodyType(), mpBodyModel, pDst);
 }
 
 /**
- * @brief Gets the transformation matrix of the left hand joint/node
+ * @brief Gets the transformation matrix of the left hand joint
  *
- * @param[out] pMtx Transformation matrix
+ * @param[out] pDst Transformation matrix
  */
-void RPSysKokeshi::GetLeftHandJointMtx(EGG::Matrix34f* pMtx) {
-    RP_GET_INSTANCE(RPSysKokeshiManager)
-        ->GetBodyManager()
-        ->GetLeftHandJointMtx(mGenInfo.GetBodyType(), mpBodyModel, pMtx);
+void RPSysKokeshi::GetLeftHandJointMtx(EGG::Matrix34f* pDst) {
+    RP_ASSERT(pDst != NULL);
+
+    RPSysKokeshiManager* pKokeshiManager = RP_GET_INSTANCE(RPSysKokeshiManager);
+    RP_ASSERT(pKokeshiManager != NULL);
+
+    IRPSysKokeshiBodyManager* pBodyManager = pKokeshiManager->GetBodyManager();
+    RP_ASSERT(pBodyManager != NULL);
+
+    pBodyManager->GetLeftHandJointMtx(mGenInfo.GetBodyType(), mpBodyModel,
+                                      pDst);
 }
 
 /**
- * @brief Gets the transformation matrix of the right hand joint/node
+ * @brief Gets the transformation matrix of the right hand joint
  *
- * @param[out] pMtx Transformation matrix
+ * @param[out] pDst Transformation matrix
  */
-void RPSysKokeshi::GetRightHandJointMtx(EGG::Matrix34f* pMtx) {
-    RP_GET_INSTANCE(RPSysKokeshiManager)
-        ->GetBodyManager()
-        ->GetRightHandJointMtx(mGenInfo.GetBodyType(), mpBodyModel, pMtx);
+void RPSysKokeshi::GetRightHandJointMtx(EGG::Matrix34f* pDst) {
+    RP_ASSERT(pDst != NULL);
+
+    RPSysKokeshiManager* pKokeshiManager = RP_GET_INSTANCE(RPSysKokeshiManager);
+    RP_ASSERT(pKokeshiManager != NULL);
+
+    IRPSysKokeshiBodyManager* pBodyManager = pKokeshiManager->GetBodyManager();
+    RP_ASSERT(pBodyManager != NULL);
+
+    pBodyManager->GetRightHandJointMtx(mGenInfo.GetBodyType(), mpBodyModel,
+                                       pDst);
 }
 
 /**
@@ -229,14 +267,14 @@ void RPSysKokeshi::Construct() {
     RPSysKokeshiLocation location;
 
     switch (mGenInfo.GetGenType()) {
-    case RPSysKokeshiManager::GenType_Player: {
+    case RPSysKokeshiManager::cGenType_Player: {
         pKokeshiManager->GetLocationPlayer(mGenInfo.GetPlayerNo(), &location);
 
         mGenInfo.SetLocation(location);
         break;
     }
 
-    case RPSysKokeshiManager::GenType_Friend: {
+    case RPSysKokeshiManager::cGenType_Friend: {
         pKokeshiManager->GetLocationFriend(
             mGenInfo.GetLocation().GetDataSource(),
             mGenInfo.GetLocation().GetMiddleDB(), &location);
@@ -245,20 +283,24 @@ void RPSysKokeshi::Construct() {
         break;
     }
 
-    case RPSysKokeshiManager::GenType_Direct: {
+    case RPSysKokeshiManager::cGenType_Direct: {
         location = mGenInfo.GetLocation();
         break;
     }
 
     default: {
+        RP_PANIC("Invalid gen type!\n");
         break;
     }
     }
 
-    mpNigaoeModel = pKokeshiManager->CreateNigaoeModel(
-        location, mGenInfo.GetResolution(), mGenInfo.GetExpressionFlag(),
-        mGenInfo.GetViewNo());
-    RP_ASSERT(mpNigaoeModel != NULL);
+    mpHeadModel = pKokeshiManager->CreateNigaoeModel( //
+        location,                                     //
+        mGenInfo.GetResolution(),                     //
+        mGenInfo.GetExpressionFlag(),                 //
+        mGenInfo.GetViewNo()                          //
+    );
+    RP_ASSERT(mpHeadModel != NULL);
 
     RPSysAvatar::Setup();
 }

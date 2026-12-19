@@ -2,6 +2,7 @@
 #define RP_GRAPHICS_MODEL_RFL_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAssert.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 
 #include <RVLFaceLib.h>
@@ -25,6 +26,8 @@ public:
 
         MaterialType_Max
     };
+
+    static const u8 DEFAULT_OUTPUT_ALPHA;
 
 public:
     static RPGrpModelRfl* Construct(RFLDataSource src, u16 index,
@@ -154,6 +157,7 @@ public:
     }
 
     static void SetBaseScale(f32 scale) {
+        RP_ASSERT(scale > 0.0f);
         sBaseScale = scale;
     }
 
