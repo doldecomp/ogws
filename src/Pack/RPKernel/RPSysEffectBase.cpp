@@ -27,7 +27,8 @@ RPSysEffect::RPSysEffect(const char* pName, u32 drawSceneID, u32 creatorType) {
 
     // @bug Unsafe string operations
 #if defined(BUG_FIX)
-    std::strncpy(mName, pName, ARRAY_SIZE(mName));
+    std::strncpy(mName, pName, cNameMax - 1);
+    pName[cNameMax - 1] = '\0';
 #else
     std::strcpy(mName, pName);
 #endif

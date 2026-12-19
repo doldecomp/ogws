@@ -48,7 +48,7 @@ void RPSysEffectMgr::stopAllEffect() {
     nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
     RP_ASSERT(pSystem);
 
-    for (int i = 0; i < RPSysEffectDefine::MAX_GROUP_ID; i++) {
+    for (int i = 0; i < RPSysEffectDefine::cGroupIDMax; i++) {
         pSystem->RetireEmitterAll(i);
         pSystem->RetireParticleAll(i);
     }
@@ -118,10 +118,10 @@ void RPSysEffectMgr::setCaptureEfb(void* pTexture, const EfbTexData& data) {
  *
  * @param viewMtx View matrix
  * @param drawSceneID Effect draw scene ID
- * @param type Effect creator type
+ * @param drawGroup Effect draw group
  */
 void RPSysEffectMgr::draw(const nw4r::math::MTX34& viewMtx, u32 drawSceneID,
-                          u32 type) {
+                          u32 drawGroup) {
     nw4r::ef::DrawInfo drawInfo;
     drawInfo.SetViewMtx(viewMtx);
 
@@ -149,7 +149,7 @@ void RPSysEffectMgr::draw(const nw4r::math::MTX34& viewMtx, u32 drawSceneID,
                 continue;
             }
 
-            mpEffectCreators[i]->draw(drawInfo, drawSceneID, type);
+            mpEffectCreators[i]->draw(drawInfo, drawSceneID, drawGroup);
         }
     }
 }
@@ -188,7 +188,7 @@ u32 RPSysEffectMgr::createMemoryManager(EffectArg* pArg) {
         pArg->maxEmitter,                                    //
         pArg->maxParticleManager,                            //
         pArg->maxParticle,                                   //
-        RPSysEffectDefine::MAX_GROUP_ID);
+        RPSysEffectDefine::cGroupIDMax);
 
     // @bug Member variable was hidden by accident, leaking the work buffer
 #if defined(BUG_FIX)
@@ -212,7 +212,7 @@ u32 RPSysEffectMgr::createMemoryManager(EffectArg* pArg) {
     RP_ASSERT(pMemoryManager != NULL);
 
     nw4r::ef::EffectSystem::GetInstance()->SetMemoryManager(
-        pMemoryManager, RPSysEffectDefine::MAX_GROUP_ID);
+        pMemoryManager, RPSysEffectDefine::cGroupIDMax);
 
     return workSize;
 }

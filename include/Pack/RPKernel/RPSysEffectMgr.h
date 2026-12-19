@@ -25,6 +25,18 @@ public:
     static const int cDrawScene_Max = 16;
 
     /**
+     * @brief Effect draw group
+     */
+    enum EDrawGroup {
+        cDrawGroup_3DCapture = 0 << 4,
+        cDrawGroup_3D = 1 << 4,
+        cDrawGroup_2D = 2 << 4,
+        cDrawGroup_2DCapture = 3 << 4,
+
+        cDrawGroup_Max = 4 << 4,
+    };
+
+    /**
      * @brief Effect creator type
      */
     enum ECreatorType {
@@ -113,9 +125,9 @@ public:
      *
      * @param viewMtx View matrix
      * @param drawSceneID Effect draw scene ID
-     * @param type Effect creator type
+     * @param drawGroup Effect draw group
      */
-    void draw(const nw4r::math::MTX34& viewMtx, u32 drawSceneID, u32 type);
+    void draw(const nw4r::math::MTX34& viewMtx, u32 drawSceneID, u32 drawGroup);
 
     /**
      * @brief Creates an instance of the specified effect
