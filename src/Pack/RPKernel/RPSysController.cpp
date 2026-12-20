@@ -20,7 +20,7 @@
 #define KPAD_PULSE_FREQ 12.0f
 
 /**
- * @brief Default threshold parameters for each extended status
+ * @brief Default play radius parameters for each extended status
  */
 const f32 RPSysCoreController::cDefaultExStatusPlayRadius[cExStatus_Max] = {
     0.01f, // cExStatus_0
@@ -30,7 +30,7 @@ const f32 RPSysCoreController::cDefaultExStatusPlayRadius[cExStatus_Max] = {
 };
 
 /**
- * @brief Default rate parameters for each extended status
+ * @brief Default sensitivity parameters for each extended status
  */
 const f32 RPSysCoreController::cDefaultExStatusSensitivity[cExStatus_Max] = {
     0.1f,   // cExStatus_0
@@ -503,7 +503,7 @@ RPSysCoreController::RPSysCoreController(s32 playerNo) {
     mOutOfScreen = cOutOfScreen_None;
     mAccVYMin = 0.0f;
     mAccVYMax = 0.0f;
-    mAccVYSamples = 0;
+    mAccVYValidNum = 0;
 
     resetDpdCtrlStack();
 
@@ -886,17 +886,17 @@ void RPSysCoreController::popKPADParamStackAll() {
  */
 void RPSysCoreController::updateAccVYMinMax() {
     if (getCoreStatus()->getDPDValidFlag() == 2) {
-        if (mAccVYSamples < cAccVYSamplesMin) {
-            mAccVYSamples++;
+        if (mAccVYValidNum < cMaxAccVYValidNum) {
+            mAccVYValidNum++;
         }
 
         mAccVYMin += (getCoreStatus()->acc_vertical.y - mAccVYMin) * 0.05f;
         mAccVYMax += (getCoreStatus()->acc_vertical.y - mAccVYMax) * 0.05f;
     } else {
-        mAccVYSamples = 0;
+        mAccVYValidNum = 0;
     }
 
-    if (mAccVYSamples >= cAccVYSamplesMin) {
+    if (mAccVYValidNum >= cMaxAccVYValidNum) {
         if (getCoreStatus()->acc_vertical.y < mAccVYMin) {
             mAccVYMin = getCoreStatus()->acc_vertical.y;
         }

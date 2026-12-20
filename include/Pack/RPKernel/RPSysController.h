@@ -506,6 +506,13 @@ public:
     }
 
     /**
+     * @brief Tests whether a controller has disconnected in this scene
+     */
+    static bool isDisconnectOccurred() {
+        return sDisconnectOccurred;
+    }
+
+    /**
      * @brief Gets this controller's player index
      */
     s32 getPlayerNo() const {
@@ -513,10 +520,24 @@ public:
     }
 
     /**
+     * @brief Gets this controller's pressed cursor buttons
+     */
+    u32 getCursorTrig() const {
+        return mCursorTrig;
+    }
+
+    /**
      * @brief Gets the screen edge where the pointer was lost
      */
     EOutOfScreen getOutOfScreen() const {
         return mOutOfScreen;
+    }
+
+    /**
+     * @brief Accesses this controller's information
+     */
+    const RPSysCoreInfo& getCoreInfo() const {
+        return mCoreInfo;
     }
 
     /**
@@ -558,7 +579,7 @@ private:
     static const int cMaxNumDpdCtrlStack = 8;
 
     //! Number of samples required to update the vertical-Y acceleration range
-    static const u32 cAccVYSamplesMin = 100;
+    static const u32 cMaxAccVYValidNum = 100;
 
     //! Cursor auto-repeat delay, in frames
     static const u32 cCursorRepeatDelay = 40;
@@ -598,9 +619,9 @@ private:
     static void getInfoCallback(s32 chan, s32 result);
 
 private:
-    //! Default threshold parameters for each extended status
+    //! Default play radius parameters for each extended status
     static const f32 cDefaultExStatusPlayRadius[cExStatus_Max];
-    //! Default rate parameters for each extended status
+    //! Default sensitivity parameters for each extended status
     static const f32 cDefaultExStatusSensitivity[cExStatus_Max];
 
     //! Next player index
@@ -644,7 +665,7 @@ private:
     //! Maximum vertical Y acceleration
     f32 mAccVYMax; // at 0x92C
     //! Number of vertical Y samples taken for averaging
-    u16 mAccVYSamples; // at 0x930
+    u16 mAccVYValidNum; // at 0x930
 
     //! DPD control stack size
     s16 mDpdCtrlSP; // at 0x932

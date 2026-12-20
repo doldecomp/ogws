@@ -622,7 +622,7 @@ void RPSysSaveDataMgr::checkContinueReject() {
         pWinMgr->setSystemWindow(RPSysSystemWinMgr::E_WINDOW_TYPE_ERROR,
                                  MSG_GROUP(CMN_MSG_052_000), NULL, 0);
 
-        pWinMgr->setDefaultCursor(RPSysSystemWinMgr::E_BUTTON_YES);
+        pWinMgr->setDefaultCursor(RPSysSystemWinMgr::BUTTON_LEFT);
         pWinMgr->setCursors();
 
         mFlags.setBit(EFlag_ErrorWindow);

@@ -334,6 +334,7 @@ protected:
     TBuffer<CoreController*> mControllers;               // at 0x14
     CoreControllerExtensionCallback* mExtensionCallback; // at 0x20
     TBuffer<eCoreDevType> mDevTypes;                     // at 0x24
+    char unk30[0x60 - 0x30];
 
     static CoreControllerFactory sCoreControllerFactory;
     static CoreControllerConnectCallback sConnectCallback;
