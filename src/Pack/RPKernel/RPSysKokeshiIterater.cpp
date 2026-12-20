@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 
 #include <RVLFaceLib.h>
@@ -5,10 +6,10 @@
 /**
  * @brief Constructor
  *
- * @param src Mii data source to view
+ * @param dataSrc Mii data source to view
  */
-RPSysKokeshiIterater::RPSysKokeshiIterater(RFLDataSource src)
-    : mDataSource(src) {
+RPSysKokeshiIterater::RPSysKokeshiIterater(RFLDataSource dataSrc)
+    : mDataSource(dataSrc) {
 
     Reset();
 }
@@ -82,6 +83,7 @@ bool RPSysKokeshiIterater::Update() {
         }
 
         default: {
+            RP_PANIC("Invalid data source!\n");
             break;
         }
         }
@@ -130,6 +132,7 @@ bool RPSysKokeshiIterater::Increment() {
     }
 
     default: {
+        RP_PANIC("Invalid data source!\n");
         break;
     }
     }
