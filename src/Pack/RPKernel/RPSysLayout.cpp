@@ -89,7 +89,7 @@ bool RPSysLayout::checkDynamicAnmPane(
     while (pUserData != pUserDataEnd) {
         switch (*pUserData) {
         case 'u': {
-            *pDirection = RPSysLytDynamicAnm::EDirection_Up;
+            *pDirection = RPSysLytDynamicAnm::cDirection_Up;
             *pLength = parseDynamicAnmLength(pUserData + 1);
             pUserData += cDynLen;
             isDynAnm = true;
@@ -97,7 +97,7 @@ bool RPSysLayout::checkDynamicAnmPane(
         }
 
         case 'd': {
-            *pDirection = RPSysLytDynamicAnm::EDirection_Down;
+            *pDirection = RPSysLytDynamicAnm::cDirection_Down;
             *pLength = parseDynamicAnmLength(pUserData + 1);
             pUserData += cDynLen;
             isDynAnm = true;
@@ -105,7 +105,7 @@ bool RPSysLayout::checkDynamicAnmPane(
         }
 
         case 'l': {
-            *pDirection = RPSysLytDynamicAnm::EDirection_Left;
+            *pDirection = RPSysLytDynamicAnm::cDirection_Left;
             *pLength = parseDynamicAnmLength(pUserData + 1);
             pUserData += cDynLen;
             isDynAnm = true;
@@ -113,7 +113,7 @@ bool RPSysLayout::checkDynamicAnmPane(
         }
 
         case 'r': {
-            *pDirection = RPSysLytDynamicAnm::EDirection_Right;
+            *pDirection = RPSysLytDynamicAnm::cDirection_Right;
             *pLength = parseDynamicAnmLength(pUserData + 1);
             pUserData += cDynLen;
             isDynAnm = true;
@@ -151,7 +151,7 @@ bool RPSysLayout::checkDynamicAnmPane(
  * @param pPane Pane expected to contain a dynamic animation
  */
 void RPSysLayout::createDynamicAnm(EGG::Heap* pHeap, nw4r::lyt::Pane* pPane) {
-    RPSysLytDynamicAnm::EDirection dir = RPSysLytDynamicAnm::EDirection_None;
+    RPSysLytDynamicAnm::EDirection dir = RPSysLytDynamicAnm::cDirection_None;
     s16 length = 0;
 
     if (checkDynamicAnmPane(pPane, &dir, &length)) {
