@@ -149,8 +149,8 @@ void RPSysKokeshiIcon::InitCapTexture(u16 width, u16 height, GXTexFmt format) {
     mpCapTexture->allocWithHeaderDebug();
     mpCapTexture->invalidate();
 
-    mpCapTexture->setMinFilter(GX_CLAMP);
-    mpCapTexture->setMagFilter(GX_CLAMP);
+    mpCapTexture->setMinFilter(GX_NEAR);
+    mpCapTexture->setMagFilter(GX_NEAR);
 }
 
 /**
@@ -581,8 +581,11 @@ void RPSysKokeshiIcon::ModifyBgColor(const RPSysKokeshiLocation& location,
     if (bgType == RFLIconBG_Favorite) {
         RFLAdditionalInfo info;
 
-        RP_GET_INSTANCE(RPSysKokeshiManager)
-            ->GetAdditionalInfo(location, &info);
+        RPSysKokeshiManager* pKokeshiManager =
+            RP_GET_INSTANCE(RPSysKokeshiManager);
+
+        RP_ASSERT(pKokeshiManager != NULL);
+        pKokeshiManager->GetAdditionalInfo(location, &info);
 
         bgColor =
             RFLGetFavoriteColor(static_cast<RFLFavoriteColor>(info.color));
