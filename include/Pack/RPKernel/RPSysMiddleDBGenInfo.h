@@ -18,7 +18,7 @@ private:
     //! Middle database type
     RFLMiddleDBType mType; // at 0x0
     //! Database capacity
-    u16 mSize; // at 0x4
+    u16 mNum; // at 0x4
 
     //! Random database gender mask
     RFLSex mGenderMask; // at 0x8
@@ -47,7 +47,6 @@ public:
     RFLMiddleDBType GetType() const {
         return mType;
     }
-
     /**
      * @brief Sets the type of the middle database
      *
@@ -60,17 +59,16 @@ public:
     /**
      * @brief Gets the size of the middle database
      */
-    u16 GetSize() const {
-        return mSize;
+    u16 GetNum() const {
+        return mNum;
     }
-
     /**
      * @brief Sets the size of the middle database
      *
      * @param size New size
      */
-    void SetSize(u16 size) {
-        mSize = size;
+    void SetNum(u16 size) {
+        mNum = size;
     }
 
     /**
@@ -79,7 +77,6 @@ public:
     RFLSex GetGenderMask() const {
         return mGenderMask;
     }
-
     /**
      * @brief Sets the gender mask for random/hidden generation
      *
@@ -95,7 +92,6 @@ public:
     RFLAge GetAgeMask() const {
         return mAgeMask;
     }
-
     /**
      * @brief Sets the age mask for random/hidden generation
      *
@@ -111,7 +107,6 @@ public:
     RFLRace GetRaceMask() const {
         return mRaceMask;
     }
-
     /**
      * @brief Sets the race mask for random/hidden generation
      *
@@ -123,15 +118,14 @@ public:
 
     /**
      * @brief Gets the application Mii manager
-     * @details The Mii manager is the data source for RFLMiddleDBType_UserSet.
+     * @note The Mii manager is the data source for RFLMiddleDBType_UserSet.
      */
     RPSysAppMiiManager* GetMiiManager() const {
         return mpMiiManager;
     }
-
     /**
      * @brief Sets the application Mii manager
-     * @details The Mii manager is the data source for RFLMiddleDBType_UserSet.
+     * @note The Mii manager is the data source for RFLMiddleDBType_UserSet.
      */
     void SetMiiManager(RPSysAppMiiManager* pMiiManager) {
         mpMiiManager = pMiiManager;
