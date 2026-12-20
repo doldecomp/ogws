@@ -293,7 +293,7 @@ public:
      *
      * @param color Background color
      */
-    void SetIconBGColor(const GXColor& color) {
+    void SetIconBGColor(GXColor color) {
         mIconBGColor = color;
     }
 
@@ -353,7 +353,7 @@ public:
      *
      * @param color Icon edge color
      */
-    void SetEdgeColor(const GXColor& color) {
+    void SetEdgeColor(GXColor color) {
         mEdgeColor = color;
     }
 
