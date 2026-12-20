@@ -555,7 +555,7 @@ private:
     bool mIsKeyMode; // at 0xAA
 
     //! Button at which each cursor is pointing
-    u8 mPointButton[RPSysCursorDrawMgr::EPlayer_Max]; // at 0xAB
+    u8 mPointButton[RPSysCursorDrawMgr::cPlayer_Max]; // at 0xAB
     //! Button to select through directional input
     u8 mNextButton; // at 0xAF
     //! Selected button
@@ -568,7 +568,7 @@ private:
     //! Number of cursors which control the window
     u8 mCursorNum; // at 0xB3
     //! Cursors which control the window
-    CursorInfo mCursorInfo[RPSysCursorDrawMgr::EPlayer_Max]; // at 0xB4
+    CursorInfo mCursorInfo[RPSysCursorDrawMgr::cPlayer_Max]; // at 0xB4
 
     //! Sound effect of each menu button
     u8 mButtonSE[BUTTON_MAX]; // at 0xD4

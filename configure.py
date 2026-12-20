@@ -1257,7 +1257,7 @@ config.libs = [
             Object(Matching, "Pack/RPKernel/RPSysLytAllocator.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysLytDynamicAnm.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysKokeshiIterater.cpp"),
-            Object(NonMatching, "Pack/RPKernel/RPSysCursorDrawMgr.cpp"),
+            Object(MatchingFor("RSPE01_01"), "Pack/RPKernel/RPSysCursorDrawMgr.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysStringUtility.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysCoreconDB.cpp"),
             Object(NonMatching, "Pack/RPKernel/RPSysPauseMenu.cpp"),
