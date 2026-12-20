@@ -307,7 +307,7 @@ void RPSysCursorDrawMgr::preUpdateActive() {
     if (getActiveCursorValid() && mActiveCursorIndex >= 0) {
         if (RP_GET_CORE_CTRL(mActiveCursorIndex)
                 ->getCoreStatus()
-                ->down(RPSysCoreController::CURSOR_BUTTONS)) {
+                ->down(RPSysCoreController::cCursorButtons)) {
 
             mCursorHideTime[mActiveCursorIndex] = 0;
         }
@@ -331,7 +331,7 @@ void RPSysCursorDrawMgr::preUpdatePlayer() {
 
             if (RP_GET_CORE_CTRL(mCursorIndex[i])
                     ->getCoreStatus()
-                    ->down(RPSysCoreController::CURSOR_BUTTONS)) {
+                    ->down(RPSysCoreController::cCursorButtons)) {
 
                 mCursorHideTime[mCursorIndex[i]] = 0;
             }

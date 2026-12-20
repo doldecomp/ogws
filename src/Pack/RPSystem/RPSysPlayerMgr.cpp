@@ -187,7 +187,7 @@ bool RPSysPlayerMgr::isValidOldData() {
                     continue;
                 }
 
-                if (RP_GET_CORE_CTRL(player)->getAddress().isEqual(
+                if (RP_GET_CORE_CTRL(player)->getAddress().isSame(
                         mpOldData[j].address)) {
 
                     found++;

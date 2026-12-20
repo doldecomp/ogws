@@ -220,7 +220,7 @@ void RPSysCoreControllerMgr::beginFrame() {
         RPSysCoreController* pIt =
             static_cast<RPSysCoreController*>(mControllers.get(i));
 
-        pIt->mEvent = RPSysCoreController::EEvent_None;
+        pIt->mEvent = RPSysCoreController::cEvent_None;
     }
 
     s32 chan = 0;
@@ -267,7 +267,7 @@ void RPSysCoreControllerMgr::beginFrame() {
                             static_cast<RPSysCoreController*>(
                                 mControllers.get(i));
 
-                        if (pIt->getAddress().isEqual(addr)) {
+                        if (pIt->getAddress().isSame(addr)) {
                             pConnected = pIt;
                             break;
                         }
@@ -310,14 +310,14 @@ void RPSysCoreControllerMgr::beginFrame() {
                     }
 
                     pConnected->rumble(
-                        RPSysCoreController::ERumblePattern_Connect);
+                        RPSysCoreController::cRumblePattern_Connect);
 
                     RP_GET_INSTANCE(RPSndAudioMgr)
                         ->getStaticMgr()
                         .startSe(rp_STATIC_CONNECT_01_CTSP,
                                  pConnected->mPlayerNo);
 
-                    pConnected->mEvent = RPSysCoreController::EEvent_Connect;
+                    pConnected->mEvent = RPSysCoreController::cEvent_Connect;
                 }
             }
 
@@ -326,7 +326,7 @@ void RPSysCoreControllerMgr::beginFrame() {
 
         if (connectOff & 1 << chan) {
             RPSysCoreController* pDisconnected = findController(chan);
-            pDisconnected->mEvent = RPSysCoreController::EEvent_Disconnect;
+            pDisconnected->mEvent = RPSysCoreController::cEvent_Disconnect;
 
             RPSysCoreController::sDisconnectOccurred = true;
         }
