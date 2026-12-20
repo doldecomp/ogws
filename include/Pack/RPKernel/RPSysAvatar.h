@@ -31,7 +31,7 @@ public:
     /**
      * @brief Loads the assets necessary for this avatar
      *
-     * @param pOverloadInfo Overload parameters
+     * @param pOverloadInfo Avatar overload parameters
      */
     virtual void LoadResource(
         const RPSysKokeshiOverloadInfo* pOverloadInfo = NULL); // at 0xC
@@ -44,7 +44,7 @@ public:
     virtual void ApplyLightTexture(u8 scene) = 0; // at 0x10
 
     /**
-     * @brief Gets the RFL favorite color of this avatar
+     * @brief Gets the favorite color of this avatar
      */
     GXColor GetFavoriteColor() const;
 
