@@ -1241,7 +1241,7 @@ config.libs = [
             Object(Matching, "Pack/RPKernel/RPSysLytAnmObj.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysLytResAccessor.cpp"),
             Object(MatchingFor("RSPE01_01"), "Pack/RPKernel/RPSysLytTextBox.cpp"),
-            Object(NonMatching, "Pack/RPKernel/RPSysLytBounding.cpp"),
+            Object(MatchingFor("RSPE01_01"), "Pack/RPKernel/RPSysLytBounding.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysFile.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysAvatar.cpp"),
             Object(NonMatching, "Pack/RPKernel/RPSysMessageWinMgr.cpp"),

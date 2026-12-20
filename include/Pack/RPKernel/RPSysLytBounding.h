@@ -15,13 +15,13 @@
 class RPSysLytBounding : public nw4r::lyt::Bounding {
 public:
     /**
-     * @brief Tests whether a point falls within this bounding pane
+     * @brief Tests whether the specified point falls within this bounding pane
      *
-     * @param rInfo Pane draw info
-     * @param rPoint Point to test
+     * @param drawInfo Pane draw info
+     * @param point Point to test
      */
-    bool isInsideBounding(const nw4r::lyt::DrawInfo& rInfo,
-                          const EGG::Vector2f& rPoint);
+    bool isInsideBounding(const nw4r::lyt::DrawInfo& drawInfo,
+                          const EGG::Vector2f& point);
 };
 
 //! @}
