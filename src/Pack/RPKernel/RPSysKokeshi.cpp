@@ -66,7 +66,7 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     mpBodyModel = pKokeshiManager->CreateModel( //
         pData,                                  //
         bodyIdx,                                //
-        mGenInfo.GetViewNo(),                   //
+        mGenInfo.GetViewNum(),                  //
         mGenInfo.GetTypeOption(),               //
         mGenInfo.GetBufferOption()              //
     );
@@ -86,7 +86,7 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     mpLeftHandModel = pKokeshiManager->CreateModel( //
         pData,                                      //
         0,                                          //
-        mGenInfo.GetViewNo(),                       //
+        mGenInfo.GetViewNum(),                      //
         mGenInfo.GetTypeOption(),                   //
         mGenInfo.GetBufferOption()                  //
     );
@@ -95,7 +95,7 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     mpRightHandModel = pKokeshiManager->CreateModel( //
         pData,                                       //
         0,                                           //
-        mGenInfo.GetViewNo(),                        //
+        mGenInfo.GetViewNum(),                       //
         mGenInfo.GetTypeOption(),                    //
         mGenInfo.GetBufferOption()                   //
     );
@@ -298,7 +298,7 @@ void RPSysKokeshi::Construct() {
         location,                                     //
         mGenInfo.GetResolution(),                     //
         mGenInfo.GetExpressionFlag(),                 //
-        mGenInfo.GetViewNo()                          //
+        mGenInfo.GetViewNum()                         //
     );
     RP_ASSERT(mpHeadModel != NULL);
 

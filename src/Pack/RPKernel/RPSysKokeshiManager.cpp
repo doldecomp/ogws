@@ -289,15 +289,15 @@ void RPSysKokeshiManager::LoadStaticResource() {
     mpMessage = new (pHeap) RPSysMessage(pData, pHeap);
     RP_ASSERT(mpMessage != NULL);
 
-    static const bmg_message GUEST_NAME_MSGS[RFL_DEFAULTDB_SIZE] = {
+    static const bmg_message cGuestNameMsgs[RFL_DEFAULTDB_SIZE] = {
         MSG_TUPLE(CMN_MSG_660_000), MSG_TUPLE(CMN_MSG_661_000),
         MSG_TUPLE(CMN_MSG_662_000), MSG_TUPLE(CMN_MSG_663_000),
         MSG_TUPLE(CMN_MSG_664_000), MSG_TUPLE(CMN_MSG_665_000),
     };
 
     for (u16 i = 0; i < RFL_DEFAULTDB_SIZE; i++) {
-        mpGuestNames[i] = mpMessage->GetMsg(GUEST_NAME_MSGS[i].group,
-                                            GUEST_NAME_MSGS[i].index);
+        mpGuestNames[i] =
+            mpMessage->GetMsg(cGuestNameMsgs[i].group, cGuestNameMsgs[i].index);
     }
 }
 
@@ -306,11 +306,11 @@ void RPSysKokeshiManager::LoadStaticResource() {
  *
  * @param pData Resource file data
  * @param index Model index
- * @param viewNo Renderer view ID
+ * @param viewNum Number of views to allocate
  * @param typeOption Model type option
  * @param bufferOption nw4r::g3d replacement buffer option
  */
-RPGrpModel* RPSysKokeshiManager::CreateModel(void* pData, u16 index, u8 viewNo,
+RPGrpModel* RPSysKokeshiManager::CreateModel(void* pData, u16 index, u8 viewNum,
                                              u32 typeOption, u32 bufferOption) {
     RP_ASSERT(pData != NULL);
 
@@ -341,7 +341,7 @@ RPGrpModel* RPSysKokeshiManager::CreateModel(void* pData, u16 index, u8 viewNo,
 
     RPGrpModel* pModel = RPGrpModel::Construct(    //
         mdlHandle,                                 //
-        viewNo,                                    //
+        viewNum,                                   //
         typeOption,                                //
         bufferOption |                             //
             nw4r::g3d::ScnMdl::BUFFER_RESTEXOBJ |  //
@@ -368,12 +368,12 @@ RPGrpModel* RPSysKokeshiManager::CreateModel(void* pData, u16 index, u8 viewNo,
  * @param location Mii location
  * @param resolution Texture resolution
  * @param exprFlag Facial expression flags
- * @param viewNo Renderer view ID
+ * @param viewNum Number of views to allocate
  */
 RPGrpModel*
 RPSysKokeshiManager::CreateNigaoeModel(const RPSysKokeshiLocation& location,
                                        RFLResolution resolution, u32 exprFlags,
-                                       u8 viewNo) {
+                                       u8 viewNum) {
     s32 chan = WPAD_CHAN_INVALID;
 
     if (mpStoreManager != NULL) {
@@ -396,7 +396,7 @@ RPSysKokeshiManager::CreateNigaoeModel(const RPSysKokeshiLocation& location,
         pMiddleDB,                                    //
         resolution,                                   //
         exprFlags | RFLExpFlag_Normal,                //
-        viewNo                                        //
+        viewNum                                       //
     );
     RP_ASSERT(pModel != NULL);
 

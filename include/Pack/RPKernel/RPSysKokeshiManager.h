@@ -177,11 +177,11 @@ public:
      *
      * @param pData Resource file data
      * @param index Model index
-     * @param viewNo Renderer view ID
+     * @param viewNum Number of views to allocate
      * @param typeOption Model type option
      * @param bufferOption nw4r::g3d replacement buffer option
      */
-    RPGrpModel* CreateModel(void* pData, u16 index, u8 viewNo, u32 typeOption,
+    RPGrpModel* CreateModel(void* pData, u16 index, u8 viewNum, u32 typeOption,
                             u32 bufferOption);
 
     /**
@@ -190,11 +190,11 @@ public:
      * @param location Mii location
      * @param resolution Texture resolution
      * @param exprFlag Facial expression flags
-     * @param viewNo Renderer view ID
+     * @param viewNum Number of views to allocate
      */
     RPGrpModel* CreateNigaoeModel(const RPSysKokeshiLocation& location,
                                   RFLResolution resolution, u32 exprFlag,
-                                  u8 viewNo);
+                                  u8 viewNum);
 
     /**
      * @brief Creates a texture from a resource file

@@ -12,7 +12,7 @@ RPSysKokeshiGenInfo::RPSysKokeshiGenInfo() {
     mBodyType = 0;
     mHandType = RPSysKokeshiManager::cHandType_Sphere;
 
-    mViewNo = 1;
+    mViewNum = 1;
     mTypeOption = 0;
     mBufferOption = 0;
 
@@ -20,7 +20,7 @@ RPSysKokeshiGenInfo::RPSysKokeshiGenInfo() {
     mHeight = 128;
 
     mResolution = RFLResolution_128;
-    mExprFlag = RFLExpFlag_Normal;
+    mExpressionFlag = RFLExpFlag_Normal;
 
     mOverSampling = false;
     mIconBGType = RFLIconBG_Favorite;
