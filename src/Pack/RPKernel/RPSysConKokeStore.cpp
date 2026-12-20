@@ -65,7 +65,7 @@ void RPSysConKokeStore::resetResource() {
         return;
     }
 
-    if (mpLoader->isError() == TRUE) {
+    if (mpLoader->isErrorOccured() == TRUE) {
         mState = EState_Idle;
     }
 
@@ -84,7 +84,7 @@ BOOL RPSysConKokeStore::isIdle() const {
  * @brief Tests whether an error occured while loading data
  */
 BOOL RPSysConKokeStore::isLoadError() const {
-    return mpLoader->isError();
+    return mpLoader->isErrorOccured();
 }
 
 /**
@@ -159,11 +159,11 @@ void RPSysConKokeStore::calc() {
     }
 
     case EState_Load: {
-        if (!mpLoader->isIdle()) {
+        if (!mpLoader->isAsyncFinish()) {
             break;
         }
 
-        if (mpLoader->isError() == TRUE) {
+        if (mpLoader->isErrorOccured() == TRUE) {
             mState = EState_Idle;
         }
 
@@ -205,5 +205,5 @@ void RPSysConKokeStore::resetData() {
     mpAllocator = new (mpHeap) EGG::Allocator(mpHeap);
 
     mState = EState_Load;
-    mpLoader->load();
+    mpLoader->loadAsync();
 }

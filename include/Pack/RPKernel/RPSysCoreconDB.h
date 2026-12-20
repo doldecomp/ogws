@@ -11,19 +11,19 @@
 class RPSysCoreconDB {
 private:
     /**
-     * @brief Data loading state
+     * @brief Database state
      */
-    enum ELoadState {
-        ELoadState_Start,  //!< Begin request
-        ELoadState_Wait,   //!< Wait for RFL
-        ELoadState_Finish, //!< Request complete
+    enum EState {
+        cState_NotLoaded,   //!< No Mii data is available
+        cState_LoadWaiting, //!< Data is being loaded
+        cState_LoadFinish,  //!< Mii data is available
     };
 
 private:
     //! Selected WPAD channel
     s32 mChannel; // at 0x0
-    //! Current load state
-    ELoadState mLoadState; // at 0x4
+    //! Database state
+    EState mState; // at 0x4
 
 public:
     /**
@@ -39,27 +39,28 @@ public:
     virtual ~RPSysCoreconDB(); // at 0x8
 
     /**
-     * @brief Tests whether an error occurred while loading data
+     * @brief Tests whether an error occurred while loading Mii data
      */
-    BOOL isError() const;
+    BOOL isErrorOccured() const;
 
     /**
      * @brief Begins loading Mii data from the controller
      */
-    void load();
+    void loadAsync();
 
     /**
-     * @brief Tests whether the loader is in an idle state
+     * @brief Tests whether the asynchronous loading has completed
+     * @note Use @ref isErrorOccured to check for success.
      */
-    BOOL isIdle() const;
+    BOOL isAsyncFinish() const;
 
     /**
-     * @brief Updates the loader state
+     * @brief Updates this database's state
      */
     void calc();
 
     /**
-     * @brief Gets the WPAD channel this loader is using
+     * @brief Gets the remote channel from which this database reads
      */
     s32 getChannel() const {
         return mChannel;
