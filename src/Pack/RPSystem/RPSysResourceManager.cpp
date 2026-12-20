@@ -70,7 +70,7 @@ RPSysResourceManager::RPSysResourceManager() {
     NW4R_UT_LIST_INIT(mResourceLists[EList_FileCache], RPSysFile);
     NW4R_UT_LIST_INIT(mResourceLists[EList_FileList], RPSysFile);
 
-    mpPathWork = new char[RPSysFile::PATH_MAX];
+    mpPathWork = new char[RPSysFile::cPathMax];
 }
 
 /**
@@ -104,7 +104,7 @@ EGG::Archive* RPSysResourceManager::LoadGameCommonArchive(s32 id,
 
     RP_GET_INSTANCE(RPSysResourceManager)
         ->GetGameCommonPath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
-                            RPSysFile::PATH_MAX, id);
+                            RPSysFile::cPathMax, id);
 
     std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
                 "common.carc");
@@ -149,7 +149,7 @@ EGG::Archive* RPSysResourceManager::LoadGameLocalArchive(s32 id,
                                                          EGG::Heap* pHeap) {
     RP_GET_INSTANCE(RPSysResourceManager)
         ->GetGameLocalPath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
-                           RPSysFile::PATH_MAX, id);
+                           RPSysFile::cPathMax, id);
 
     std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
                 "local.carc");
@@ -189,7 +189,7 @@ void RPSysResourceManager::GetGameStagePath(char* pBuffer, u32 /* maxlen */,
 EGG::Archive* RPSysResourceManager::LoadGameStageArchive(const char* pName) {
     RP_GET_INSTANCE(RPSysResourceManager)
         ->GetGameStagePath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
-                           RPSysFile::PATH_MAX);
+                           RPSysFile::cPathMax);
     std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork, pName);
 
     EGG::Heap* pHeap = EGG::Heap::getCurrentHeap();
@@ -319,7 +319,7 @@ void RPSysResourceManager::LoadCacheArchives() {
 
     for (int i = 0; i < static_cast<int>(ARRAY_SIZE(CACHED_SCENES)); i++) {
         GetGameCommonPath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
-                          RPSysFile::PATH_MAX, CACHED_SCENES[i]);
+                          RPSysFile::cPathMax, CACHED_SCENES[i]);
 
         std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
                     "common.carc");
@@ -329,7 +329,7 @@ void RPSysResourceManager::LoadCacheArchives() {
         // Local archives in Wii Play are small enough to also cache
 #if defined(PACK_PARTY)
         GetGameLocalPath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
-                         RPSysFile::PATH_MAX, CACHED_SCENES[i]);
+                         RPSysFile::cPathMax, CACHED_SCENES[i]);
 
         std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
                     "local.carc");
