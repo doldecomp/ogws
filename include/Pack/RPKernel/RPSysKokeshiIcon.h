@@ -24,17 +24,6 @@
 class RPSysKokeshiIcon : public RPSysAvatar {
 public:
     /**
-     * @brief Light map texture index
-     */
-    enum ELightMap {
-        cLightMap_Lm0, //!< "lm_0.bti" texture
-        cLightMap_Lm1, //!< "lm_1.bti" texture
-
-        cLightMap_Max
-    };
-
-public:
-    /**
      * @brief Constructor
      *
      * @param pGenInfo Mii generation parameters
@@ -71,6 +60,15 @@ public:
      */
     EGG::CapTexture* GetCapTexture() const {
         return mpCapTexture;
+    }
+
+    /**
+     * @brief Gets the file name of the specified lightmap texture
+     *
+     * @param i Lightmap texture index
+     */
+    static const char* GetLightMapFileName(u8 i) {
+        return cLightTextureFileNames[i];
     }
 
 private:
@@ -110,7 +108,7 @@ private:
      * @brief Renders this icon and captures it to a texture
      *
      * @param pModel Mii model
-     * @param rLocation Mii storage location
+     * @param location Mii storage location
      * @param pAllocator Memory allocator
      * @param width Texture width
      * @param height Texture height
@@ -119,7 +117,7 @@ private:
      * @param bgColor Background color (for RFLIconBG_Direct)
      * @param view Icon viewpoint
      */
-    void MakeTexture(RPGrpModel* pModel, const RPSysKokeshiLocation& rLocation,
+    void MakeTexture(RPGrpModel* pModel, const RPSysKokeshiLocation& location,
                      EGG::Allocator* pAllocator, u16 width, u16 height,
                      GXTexFmt format, RFLIconBGType bgType, GXColor bgColor,
                      RPSysKokeshiManager::IconView view);
@@ -137,14 +135,14 @@ private:
     /**
      * @brief Applies the background color to the icon texture
      *
-     * @param rLocation Mii storage location
+     * @param location Mii storage location
      * @param width Texture width
      * @param height Texture height
      * @param format Texture format
      * @param bgType Background color type
      * @param bgColor Background color (for RFLIconBG_Direct)
      */
-    void ModifyBgColor(const RPSysKokeshiLocation& rLocation, u16 width,
+    void ModifyBgColor(const RPSysKokeshiLocation& location, u16 width,
                        u16 height, GXTexFmt format, RFLIconBGType bgType,
                        GXColor bgColor);
 
@@ -154,8 +152,13 @@ private:
     void Construct();
 
 private:
+    //! Size of a single pixel, in bytes (icons only support 16-bit)
+    static const u32 cPixelSize = sizeof(u16);
+
+private:
     //! Lightmap texture file names
-    static const char* LIGHT_TEXTURE_FILE_NAMES[cLightMap_Max];
+    static const char*
+        cLightTextureFileNames[RPSysKokeshiManager::cLightMap_Max];
 
 private:
     //! Mii capture texture

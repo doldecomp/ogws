@@ -35,9 +35,9 @@ private:
     u32 mBufferOption; // at 0x28
 
     //! Texture width for icons
-    u16 mIconWidth; // at 0x2C
+    u16 mWidth; // at 0x2C
     //! Texture height for icons
-    u16 mIconHeight; // at 0x2E
+    u16 mHeight; // at 0x2E
 
     //! Resolution of models and textures
     RFLResolution mResolution; // at 0x30
@@ -45,7 +45,7 @@ private:
     u32 mExprFlag; // at 0x34
 
     // Use mipmapping to downscale the icon texture
-    BOOL mIconMipMap; // at 0x38
+    BOOL mOverSampling; // at 0x38
     //! Background type to use for icons
     RFLIconBGType mIconBGType; // at 0x3C
     //! Background color to use for icons
@@ -55,11 +55,11 @@ private:
     //! Facial expression to use for icons
     RFLExpression mIconExpression; // at 0x48
     //! Whether to draw an outline around icons
-    BOOL mIconEdge; // at 0x4C
+    BOOL mEdge; // at 0x4C
     //! Edge color to use for icons
-    GXColor mIconEdgeColor; // at 0x50
+    GXColor mEdgeColor; // at 0x50
     //! Width of the edge outline for icons
-    u16 mIconEdgeWidth; // at 0x54
+    u16 mEdgeWidth; // at 0x54
 
 public:
     /**
@@ -121,18 +121,18 @@ public:
         mBufferOption = bufferOption;
     }
 
-    u16 GetIconWidth() const {
-        return mIconWidth;
+    u16 GetWidth() const {
+        return mWidth;
     }
-    void SetIconWidth(u16 width) {
-        mIconWidth = width;
+    void SetWidth(u16 width) {
+        mWidth = width;
     }
 
-    u16 GetIconHeight() const {
-        return mIconHeight;
+    u16 GetHeight() const {
+        return mHeight;
     }
-    void SetIconHeight(u16 height) {
-        mIconHeight = height;
+    void SetHeight(u16 height) {
+        mHeight = height;
     }
 
     RFLResolution GetResolution() const {
@@ -149,11 +149,11 @@ public:
         mExprFlag = exprFlag;
     }
 
-    bool GetIconMipMap() const {
-        return mIconMipMap;
+    bool IsOverSampling() const {
+        return mOverSampling;
     }
-    void SetIconMipMap(bool mipMap) {
-        mIconMipMap = mipMap;
+    void SetOverSampling(bool mipMap) {
+        mOverSampling = mipMap;
     }
 
     RFLIconBGType GetIconBGType() const {
@@ -166,8 +166,8 @@ public:
     const GXColor& GetIconBGColor() const {
         return mIconBGColor;
     }
-    void SetIconBGColor(const GXColor& rColor) {
-        mIconBGColor = rColor;
+    void SetIconBGColor(const GXColor& color) {
+        mIconBGColor = color;
     }
 
     RPSysKokeshiManager::IconView GetIconView() const {
@@ -184,32 +184,32 @@ public:
         mIconExpression = expr;
     }
 
-    bool GetIconEdge() const {
-        return mIconEdge;
+    bool IsEdge() const {
+        return mEdge;
     }
-    void SetIconEdge(bool edge) {
-        mIconEdge = edge;
-    }
-
-    const GXColor& GetIconEdgeColor() const {
-        return mIconEdgeColor;
-    }
-    void SetIconEdgeColor(const GXColor& rColor) {
-        mIconEdgeColor = rColor;
+    void SetEdge(bool edge) {
+        mEdge = edge;
     }
 
-    u16 GetIconEdgeWidth() const {
-        return mIconEdgeWidth;
+    const GXColor& GetEdgeColor() const {
+        return mEdgeColor;
     }
-    void SetIconEdgeWidth(u16 width) {
-        mIconEdgeWidth = width;
+    void SetEdgeColor(const GXColor& color) {
+        mEdgeColor = color;
+    }
+
+    u16 GetEdgeWidth() const {
+        return mEdgeWidth;
+    }
+    void SetEdgeWidth(u16 width) {
+        mEdgeWidth = width;
     }
 
     const RPSysKokeshiLocation& GetLocation() const {
         return mLocation;
     }
-    void SetLocation(const RPSysKokeshiLocation& rLocation) {
-        mLocation = rLocation;
+    void SetLocation(const RPSysKokeshiLocation& location) {
+        mLocation = location;
     }
 };
 

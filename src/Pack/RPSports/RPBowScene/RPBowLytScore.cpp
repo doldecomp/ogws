@@ -15,11 +15,11 @@ void RPBowLytScore::initIcons() {
 
         info.SetGenType(RPSysKokeshiManager::cGenType_Player);
         info.SetPlayerNo(i);
-        info.SetIconWidth(48);
-        info.SetIconHeight(48);
+        info.SetWidth(48);
+        info.SetHeight(48);
         info.SetIconBGType((RFLIconBGType)1);
         info.SetIconBGColor(color);
-        info.SetIconMipMap(true);
+        info.SetOverSampling(true);
 
         mpIcons[i] = new RPSysKokeshiIcon(&info);
     }
