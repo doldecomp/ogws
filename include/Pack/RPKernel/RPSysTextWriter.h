@@ -10,7 +10,7 @@
 //! @{
 
 /**
- * @brief Screen ASCII text writer
+ * @brief ASCII screen text writer
  */
 class RPSysTextWriter : public nw4r::ut::TextWriter {
     RP_SINGLETON_DECL(RPSysTextWriter);

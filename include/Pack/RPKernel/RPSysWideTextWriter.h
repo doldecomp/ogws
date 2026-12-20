@@ -10,7 +10,7 @@
 //! @{
 
 /**
- * @brief Wide-char screen text writer
+ * @brief Wide-character (UTF-16) screen text writer
  */
 class RPSysWideTextWriter : public nw4r::ut::WideTextWriter {
     RP_SINGLETON_DECL(RPSysWideTextWriter);
