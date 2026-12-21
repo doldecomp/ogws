@@ -385,7 +385,7 @@ private:
      * @param sound Sound effect
      * @param remoteFlag Remote speaker output flags
      */
-    void startButtonSe(u8 sound, u32 remoteFlag);
+    void SwapButton(u8 sound, u32 remoteFlag);
 
     /**
      * @brief Starts the specified "any button" animation
