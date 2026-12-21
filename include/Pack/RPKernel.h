@@ -1,7 +1,7 @@
 #ifndef RP_PUBLIC_KERNEL_H
 #define RP_PUBLIC_KERNEL_H
 
-#include <Pack/RPKernel/IRPSysConKokeStoreCallback.h>
+#include <Pack/RPKernel/IRPSysCoreconDBLoader.h>
 #include <Pack/RPKernel/IRPSysHostIOSocket.h>
 #include <Pack/RPKernel/IRPSysKokeshiBodyManager.h>
 #include <Pack/RPKernel/RPSysAppMiiManager.h>

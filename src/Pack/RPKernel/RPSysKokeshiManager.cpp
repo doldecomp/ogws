@@ -352,11 +352,11 @@ RPGrpModel* RPSysKokeshiManager::CreateModel(void* pData, u16 index, u8 viewNum,
 
     if (mpStoreManager != NULL && chan != WPAD_CHAN_INVALID) {
         if (isConResFile) {
-            mpStoreManager->appendRes(chan, fileHandle);
-            mpStoreManager->appendRes(chan, mdlHandle);
+            mpStoreManager->addResource(chan, fileHandle);
+            mpStoreManager->addResource(chan, mdlHandle);
         }
 
-        mpStoreManager->appendModel(chan, pModel);
+        mpStoreManager->addModel(chan, pModel);
     }
 
     return pModel;
@@ -401,7 +401,7 @@ RPSysKokeshiManager::CreateNigaoeModel(const RPSysKokeshiLocation& location,
     RP_ASSERT(pModel != NULL);
 
     if (mpStoreManager != NULL && chan != WPAD_CHAN_INVALID) {
-        mpStoreManager->appendModel(chan, pModel);
+        mpStoreManager->addModel(chan, pModel);
     }
 
     return pModel;
@@ -446,8 +446,8 @@ RPGrpTexture* RPSysKokeshiManager::CreateTexture(void* pData,
 
     if (mpStoreManager != NULL && chan != WPAD_CHAN_INVALID) {
         if (isConResFile) {
-            mpStoreManager->appendRes(chan, fileHandle);
-            mpStoreManager->appendRes(chan, texHandle);
+            mpStoreManager->addResource(chan, fileHandle);
+            mpStoreManager->addResource(chan, texHandle);
         }
     }
 
@@ -798,7 +798,7 @@ void RPSysKokeshiManager::ClearStoreManager() {
  */
 void RPSysKokeshiManager::UpdateStoreManager() {
     if (mpStoreManager != NULL) {
-        mpStoreManager->createResource();
+        mpStoreManager->updateCreate();
     }
 }
 
@@ -815,7 +815,7 @@ s32 RPSysKokeshiManager::GetCurrentStoreChan() const {
     RP_ASSERT(pCurrentHeap != NULL);
 
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {
-        if (mpStoreManager->getResourceHeap(i) == pCurrentHeap) {
+        if (mpStoreManager->getHeap(i) == pCurrentHeap) {
             return i;
         }
     }
