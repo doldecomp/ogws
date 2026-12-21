@@ -30,27 +30,27 @@ const char* RPSysPauseMenu::cButtonAnmNames[cButtonAnm_Max] = {
  * @brief Names of the button panes
  */
 const char* RPSysPauseMenu::cButtonPaneNames[cMenuButton_Max] = {
-    "N_choicesF_00", // cMenuButton_First
-    "N_choicesS_00", // cMenuButton_Second
-    "N_choicesT_00", // cMenuButton_Third
+    "N_choicesF_00", // cMenuButton_Top
+    "N_choicesS_00", // cMenuButton_Middle
+    "N_choicesT_00", // cMenuButton_Bottom
 };
 
 /**
  * @brief Names of the button bounding panes
  */
 const char* RPSysPauseMenu::cButtonBoundingNames[cMenuButton_Max] = {
-    "B_choicesF_00", // cMenuButton_First
-    "B_choicesS_00", // cMenuButton_Second
-    "B_choicesT_00", // cMenuButton_Third
+    "B_choicesF_00", // cMenuButton_Top
+    "B_choicesS_00", // cMenuButton_Middle
+    "B_choicesT_00", // cMenuButton_Bottom
 };
 
 /**
  * @brief Names of the button text boxes
  */
 const char* RPSysPauseMenu::cButtonTextBoxNames[cMenuButton_Max] = {
-    "T_choicesF_00", // cMenuButton_First
-    "T_choicesS_00", // cMenuButton_Second
-    "T_choicesT_00", // cMenuButton_Third
+    "T_choicesF_00", // cMenuButton_Top
+    "T_choicesS_00", // cMenuButton_Middle
+    "T_choicesT_00", // cMenuButton_Bottom
 };
 
 /**
@@ -58,9 +58,9 @@ const char* RPSysPauseMenu::cButtonTextBoxNames[cMenuButton_Max] = {
  */
 void RPSysPauseMenu::loadResource() {
     static const bmg_message messages[cMenuButton_Max] = {
-        MSG_TUPLE(CMN_MSG_750_000), // cMenuButton_First
-        MSG_TUPLE(CMN_MSG_751_000), // cMenuButton_Second
-        MSG_TUPLE(CMN_MSG_752_000), // cMenuButton_Third
+        MSG_TUPLE(CMN_MSG_750_000), // cMenuButton_Top
+        MSG_TUPLE(CMN_MSG_751_000), // cMenuButton_Middle
+        MSG_TUPLE(CMN_MSG_752_000), // cMenuButton_Bottom
     };
 
     if (mpAccessor != NULL) {
@@ -101,17 +101,17 @@ void RPSysPauseMenu::loadResource() {
 
     RP_ASSERT(mpTargetPane != NULL);
 
-    RP_ASSERT(mMenuButton[cMenuButton_First].pNPane != NULL);
-    RP_ASSERT(mMenuButton[cMenuButton_First].pBPane != NULL);
-    RP_ASSERT(mMenuButton[cMenuButton_First].pTxtPane != NULL);
+    RP_ASSERT(mMenuButton[cMenuButton_Top].pNPane != NULL);
+    RP_ASSERT(mMenuButton[cMenuButton_Top].pBPane != NULL);
+    RP_ASSERT(mMenuButton[cMenuButton_Top].pTxtPane != NULL);
 
-    RP_ASSERT(mMenuButton[cMenuButton_Second].pNPane != NULL);
-    RP_ASSERT(mMenuButton[cMenuButton_Second].pBPane != NULL);
-    RP_ASSERT(mMenuButton[cMenuButton_Second].pTxtPane != NULL);
+    RP_ASSERT(mMenuButton[cMenuButton_Middle].pNPane != NULL);
+    RP_ASSERT(mMenuButton[cMenuButton_Middle].pBPane != NULL);
+    RP_ASSERT(mMenuButton[cMenuButton_Middle].pTxtPane != NULL);
 
-    RP_ASSERT(mMenuButton[cMenuButton_Third].pNPane != NULL);
-    RP_ASSERT(mMenuButton[cMenuButton_Third].pBPane != NULL);
-    RP_ASSERT(mMenuButton[cMenuButton_Third].pTxtPane != NULL);
+    RP_ASSERT(mMenuButton[cMenuButton_Bottom].pNPane != NULL);
+    RP_ASSERT(mMenuButton[cMenuButton_Bottom].pBPane != NULL);
+    RP_ASSERT(mMenuButton[cMenuButton_Bottom].pTxtPane != NULL);
 
     mpAnmObjIn =
         mpLayout->createAnmObj(pHeap, mpAccessor, "pause_00_in_00.brlan");
@@ -160,9 +160,9 @@ void RPSysPauseMenu::init() {
         mMenuButton[i].prevAnm = cButtonAnm_Off;
     }
 
-    mDpdButton = cMenuButton_First;
-    mKeyButton = cMenuButton_First;
-    mSelectButton = cMenuButton_First;
+    mDpdButton = cMenuButton_Top;
+    mKeyButton = cMenuButton_Top;
+    mSelectButton = cMenuButton_Top;
 
     mFlags = cFlag_In;
     mWaitTimer = mpAnmObjIn->getEndFrame() - mpAnmObjIn->getStartFrame();
@@ -373,9 +373,9 @@ void RPSysPauseMenu::CalcInActive() {
     }
 
     if (RP_GET_CORE_CTRL(mPausePlayer)->downTrigger(EGG::cCORE_BUTTON_PLUS)) {
-        if (mSelectButton != cMenuButton_First) {
+        if (mSelectButton != cMenuButton_Top) {
             ChangeButtonAnm(mSelectButton, cButtonAnm_Off);
-            mSelectButton = cMenuButton_First;
+            mSelectButton = cMenuButton_Top;
         }
 
         PushButtonStart();
@@ -397,7 +397,7 @@ void RPSysPauseMenu::PushButtonEnd() {
 
     RP_GET_INSTANCE(RPSysCursorDrawMgr)->finishDpdCheck();
 
-    if (mSelectButton != cMenuButton_First &&
+    if (mSelectButton != cMenuButton_Top &&
         RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
             RPSysSceneCreator::EPackID_SportsPack) {
 
@@ -501,14 +501,14 @@ void RPSysPauseMenu::ChangeMenu() {
  */
 void RPSysPauseMenu::StartButtonSe(u8 button, u8 player) {
     switch (button) {
-    case cMenuButton_First: {
+    case cMenuButton_Top: {
         RP_GET_INSTANCE(RPSndAudioMgr)
             ->startPauseSe("RP_COM_GAME_SE_PAUSE_KEY_A_01_CTSP",
                            "RP_COM_GAME_SE_PAUSE_KEY_A_01_TVSP", false, player);
         break;
     }
 
-    case cMenuButton_Second: {
+    case cMenuButton_Middle: {
         RP_GET_INSTANCE(RPSndAudioMgr)
             ->startPauseSe("RP_COM_GAME_SE_PAUSE_KEY_A_02_CTSP",
                            "RP_COM_GAME_SE_PAUSE_KEY_A_02_TVSP", false, player);
@@ -517,7 +517,7 @@ void RPSysPauseMenu::StartButtonSe(u8 button, u8 player) {
         break;
     }
 
-    case cMenuButton_Third: {
+    case cMenuButton_Bottom: {
         RP_GET_INSTANCE(RPSndAudioMgr)
             ->startPauseSe("RP_COM_GAME_SE_PAUSE_KEY_A_03_CTSP",
                            "RP_COM_GAME_SE_PAUSE_KEY_A_03_TVSP", false, player);

@@ -29,34 +29,28 @@ RP_SINGLETON_IMPL_EX(RPSysHomeMenuMgr);
 #define BANICON_SIZE 28.0f
 
 /**
- * @brief Constructor
- */
-RPSysHomeMenuMgr::BanIcon::BanIcon()
-    : mpTexture(NULL), mState(EState_Hide), mTimer(0), mAlpha(0) {}
-
-/**
  * @brief Updates this icon's state
  */
 void RPSysHomeMenuMgr::BanIcon::calc() {
     switch (mState) {
-    case EState_Hide: {
+    case cState_Hide: {
         break;
     }
 
-    case EState_FadeIn: {
-        if (++mTimer < FADE_LENGTH) {
-            mAlpha = mTimer * 255 / FADE_LENGTH;
+    case cState_FadeIn: {
+        if (++mTimer < cFadeLen) {
+            mAlpha = mTimer * 255 / cFadeLen;
         } else {
-            mState = EState_Disp;
+            mState = cState_Disp;
             mTimer = 0;
             mAlpha = 255;
         }
         break;
     }
 
-    case EState_Disp: {
-        if (++mTimer >= DISP_LENGTH) {
-            mState = EState_FadeOut;
+    case cState_Disp: {
+        if (++mTimer >= cDispLen) {
+            mState = cState_FadeOut;
             mTimer = 0;
         }
 
@@ -64,9 +58,9 @@ void RPSysHomeMenuMgr::BanIcon::calc() {
         break;
     }
 
-    case EState_FadeOut: {
-        if (++mTimer < FADE_LENGTH) {
-            mAlpha = 255 - mTimer * 255 / FADE_LENGTH;
+    case cState_FadeOut: {
+        if (++mTimer < cFadeLen) {
+            mAlpha = 255 - mTimer * 255 / cFadeLen;
         } else {
             clear();
         }
@@ -90,28 +84,25 @@ void RPSysHomeMenuMgr::BanIcon::draw() {
     screen.SetProjectionType(RPGrpScreen::PROJ_ORTHO);
     screen.SetProjectionGX();
 
-    f32 x = BANICON_X;
-    f32 y = BANICON_Y;
+    f32 ratio = RPGrpScreen::GetSizeXRatio();
 
-    f32 current = RPGrpScreen::GetSizeXMax();
-    f32 standard = RPGrpScreen::GetSizeYMax(RPGrpScreen::TV_MODE_STD);
+    nw4r::math::VEC2 size;
+    size.x = BANICON_X * ratio;
+    size.y = BANICON_Y;
 
-    nw4r::ut::Rect rect(                                //
-        x * (current / standard) * 0.5f - BANICON_SIZE, //
-        -y * 0.5f + BANICON_SIZE,                       //
-        x * (current / standard),                       //
-        y                                               //
-    );
+    nw4r::math::VEC2 pos;
+    pos.x = size.x * 0.5f - BANICON_SIZE;
+    pos.y = -size.y * 0.5f + BANICON_SIZE;
 
     screen.BeginDrawQuadTexture(false);
 
-    screen.DrawQuadTexture(       //
-        rect.left - BANICON_SIZE, //
-        rect.top + BANICON_SIZE,  //
-        rect.left + BANICON_SIZE, //
-        rect.top - BANICON_SIZE,  //
-        mpTexture,                //
-        color                     //
+    screen.DrawQuadTexture(   //
+        pos.x - BANICON_SIZE, //
+        pos.y + BANICON_SIZE, //
+        pos.x + BANICON_SIZE, //
+        pos.y - BANICON_SIZE, //
+        mpTexture,            //
+        color                 //
     );
 }
 
@@ -168,28 +159,36 @@ RPSysHomeMenuMgr::RPSysHomeMenuMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
     std::memset(&mHBMControllerData, 0, sizeof(mHBMControllerData));
 
     mpProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(mpProjectLocal != NULL);
 
     mHBMDataInfo.layoutBuf = NULL;
     mHBMDataInfo.spkSeBuf = NULL;
     mHBMDataInfo.msgBuf = NULL;
     mHBMDataInfo.configBuf = NULL;
-    mHBMDataInfo.mem = new (pHeap) u8[HBM_WORK_SIZE];
+
+    mHBMDataInfo.mem = new (pHeap) u8[cWorkSize];
+    RP_ASSERT(mHBMDataInfo.mem != NULL);
+
     mHBMDataInfo.sound_callback = soundCallback;
     mHBMDataInfo.backFlag = FALSE;
     mHBMDataInfo.region = SC_LANG_EN;
     mHBMDataInfo.cursor = FALSE;
-    mHBMDataInfo.configBufSize = HBM_CONFIG_SIZE;
-    mHBMDataInfo.memSize = HBM_WORK_SIZE;
+
+    mHBMDataInfo.configBufSize = cConfigSize;
+    mHBMDataInfo.memSize = cWorkSize;
+
     if (mpProjectLocal->getFrameRate() == RPSysProjectLocal::EFrameRate_50Hz) {
         mHBMDataInfo.frameDelta = 60.0f / 50.0f;
     } else {
         mHBMDataInfo.frameDelta = 60.0f / 60.0f;
     }
+
     mHBMDataInfo.pAllocator = NULL;
+
     mHBMDataInfo.adjust.x = 1.0f;
     mHBMDataInfo.adjust.y = 1.0f;
 
-    std::memset(mHBMDataInfo.mem, 0, HBM_WORK_SIZE);
+    std::memset(mHBMDataInfo.mem, 0, cWorkSize);
 
     spHomeMenuArcMgr = new (pHeap) RPSndHomeMenuArcMgr();
     spHomeMenuArcMgr->createSoundHeap(pHeap, sSoundHeapSize);
@@ -198,7 +197,9 @@ RPSysHomeMenuMgr::RPSysHomeMenuMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
 /**
  * @brief Destructor
  */
-RPSysHomeMenuMgr::~RPSysHomeMenuMgr() {}
+RPSysHomeMenuMgr::~RPSysHomeMenuMgr() {
+    RP_ASSERT(false);
+}
 
 /**
  * @brief Initializes this manager's state
@@ -209,8 +210,8 @@ void RPSysHomeMenuMgr::init() {
     mIsVisible = false;
     mIsSoftReset = false;
 
-    mMenuState = EMenuState_End;
-    mStateTimer = 0;
+    mMenuState = cMenuState_End;
+    mTimer = 0;
 
     VISetBlack(FALSE);
     disable(false);
@@ -221,7 +222,6 @@ void RPSysHomeMenuMgr::init() {
  * @brief Initializes the HBM library
  */
 void RPSysHomeMenuMgr::initHomeButtonInfo() {
-    // TODO(kiwi) Inline?
     HBMDataInfo* pHBMDataInfo = &mHBMDataInfo;
 
     EGG::Archive* pCommonArchive =
@@ -229,6 +229,9 @@ void RPSysHomeMenuMgr::initHomeButtonInfo() {
 
     EGG::Archive* pLocalArchive =
         RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLocalArchive();
+
+    RP_ASSERT(pCommonArchive != NULL);
+    RP_ASSERT(pLocalArchive != NULL);
 
     void* pIconTexture =
         RP_GET_INSTANCE(RPSysResourceManager)
@@ -340,18 +343,18 @@ void RPSysHomeMenuMgr::initHomeButtonInfo() {
  * @brief Checks whether the HOME Menu should be opened
  */
 void RPSysHomeMenuMgr::checkMenuStart() {
-    bool pressedBtn = false;
+    bool isPressedMenuBtn = false;
 
     for (int index = 0; index < RP_MAX_CONTROLLERS; index++) {
         if (RP_GET_CORE_CTRL(index)->getCoreStatus()->downTrigger(
                 EGG::cCORE_BUTTON_HOME)) {
 
-            pressedBtn = true;
+            isPressedMenuBtn = true;
             break;
         }
     }
 
-    if (!pressedBtn && !mIsStarting) {
+    if (!isPressedMenuBtn && !mIsStarting) {
         return;
     }
 
@@ -362,8 +365,8 @@ void RPSysHomeMenuMgr::checkMenuStart() {
         if (!mIsDisabled &&
             !RP_GET_INSTANCE(RPSysDvdStatus)->isErrorOccured()) {
 
-            mMenuState = EMenuState_Start;
-            mStateTimer = 0;
+            mMenuState = cMenuState_Start;
+            mTimer = 0;
             mIsActive = true;
             mIsVisible = false;
 
@@ -389,9 +392,14 @@ void RPSysHomeMenuMgr::checkMenuStart() {
 void RPSysHomeMenuMgr::checkMenuEnd() {
     mIsVisible = true;
 
-    switch (HBMCalc(&mHBMControllerData)) {
+    s32 select = HBMCalc(&mHBMControllerData);
+    if (select < 0) {
+        return;
+    }
+
+    switch (select) {
     case HBM_SELECT_BTN2: {
-        mMenuState = EMenuState_Reset;
+        mMenuState = cMenuState_Reset;
         RP_GET_INSTANCE(RPSysSceneMgr)->softReset(true);
         RP_GET_INSTANCE(RPSndAudioMgr)->stopAllSoundOnPauseOff();
         break;
@@ -400,7 +408,7 @@ void RPSysHomeMenuMgr::checkMenuEnd() {
     case HBM_SELECT_BTN1: {
         RP_GET_INSTANCE(RPSysSceneMgr)->returnToMenu(true);
 
-        mMenuState = EMenuState_End;
+        mMenuState = cMenuState_End;
         mIsActive = false;
         mIsVisible = false;
 
@@ -419,7 +427,7 @@ void RPSysHomeMenuMgr::checkMenuEnd() {
     }
 
     case HBM_SELECT_HOMEBTN: {
-        mMenuState = EMenuState_End;
+        mMenuState = cMenuState_End;
         mIsActive = false;
         mIsVisible = false;
 
@@ -437,8 +445,8 @@ void RPSysHomeMenuMgr::checkMenuEnd() {
         break;
     }
 
-    case HBM_SELECT_NULL:
     default: {
+        RP_ASSERT_MSG(false, "Unknown result(%d)", select);
         break;
     }
     }
@@ -463,11 +471,10 @@ bool RPSysHomeMenuMgr::softReset() {
  * @brief Updates this manager's state
  */
 void RPSysHomeMenuMgr::update() {
-    f32 current = RPGrpScreen::GetSizeXMax();
-    f32 standard = RPGrpScreen::GetSizeXMax(RPGrpScreen::TV_MODE_STD);
+    f32 ratio = RPGrpScreen::GetSizeXRatio();
 
-    mHBMDataInfo.adjust.x = current / standard;
     mHBMDataInfo.adjust.y = 1.0f;
+    mHBMDataInfo.adjust.x = ratio;
 
     if (mIsActive) {
         for (s32 chan = 0; chan < KPAD_MAX_CONTROLLERS; chan++) {
@@ -504,20 +511,21 @@ void RPSysHomeMenuMgr::update() {
 
     if (mIsInitialized) {
         switch (mMenuState) {
-        case EMenuState_End: {
+        case cMenuState_End: {
             checkMenuStart();
             break;
         }
 
-        case EMenuState_Start: {
-            mStateTimer++;
+        case cMenuState_Start: {
+            mTimer++;
+            RP_ASSERT(mTimer <= 60 * 10);
 
             if (!RP_GET_INSTANCE(RPSndSpeakerMgr)->isDisconnectAllFinished()) {
                 break;
             }
 
-            mMenuState = EMenuState_Open;
-            mStateTimer = 0;
+            mMenuState = cMenuState_Open;
+            mTimer = 0;
 
             HBMInit();
 
@@ -534,13 +542,13 @@ void RPSysHomeMenuMgr::update() {
             break;
         }
 
-        case EMenuState_Open: {
+        case cMenuState_Open: {
             checkMenuEnd();
             break;
         }
 
-        case EMenuState_Reset: {
-            mMenuState = EMenuState_End;
+        case cMenuState_Reset: {
+            mMenuState = cMenuState_End;
             mIsActive = false;
             mIsVisible = false;
 

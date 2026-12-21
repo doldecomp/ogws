@@ -79,9 +79,9 @@ private:
      * @brief Menu button
      */
     enum EMenuButton {
-        cMenuButton_First,  //!< "Continue" button
-        cMenuButton_Second, //!< "Start over" button
-        cMenuButton_Third,  //!< "Quit" button
+        cMenuButton_Top,    //!< "Continue" button
+        cMenuButton_Middle, //!< "Start over" button
+        cMenuButton_Bottom, //!< "Quit" button
 
         cMenuButton_Max
     };
