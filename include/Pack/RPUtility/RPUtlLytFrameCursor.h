@@ -154,9 +154,9 @@ private:
         /**
          * @brief Sets this pane information
          *
-         * @param info Pane information
+         * @param other Pane information
          */
-        void set(PaneInfo info);
+        void set(PaneInfo other);
 
         /**
          * @brief Sets this pane information

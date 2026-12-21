@@ -25,24 +25,24 @@ void RPUtlLytFrameCursor::PaneInfo::reset() {
 /**
  * @brief Sets this pane information
  *
- * @param info Pane information
+ * @param other Pane information
  */
-void RPUtlLytFrameCursor::PaneInfo::set(PaneInfo info) {
-    isValid = info.isValid;
-    std::strcpy(name, info.name);
+void RPUtlLytFrameCursor::PaneInfo::set(PaneInfo other) {
+    isValid = other.isValid;
+    std::strcpy(name, other.name);
 
-    size.width = info.size.width;
-    size.height = info.size.height;
+    size.width = other.size.width;
+    size.height = other.size.height;
 
-    scale.x = info.scale.x;
-    scale.y = info.scale.y;
+    scale.x = other.scale.x;
+    scale.y = other.scale.y;
 
-    pos.x = info.pos.x;
-    pos.y = info.pos.y;
-    pos.z = info.pos.z;
+    pos.x = other.pos.x;
+    pos.y = other.pos.y;
+    pos.z = other.pos.z;
 
-    basePositionH = info.basePositionH;
-    basePositionV = info.basePositionV;
+    basePositionH = other.basePositionH;
+    basePositionV = other.basePositionV;
 }
 
 /**
@@ -69,7 +69,7 @@ void RPUtlLytFrameCursor::PaneInfo::set(const nw4r::lyt::Pane* pPane) {
     pos.x = mtx._03;
     pos.y = mtx._13;
 
-    // @bug Pane z-coordinate is ignored
+    // @bug Pane Z-coordinate is ignored?
 #if defined(BUG_FIX)
     pos.z = mtx._23;
 #endif

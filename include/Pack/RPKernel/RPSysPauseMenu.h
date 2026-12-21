@@ -78,7 +78,7 @@ private:
     /**
      * @brief Menu button
      */
-    enum EMenuButton {
+    enum EButton {
         cMenuButton_Top,    //!< "Continue" button
         cMenuButton_Middle, //!< "Start over" button
         cMenuButton_Bottom, //!< "Quit" button
@@ -90,10 +90,10 @@ private:
      * @brief Menu flags
      */
     enum {
-        cFlag_In = 1 << 0,        //!< Menu is opening
-        cFlag_InActive = 1 << 1,  //!< Menu is accepting input
-        cFlag_OutActive = 1 << 2, //!< Button was pushed
-        cFlag_Out = 1 << 3        //!< Menu is closing
+        cFlag_In = 1 << 0,         //!< Menu is opening
+        cFlag_Active = 1 << 1,     //!< Menu is accepting input
+        cFlag_ButtonPush = 1 << 2, //!< Button was pushed
+        cFlag_Out = 1 << 3         //!< Menu is closing
     };
 
     /**
@@ -125,6 +125,11 @@ private:
 
         //! Button animations
         RPSysLytAnmObj* pAnmObj[cButtonAnm_Max]; // at 0x10
+
+        /**
+         * @brief Resets this button information
+         */
+        void reset();
     };
 
 private:
@@ -149,7 +154,7 @@ private:
     void PushButtonStart();
 
     /**
-     * @brief Updates this menu in the InActive state
+     * @brief Updates this menu while waiting for a choice
      */
     void CalcInActive();
 
@@ -190,8 +195,6 @@ private:
     void AllButtonOff();
 
 private:
-    //! Names of the button animations (for an old version?)
-    static const char* cButtonAnmNamesOld[cButtonAnm_Max];
     //! Names of the button animations
     static const char* cButtonAnmNames[cButtonAnm_Max];
 
@@ -199,7 +202,7 @@ private:
     static const char* cButtonPaneNames[cMenuButton_Max];
     //! Names of the button bounding panes
     static const char* cButtonBoundingNames[cMenuButton_Max];
-    //! Names of the button text boxes
+    //! Names of the button text-boxes
     static const char* cButtonTextBoxNames[cMenuButton_Max];
 
 private:
@@ -226,7 +229,7 @@ private:
 
     //! Menu status
     EGG::TBitFlag<u32> mFlags; // at 0x74
-    //! Whether the pointer cursor must be created
+    //! Whether the cursor must be created
     bool mIsNotInitCursor; // at 0x78
     //! Whether the player is pointing at a button
     bool mIsDpdOnMenu; // at 0x79
@@ -237,7 +240,7 @@ private:
     //! Whether this menu is being controlled using direction buttons
     bool mIsKeyMode; // at 0x7C
 
-    //! Index of the button selected by the pointer
+    //! Index of the button selected by the cursor
     u8 mDpdButton; // at 0x7D
     //! Index of the button selected by the direction buttons
     u8 mKeyButton; // at 0x7E

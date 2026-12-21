@@ -8,14 +8,18 @@
 
 #include <nw4r/lyt.h>
 
+namespace {
+
 /**
  * @brief Names of the button animations (for an old version?)
  */
-const char* RPSysPauseMenu::cButtonAnmNamesOld[cButtonAnm_Max] = {
+const char* cButtonAnmNamesOld[] = {
     "pause_00_Offon_00.brlan", // cButtonAnm_Off
     "pause_00_Offon_00.brlan", // cButtonAnm_On
     "pause_00_push_00.brlan",  // cButtonAnm_Push
 };
+
+} // namespace
 
 /**
  * @brief Names of the button animations
@@ -45,13 +49,38 @@ const char* RPSysPauseMenu::cButtonBoundingNames[cMenuButton_Max] = {
 };
 
 /**
- * @brief Names of the button text boxes
+ * @brief Names of the button text-boxes
  */
 const char* RPSysPauseMenu::cButtonTextBoxNames[cMenuButton_Max] = {
     "T_choicesF_00", // cMenuButton_Top
     "T_choicesS_00", // cMenuButton_Middle
     "T_choicesT_00", // cMenuButton_Bottom
 };
+
+/******************************************************************************
+ *
+ * ButtonInfo
+ *
+ ******************************************************************************/
+
+/**
+ * @brief Resets this button information
+ */
+void RPSysPauseMenu::ButtonInfo::reset() {
+    pNPane = NULL;
+    pBPane = NULL;
+    pTxtPane = NULL;
+
+    for (u8 i = 0; i < cButtonAnm_Max; i++) {
+        pAnmObj[i] = NULL;
+    }
+}
+
+/******************************************************************************
+ *
+ * RPSysPauseMenu
+ *
+ ******************************************************************************/
 
 /**
  * @brief Loads this menu's resources
@@ -133,10 +162,10 @@ void RPSysPauseMenu::loadResource() {
 
     void* pMessageData =
         RPSysResourceManager::GetMessageResource("common_message.bmg");
-    RP_ASSERT(pMessageData);
+    RP_ASSERT(pMessageData != NULL);
 
     RPSysMessage* pMessage = new (pHeap) RPSysMessage(pMessageData, pHeap);
-    RP_ASSERT(pMessage);
+    RP_ASSERT(pMessage != NULL);
 
     for (s16 i = 0; i < cMenuButton_Max; i++) {
         mMenuButton[i].pTxtPane->setMessage(pMessage, messages[i].group,
@@ -165,7 +194,7 @@ void RPSysPauseMenu::init() {
     mSelectButton = cMenuButton_Top;
 
     mFlags = cFlag_In;
-    mWaitTimer = mpAnmObjIn->getEndFrame() - mpAnmObjIn->getStartFrame();
+    mWaitTimer = mpAnmObjIn->getLength();
 
     mpLayout->unbindAnmObj(mpAnmObjIn);
     mpAnmObjIn->setPlayMode(RPSysFrameCtrl::cPlayMode_OneTime);
@@ -217,7 +246,7 @@ u8 RPSysPauseMenu::update() {
     switch (mFlags) {
     case cFlag_In: {
         if (mWaitTimer == 0) {
-            mFlags = cFlag_InActive;
+            mFlags = cFlag_Active;
             CheckInput();
             ChangeMenu();
             mpFrameCursor->SetVisible(mIsKeyMode);
@@ -227,12 +256,12 @@ u8 RPSysPauseMenu::update() {
         break;
     }
 
-    case cFlag_InActive: {
+    case cFlag_Active: {
         CalcInActive();
         break;
     }
 
-    case cFlag_OutActive: {
+    case cFlag_ButtonPush: {
         if (mWaitTimer == 0) {
             PushButtonEnd();
         } else {
@@ -301,6 +330,7 @@ bool RPSysPauseMenu::IsKeyMenu() {
     if (RP_GET_CORE_CTRL(mPausePlayer)->getCursorTrig() &
         (EGG::cCORE_BUTTON_UP | EGG::cCORE_FSSTICK_UP)) {
 
+        // Why not just mSelectButton - 1?
         mKeyButton = (mSelectButton + cMenuButton_Max - 1) % cMenuButton_Max;
         return true;
     }
@@ -308,6 +338,7 @@ bool RPSysPauseMenu::IsKeyMenu() {
     if (RP_GET_CORE_CTRL(mPausePlayer)->getCursorTrig() &
         (EGG::cCORE_BUTTON_DOWN | EGG::cCORE_FSSTICK_DOWN)) {
 
+        // Why not just mSelectButton + 1?
         mKeyButton = (mSelectButton + cMenuButton_Max + 1) % cMenuButton_Max;
         return true;
     }
@@ -346,19 +377,18 @@ void RPSysPauseMenu::CheckInput() {
  * @brief Begins animating the selected button
  */
 void RPSysPauseMenu::PushButtonStart() {
-    mFlags = cFlag_OutActive;
+    mFlags = cFlag_ButtonPush;
     ChangeButtonAnm(mSelectButton, cButtonAnm_Push);
 
     StartButtonSe(mSelectButton, mPausePlayer);
     mIsKeyMode = false;
 
     mWaitTimer =
-        mMenuButton[mSelectButton].pAnmObj[cButtonAnm_Push]->getEndFrame() -
-        mMenuButton[mSelectButton].pAnmObj[cButtonAnm_Push]->getStartFrame();
+        mMenuButton[mSelectButton].pAnmObj[cButtonAnm_Push]->getLength();
 }
 
 /**
- * @brief Updates this menu in the InActive state
+ * @brief Updates this menu while waiting for a choice
  */
 void RPSysPauseMenu::CalcInActive() {
     CheckInput();
@@ -401,7 +431,7 @@ void RPSysPauseMenu::PushButtonEnd() {
         RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
             RPSysSceneCreator::EPackID_SportsPack) {
 
-        mWaitTimer = mpAnmObjOut->getEndFrame() - mpAnmObjOut->getStartFrame();
+        mWaitTimer = mpAnmObjOut->getLength();
     } else {
         mpLayout->unbindAnmObj(mpAnmObjOut);
         mpAnmObjOut->setPlayMode(RPSysFrameCtrl::cPlayMode_OneTime);
@@ -409,7 +439,7 @@ void RPSysPauseMenu::PushButtonEnd() {
 
         RPSysLayout::bindAnmObjToPane(mpAnmObjOut, mpTargetPane);
 
-        mWaitTimer = mpAnmObjOut->getEndFrame() - mpAnmObjOut->getStartFrame();
+        mWaitTimer = mpAnmObjOut->getLength();
     }
 
     AllButtonAdjust();
@@ -439,8 +469,7 @@ void RPSysPauseMenu::ChangeButtonAnm(u8 button, u8 anm) {
     RPSysLayout::bindAnmObjToPane(mMenuButton[button].pAnmObj[anm],
                                   mMenuButton[button].pNPane, true);
 
-    mButtonTimer = mMenuButton[button].pAnmObj[anm]->getEndFrame() -
-                   mMenuButton[button].pAnmObj[anm]->getStartFrame();
+    mButtonTimer = mMenuButton[button].pAnmObj[anm]->getLength();
 }
 
 /**
@@ -589,13 +618,7 @@ RPSysPauseMenu::RPSysPauseMenu() {
     mpTargetPane = NULL;
 
     for (u8 i = 0; i < cMenuButton_Max; i++) {
-        mMenuButton[i].pNPane = NULL;
-        mMenuButton[i].pBPane = NULL;
-        mMenuButton[i].pTxtPane = NULL;
-
-        for (u8 j = 0; j < cButtonAnm_Max; j++) {
-            mMenuButton[i].pAnmObj[j] = NULL;
-        }
+        mMenuButton[i].reset();
     }
 
     mpFrameCursor = new RPUtlLytFrameCursor();

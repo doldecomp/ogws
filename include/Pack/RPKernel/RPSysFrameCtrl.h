@@ -115,6 +115,13 @@ public:
     }
 
     /**
+     * @brief Gets the length of this animation
+     */
+    s32 getLength() const {
+        return getEndFrame() - getStartFrame();
+    }
+
+    /**
      * @brief Gets this animation's loop offset frame
      */
     s16 getLoopFrame() const {

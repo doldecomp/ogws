@@ -71,7 +71,7 @@ private:
         cTag_BeginSentence = 0x010000,
 
         // Window tags
-        cTag_WindowDelay = 0x020000,
+        cTag_WindowWait = 0x020000,
         cTag_WindowDefaultCursor = 0x020001,
         cTag_WindowButtonSE = 0x020002,
         cTag_WindowAlign = 0x020003,
