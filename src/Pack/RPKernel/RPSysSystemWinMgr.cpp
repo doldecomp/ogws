@@ -11,7 +11,7 @@
 namespace {
 
 // Names of the button animations (for an old version?)
-static const char* cButtonAnmNamesOld[] = {
+const char* cButtonAnmNamesOld[] = {
     "systemWindow_00_Offon_00.brlan",
     "systemWindow_00_push_00.brlan",
 };
@@ -1048,6 +1048,7 @@ void RPSysSystemWinMgr::PushButtonStart(s32 channel) {
     mStatus = cStatus_ButtonPush;
 
     u32 remoteFlag;
+
     switch (channel) {
     case WPAD_CHAN0: {
         remoteFlag = RPSndSpeakerMgr::cRemoteFlag_P1;
@@ -1070,6 +1071,10 @@ void RPSysSystemWinMgr::PushButtonStart(s32 channel) {
     }
 
     default: {
+        // @bug Remote flag variable is possibly uninitialized
+#if defined(BUG_FIX)
+        remoteFlag = RPSndSpeakerMgr::cRemoteFlag_P1;
+#endif
         break;
     }
     }
