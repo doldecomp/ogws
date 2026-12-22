@@ -64,22 +64,44 @@ public:
 
 private:
     /**
+     * @brief String tag group
+     */
+    enum ETagGroup {
+        cTagGroup_Variable = 0x00 << 16,
+        cTagGroup_Grammar = 0x01 << 16,
+        cTagGroup_Window = 0x02 << 16,
+        cTagGroup_Common = 0xFF << 16,
+    };
+
+    /**
      * @brief String tag ID
      */
     enum ETag {
         // Grammar tags
-        cTag_BeginSentence = 0x010000,
+        cTag_BeginSentence = cTagGroup_Grammar | 0x0000,
 
         // Window tags
-        cTag_WindowWait = 0x020000,
-        cTag_WindowDefaultCursor = 0x020001,
-        cTag_WindowButtonSE = 0x020002,
-        cTag_WindowAlign = 0x020003,
+        cTag_WindowWait = cTagGroup_Window | 0x0000,
+        cTag_WindowDefaultCursor = cTagGroup_Window | 0x0001,
+        cTag_WindowButtonBackSE = cTagGroup_Window | 0x0002,
+        cTag_WindowAlign = cTagGroup_Window | 0x0003,
 
         // Common tags
-        cTag_FontColor = 0xFF0000,
-        cTag_FontSize = 0xFF0001,
-        cTag_Ruby = 0xFF0007,
+        cTag_FontColor = cTagGroup_Common | 0x0000,
+        cTag_FontSize = cTagGroup_Common | 0x0001,
+        cTag_Ruby = cTagGroup_Common | 0x0007,
+    };
+
+    /**
+     * @brief Font color tag presets
+     */
+    enum EFontColor {
+        cFontColor_Black,
+        cFontColor_Red,
+        cFontColor_Green,
+        cFontColor_Blue,
+
+        cFontColor_Max
     };
 
     //! Mask for the group portion of the tag ID
@@ -99,27 +121,51 @@ private:
 
     /**
      * @brief Capitalizes the first letter after the tag
+     *
+     * @param[out] pRect Text bounding box
+     * @param pContext Print context
+     * @param length Tag length, in bytes
+     * @param pParam Tag parameters
      */
     void ProcessTagBeginSentence(nw4r::ut::Rect* pRect, ContextType* pContext,
                                  u8 length, void* pParam);
 
     /**
-     * @brief Changes the text color
+     * @brief Changes the font color
+     *
+     * @param[out] pRect Text bounding box
+     * @param pContext Print context
+     * @param length Tag length, in bytes
+     * @param pParam Tag parameters
      */
     void ProcessTagFontColor(nw4r::ut::Rect* pRect, ContextType* pContext,
                              u8 length, void* pParam);
 
     /**
-     * @brief Changes the text scale
+     * @brief Changes the font scale
+     *
+     * @param[out] pRect Text bounding box
+     * @param pContext Print context
+     * @param length Tag length, in bytes
+     * @param pParam Tag parameters
      */
     void ProcessTagFontSize(nw4r::ut::Rect* pRect, ContextType* pContext,
                             u8 length, void* pParam);
 
     /**
      * @brief Draws text with its reading (furigana) above it
+     *
+     * @param[out] pRect Text bounding box
+     * @param pContext Print context
+     * @param length Tag length, in bytes
+     * @param pParam Tag parameters
      */
     void ProcessTagRuby(nw4r::ut::Rect* pRect, ContextType* pContext, u8 length,
                         void* pParam);
+
+private:
+    //! Presets for the font color tag
+    static nw4r::ut::Color sFontColorTable[cFontColor_Max];
 };
 
 //! @}

@@ -19,6 +19,9 @@ RP_SINGLETON_IMPL_EX(RPSysMessageWinMgr);
  * @param position Window position
  */
 void RPSysMessageWinMgr::setWindow(EColor color, EPosition position) {
+    RP_ASSERT(color < cColor_Max);
+    RP_ASSERT(position < cPosition_Max);
+
     mFlags.makeAllZero();
     mColor = color;
     mPosition = position;
@@ -29,7 +32,7 @@ void RPSysMessageWinMgr::setWindow(EColor color, EPosition position) {
  * @details If text is already displayed, it fades into the new message
  *
  * @param pMessage Message holder
- * @param group Group ID
+ * @param group Message group ID
  * @param idx Message index
  * @return Success
  */
@@ -135,7 +138,7 @@ void RPSysMessageWinMgr::changeNextMessage() {
     // @bug Unsafe string operations
 #if defined(BUG_FIX)
     std::wcsncpy(mText, mNextText, cTextBufferSize - 1);
-    mText[cTextBufferSize - 1] = '\0';
+    mText[cTextBufferSize - 1] = L'\0';
 #else
     std::wcscpy(mText, mNextText);
 #endif
@@ -170,26 +173,24 @@ void RPSysMessageWinMgr::createMessageWindow() {
 
     mpLayout[cColor_Black] =
         RPSysLayout::create(pHeap, mpAccessor, "messageWindowB_00.brlyt");
-    RP_ASSERT(mpLayout[cColor_Black] != NULL);
-
     mpLayout[cColor_White] =
         RPSysLayout::create(pHeap, mpAccessor, "messageWindowW_00.brlyt");
+
+    RP_ASSERT(mpLayout[cColor_Black] != NULL);
     RP_ASSERT(mpLayout[cColor_White] != NULL);
 
     mpAnmObj[cColor_Black][cAnm_FadeIn] = mpLayout[cColor_Black]->createAnmObj(
         pHeap, mpAccessor, "messageWindowB_00_in_00.brlan");
-    RP_ASSERT(mpAnmObj[cColor_Black][cAnm_FadeIn] != NULL);
-
     mpAnmObj[cColor_Black][cAnm_FadeOut] = mpLayout[cColor_Black]->createAnmObj(
         pHeap, mpAccessor, "messageWindowB_00_out_00.brlan");
-    RP_ASSERT(mpAnmObj[cColor_Black][cAnm_FadeOut] != NULL);
-
     mpAnmObj[cColor_White][cAnm_FadeIn] = mpLayout[cColor_White]->createAnmObj(
         pHeap, mpAccessor, "messageWindowW_00_in_00.brlan");
-    RP_ASSERT(mpAnmObj[cColor_White][cAnm_FadeIn] != NULL);
-
     mpAnmObj[cColor_White][cAnm_FadeOut] = mpLayout[cColor_White]->createAnmObj(
         pHeap, mpAccessor, "messageWindowW_00_out_00.brlan");
+
+    RP_ASSERT(mpAnmObj[cColor_Black][cAnm_FadeIn] != NULL);
+    RP_ASSERT(mpAnmObj[cColor_Black][cAnm_FadeOut] != NULL);
+    RP_ASSERT(mpAnmObj[cColor_White][cAnm_FadeIn] != NULL);
     RP_ASSERT(mpAnmObj[cColor_White][cAnm_FadeOut] != NULL);
 
     mpLayout[cColor_Black]->bindAnmObj(mpAnmObj[cColor_Black][cAnm_FadeIn]);

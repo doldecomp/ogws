@@ -1246,7 +1246,7 @@ config.libs = [
             Object(Matching, "Pack/RPKernel/RPSysAvatar.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPKernel/RPSysMessageWinMgr.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPKernel/RPSysLytPicture.cpp"),
-            Object(NonMatching, "Pack/RPKernel/RPSysTagProcessor.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPKernel/RPSysTagProcessor.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPKernel/RPSysController.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPKernel/RPSysKokeshiIcon.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysKokeshiGenInfo.cpp"),
