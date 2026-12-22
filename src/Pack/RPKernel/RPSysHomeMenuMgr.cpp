@@ -332,7 +332,9 @@ void RPSysHomeMenuMgr::initHomeButtonInfo() {
 
     spHomeMenuArcMgr->setupArchive(pSoundArchive);
 
-    if (mpProjectLocal->getPack() == RPSysSceneCreator::EPackID_HealthPack) {
+    if (mpProjectLocal->getPackType() ==
+        RPSysSceneCreator::cPackType_HealthPack) {
+
         HBMSetBlackOutColor(255, 255, 255);
     }
 

@@ -95,8 +95,8 @@ RPSysMiddleDB::RPSysMiddleDB(const RPSysMiddleDBGenInfo* pGenInfo) {
             RP_ASSERT(pProjectLocal != NULL);
 
             // Only Wii Sports uses character data (no checksum)
-            if (pProjectLocal->getPack() ==
-                RPSysSceneCreator::EPackID_SportsPack) {
+            if (pProjectLocal->getPackType() ==
+                RPSysSceneCreator::cPackType_SportsPack) {
 
                 const RFLCharData* pCharData = pMiiManager->GetCharData(i);
                 RP_ASSERT(pCharData != NULL);

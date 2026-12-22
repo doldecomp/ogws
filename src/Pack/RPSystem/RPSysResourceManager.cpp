@@ -13,35 +13,36 @@ RP_SINGLETON_IMPL(RPSysResourceManager);
  * @brief List of scenes whose resources should be cached
  */
 const RPSysSceneCreator::ESceneID RPSysResourceManager::CACHED_SCENES[] = {
-    RPSysSceneCreator::ESceneID_RPSysPlayerSelectScene,
-    RPSysSceneCreator::ESceneID_RPSysNunchukCheckScene,
-
 #if defined(PACK_SPORTS)
-    RPSysSceneCreator::ESceneID_RPBsbScene,
-    RPSysSceneCreator::ESceneID_RPBowScene,
-    RPSysSceneCreator::ESceneID_RPGolScene,
-    RPSysSceneCreator::ESceneID_RPTnsScene,
-    RPSysSceneCreator::ESceneID_RPBoxScene,
-    RPSysSceneCreator::ESceneID_RPSportsPackTitleScene,
-    RPSysSceneCreator::ESceneID_RPSportsMainScene,
-    RPSysSceneCreator::ESceneID_RPSportsTrainingMenuScene,
-    RPSysSceneCreator::ESceneID_RPSportsPhysicalMenuScene,
-    RPSysSceneCreator::ESceneID_RPSportsPhysicalPreviewScene,
-    RPSysSceneCreator::ESceneID_RPSportsPhysicalResultScene,
-    RPSysSceneCreator::ESceneID_RPGolCourseSelectScene,
+    RPSysSceneCreator::cSceneID_RPSportsPlayerSelectScene,
+    RPSysSceneCreator::cSceneID_RPSportsNunchukCheckScene,
+    RPSysSceneCreator::cSceneID_RPBsbScene,
+    RPSysSceneCreator::cSceneID_RPBowScene,
+    RPSysSceneCreator::cSceneID_RPGolScene,
+    RPSysSceneCreator::cSceneID_RPTnsScene,
+    RPSysSceneCreator::cSceneID_RPBoxScene,
+    RPSysSceneCreator::cSceneID_RPSportsPackTitleScene,
+    RPSysSceneCreator::cSceneID_RPSportsMainScene,
+    RPSysSceneCreator::cSceneID_RPSportsTrainingMenuScene,
+    RPSysSceneCreator::cSceneID_RPSportsPhysicalMenuScene,
+    RPSysSceneCreator::cSceneID_RPSportsPhysicalExplainScene,
+    RPSysSceneCreator::cSceneID_RPSportsPhysicalResultScene,
+    RPSysSceneCreator::cSceneID_RPGolCourseSelectScene,
 #elif defined(PACK_PARTY)
-    RPSysSceneCreator::ESceneID_RPFshScene,
-    RPSysSceneCreator::ESceneID_RPHkyScene,
-    RPSysSceneCreator::ESceneID_RPDucScene,
-    RPSysSceneCreator::ESceneID_RPPnpScene,
-    RPSysSceneCreator::ESceneID_RPBilScene,
-    RPSysSceneCreator::ESceneID_RPCowScene,
-    RPSysSceneCreator::ESceneID_RPWlyScene,
-    RPSysSceneCreator::ESceneID_RPTnkScene,
-    RPSysSceneCreator::ESceneID_RPBomScene,
-    RPSysSceneCreator::ESceneID_RPPartyPackTitleScene,
-    RPSysSceneCreator::ESceneID_RPPartyRootScene,
-    RPSysSceneCreator::ESceneID_RPPartyMainScene,
+    RPSysSceneCreator::cSceneID_RPPartyPlayerSelectScene,
+    RPSysSceneCreator::cSceneID_RPPartyNunchukCheckScene,
+    RPSysSceneCreator::cSceneID_RPFshScene,
+    RPSysSceneCreator::cSceneID_RPHkyScene,
+    RPSysSceneCreator::cSceneID_RPDucScene,
+    RPSysSceneCreator::cSceneID_RPPnpScene,
+    RPSysSceneCreator::cSceneID_RPBilScene,
+    RPSysSceneCreator::cSceneID_RPCowScene,
+    RPSysSceneCreator::cSceneID_RPWlyScene,
+    RPSysSceneCreator::cSceneID_RPTnkScene,
+    RPSysSceneCreator::cSceneID_RPBomScene,
+    RPSysSceneCreator::cSceneID_RPPartyPackTitleScene,
+    RPSysSceneCreator::cSceneID_RPPartyRootScene,
+    RPSysSceneCreator::cSceneID_RPPartyMainScene,
 #endif
 };
 
@@ -49,11 +50,11 @@ const RPSysSceneCreator::ESceneID RPSysResourceManager::CACHED_SCENES[] = {
  * @brief Static directory names for each pack
  */
 // clang-format off
-const char* RPSysResourceManager::STATIC_DIR_NAMES[RPSysSceneCreator::EPackID_Max] = {
-    "SportsStatic/", // EPackID_SportsPack
-    "PartyStatic/",  // EPackID_PartyPack
-    "HealthStatic/", // EPackID_HealthPack
-    "MusicStatic/",  // EPackID_MusicPack
+const char* RPSysResourceManager::STATIC_DIR_NAMES[RPSysSceneCreator::cPackType_Max] = {
+    "SportsStatic/", // cPackType_SportsPack
+    "PartyStatic/",  // cPackType_PartyPack
+    "HealthStatic/", // cPackType_HealthPack
+    "MusicStatic/",  // cPackType_MusicPack
 };
 // clang-format on
 
@@ -265,10 +266,10 @@ void RPSysResourceManager::LoadStaticArchives() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
 
     mpStaticCommonArchive =
-        LoadStaticCommonArchive(STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+        LoadStaticCommonArchive(STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
 
     mpStaticLocalArchive =
-        LoadStaticLocalArchive(STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+        LoadStaticLocalArchive(STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
 
 #if defined(PACK_SPORTS)
     mpAppMiiManager = new (pResHeap) RPSportsAppMiiManager(pResHeap);
@@ -367,7 +368,7 @@ void RPSysResourceManager::GetStaticSoundCommonPath(char* pBuffer,
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
 
     std::strcpy(pBuffer, "Sound/");
-    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
 }
 
 /**
@@ -381,7 +382,7 @@ void RPSysResourceManager::GetStaticSoundLocalPath(char* pBuffer,
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
 
     std::strcpy(pBuffer, "Sound/");
-    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
     pProjectLocal->appendLocalDirectory(pBuffer);
 }
 

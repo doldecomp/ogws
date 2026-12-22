@@ -94,8 +94,8 @@ public:
     /**
      * @brief Gets the current Pack Project game ID
      */
-    RPSysSceneCreator::EPackID getPack() const {
-        return mPack;
+    RPSysSceneCreator::EPackType getPackType() const {
+        return mPackType;
     }
 
     /**
@@ -130,7 +130,7 @@ private:
     //! Game region
     ERegion mRegion; // at 0x8
     //! Pack Project title
-    RPSysSceneCreator::EPackID mPack; // at 0xC
+    RPSysSceneCreator::EPackType mPackType; // at 0xC
     //! Game locale
     EArea mLocale; // at 0x10
     //! Game language

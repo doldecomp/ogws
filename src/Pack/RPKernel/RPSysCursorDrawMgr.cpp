@@ -351,8 +351,8 @@ s32 RPSysCursorDrawMgr::getRemoteNum() const {
     if (remoteNum == 0) {
         remoteNum = RP_PARTY_MAX_PLAYERS;
 
-        if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-            RPSysSceneCreator::EPackID_SportsPack) {
+        if (RP_GET_INSTANCE(RPSysProjectLocal)->getPackType() ==
+            RPSysSceneCreator::cPackType_SportsPack) {
 
             remoteNum = RP_SPORTS_MAX_PLAYERS;
         }
@@ -465,8 +465,8 @@ void RPSysCursorDrawMgr::postUpdateActive() {
     if (mCursorFlagStack[0] & 1 << cFlag_ActiveCursorEnable) {
         int playerNum = RP_MAX_PLAYERS;
 
-        if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-            RPSysSceneCreator::EPackID_PartyPack) {
+        if (RP_GET_INSTANCE(RPSysProjectLocal)->getPackType() ==
+            RPSysSceneCreator::cPackType_PartyPack) {
 
             playerNum = RP_PARTY_MAX_PLAYERS;
         }
@@ -706,8 +706,8 @@ RPSysCursorDrawMgr::RPSysCursorDrawMgr(EGG::Heap* pHeap)
 
     // Wii Sports uses the _n ("neon"?) version
     int cursorType = 0;
-    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-        RPSysSceneCreator::EPackID_SportsPack) {
+    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPackType() ==
+        RPSysSceneCreator::cPackType_SportsPack) {
 
         cursorType = 1;
     }

@@ -21,16 +21,16 @@ void RPSysLytAnmObj::calc() {
 
 #elif defined(VERSION_RSPE01_01)
     // Maybe the update order fix was too risky to retroactively apply?
-    switch (RP_GET_INSTANCE(RPSysProjectLocal)->getPack()) {
-    case RPSysSceneCreator::EPackID_SportsPack:
-    case RPSysSceneCreator::EPackID_PartyPack: {
+    switch (RP_GET_INSTANCE(RPSysProjectLocal)->getPackType()) {
+    case RPSysSceneCreator::cPackType_SportsPack:
+    case RPSysSceneCreator::cPackType_PartyPack: {
         mpAnimTrans->SetFrame(mFrameCtrl.getFrame());
         mFrameCtrl.update();
         break;
     }
 
-    /* RPSysSceneCreator::EPackID_HealthPack */
-    /* RPSysSceneCreator::EPackID_MusicPack */
+    /* RPSysSceneCreator::cPackType_HealthPack */
+    /* RPSysSceneCreator::cPackType_MusicPack */
     default: {
         mFrameCtrl.update();
         mpAnimTrans->SetFrame(mFrameCtrl.getFrame());

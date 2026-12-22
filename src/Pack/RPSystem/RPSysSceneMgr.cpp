@@ -149,9 +149,9 @@ bool RPSysSceneMgr::isDvdErrorApplicationEnd() {
  * @return Success
  */
 bool RPSysSceneMgr::changeNextSceneAfterFade(s32 id, bool reconfigure) {
-    //! Scene change method
-    enum EMethod {
-        Default,
+    //! Scene change type
+    enum ENextSceneType {
+        Invalid,
         ChangeSiblingSceneAfterFadeOut,
         CreateChildSceneAfterFadeOut,
         ReInitCurrentSceneAfterFadeOut,
@@ -161,18 +161,18 @@ bool RPSysSceneMgr::changeNextSceneAfterFade(s32 id, bool reconfigure) {
         CreateChildScene, // no fadeout
     };
 
-    EMethod method = Default;
+    ENextSceneType nextType = Invalid;
 
     if (getCurrentSceneRP() != NULL) {
         int current = getCurrentSceneRP()->getSceneID();
 
         // Parent scene's exit type takes priority over the new create type
-        RPSysSceneCreator::EExitType exitType =
-            RP_GET_INSTANCE(RPSysSceneCreator)->getExitType(current);
+        RPSysSceneCreator::EAttribute attribute =
+            RP_GET_INSTANCE(RPSysSceneCreator)->getAttribute(current);
 
         // Current scene requests that new scenes are children
-        if (exitType == RPSysSceneCreator::EExitType_Child) {
-            method = CreateChildScene;
+        if (attribute == RPSysSceneCreator::cAttribute_Root) {
+            nextType = CreateChildScene;
 
             goto _do_change;
         }
@@ -182,10 +182,10 @@ bool RPSysSceneMgr::changeNextSceneAfterFade(s32 id, bool reconfigure) {
             // Usual behavior is re-init, which skips the Configure phase.
             // The reconfigure parameter forces a full destroy -> create.
             if (reconfigure ||
-                exitType == RPSysSceneCreator::EExitType_Sibling) {
-                method = ChangeSiblingSceneAfterFadeOut;
+                attribute == RPSysSceneCreator::cAttribute_Title) {
+                nextType = ChangeSiblingSceneAfterFadeOut;
             } else {
-                method = ReInitCurrentSceneAfterFadeOut;
+                nextType = ReInitCurrentSceneAfterFadeOut;
             }
 
             goto _do_change;
@@ -193,37 +193,41 @@ bool RPSysSceneMgr::changeNextSceneAfterFade(s32 id, bool reconfigure) {
 
         // Orphan scenes can be freely destroyed
         if (findParentScene(id) != NULL) {
-            method = DestroyToSelectSceneIDAfterFadeOut;
+            nextType = DestroyToSelectSceneIDAfterFadeOut;
 
             goto _do_change;
         }
 
         // New scene's create type takes the lowest priority
         switch (RP_GET_INSTANCE(RPSysSceneCreator)->getCreateType(id)) {
-        case RPSysSceneCreator::ECreateType_Standard: {
-            method = ChangeSceneAfterFadeOut;
+        case RPSysSceneCreator::cCreateType_Standard: {
+            nextType = ChangeSceneAfterFadeOut;
             break;
         }
 
-        case RPSysSceneCreator::ECreateType_Sibling: {
-            method = ChangeSiblingSceneAfterFadeOut;
+        case RPSysSceneCreator::cCreateType_Sibling: {
+            nextType = ChangeSiblingSceneAfterFadeOut;
             break;
         }
 
-        case RPSysSceneCreator::ECreateType_Child: {
-            method = CreateChildSceneAfterFadeOut;
+        case RPSysSceneCreator::cCreateType_Child: {
+            nextType = CreateChildSceneAfterFadeOut;
             break;
         }
         }
 
     } else {
         // No scene exists yet, nothing else needs to be done
-        method = ChangeScene;
+        nextType = ChangeScene;
     }
 
 _do_change:
-    switch (method) {
-    case Default:
+    switch (nextType) {
+    case Invalid: {
+        RP_PANIC("next scene type error (%d)", id);
+        // FALLTHROUGH
+    }
+
     case ChangeSiblingSceneAfterFadeOut: {
         return changeSiblingSceneAfterFadeOut(id);
     }
@@ -483,7 +487,7 @@ void RPSysSceneMgr::updateState() {
         } else if (mState == EState_ReturnToMenu || mState == EState_Shutdown) {
             // Dummy scene change to allow RPSysSceneCreator::destroy() to exit
             success = changeSceneAfterFadeOut(
-                RPSysSceneCreator::ESceneID_RPSysBootScene);
+                RPSysSceneCreator::cSceneID_RPSportsPackBootScene);
         }
 
         if (success) {
@@ -491,7 +495,7 @@ void RPSysSceneMgr::updateState() {
 
             if (mState == EState_SoftReset) {
                 if (getCurrentSceneID() !=
-                    RPSysSceneCreator::ESceneID_RPSysBootScene) {
+                    RPSysSceneCreator::cSceneID_RPSportsPackBootScene) {
 
                     resetFadeColor();
                 }

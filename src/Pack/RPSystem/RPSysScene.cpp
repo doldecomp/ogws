@@ -279,18 +279,18 @@ void RPSysScene::init() {
     RPSysSceneCreator::EAudioType audioType =
         RP_GET_INSTANCE(RPSysSceneCreator)->getAudioType(getSceneID());
 
-    if (audioType == RPSysSceneCreator::EAudioType_Common) {
+    if (audioType == RPSysSceneCreator::cAudioType_Common) {
         RP_GET_INSTANCE(RPSndAudioMgr)->configureTitle();
     }
 
-    RPSysSceneCreator::EExitType exitType =
-        RP_GET_INSTANCE(RPSysSceneCreator)->getExitType(getSceneID());
+    RPSysSceneCreator::EAttribute attribute =
+        RP_GET_INSTANCE(RPSysSceneCreator)->getAttribute(getSceneID());
 
-    if (exitType == RPSysSceneCreator::EExitType_Standard) {
+    if (attribute == RPSysSceneCreator::cAttribute_MiniGame) {
         RP_GET_INSTANCE(RPSysPlayerMgr)->loadAllData();
 
-    } else if (exitType == RPSysSceneCreator::EExitType_Sibling ||
-               exitType == RPSysSceneCreator::EExitType_2) {
+    } else if (attribute == RPSysSceneCreator::cAttribute_Title ||
+               attribute == RPSysSceneCreator::cAttribute_Menu) {
 
         RP_GET_INSTANCE(RPSysPlayerMgr)->reset();
     }

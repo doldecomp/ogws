@@ -104,8 +104,8 @@ RPUtlLytFrameCursor::RPUtlLytFrameCursor() {
  */
 void RPUtlLytFrameCursor::LoadResource(EGG::Archive* pArchive,
                                        EGG::Heap* pHeap) {
-    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-        RPSysSceneCreator::EPackID_HealthPack) {
+    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPackType() ==
+        RPSysSceneCreator::cPackType_HealthPack) {
 
         mountArchive(pArchive, "HealthCPadCursor.arc", mpAccessor);
     } else {

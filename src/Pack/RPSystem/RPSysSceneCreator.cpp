@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPAudio.h>
 #include <Pack/RPSystem.h>
 
@@ -30,42 +31,42 @@ RP_SINGLETON_IMPL_EX(RPSysSceneCreator);
 #endif
 
 /**
- * @brief Information about every Pack Project scene
+ * @brief Information about every scene
  */
-const RPSysSceneCreator::SceneAttr RPSysSceneCreator::SCENE_ATTR_TABLE[] = {
+const RPSysSceneCreator::SceneEntry RPSysSceneCreator::cSceneEntrySet[] = {
     // clang-format off
-    {ESceneID_RPSysBootScene,               EPackID_AllPack,    ECreateType_Standard, ELoadType_Blank, EExitType_Sibling,  EAudioType_Common, RP_COMMON_DIR,           /* Logo                         */ "ロゴ"},
-    {ESceneID_RPSysPlayerSelectScene,       EPackID_AllPack,    ECreateType_Standard, ELoadType_Blank, EExitType_2,        EAudioType_Common, RP_COMMON_DIR,           /* Player Select                */ "プレイヤーセレクト"},
-    {ESceneID_RPSysNunchukCheckScene,       EPackID_AllPack,    ECreateType_Sibling,  ELoadType_Blank, EExitType_3,        EAudioType_Scene,  RP_COMMON_DIR,           /* Nunchuk Check                */ "ヌンチャクチェック"},
+    {cSceneID_RPSportsPackBootScene,        cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Title,   cAudioType_Common, RP_COMMON_DIR,           /* Logo                         */ "ロゴ"},
+    {cSceneID_RPSportsPlayerSelectScene,    cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Menu,    cAudioType_Common, RP_COMMON_DIR,           /* Player Select                */ "プレイヤーセレクト"},
+    {cSceneID_RPSportsNunchukCheckScene,    cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu, cAudioType_Scene,  RP_COMMON_DIR,           /* Nunchuk Check                */ "ヌンチャクチェック"},
 
 #if defined(PACK_SPORTS)
-    {ESceneID_RPBsbScene,                   EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPBsbScene/",           /* Baseball                     */ "野球"},
-    {ESceneID_RPBowScene,                   EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPBowScene/",           /* Bowling                      */ "ボウリング"},
-    {ESceneID_RPGolScene,                   EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPGolScene/",           /* Golf                         */ "ゴルフ"},
-    {ESceneID_RPTnsScene,                   EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPTnsScene/",           /* Tennis                       */ "テニス"},
-    {ESceneID_RPBoxScene,                   EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPBoxScene/",           /* Boxing                       */ "ボクシング"},
-    {ESceneID_RPSportsPackTitleScene,       EPackID_SportsPack, ECreateType_Standard, ELoadType_Blank, EExitType_Sibling,  EAudioType_Common, "RPSportsTitle/",        /* Sports Pack                  */ "スポーツパック"},
-    {ESceneID_RPSportsMainScene,            EPackID_SportsPack, ECreateType_Standard, ELoadType_Blank, EExitType_2,        EAudioType_Common, "RPSportsCommon/",       /* Sports Menu Select           */ "スポーツメニューセレクト"},
-    {ESceneID_RPSportsTrainingMenuScene,    EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_3,        EAudioType_Common, "RPSportsTrainingMenu/", /* Training Menu                */ "トレーニングメニュー"},
-    {ESceneID_RPSportsPhysicalMenuScene,    EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_3,        EAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Menu        */ "体力測定メニュー"},
-    {ESceneID_RPSportsPhysicalPreviewScene, EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_3,        EAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Explanation */ "体力測定説明"},
-    {ESceneID_RPSportsPhysicalResultScene,  EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_3,        EAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Results     */ "体力測定結果"},
-    {ESceneID_RPGolCourseSelectScene,       EPackID_SportsPack, ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPGolScene/",           /* Golf Course Select           */ "ゴルフコースセレクト"},
+    {cSceneID_RPBsbScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBsbScene/",           /* Baseball                     */ "野球"},
+    {cSceneID_RPBowScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBowScene/",           /* Bowling                      */ "ボウリング"},
+    {cSceneID_RPGolScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPGolScene/",           /* Golf                         */ "ゴルフ"},
+    {cSceneID_RPTnsScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPTnsScene/",           /* Tennis                       */ "テニス"},
+    {cSceneID_RPBoxScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBoxScene/",           /* Boxing                       */ "ボクシング"},
+    {cSceneID_RPSportsPackTitleScene,       cPackType_SportsPack, cCreateType_Standard, cLoadType_Blank, cAttribute_Title,    cAudioType_Common, "RPSportsTitle/",        /* Sports Pack                  */ "スポーツパック"},
+    {cSceneID_RPSportsMainScene,            cPackType_SportsPack, cCreateType_Standard, cLoadType_Blank, cAttribute_Menu,     cAudioType_Common, "RPSportsCommon/",       /* Sports Menu Select           */ "スポーツメニューセレクト"},
+    {cSceneID_RPSportsTrainingMenuScene,    cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPSportsTrainingMenu/", /* Training Menu                */ "トレーニングメニュー"},
+    {cSceneID_RPSportsPhysicalMenuScene,    cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Menu        */ "体力測定メニュー"},
+    {cSceneID_RPSportsPhysicalExplainScene, cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Explanation */ "体力測定説明"},
+    {cSceneID_RPSportsPhysicalResultScene,  cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Results     */ "体力測定結果"},
+    {cSceneID_RPGolCourseSelectScene,       cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPGolScene/",           /* Golf Course Select           */ "ゴルフコースセレクト"},
 #endif
     
 #if defined(PACK_PARTY)
-    {ESceneID_RPFshScene,                   EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPFshScene/",           /* Fishing                      */ "釣り"},
-    {ESceneID_RPHkyScene,                   EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPHkyScene/",           /* Hockey                       */ "ホッケー"},
-    {ESceneID_RPDucScene,                   EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPDucScene/",           /* Shooting                     */ "射撃"},
-    {ESceneID_RPPnpScene,                   EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPPnpScene/",           /* Table Tennis                 */ "卓球"},
-    {ESceneID_RPBilScene,                   EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPBilScene/",           /* Billiards                    */ "ビリヤード"},
-    {ESceneID_RPCowScene,                   EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPCowScene/",           /* Cow Race                     */ "牛レース"},
-    {ESceneID_RPWlyScene,                   EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPWlyScene/",           /* Wally                        */ "ウォーリー"},
-    {ESceneID_RPTnkScene,                   EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPTnkScene/",           /* Tank                         */ "タンク"},
-    {ESceneID_RPBomScene,                   EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_Standard, EAudioType_Scene,  "RPBomScene/",           /* Bomb                         */ "爆弾"},
-    {ESceneID_RPPartyPackTitleScene,        EPackID_PartyPack,  ECreateType_Standard, ELoadType_Blank, EExitType_Sibling,  EAudioType_Common, "RPPartyTitle/",         /* Party Pack                   */ "パーティパック"},
-    {ESceneID_RPPartyRootScene,             EPackID_PartyPack,  ECreateType_Standard, ELoadType_Blank, EExitType_Child,    EAudioType_Common, "RPPartyCommon/",        /* Tour Menu                    */ "ツアーメニュー"},
-    {ESceneID_RPPartyMainScene,             EPackID_PartyPack,  ECreateType_Sibling,  ELoadType_Blank, EExitType_3,        EAudioType_Common, "RPPartyCommon/",        /* Tour Menu                    */ "ツアーメニュー"},
+    {cSceneID_RPFshScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPFshScene/",           /* Fishing                      */ "釣り"},
+    {cSceneID_RPHkyScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPHkyScene/",           /* Hockey                       */ "ホッケー"},
+    {cSceneID_RPDucScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPDucScene/",           /* Shooting                     */ "射撃"},
+    {cSceneID_RPPnpScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPPnpScene/",           /* Table Tennis                 */ "卓球"},
+    {cSceneID_RPBilScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBilScene/",           /* Billiards                    */ "ビリヤード"},
+    {cSceneID_RPCowScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPCowScene/",           /* Cow Race                     */ "牛レース"},
+    {cSceneID_RPWlyScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPWlyScene/",           /* Wally                        */ "ウォーリー"},
+    {cSceneID_RPTnkScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPTnkScene/",           /* Tank                         */ "タンク"},
+    {cSceneID_RPBomScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBomScene/",           /* Bomb                         */ "爆弾"},
+    {cSceneID_RPPartyPackTitleScene,        cPackType_PartyPack,  cCreateType_Standard, cLoadType_Blank, cAttribute_Title,    cAudioType_Common, "RPPartyTitle/",         /* Party Pack                   */ "パーティパック"},
+    {cSceneID_RPPartyRootScene,             cPackType_PartyPack,  cCreateType_Standard, cLoadType_Blank, cAttribute_Root,     cAudioType_Common, "RPPartyCommon/",        /* Tour Menu                    */ "ツアーメニュー"},
+    {cSceneID_RPPartyMainScene,             cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPPartyCommon/",        /* Tour Menu                    */ "ツアーメニュー"},
 #endif
     // clang-format on
 };
@@ -79,50 +80,37 @@ RPSysSceneCreator::RPSysSceneCreator(EGG::Heap* pHeap)
     : mpParentHeap(pHeap), mPrevSceneID(-1) {}
 
 /**
- * @brief Gets the index of the specified scene's entry in the table
- *
- * @param id Scene ID
- * @return Entry index, or -1 if not found
- */
-s32 RPSysSceneCreator::getEntryIndex(ESceneID id) {
-    for (s32 i = 0; i < ARRAY_SIZE(SCENE_ATTR_TABLE); i++) {
-        if (SCENE_ATTR_TABLE[i].scene == id) {
-            return i;
-        }
-    }
-
-    return -1;
-}
-
-/**
- * @brief Requests a scene change after fading out
+ * @brief Requests a scene change behind the fader
  * @details A scene id of -1 will select the current scene.
  *
  * @param id New scene ID
- * @param reconfigure Whether to fully reconfigure the scene
+ * @param reconfigure Whether to fully reconfigure the scene (only for -1!)
  * @return Success
  */
-bool RPSysSceneCreator::changeSceneAfterFade(s32 id, bool reconfigure) {
+bool RPSysSceneCreator::changeSceneAfterFade(s32 sceneID, bool reconfigure) {
     bool success = false;
 
     if (RP_GET_INSTANCE(RPSysSceneMgr)->isTaskFinished()) {
         int current = RP_GET_INSTANCE(RPSysSceneMgr)->getCurrentSceneID();
 
         if (reconfigure) {
-            id = current;
+            RP_ASSERT(sceneID == -1);
+            sceneID = current;
         }
 
+        RP_ASSERT(sceneID >= 0 && sceneID < cSceneID_Max);
+
         success = RP_GET_INSTANCE(RPSysSceneMgr)
-                      ->changeNextSceneAfterFade(id, reconfigure);
+                      ->changeNextSceneAfterFade(sceneID, reconfigure);
 
         if (success && current >= 0) {
             // Fade out audio before switching sound archives
-            if (getAudioType(current) != getAudioType(id)) {
+            if (getAudioType(current) != getAudioType(sceneID)) {
                 u16 frames = RP_GET_INSTANCE(RPSysSceneMgr)->getFadeFrame();
                 RP_GET_INSTANCE(RPSndAudioMgr)->fadeOutAllSound(frames);
             }
 
-            if (getExitType(id) != EExitType_Child) {
+            if (getAttribute(sceneID) != cAttribute_Root) {
                 mPrevSceneID = current;
             }
         }
@@ -132,100 +120,78 @@ bool RPSysSceneCreator::changeSceneAfterFade(s32 id, bool reconfigure) {
 }
 
 /**
- * @brief Changes to the title scene
+ * @brief Requests a change to the title screen scene
  *
  * @return Success
  */
 bool RPSysSceneCreator::changeSoftReset() {
 #if defined(PACK_SPORTS)
-    return changeSceneAfterFade(ESceneID_RPSportsPackTitleScene);
+    return changeSceneAfterFade(cSceneID_RPSportsPackTitleScene);
 #elif defined(PACK_PARTY)
-    return changeSceneAfterFade(ESceneID_RPPartyPackTitleScene);
+    return changeSceneAfterFade(cSceneID_RPPartyPackTitleScene);
 #endif
 }
 
 /**
  * @brief Creates the specified scene
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-EGG::Scene* RPSysSceneCreator::create(s32 id) {
+EGG::Scene* RPSysSceneCreator::create(s32 sceneID) {
     RPSysScene* pScene = NULL;
 
-    switch (getPackID(id)) {
-    case EPackID_SportsPack: {
+    RPSysSceneCreator::EPackType packType = getPackType(sceneID);
+
+    switch (packType) {
+    case cPackType_SportsPack: {
 #if defined(PACK_SPORTS)
-        pScene = createSportsScene(id);
+        pScene = createSportsScene(sceneID);
 #else
+        RP_PANIC("pack type error (%d)", sceneID);
         pScene = NULL;
 #endif
         break;
     }
 
-    case EPackID_PartyPack: {
+    case cPackType_PartyPack: {
 #if defined(PACK_PARTY)
-        pScene = createPartyScene(id);
+        pScene = createPartyScene(sceneID);
 #else
+        RP_PANIC("pack type error (%d)", sceneID);
         pScene = NULL;
 #endif
         break;
     }
 
-    case EPackID_HealthPack: {
-#if defined(PACK_HEALTH)
-        pScene = createHealthScene(id);
-#else
+    case cPackType_HealthPack: {
+        RP_PANIC("pack type error (%d)", sceneID);
         pScene = NULL;
-#endif
         break;
     }
 
-    case EPackID_MusicPack: {
-#if defined(PACK_MUSIC)
-        pScene = createMusicScene(id);
-#else
+    case cPackType_MusicPack: {
+        RP_PANIC("pack type error (%d)", sceneID);
         pScene = NULL;
-#endif
         break;
     }
 
-    case EPackID_AllPack: {
-        switch (id) {
-        case ESceneID_RPSysBootScene: {
-            pScene = new RPSysBootScene();
-            break;
-        }
-
-        case ESceneID_RPSysPlayerSelectScene: {
-            pScene = new RPSysPlayerSelectScene();
-            break;
-        }
-
-        case ESceneID_RPSysNunchukCheckScene: {
-            pScene = new RPSysNunchukCheckScene();
-            break;
-        }
-
-        default: {
-            pScene = NULL;
-            break;
-        }
-        }
-
+    case cPackType_AllPack: {
+        pScene = createAllPackScene(sceneID);
         break;
     }
 
     default: {
+        RP_PANIC("pack type error (%d:%d)", sceneID, packType);
         break;
     }
     }
 
     if (pScene != NULL) {
-        if (getLoadType(id) == ELoadType_Message) {
+        if (getLoadType(sceneID) == cLoadType_Message) {
             pScene->enableLoadMessage();
         }
 
-        if (getExitType(id) == EExitType_Child) {
+        if (getAttribute(sceneID) == cAttribute_Root) {
             pScene->setChildScene();
         }
 
@@ -238,68 +204,77 @@ EGG::Scene* RPSysSceneCreator::create(s32 id) {
 /**
  * @brief Destroys the specified scene
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-void RPSysSceneCreator::destroy(s32 /* id */) {
+void RPSysSceneCreator::destroy(s32 /* sceneID */) {
     if (RP_GET_INSTANCE(RPSysSceneMgr)->isApplicationEndReserved()) {
         RP_GET_INSTANCE(RPSysSystem)->systemShutDown();
     }
 }
 
 /**
+ * @brief Gets the index of the specified scene's entry in the table
+ *
+ * @param sceneID Scene ID
+ * @return Entry index, or -1 if not found
+ */
+s32 RPSysSceneCreator::getEntryIndex(ESceneID sceneID) {
+    for (s32 i = 0; i < ARRAY_SIZE(cSceneEntrySet); i++) {
+        if (cSceneEntrySet[i].scene == sceneID) {
+            return i;
+        }
+    }
+
+    RP_PANIC("scene id error (%d)", sceneID);
+    return -1;
+}
+
+/**
  * @brief Gets the specified scene's resource directory
  * @details A scene id of -1 will select the current scene.
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-const char* RPSysSceneCreator::getResDirName(s32 id) {
-    if (id < 0) {
-        id = RP_GET_INSTANCE(RPSysSceneMgr)->getCurrentSceneID();
+const char* RPSysSceneCreator::getResDirName(s32 sceneID) {
+    if (sceneID < 0) {
+        sceneID = RP_GET_INSTANCE(RPSysSceneMgr)->getCurrentSceneID();
     }
 
-    s32 index = getEntryIndex(static_cast<ESceneID>(id));
-
-// @bug Table index is not validated
-#if defined(BUG_FIX)
-    if (index < 0) {
-        return RP_COMMON_DIR;
-    }
-#endif
-
-    return SCENE_ATTR_TABLE[index].pResDirName;
+    s32 index = getEntryIndex(static_cast<ESceneID>(sceneID));
+    return cSceneEntrySet[index].pResDirName;
 }
 
 /**
- * @brief Gets the specified scene's sport ID
+ * @brief Gets the specified scene's game ID
  * @details A scene id of -1 will select the current scene.
- * @note If no sport corresponds to the scene, this function returns -1.
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
+ * @return Game ID, or -1 if not found
  */
-s32 RPSysSceneCreator::getSportID(s32 id) {
-    if (id < 0) {
-        id = RP_GET_INSTANCE(RPSysSceneMgr)->getCurrentSceneID();
+s32 RPSysSceneCreator::getGameID(s32 sceneID) {
+    if (sceneID < 0) {
+        sceneID = RP_GET_INSTANCE(RPSysSceneMgr)->getCurrentSceneID();
     }
 
-    switch (id) {
-    case ESceneID_RPBsbScene: {
-        return ESportID_Bsb;
+    switch (sceneID) {
+    case cSceneID_RPBsbScene: {
+        return cGameID_Bsb;
     }
 
-    case ESceneID_RPTnsScene: {
-        return ESportID_Tns;
+    case cSceneID_RPTnsScene: {
+        return cGameID_Tns;
     }
 
-    case ESceneID_RPGolScene: {
-        return ESportID_Gol;
+    case cSceneID_RPGolScene: {
+        return cGameID_Gol;
     }
 
-    case ESceneID_RPBoxScene: {
-        return ESportID_Box;
+    case cSceneID_RPBoxScene: {
+        return cGameID_Box;
     }
 
-    case ESceneID_RPBowScene: {
-        return ESportID_Bow;
+    case cSceneID_RPBowScene: {
+        return cGameID_Bow;
     }
 
     default: {
@@ -309,186 +284,149 @@ s32 RPSysSceneCreator::getSportID(s32 id) {
 }
 
 /**
- * @brief Gets the specified sport's scene ID
- * @note If no scene corresponds to the sport, this function returns -1.
+ * @brief Gets the specified game's scene ID
  *
- * @param sport Sport ID
+ * @param gameID Game ID
+ * @return Scene ID, or -1 if not found
  */
-s32 RPSysSceneCreator::getSceneID(ESportID sport) {
-    switch (sport) {
-    case ESportID_Bsb: {
-        return ESceneID_RPBsbScene;
+s32 RPSysSceneCreator::getSceneID(s32 gameID) {
+    switch (gameID) {
+    case cGameID_Bsb: {
+        return cSceneID_RPBsbScene;
     }
 
-    case ESportID_Tns: {
-        return ESceneID_RPTnsScene;
+    case cGameID_Tns: {
+        return cSceneID_RPTnsScene;
     }
 
-    case ESportID_Gol: {
-        return ESceneID_RPGolScene;
+    case cGameID_Gol: {
+        return cSceneID_RPGolScene;
     }
 
-    case ESportID_Box: {
-        return ESceneID_RPBoxScene;
+    case cGameID_Box: {
+        return cSceneID_RPBoxScene;
     }
 
-    case ESportID_Bow: {
-        return ESceneID_RPBowScene;
+    case cGameID_Bow: {
+        return cSceneID_RPBowScene;
     }
 
     default: {
+        RP_PANIC("game id error (%d)", gameID);
         return -1;
     }
     }
 }
 
 /**
- * @brief Gets the specified scene's pack ID
+ * @brief Gets the specified scene's pack type
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-RPSysSceneCreator::EPackID RPSysSceneCreator::getPackID(s32 id) {
-    s32 index = getEntryIndex(static_cast<ESceneID>(id));
-
-// @bug Table index is not validated
-#if defined(BUG_FIX)
-    if (index < 0) {
-        return EPackID_AllPack;
-    }
-#endif
-
-    return SCENE_ATTR_TABLE[index].pack;
+RPSysSceneCreator::EPackType RPSysSceneCreator::getPackType(s32 sceneID) {
+    s32 index = getEntryIndex(static_cast<ESceneID>(sceneID));
+    return cSceneEntrySet[index].packType;
 }
 
 /**
- * @brief Gets the specified scene's creation type
+ * @brief Gets the specified scene's create type
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-RPSysSceneCreator::ECreateType RPSysSceneCreator::getCreateType(s32 id) {
-    s32 index = getEntryIndex(static_cast<ESceneID>(id));
-
-// @bug Table index is not validated
-#if defined(BUG_FIX)
-    if (index < 0) {
-        return ECreateType_Standard;
-    }
-#endif
-
-    return SCENE_ATTR_TABLE[index].createType;
+RPSysSceneCreator::ECreateType RPSysSceneCreator::getCreateType(s32 sceneID) {
+    s32 index = getEntryIndex(static_cast<ESceneID>(sceneID));
+    return cSceneEntrySet[index].createType;
 }
 
 /**
  * @brief Gets the specified scene's load type
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-RPSysSceneCreator::ELoadType RPSysSceneCreator::getLoadType(s32 id) {
-    s32 index = getEntryIndex(static_cast<ESceneID>(id));
-
-// @bug Table index is not validated
-#if defined(BUG_FIX)
-    if (index < 0) {
-        return ELoadType_Blank;
-    }
-#endif
-
-    return SCENE_ATTR_TABLE[index].loadType;
+RPSysSceneCreator::ELoadType RPSysSceneCreator::getLoadType(s32 sceneID) {
+    s32 index = getEntryIndex(static_cast<ESceneID>(sceneID));
+    return cSceneEntrySet[index].loadType;
 }
 
 /**
- * @brief Gets the specified scene's exit type
+ * @brief Gets the specified scene's attribute
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-RPSysSceneCreator::EExitType RPSysSceneCreator::getExitType(s32 id) {
-    s32 index = getEntryIndex(static_cast<ESceneID>(id));
-
-// @bug Table index is not validated
-#if defined(BUG_FIX)
-    if (index < 0) {
-        return EExitType_Standard;
-    }
-#endif
-
-    return SCENE_ATTR_TABLE[index].exitType;
+RPSysSceneCreator::EAttribute RPSysSceneCreator::getAttribute(s32 sceneID) {
+    s32 index = getEntryIndex(static_cast<ESceneID>(sceneID));
+    return cSceneEntrySet[index].attribute;
 }
 
 /**
  * @brief Gets the specified scene's audio type
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-RPSysSceneCreator::EAudioType RPSysSceneCreator::getAudioType(s32 id) {
-    s32 index = getEntryIndex(static_cast<ESceneID>(id));
-
-// @bug Table index is not validated
-#if defined(BUG_FIX)
-    if (index < 0) {
-        return EAudioType_Scene;
-    }
-#endif
-
-    return SCENE_ATTR_TABLE[index].audioType;
+RPSysSceneCreator::EAudioType RPSysSceneCreator::getAudioType(s32 sceneID) {
+    s32 index = getEntryIndex(static_cast<ESceneID>(sceneID));
+    return cSceneEntrySet[index].audioType;
 }
 
 #if defined(PACK_SPORTS)
 /**
  * @brief Creates the specified Sports Pack scene
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-RPSysScene* RPSysSceneCreator::createSportsScene(s32 id) {
-    switch (id) {
-    case ESceneID_RPBsbScene: {
+RPSysScene* RPSysSceneCreator::createSportsScene(s32 sceneID) {
+    switch (sceneID) {
+    case cSceneID_RPBsbScene: {
         return new RPBsbScene();
     }
 
-    case ESceneID_RPBowScene: {
+    case cSceneID_RPBowScene: {
         return new RPBowScene();
     }
 
-    case ESceneID_RPGolScene: {
+    case cSceneID_RPGolScene: {
         return new RPGolScene();
     }
 
-    case ESceneID_RPTnsScene: {
+    case cSceneID_RPTnsScene: {
         return new RPTnsScene();
     }
 
-    case ESceneID_RPBoxScene: {
+    case cSceneID_RPBoxScene: {
         return new RPBoxScene();
     }
 
-    case ESceneID_RPSportsPackTitleScene: {
+    case cSceneID_RPSportsPackTitleScene: {
         return new RPSportsPackTitleScene();
     }
 
-    case ESceneID_RPSportsMainScene: {
+    case cSceneID_RPSportsMainScene: {
         return new RPSportsMainScene();
     }
 
-    case ESceneID_RPSportsTrainingMenuScene: {
+    case cSceneID_RPSportsTrainingMenuScene: {
         return new RPSportsTrainingMenuScene();
     }
 
-    case ESceneID_RPSportsPhysicalMenuScene: {
+    case cSceneID_RPSportsPhysicalMenuScene: {
         return new RPSportsPhysicalMenuScene();
     }
 
-    case ESceneID_RPSportsPhysicalPreviewScene: {
-        return new RPSportsPhysicalPreviewScene();
+    case cSceneID_RPSportsPhysicalExplainScene: {
+        return new RPSportsPhysicalExplainScene();
     }
 
-    case ESceneID_RPSportsPhysicalResultScene: {
+    case cSceneID_RPSportsPhysicalResultScene: {
         return new RPSportsPhysicalResultScene();
     }
 
-    case ESceneID_RPGolCourseSelectScene: {
+    case cSceneID_RPGolCourseSelectScene: {
         return new RPGolCourseSelectScene();
     }
 
     default: {
+        RP_PANIC("next scene none (%d)", sceneID);
+        RP_PANIC("pack type error (%d)", sceneID);
         return NULL;
     }
     }
@@ -499,64 +437,92 @@ RPSysScene* RPSysSceneCreator::createSportsScene(s32 id) {
 /**
  * @brief Creates the specified Party Pack scene
  *
- * @param id Scene ID
+ * @param sceneID Scene ID
  */
-RPSysScene* RPSysSceneCreator::createPartyScene(s32 id) {
-    switch (id) {
-    case ESceneID_RPFshScene: {
+RPSysScene* RPSysSceneCreator::createPartyScene(s32 sceneID) {
+    switch (sceneID) {
+    case cSceneID_RPFshScene: {
         return new RPFshScene();
     }
 
-    case ESceneID_RPHkyScene: {
+    case cSceneID_RPHkyScene: {
         return new RPHkyScene();
     }
 
-    case ESceneID_RPDucScene: {
+    case cSceneID_RPDucScene: {
         return new RPDucScene();
     }
 
-    case ESceneID_RPPnpScene: {
+    case cSceneID_RPPnpScene: {
         return new RPPnpScene();
     }
 
-    case ESceneID_RPBilScene: {
+    case cSceneID_RPBilScene: {
         return new RPBilScene();
     }
 
-    case ESceneID_RPCowScene: {
+    case cSceneID_RPCowScene: {
         return new RPCowScene();
     }
 
-    case ESceneID_RPWlyScene: {
+    case cSceneID_RPWlyScene: {
         return new RPWlyScene();
     }
 
-    case ESceneID_RPTnkScene: {
+    case cSceneID_RPTnkScene: {
         return new RPTnkScene();
     }
 
-    case ESceneID_RPBomScene: {
+    case cSceneID_RPBomScene: {
         return new RPBomScene();
     }
 
-    case ESceneID_RPPartyPackTitleScene: {
+    case cSceneID_RPPartyPackTitleScene: {
         return new RPPartyPackTitleScene();
     }
 
-    case ESceneID_RPPartyRootScene: {
+    case cSceneID_RPPartyRootScene: {
         return new RPPartyRootScene();
     }
 
-    case ESceneID_RPPartyMainScene: {
+    case cSceneID_RPPartyMainScene: {
         return new RPPartyMainScene();
     }
 
     default: {
+        RP_PANIC("next scene none (%d)", sceneID);
+        RP_PANIC("pack type error (%d)", sceneID);
         return NULL;
     }
     }
 }
 #endif
+
+/**
+ * @brief Creates the specified common scene
+ *
+ * @param sceneID Scene ID
+ */
+RPSysScene* RPSysSceneCreator::createAllPackScene(s32 sceneID) {
+    switch (sceneID) {
+    case cSceneID_RPSportsPackBootScene: {
+        return new RPSportsPackBootScene();
+    }
+
+    case cSceneID_RPSportsPlayerSelectScene: {
+        return new RPSportsPlayerSelectScene();
+    }
+
+    case cSceneID_RPSportsNunchukCheckScene: {
+        return new RPSportsNunchukCheckScene();
+    }
+
+    default: {
+        RP_PANIC("next scene none (%d)", sceneID);
+        return NULL;
+    }
+    }
+}
 
 /**
  * @brief Destructor

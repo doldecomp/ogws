@@ -203,13 +203,13 @@ void RPSysPauseMenu::init() {
 
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
 
-    if (pProjectLocal->getPack() == //
-        RPSysSceneCreator::EPackID_SportsPack) {
+    if (pProjectLocal->getPackType() == //
+        RPSysSceneCreator::cPackType_SportsPack) {
 
         mpBgPane->SetVisible(true);
 
-    } else if (pProjectLocal->getPack() ==
-               RPSysSceneCreator::EPackID_PartyPack) {
+    } else if (pProjectLocal->getPackType() ==
+               RPSysSceneCreator::cPackType_PartyPack) {
 
         mpBgPane->SetVisible(false);
     }
@@ -428,8 +428,8 @@ void RPSysPauseMenu::PushButtonEnd() {
     RP_GET_INSTANCE(RPSysCursorDrawMgr)->finishDpdCheck();
 
     if (mSelectButton != cMenuButton_Top &&
-        RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-            RPSysSceneCreator::EPackID_SportsPack) {
+        RP_GET_INSTANCE(RPSysProjectLocal)->getPackType() ==
+            RPSysSceneCreator::cPackType_SportsPack) {
 
         mWaitTimer = mpAnmObjOut->getLength();
     } else {

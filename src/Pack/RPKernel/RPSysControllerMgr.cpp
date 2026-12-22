@@ -299,8 +299,8 @@ void RPSysCoreControllerMgr::beginFrame() {
                     int maxSearchNum = mControllers.getSize();
 
                     if (pProjectLocal != NULL) {
-                        switch (pProjectLocal->getPack()) {
-                        case RPSysSceneCreator::EPackID_PartyPack: {
+                        switch (pProjectLocal->getPackType()) {
+                        case RPSysSceneCreator::cPackType_PartyPack: {
                             maxSearchNum = RP_PARTY_MAX_PLAYERS;
                             break;
                         }

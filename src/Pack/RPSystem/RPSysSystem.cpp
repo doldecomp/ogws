@@ -92,9 +92,9 @@ void RPSysSystem::setupTVMode() {
 
 RPSysSceneCreator::ESceneID RPSysSystem::getBootScene() {
 #if defined(PACK_SPORTS)
-    return RPSysSceneCreator::ESceneID_RPSportsPackTitleScene;
+    return RPSysSceneCreator::cSceneID_RPSportsPackTitleScene;
 #elif defined(PACK_PARTY)
-    return RPSysSceneCreator::ESceneID_RPPartyPackTitleScene;
+    return RPSysSceneCreator::cSceneID_RPPartyPackTitleScene;
 #endif
 }
 

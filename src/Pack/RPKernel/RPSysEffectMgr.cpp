@@ -224,20 +224,20 @@ void RPSysEffectMgr::LoadResource() {
     if (mpEffectCreators[cCreatorType_Cursor] != NULL &&
         !mpEffectCreators[cCreatorType_Cursor]->isActive()) {
 
-        RPSysSceneCreator::EPackID pack =
-            RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
+        RPSysSceneCreator::EPackType pack =
+            RP_GET_INSTANCE(RPSysProjectLocal)->getPackType();
 
         EGG::Archive* pCursorArchive = NULL;
 
         switch (pack) {
-        case RPSysSceneCreator::EPackID_SportsPack:
-        case RPSysSceneCreator::EPackID_PartyPack: {
+        case RPSysSceneCreator::cPackType_SportsPack:
+        case RPSysSceneCreator::cPackType_PartyPack: {
             pCursorArchive =
                 RP_GET_INSTANCE(RPSysResourceManager)->GetStaticCommonArchive();
             break;
         }
 
-        /* EPackID_HealthPack, EPackID_MusicPack */
+        /* cPackType_HealthPack, cPackType_MusicPack */
         default: {
             pCursorArchive =
                 RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLayoutArchive();
@@ -251,8 +251,8 @@ void RPSysEffectMgr::LoadResource() {
         void* pCursorTexture = NULL;
 
         switch (pack) {
-        case RPSysSceneCreator::EPackID_SportsPack: {
-        case RPSysSceneCreator::EPackID_PartyPack: {
+        case RPSysSceneCreator::cPackType_SportsPack: {
+        case RPSysSceneCreator::cPackType_PartyPack: {
             pCursorEffect = RPSysResourceManager::GetFileFromArchive(
                 pCursorArchive, "nw4r_defcursor_pack.breff");
 
@@ -261,7 +261,7 @@ void RPSysEffectMgr::LoadResource() {
             break;
         }
 
-        /* EPackID_HealthPack, EPackID_MusicPack */
+        /* cPackType_HealthPack, cPackType_MusicPack */
         default: {
             pCursorEffect = RPSysResourceManager::GetFileFromArchive(
                 pCursorArchive, "pack_cursor_fix.breff");
@@ -282,18 +282,18 @@ void RPSysEffectMgr::LoadResource() {
 
         EGG::Archive* pStaticArchive = NULL;
 
-        RPSysSceneCreator::EPackID pack =
-            RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
+        RPSysSceneCreator::EPackType pack =
+            RP_GET_INSTANCE(RPSysProjectLocal)->getPackType();
 
         switch (pack) {
-        case RPSysSceneCreator::EPackID_SportsPack: {
-        case RPSysSceneCreator::EPackID_PartyPack: {
+        case RPSysSceneCreator::cPackType_SportsPack: {
+        case RPSysSceneCreator::cPackType_PartyPack: {
             pStaticArchive =
                 RP_GET_INSTANCE(RPSysResourceManager)->GetStaticCommonArchive();
             break;
         }
 
-        /* EPackID_HealthPack, EPackID_MusicPack */
+        /* cPackType_HealthPack, cPackType_MusicPack */
         default: {
             pStaticArchive =
                 RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLayoutArchive();
@@ -308,19 +308,19 @@ void RPSysEffectMgr::LoadResource() {
         void* pStaticTexture;
 
         const char* pFileNames[][2] = {
-            // EPackID_SportsPack
+            // cPackType_SportsPack
             "sports_common.breff",
             "sports_common.breft",
 
-            // EPackID_PartyPack
+            // cPackType_PartyPack
             "basic_common.breff",
             "basic_common.breft",
 
-            // EPackID_HealthPack
+            // cPackType_HealthPack
             NULL, // huh???
             NULL,
 
-            // EPackID_MusicPack
+            // cPackType_MusicPack
             "effect_music.breff",
             "effect_music.breft",
         };

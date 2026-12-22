@@ -1281,7 +1281,7 @@ config.libs = [
         "progress_category": "system",  # str | List[str]
         "objects": [
             Object(NonMatching, "Pack/RPSystem/RPSysSystem.cpp"),
-            Object(NonMatching, "Pack/RPSystem/RPSysSceneCreator.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSystem/RPSysSceneCreator.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSystem/RPSysScene.cpp"),
             Object(Matching, "Pack/RPSystem/RPSysRenderMode.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSystem/RPSysSceneMgr.cpp"),

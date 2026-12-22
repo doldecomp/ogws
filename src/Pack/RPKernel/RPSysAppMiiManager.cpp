@@ -22,7 +22,9 @@ RPSysAppMiiManager::RPSysAppMiiManager(u16 num, EGG::Heap* pHeap)
     mppCharData = NULL;
 
     // Only Wii Sports uses character data (no checksum)
-    if (pProjectLocal->getPack() == RPSysSceneCreator::EPackID_SportsPack) {
+    if (pProjectLocal->getPackType() ==
+        RPSysSceneCreator::cPackType_SportsPack) {
+
         mppCharData = new (pHeap) RFLCharData*[num];
         RP_ASSERT(mppCharData != NULL);
     } else {

@@ -11,6 +11,17 @@
  * @brief Sports Pack title screen scene
  */
 class RPSportsPackTitleScene : public RPUtlLoadSaveDataScene {
+public:
+    virtual void UserDraw() override;     // at 0x5C
+
+    virtual void Configure() override;    // at 0x44
+    virtual void LoadResource() override; // at 0x48
+    virtual void Reset() override;        // at 0x4C
+    virtual void Calculate() override;    // at 0x50
+    virtual void Exit() override;         // at 0x54
+
+    virtual void StateLoadFinish() override; // at 0xB4
+
 private:
     struct UnkStruct {
         u32 unk0;
