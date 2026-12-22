@@ -24,22 +24,15 @@
 
 RP_SINGLETON_IMPL_EX(RPSysSceneCreator);
 
-#if defined(PACK_SPORTS)
-#define RP_COMMON_DIR "RPCommon/"
-#elif defined(PACK_PARTY)
-#define RP_COMMON_DIR "RPPartyCommon/"
-#endif
-
 /**
  * @brief Information about every scene
  */
 const RPSysSceneCreator::SceneEntry RPSysSceneCreator::cSceneEntrySet[] = {
-    // clang-format off
-    {cSceneID_RPSportsPackBootScene,        cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Title,   cAudioType_Common, RP_COMMON_DIR,           /* Logo                         */ "ロゴ"},
-    {cSceneID_RPSportsPlayerSelectScene,    cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Menu,    cAudioType_Common, RP_COMMON_DIR,           /* Player Select                */ "プレイヤーセレクト"},
-    {cSceneID_RPSportsNunchukCheckScene,    cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu, cAudioType_Scene,  RP_COMMON_DIR,           /* Nunchuk Check                */ "ヌンチャクチェック"},
-
+// clang-format off
 #if defined(PACK_SPORTS)
+    {cSceneID_RPSportsPackBootScene,        cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Title,   cAudioType_Common,  "RPCommon/",             /* Logo                         */ "ロゴ"},
+    {cSceneID_RPSportsPlayerSelectScene,    cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Menu,    cAudioType_Common,  "RPCommon/",             /* Player Select                */ "プレイヤーセレクト"},
+    {cSceneID_RPSportsNunchukCheckScene,    cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu, cAudioType_Scene,   "RPCommon/",             /* Nunchuk Check                */ "ヌンチャクチェック"},
     {cSceneID_RPBsbScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBsbScene/",           /* Baseball                     */ "野球"},
     {cSceneID_RPBowScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBowScene/",           /* Bowling                      */ "ボウリング"},
     {cSceneID_RPGolScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPGolScene/",           /* Golf                         */ "ゴルフ"},
@@ -55,6 +48,9 @@ const RPSysSceneCreator::SceneEntry RPSysSceneCreator::cSceneEntrySet[] = {
 #endif
     
 #if defined(PACK_PARTY)
+    {cSceneID_RPSportsPackBootScene,        cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Title,   cAudioType_Common,  "RPPartyCommon/",        /* Logo                         */ "ロゴ"},
+    {cSceneID_RPSportsPlayerSelectScene,    cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Menu,    cAudioType_Common,  "RPPartyCommon/",        /* Player Select                */ "プレイヤーセレクト"},
+    {cSceneID_RPSportsNunchukCheckScene,    cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu, cAudioType_Scene,   "RPPartyCommon/",        /* Nunchuk Check                */ "ヌンチャクチェック"},
     {cSceneID_RPFshScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPFshScene/",           /* Fishing                      */ "釣り"},
     {cSceneID_RPHkyScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPHkyScene/",           /* Hockey                       */ "ホッケー"},
     {cSceneID_RPDucScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPDucScene/",           /* Shooting                     */ "射撃"},
@@ -140,7 +136,7 @@ bool RPSysSceneCreator::changeSoftReset() {
 EGG::Scene* RPSysSceneCreator::create(s32 sceneID) {
     RPSysScene* pScene = NULL;
 
-    RPSysSceneCreator::EPackType packType = getPackType(sceneID);
+    EPackType packType = getPackType(sceneID);
 
     switch (packType) {
     case cPackType_SportsPack: {
@@ -278,6 +274,7 @@ s32 RPSysSceneCreator::getGameID(s32 sceneID) {
     }
 
     default: {
+        RP_PANIC("scene id error");
         return -1;
     }
     }
@@ -312,7 +309,7 @@ s32 RPSysSceneCreator::getSceneID(s32 gameID) {
     }
 
     default: {
-        RP_PANIC("game id error (%d)", gameID);
+        RP_PANIC("game id error");
         return -1;
     }
     }
