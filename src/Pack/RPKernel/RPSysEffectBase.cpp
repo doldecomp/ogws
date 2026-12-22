@@ -28,7 +28,7 @@ RPSysEffect::RPSysEffect(const char* pName, u32 drawSceneID, u32 creatorType) {
     // @bug Unsafe string operations
 #if defined(BUG_FIX)
     std::strncpy(mName, pName, cNameMax - 1);
-    pName[cNameMax - 1] = '\0';
+    mName[cNameMax - 1] = '\0';
 #else
     std::strcpy(mName, pName);
 #endif
@@ -158,7 +158,7 @@ void RPSysEffect::setLife(u16 life) {
                     continue;
                 }
 
-                pParticleManager->SetParticleLife(life);
+                pParticleManager->SetDefaultParticleLife(life);
             }
         }
     }
@@ -456,7 +456,7 @@ void RPSysEffect::setColor(u8 a) {
  *
  * @param size Default particle size
  */
-void RPSysEffect::setDefaultParticleSize(const nw4r::math::VEC2& size) {
+void RPSysEffect::setDefaultParticleSize(nw4r::math::VEC2& size) {
     if (isValid()) {
         int numEmitter = mHandle.GetPtr()->GetNumEmitter();
 
@@ -478,7 +478,7 @@ void RPSysEffect::setDefaultParticleSize(const nw4r::math::VEC2& size) {
                     continue;
                 }
 
-                pParticleManager->SetParticleSize(size);
+                pParticleManager->SetDefaultParticleSize(size);
             }
         }
     }
@@ -524,7 +524,7 @@ void RPSysEffect::setDefaultParticleRotate(const nw4r::math::VEC3& rotate) {
                     continue;
                 }
 
-                pParticleManager->SetParticleRotate(rotate);
+                pParticleManager->SetDefaultParticleRotate(rotate);
             }
         }
     }

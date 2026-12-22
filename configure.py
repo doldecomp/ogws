@@ -1271,7 +1271,7 @@ config.libs = [
             Object(Matching, "Pack/RPKernel/RPSysPairingMgr.cpp"),
             Object(MatchingFor("RSPE01_01"), "Pack/RPKernel/RPSysControllerMgr.cpp"),
             Object(Matching, "Pack/RPKernel/RPSysNwc24Manager.cpp"),
-            Object(NonMatching, "Pack/RPKernel/RPSysParticleManager.cpp"),
+            Object(MatchingFor("RSPE01_01"), "Pack/RPKernel/RPSysParticleManager.cpp"),
         ],
     },
     {

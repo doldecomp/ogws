@@ -2,6 +2,8 @@
 #define RP_KERNEL_PARTICLE_MANAGER_H
 #include <Pack/types_pack.h>
 
+#include <egg/math.h>
+
 #include <nw4r/ef.h>
 #include <nw4r/math.h>
 
@@ -35,7 +37,7 @@ public:
                nw4r::ef::EmitterResource* pResource) override; // at 0x10
 
     /**
-     * @brief Updates the particles' state and applies any modifiers
+     * @brief Updates the particles' state and applies any parameter overrides
      */
     virtual void Calc() override; // at 0x18
 
@@ -44,48 +46,54 @@ public:
      *
      * @param life New life
      */
-    virtual void SetParticleLife(u16 life); // at 0x24
+    virtual void SetDefaultParticleLife(u16 life); // at 0x24
 
     /**
      * @brief Sets the size of all active particles
      *
-     * @param rSize New size
+     * @param size New size
      */
-    virtual void SetParticleSize(const nw4r::math::VEC2& rSize); // at 0x28
+    virtual void SetDefaultParticleSize(nw4r::math::VEC2& size); // at 0x28
 
     /**
      * @brief Sets the rotation of all active particles
      *
-     * @param rRotate New rotation
+     * @param rotate New rotation
      */
-    virtual void SetParticleRotate(const nw4r::math::VEC3& rRotate); // at 0x2C
+    virtual void
+    SetDefaultParticleRotate(const nw4r::math::VEC3& rotate); // at 0x2C
 
 private:
     /**
-     * @brief Particle modifier flags
+     * @brief Parameter override flags
      */
     enum {
-        EFlag_ModifyLife = 1 << 0,   //!< Life modifier is set
-        EFlag_ModifySize = 1 << 1,   //!< Size modifier is set
-        EFlag_ModifyRotate = 1 << 2, //!< Rotate modifier is set
+        //! Default particle life is set
+        cFlag_DefaultParticleLife = 1 << 0,
+
+        //! Default particle size is set
+        cFlag_DefaultParticleSize = 1 << 1,
+
+        //! Default particle rotation is set
+        cFlag_DefaultParticleRotate = 1 << 2,
     };
 
 private:
     /**
-     * @brief Resets all particle modifiers
+     * @brief Resets all parameter overrides
      */
     virtual void Reset(); // at 0x30
 
 private:
-    //! Which modifiers have been set
-    u32 mModifyFlags; // at 0xBC
+    //! Which parameters are overridden
+    u32 mFlags; // at 0xBC
 
-    //! Particle life modifier
-    u16 mModifyLife; // at 0xC0
-    //! Particle size modifier
-    nw4r::math::VEC2 mModifySize; // at 0xC4
-    //! Particle rotation modifier
-    nw4r::math::VEC3 mModifyRotate;
+    //! Default particle life
+    u16 mDefaultParticleLife; // at 0xC0
+    //! Default particle size
+    EGG::Vector2f mDefaultParticleSize; // at 0xC4
+    //! Default particle rotation
+    EGG::Vector3f mDefaultParticleRotate; // at 0xCC
 };
 
 //! @}
