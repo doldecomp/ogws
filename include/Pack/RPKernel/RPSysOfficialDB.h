@@ -11,7 +11,7 @@
 //! @{
 
 /**
- * @brief NAND Mii database accessor
+ * @brief Official Mii database
  */
 class RPSysOfficialDB {
 private:
@@ -38,12 +38,12 @@ public:
     s16 GetIndexFromCreateID(const RFLCreateID* pCreateID);
 
     /**
-     * @brief Resets the database to the latest states
+     * @brief Resets this database to the latest states
      */
     void Reset();
 
     /**
-     * @brief Gets the number of valid Miis in the database
+     * @brief Gets the number of valid Miis in this database
      */
     u16 GetValidNum();
 
@@ -64,6 +64,7 @@ public:
      * @param state New state
      */
     void SetState(u16 index, RPSysKokeshiManager::OfficialDBState state) {
+        RP_ASSERT(index < RFL_DATABASE_SIZE);
         mStates[index] = state;
     }
 };

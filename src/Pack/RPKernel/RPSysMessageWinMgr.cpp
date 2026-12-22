@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSingleton.h>
 #include <Pack/RPSports/RPSportsCommon.h>

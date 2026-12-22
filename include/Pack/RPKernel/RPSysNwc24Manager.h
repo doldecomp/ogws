@@ -51,11 +51,11 @@ public:
      * @return Success
      */
     bool commitMail(const wchar_t* pAltName, const wchar_t* pMsg, RPTime16 date,
-                    const RPSysAvatar* pAvatar, int argc, va_list argv);
+                    const RPSysAvatar* pAvatar, int argc, std::va_list argv);
 
 private:
     //! Size of the message work buffer
-    static const int MSG_BUFFER_SIZE = 1024;
+    static const int cMessageWorkSize = 1024;
 
 private:
     /**

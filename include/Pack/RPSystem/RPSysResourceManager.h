@@ -47,7 +47,7 @@ public:
      * @brief Loads the common asset archive for the specified scene
      *
      * @param id Scene ID (defaults to the current scene)
-     * @param pHeap Heap to use for allocations (defaults to the current heap)
+     * @param pHeap Heap to use for allocations
      */
     static EGG::Archive* LoadGameCommonArchive(s32 id = -1,
                                                EGG::Heap* pHeap = NULL);
@@ -65,7 +65,7 @@ public:
      * @brief Loads the local asset archive for the specified scene
      *
      * @param id Scene ID (defaults to the current scene)
-     * @param pHeap Heap to use for allocations (defaults to the current heap)
+     * @param pHeap Heap to use for allocations
      */
     static EGG::Archive* LoadGameLocalArchive(s32 id = -1,
                                               EGG::Heap* pHeap = NULL);

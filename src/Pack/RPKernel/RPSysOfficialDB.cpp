@@ -6,7 +6,7 @@
  * @brief Constructor
  */
 RPSysOfficialDB::RPSysOfficialDB() {
-    for (u16 i = 0; i < ARRAY_SIZE(mStates); i++) {
+    for (u16 i = 0; i < RFL_DATABASE_SIZE; i++) {
         mStates[i] = RPSysKokeshiManager::cOfficialDBState_Unused;
     }
 }
@@ -32,10 +32,10 @@ s16 RPSysOfficialDB::GetIndexFromCreateID(const RFLCreateID* pCreateID) {
 }
 
 /**
- * @brief Resets the database to the latest states
+ * @brief Resets this database to the latest states
  */
 void RPSysOfficialDB::Reset() {
-    for (u16 i = 0; i < ARRAY_SIZE(mStates); i++) {
+    for (u16 i = 0; i < RFL_DATABASE_SIZE; i++) {
         if (RFLIsAvailableOfficialData(i)) {
             mStates[i] = RPSysKokeshiManager::cOfficialDBState_Valid;
         } else {
@@ -45,12 +45,12 @@ void RPSysOfficialDB::Reset() {
 }
 
 /**
- * @brief Gets the number of valid Miis in the database
+ * @brief Gets the number of valid Miis in this database
  */
 u16 RPSysOfficialDB::GetValidNum() {
     u16 num = 0;
 
-    for (u16 i = 0; i < ARRAY_SIZE(mStates); i++) {
+    for (u16 i = 0; i < RFL_DATABASE_SIZE; i++) {
         if (mStates[i] == RPSysKokeshiManager::cOfficialDBState_Valid) {
             num++;
         }

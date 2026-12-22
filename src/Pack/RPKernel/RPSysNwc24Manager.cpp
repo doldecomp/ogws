@@ -48,7 +48,7 @@ void RPSysNwc24Manager::initialize() {
  */
 RPSysNwc24Manager::RPSysNwc24Manager(EGG::Heap* pHeap) {
     mpNwc24Work = new (pHeap, 32) u8[sizeof(NWC24Work)];
-    mpMsgWork = new (pHeap) wchar_t[MSG_BUFFER_SIZE];
+    mpMsgWork = new (pHeap) wchar_t[cMessageWorkSize];
 }
 
 /**
@@ -79,7 +79,7 @@ bool RPSysNwc24Manager::commitMail(const wchar_t* pAltName, const wchar_t* pMsg,
     }
 
     RP_GET_INSTANCE(RPSysTagProcessor)
-        ->PreProcessEx(pMsg, mpMsgWork, MSG_BUFFER_SIZE, NULL, argc, argv);
+        ->PreProcessEx(pMsg, mpMsgWork, cMessageWorkSize, NULL, argc, argv);
 
     if (!openLib()) {
         closeLib();
