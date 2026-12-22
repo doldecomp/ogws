@@ -73,7 +73,7 @@ void RPSysParticleManager::Calc() {
 }
 
 /**
- * @brief Sets the life of all active particles
+ * @brief Sets the life of all new particles
  *
  * @param life New life
  */
@@ -83,7 +83,7 @@ void RPSysParticleManager::SetDefaultParticleLife(u16 life) {
 }
 
 /**
- * @brief Sets the size of all active particles
+ * @brief Sets the size of all new particles
  *
  * @param size New size
  */
@@ -93,7 +93,7 @@ void RPSysParticleManager::SetDefaultParticleSize(nw4r::math::VEC2& size) {
 }
 
 /**
- * @brief Sets the rotation of all active particles
+ * @brief Sets the rotation of all new particles
  *
  * @param rotate New rotation
  */
