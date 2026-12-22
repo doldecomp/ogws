@@ -106,11 +106,11 @@ void RPSysPauseMenu::loadResource() {
         RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLocalArchive();
     RP_ASSERT(pLocalArchive != NULL);
 
-    void* pLayoutArchive = RPSysResourceManager::GetFileFromArchive(
-        pLocalArchive, "pause.arc", NULL);
+    void* pLayoutArchive =
+        RPSysResourceManager::GetFileFromArchive(pLocalArchive, "pause.arc");
     RP_ASSERT(pLayoutArchive != NULL);
 
-    mpAccessor->mountArchive(pLayoutArchive, NULL);
+    mpAccessor->mountArchive(pLayoutArchive);
 
     mpLayout = RPSysLayout::create(pHeap, mpAccessor, "pause_00.brlyt");
     RP_ASSERT(mpLayout != NULL);

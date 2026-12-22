@@ -433,11 +433,10 @@ EGG::Vector2f RPUtlLytFrameCursor::GetPanePos() {
     EGG::Vector2f pos(0.0f, 0.0f);
 
     if (GetNextPane().isValid) {
-        u16 cx = EGG::Screen::GetSizeXMax() / 2;
-        pos.x = mNextPane.pos.x / cx;
-
-        u16 cy = EGG::Screen::GetSizeYMax() / 2;
-        pos.y = mNextPane.pos.y / cy;
+        pos.x =
+            mNextPane.pos.x / static_cast<u16>(EGG::Screen::GetSizeXMax() / 2);
+        pos.y =
+            mNextPane.pos.y / static_cast<u16>(EGG::Screen::GetSizeYMax() / 2);
     }
 
     return pos;

@@ -38,6 +38,7 @@
 #include <Pack/RPKernel/RPSysLytTextBox.h>
 #include <Pack/RPKernel/RPSysLytWindow.h>
 #include <Pack/RPKernel/RPSysMessage.h>
+#include <Pack/RPKernel/RPSysMessageWinMgr.h>
 #include <Pack/RPKernel/RPSysMiddleDB.h>
 #include <Pack/RPKernel/RPSysMiddleDBGenInfo.h>
 #include <Pack/RPKernel/RPSysNwc24Manager.h>

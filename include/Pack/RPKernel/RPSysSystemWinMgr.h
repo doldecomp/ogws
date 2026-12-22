@@ -68,7 +68,7 @@ public:
         cResult_No,       //!< User selected "No"
         cResult_Left,     //!< User selected the left button (custom text)
         cResult_Right,    //!< User selected the right button (custom text)
-        cResult_Continue, //!< User closed this window
+        cResult_Continue, //!< User closed the window
     };
 
     /**
@@ -81,7 +81,7 @@ public:
 
 public:
     /**
-     * @brief Opens a system window
+     * @brief Configures the system window
      * @details Message groups using the cChoiceType_Custom attribute must set
      * message indices 1 and 2 to the text of the left and right buttons,
      * respectively.
@@ -103,7 +103,7 @@ public:
     void setAlign(E_ALIGN align);
 
     /**
-     * @brief Starts this window's closing animation
+     * @brief Starts the window's closing animation
      */
     void startFadeOut();
 
@@ -185,7 +185,7 @@ public:
     }
 
     /**
-     * @brief Sets how long this window ignores input after opening
+     * @brief Sets how long the window ignores input after opening
      *
      * @param frame Wait duration, in frames
      */
@@ -194,7 +194,7 @@ public:
     }
 
     /**
-     * @brief Gets this window's result
+     * @brief Gets the window's result
      */
     E_RESULT getResult() {
         return mResult;
@@ -272,7 +272,7 @@ private:
     };
 
     /**
-     * @brief Information about a cursor which controls this window
+     * @brief Information about a cursor which controls the window
      */
     struct CursorInfo {
         //! Player index
@@ -348,7 +348,7 @@ private:
     void PushButtonStart(s32 channel);
 
     /**
-     * @brief Starts this window's opening animation
+     * @brief Starts the window's opening animation
      */
     void startFadeIn();
 
@@ -393,7 +393,7 @@ private:
 
     //! Menu buttons
     ButtonInfo mMenuButton[cButton_Max]; // at 0x10
-    //! Button shown when this window has no choices
+    //! Button shown when the window has no choices
     ButtonInfo mAnyPushButton; // at 0x48
 
     //! Window pane
@@ -410,7 +410,7 @@ private:
 
     //! Frames until the next status
     s32 mWaitTimer; // at 0x80
-    //! How long this window ignores input after opening, in frames
+    //! How long the window ignores input after opening, in frames
     u16 mWaitFrame; // at 0x84
     //! Frames until the button animation finishes
     s32 mButtonTimer; // at 0x88
@@ -437,7 +437,7 @@ private:
     bool mIsDpdOnButton; // at 0xA8
     //! Whether any controller has pressed a direction button
     bool mIsKeyInput; // at 0xA9
-    //! Whether this window is being controlled using direction buttons
+    //! Whether the window is being controlled using direction buttons
     bool mIsKeyMode; // at 0xAA
 
     //! Index of the button selected by each cursor
@@ -449,11 +449,11 @@ private:
 
     //! Whether the cursors have been set
     bool mIsSetCursor; // at 0xB1
-    //! Whether the active (main player) cursor controls this window
+    //! Whether the active (main player) cursor controls the window
     bool mIsActiveCursor; // at 0xB2
-    //! Number of cursors which control this window
+    //! Number of cursors which control the window
     u8 mCursorNum; // at 0xB3
-    //! Cursors which control this window
+    //! Cursors which control the window
     CursorInfo mCursorInfo[RPSysCursorDrawMgr::cPlayer_Max]; // at 0xB4
 
     //! Sound effect of each menu button

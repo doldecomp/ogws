@@ -87,7 +87,7 @@ void RPSysSystemWinMgr::ButtonInfo::reset() {
 RP_SINGLETON_IMPL_EX(RPSysSystemWinMgr);
 
 /**
- * @brief Opens a system window
+ * @brief Configures the system window
  * @details Message groups using the cChoiceType_Custom attribute must set
  * message indices 1 and 2 to the text of the left and right buttons,
  * respectively.
@@ -276,7 +276,7 @@ void RPSysSystemWinMgr::setSystemWindow(E_WINDOW_TYPE type, u32 group,
 }
 
 /**
- * @brief Sets the text alignment for this window
+ * @brief Sets the text alignment for the window
  *
  * @param align Text alignment
  */
@@ -299,7 +299,7 @@ void RPSysSystemWinMgr::setAlign(E_ALIGN align) {
 }
 
 /**
- * @brief Starts this window's closing animation
+ * @brief Starts the window's closing animation
  */
 void RPSysSystemWinMgr::startFadeOut() {
     if (mStatus == cStatus_None) {
@@ -412,10 +412,10 @@ void RPSysSystemWinMgr::createSystemWindow() {
     RP_ASSERT(pLocalArchive != NULL);
 
     void* pLayoutArchive = RPSysResourceManager::GetFileFromArchive(
-        pLocalArchive, "messageWindow.arc", NULL);
+        pLocalArchive, "messageWindow.arc");
     RP_ASSERT(pLayoutArchive != NULL);
 
-    mpAccessor->mountArchive(pLayoutArchive, NULL);
+    mpAccessor->mountArchive(pLayoutArchive);
 
     mpLayout = RPSysLayout::create(pHeap, mpAccessor, "systemWindow_00.brlyt");
     RP_ASSERT(mpLayout);
@@ -1114,7 +1114,7 @@ bool RPSysSystemWinMgr::setCursors() {
 }
 
 /**
- * @brief Starts this window's opening animation
+ * @brief Starts the window's opening animation
  */
 void RPSysSystemWinMgr::startFadeIn() {
     mWaitTimer = mpAnmObjIn->getLength();

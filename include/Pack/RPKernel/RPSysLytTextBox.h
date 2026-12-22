@@ -85,6 +85,23 @@ public:
      */
     void copyFontColor(const RPSysLytTextBox& other);
 
+    /**
+     * @brief Gets the alpha value of the font color
+     */
+    u8 getFontAlpha() const {
+        return mTextColors[nw4r::lyt::TEXTCOLOR_TOP].a;
+    }
+
+    /**
+     * @brief Sets the alpha value of the font color
+     *
+     * @param alpha New alpha value
+     */
+    void setFontAlpha(u8 alpha) {
+        mTextColors[nw4r::lyt::TEXTCOLOR_TOP].a = alpha;
+        mTextColors[nw4r::lyt::TEXTCOLOR_BOTTOM].a = alpha;
+    }
+
 private:
     //! Size of the text work buffer
     static const int cStrExpBufferSize = 512;

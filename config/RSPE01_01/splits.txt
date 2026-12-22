@@ -3704,12 +3704,12 @@ Pack/RPSports/RPSportsCommon/RPSportsLytBwgGlfScorecard.cpp:
 	.sdata2     start:0x804C1CD8 end:0x804C1CE8
 
 Pack/RPSports/RPSportsCommon/RPSportsLytAButton.cpp:
-	.text       start:0x801CFCC4 end:0x801D017C
+	.text       start:0x801CFCC4 end:0x801D0120
 	.rodata     start:0x80383E60 end:0x80383ED0
 	.sdata2     start:0x804C1CE8 end:0x804C1CF8
 
 Pack/RPSports/RPSportsCommon/RPSportsLayoutUtility.cpp:
-	.text       start:0x801D017C end:0x801D0334
+	.text       start:0x801D0120 end:0x801D0334
 	.sdata2     start:0x804C1CF8 end:0x804C1D08
 
 Pack/RPSports/RPSportsCommon/RPSportsLytBackButton.cpp:
