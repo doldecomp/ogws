@@ -342,7 +342,6 @@ void RPSysTagProcessor::ProcessTagRuby(nw4r::ut::Rect* pRect,
 
     const u8* pParams = static_cast<const u8*>(pParam);
 
-    // TODO: Where does the 6 come from?
     const u8 rubyLength = (length - 6) / sizeof(wchar_t);
     const wchar_t* pRuby = reinterpret_cast<const wchar_t*>(pParams + 2);
 
@@ -383,9 +382,10 @@ void RPSysTagProcessor::ProcessTagRuby(nw4r::ut::Rect* pRect,
         rubyX += charSpace / 2.0f;
     }
 
-    // TODO: What should we name this?
-    f32 tmp = pContext->writer->GetFontAscent() + rubyWriter.GetFontDescent();
-    rubyWriter.SetCursor(rubyX, rubyY - tmp);
+    f32 spacing =
+        pContext->writer->GetFontAscent() + rubyWriter.GetFontDescent();
+
+    rubyWriter.SetCursor(rubyX, rubyY - spacing);
 
     if (pRect == NULL) {
         rubyWriter.Print(pRuby, rubyLength);

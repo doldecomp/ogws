@@ -67,9 +67,16 @@ private:
      * @brief String tag group
      */
     enum ETagGroup {
+        //! Variable substitution
         cTagGroup_Variable = 0x00 << 16,
+
+        //! Grammar-related behavior
         cTagGroup_Grammar = 0x01 << 16,
+
+        //! System window behavior
         cTagGroup_Window = 0x02 << 16,
+
+        //! Miscellaneous behavior
         cTagGroup_Common = 0xFF << 16,
     };
 
@@ -96,10 +103,10 @@ private:
      * @brief Font color tag presets
      */
     enum EFontColor {
-        cFontColor_Black,
-        cFontColor_Red,
-        cFontColor_Green,
-        cFontColor_Blue,
+        cFontColor_Black, //!< Black text color, until otherwise
+        cFontColor_Red,   //!< Red text color, until otherwise
+        cFontColor_Green, //!< Green text color, until otherwise
+        cFontColor_Blue,  //!< Blue text color, until otherwise
 
         cFontColor_Max
     };
