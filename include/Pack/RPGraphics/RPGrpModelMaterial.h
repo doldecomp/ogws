@@ -17,9 +17,6 @@ class RPGrpModel;
  */
 class RPGrpModelMaterial {
 public:
-    /**
-     * @brief Settings to write back to the material resource
-     */
     enum ESyncFlag {
         ESyncFlag_ResGenMode = 1 << 0,
         ESyncFlag_ResMatChan = 1 << 1,
@@ -47,9 +44,6 @@ public:
         ETevKColor_Max
     };
 
-    /**
-     * @brief General settings
-     */
     struct GenMode {
         u8 numChans;     // at 0x0
         u8 numTexGens;   // at 0x1
@@ -58,9 +52,6 @@ public:
         u8 cullMode;     // at 0x4
     };
 
-    /**
-     * @brief Color channel control settings
-     */
     struct ChanCtrl {
         bool enable;  // at 0x0
         u8 lightMask; // at 0x1
@@ -71,17 +62,11 @@ public:
         u8 PADDING_0x6[0x8 - 0x6];
     };
 
-    /**
-     * @brief Color channel colors
-     */
     struct ChanColor {
         GXColor ambColor; // at 0x0
         GXColor matColor; // at 0x4
     };
 
-    /**
-     * @brief Pixel settings
-     */
     struct MatPix {
         u8 alphaComp0;       // at 0x0
         u8 alphaComp1;       // at 0x1
@@ -100,9 +85,6 @@ public:
         u8 PADDING_0xE[0x10 - 0xE];
     };
 
-    /**
-     * @brief TEV swap mode table
-     */
     struct TevSwapMode {
         u8 r; // at 0x0
         u8 g; // at 0x1
@@ -110,9 +92,6 @@ public:
         u8 a; // at 0x3
     };
 
-    /**
-     * @brief TEV color settings
-     */
     struct MatTevColor {
         GXColor kColors[ETevKColor_Max];  // at 0x0
         GXColorS10 colors[ETevColor_Max]; // at 0x10
@@ -144,88 +123,42 @@ public:
     };
 
 private:
-    /**
-     * @brief Material flags
-     */
     enum EFlag {
-        EFlag_Visible = 1 << 0,     //!< Material should be drawn
-        EFlag_PrevVisible = 1 << 1, //!< Visibility in the material resource
+        EFlag_Visible = 1 << 0,
+        EFlag_PrevVisible = 1 << 1,
     };
 
     //! Number of color channels (color and alpha)
     static const int CHAN_NUM = 2;
 
-    //! Pixel settings used when the material resource has none
     static const MatPix DEFAULT_MAT_PIX;
 
 private:
-    //! Settings to write back to the material resource
     u32 mSyncFlags; // at 0x0
-
     u16 unk4;
-    //! Material flags
-    u8 mFlags; // at 0x6
-
-    //! General settings
+    u8 mFlags;        // at 0x6
     GenMode mGenMode; // at 0x7
     char unkC[0x10 - 0xC];
-    //! Color channel control settings
     ChanCtrl* mpChanCtrls[GX_ALPHA1 - GX_COLOR0 + 1]; // at 0x10
-    //! TEV color settings
-    MatTevColor mMatTevColor; // at 0x20
-    //! Pixel settings
-    MatPix mMatPix; // at 0x48
-    //! Texture effect matrices
-    nw4r::math::MTX34* mpEffectMtxs[GX_MAX_TEXMAP]; // at 0x58
+    MatTevColor mMatTevColor;                         // at 0x20
+    MatPix mMatPix;                                   // at 0x48
+    nw4r::math::MTX34* mpEffectMtxs[GX_MAX_TEXMAP];   // at 0x58
     u8* unk78;
-    //! Color channel colors
-    ChanColor* mpChanColors[CHAN_NUM]; // at 0x7C
-    //! TEV swap mode tables
+    ChanColor* mpChanColors[CHAN_NUM];         // at 0x7C
     TevSwapMode mTevSwapModes[GX_MAX_TEVSWAP]; // at 0x84
     char unk94[0x98 - 0x94];
-
-    //! Material resource
-    const nw4r::g3d::ResMat mResMat; // at 0x98
-    //! Model instance's copy of the material resource
+    const nw4r::g3d::ResMat mResMat;                     // at 0x98
     nw4r::g3d::ScnMdl::CopiedMatAccess mCopiedMatAccess; // at 0x9C
 
 public:
-    /**
-     * @brief Constructor
-     *
-     * @param pModel Parent model
-     * @param idx Material index
-     */
     RPGrpModelMaterial(RPGrpModel* pModel, u16 idx);
-
-    /**
-     * @brief Destructor
-     */
     virtual ~RPGrpModelMaterial() {} // at 0x8
 
-    /**
-     * @brief Writes modified settings back to the material resource
-     */
     void Calc();
 
-    /**
-     * @brief Reads the general settings from the material resource
-     *
-     * @param[out] pGenMode General settings
-     */
     void GetGenMode(GenMode* pGenMode);
-    /**
-     * @brief Writes the general settings to the material resource
-     *
-     * @param rGenMode General settings
-     */
     void SetGenMode(const GenMode& rGenMode);
 
-    /**
-     * @brief Makes a texture's mapping mode manual
-     *
-     * @param id Texture index
-     */
     void SetManualMapMode(u32 id);
 
     void SetSyncFlags(u32 flags) {
@@ -262,15 +195,9 @@ private:
     void GetEffectMtxs(nw4r::math::MTX34** ppEffectMtxs);
     void SetEffectMtxs();
 
-    /**
-     * @brief Tests whether the material should be drawn
-     */
     bool TestVisible() const {
         return mFlags & EFlag_Visible;
     }
-    /**
-     * @brief Tests whether the material resource is visible
-     */
     bool TestPrevVisible() const {
         return mFlags & EFlag_PrevVisible;
     }

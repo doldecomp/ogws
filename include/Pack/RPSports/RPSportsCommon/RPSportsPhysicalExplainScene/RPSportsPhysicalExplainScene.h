@@ -8,7 +8,7 @@
 //! @{
 
 /**
- * @brief Sports Pack Wii Fitness game preview scene
+ * @brief Sports Pack Wii Fitness game explanation scene
  */
 class RPSportsPhysicalExplainScene : public RPSysScene {
 public:

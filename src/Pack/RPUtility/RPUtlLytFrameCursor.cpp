@@ -443,6 +443,53 @@ EGG::Vector2f RPUtlLytFrameCursor::GetPanePos() {
 }
 
 /**
+ * @brief Tests whether any cursor pane is missing
+ */
+bool RPUtlLytFrameCursor::IsPaneMissing() {
+    for (int i = 0; i < cCursor_Type_Max; i++) {
+        if (mpCursors[i] == NULL) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Tests whether the specified pane is the target pane
+ *
+ * @param pPane Pane
+ */
+bool RPUtlLytFrameCursor::IsNextPane(const nw4r::lyt::Pane* pPane) {
+    PaneInfo info;
+    info.set(pPane);
+
+    return std::strcmp(pPane->GetName(), mNextPane.name) == 0;
+}
+
+/**
+ * @brief Initializes this cursor's alpha animation
+ */
+void RPUtlLytFrameCursor::InitAlphaAnim() {
+    mIsAlphaAnim = true;
+
+    mPrevPane.reset();
+    mNextPane.reset();
+}
+
+/**
+ * @brief Resets this cursor's alpha animation
+ */
+void RPUtlLytFrameCursor::ResetAlphaAnim() {
+    mAlphaAnim = cAlphaAnim_None;
+    mAlphaAnimTimer = 0;
+
+    mNextPane.reset();
+    mPrevPane.reset();
+    mAnimInPane.reset();
+}
+
+/**
  * @brief Corner pane names for each cursor type
  */
 // clang-format off

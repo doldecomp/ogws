@@ -193,49 +193,24 @@ private:
     /**
      * @brief Tests whether any cursor pane is missing
      */
-    bool IsPaneMissing() {
-        for (int i = 0; i < cCursor_Type_Max; i++) {
-            if (mpCursors[i] == NULL) {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    bool IsPaneMissing();
 
     /**
      * @brief Tests whether the specified pane is the target pane
      *
      * @param pPane Pane
      */
-    bool IsNextPane(const nw4r::lyt::Pane* pPane) {
-        PaneInfo info;
-        info.set(pPane);
-
-        return std::strcmp(pPane->GetName(), mNextPane.name) == 0;
-    }
+    bool IsNextPane(const nw4r::lyt::Pane* pPane);
 
     /**
      * @brief Initializes this cursor's alpha animation
      */
-    void InitAlphaAnim() {
-        mIsAlphaAnim = TRUE;
-
-        mPrevPane.reset();
-        mNextPane.reset();
-    }
+    void InitAlphaAnim();
 
     /**
      * @brief Resets this cursor's alpha animation
      */
-    void ResetAlphaAnim() {
-        mAlphaAnim = cAlphaAnim_None;
-        mAlphaAnimTimer = 0;
-
-        mNextPane.reset();
-        mPrevPane.reset();
-        mAnimInPane.reset();
-    }
+    void ResetAlphaAnim();
 
     /**
      * @brief Gets this cursor's next target pane

@@ -2,10 +2,7 @@
 #define RP_KERNEL_SYSTEM_WINDOW_MGR_H
 #include <Pack/types_pack.h>
 
-#include <Pack/RPAudio.h>
 #include <Pack/RPKernel/RPSysCursorDrawMgr.h>
-#include <Pack/RPKernel/RPSysLayout.h>
-#include <Pack/RPKernel/RPSysLytAnmObj.h>
 #include <Pack/RPSingleton.h>
 
 #include <egg/core.h>
@@ -17,6 +14,8 @@
 //! @{
 
 // Forward declarations
+class RPSysLayout;
+class RPSysLytAnmObj;
 class RPSysLytBounding;
 class RPSysLytResAccessor;
 class RPSysLytTextBox;

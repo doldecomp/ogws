@@ -60,7 +60,7 @@ private:
     // Forward declarations
     struct Data;
     template <int N> struct Int2Type;
-    template <Type E, typename TInt2Type = Int2Type<E> > struct ResType;
+    template <Type T, typename TInt2Type = Int2Type<T> > struct ResType;
 
 private:
     //! Resource file list
@@ -149,14 +149,13 @@ public:
      * @details If the resource already exists, this function returns the
      * existing handle.
      *
-     * @param type Subfile type
-     * @param fileHandle File resource handle
-     * @param pName Subfile name
+     * @param type Resource type
+     * @param handle File resource handle
+     * @param pName Resource name
      * @return New resource handle
      */
-    RPGrpHandle CreateData(Type type, RPGrpHandle fileHandle,
-                           const char* pName) {
-        return CreateData(type, GetPtr(type, fileHandle, pName));
+    RPGrpHandle CreateData(Type type, RPGrpHandle handle, const char* pName) {
+        return CreateData(type, GetPtr(type, handle, pName));
     }
 
     /**
@@ -231,75 +230,75 @@ public:
 
     /**
      * @brief Gets the specified NW4R resource using the file handle
-     * @details The handle must refer to a resource of the requested type.
+     * @details This function accesses the resource at index zero.
      *
-     * @tparam E Resource type
+     * @tparam T Resource type
      * @param handle File resource handle
      */
-    template <Type E>                //
-    inline typename ResType<E>::TRes //
+    template <Type T>                //
+    inline typename ResType<T>::TRes //
     GetData(RPGrpHandle handle) const;
 
     /**
      * @brief Gets the specified NW4R resource using the file handle
      * @details This function accesses the resource at the specified index.
      *
-     * @tparam E Resource type
+     * @tparam T Resource type
      * @param handle File resource handle
      * @param idx Resource index
      */
-    template <Type E>                //
-    inline typename ResType<E>::TRes //
+    template <Type T>                //
+    inline typename ResType<T>::TRes //
     GetData(RPGrpHandle handle, int idx) const;
 
     /**
      * @brief Gets the specified NW4R resource using the file handle
      * @details This function accesses the resource with the specified name.
      *
-     * @tparam E Resource type
+     * @tparam T Resource type
      * @param handle File resource handle
      * @param pName Resource name
      */
-    template <Type E>                //
-    inline typename ResType<E>::TRes //
+    template <Type T>                //
+    inline typename ResType<T>::TRes //
     GetData(RPGrpHandle handle, const char* pName) const;
 
     /**
      * @brief Gets the specified NW4R resource using the file handle
      * @details This function accesses the resource at index zero.
      *
-     * @tparam E Resource type
+     * @tparam T Resource type
      * @param handle File resource handle
      */
-    template <Type E> //
+    template <Type T> //
     inline bool HasFile(RPGrpHandle handle) const {
-        return GetData<E>(handle).IsValid();
+        return GetData<T>(handle).IsValid();
     }
 
     /**
      * @brief Gets the specified NW4R resource using the file handle
      * @details This function accesses the resource at the specified index.
      *
-     * @tparam E Resource type
+     * @tparam T Resource type
      * @param handle File resource handle
      * @param idx Resource index
      */
-    template <Type E> //
+    template <Type T> //
     inline bool HasFile(RPGrpHandle handle, int idx) const {
-        return GetData<E>(handle, idx).IsValid();
+        return GetData<T>(handle, idx).IsValid();
     }
 
     /**
      * @brief Gets the specified NW4R resource using the file handle
      * @details This function accesses the resource with the specified name.
      *
-     * @tparam E Resource type
+     * @tparam T Resource type
      * @param handle File resource handle
      * @param pName Resource name
      */
-    template <Type E> //
+    template <Type T> //
     inline bool HasFile(RPGrpHandle handle, const char* pName) const {
-        return GetData<E>(handle, pName).IsValid();
+        return GetData<T>(handle, pName).IsValid();
     }
 
 private:
@@ -371,7 +370,7 @@ private:
 /**
  * @brief Traits for RPGrpModelResManager::Type values
  */
-template <RPGrpModelResManager::Type E, typename TInt2Type>
+template <RPGrpModelResManager::Type T, typename TInt2Type>
 struct RPGrpModelResManager::ResType {
     typedef typename TInt2Type::TRes TRes;
 };
@@ -421,13 +420,13 @@ X(ResAnmScn)
  ******************************************************************************/
 
 // GetData for accessing resources by handle
-template <RPGrpModelResManager::Type E>
-inline typename RPGrpModelResManager::ResType<E>::TRes
+template <RPGrpModelResManager::Type T>
+inline typename RPGrpModelResManager::ResType<T>::TRes
 RPGrpModelResManager::GetData(RPGrpHandle handle) const {
     RP_ASSERT(handle < mBufferMax);
-    RP_ASSERT(mpData[handle].type == E);
+    RP_ASSERT(mpData[handle].type == T);
 
-    return *static_cast<typename ResType<E>::TRes*>(mpData[handle].pRes);
+    return *static_cast<typename ResType<T>::TRes*>(mpData[handle].pRes);
 }
 
 // GetData for accessing resources by name/index
