@@ -10,8 +10,8 @@
 //! @{
 
 /**
- * @brief ArcResourceAccessor wrapper
- * @details Allows linking fonts from the font manager
+ * @brief NW4R layout resource accessor extension
+ * @details Supports fonts from the engine's font manager
  */
 class RPSysLytResAccessor {
     friend class RPSysLayout;
@@ -28,21 +28,20 @@ public:
      * @brief Attempts to mount an archive
      *
      * @param pBinary Archive binary data
-     * @param pRootDir Root directory to open (optional)
+     * @param pRootDir Root directory to open
      * @return Success
      */
     bool mountArchive(void* pBinary, const char* pRootDir = NULL);
 
     /**
-     * @brief Gets the specified resource from the currently open archive
-     * @details Font queries are redirected to the font manager
+     * @brief Gets the specified resource from the open archive
      *
-     * @param type Resource type
+     * @param type Resource type (fourcc)
      * @param pName Resource name
      * @param[out] pSize Resource data size
      */
     void* getResource(u32 type, const char* pName, u32* pSize = NULL) {
-        return mpImpl->GetResource(type, pName, pSize);
+        return mpNWAccessor->GetResource(type, pName, pSize);
     }
 
 private:
@@ -57,10 +56,9 @@ private:
         InternalAccessor();
 
         /**
-         * @brief Gets the specified resource from the currently open archive
-         * @details Font queries are redirected to the font manager
+         * @brief Gets the specified resource from the open archive
          *
-         * @param type Resource type
+         * @param type Resource type (fourcc)
          * @param pName Resource name
          * @param[out] pSize Resource data size
          */
@@ -75,8 +73,8 @@ private:
     RPSysLytResAccessor();
 
 private:
-    //! Internal accessor implementation
-    InternalAccessor* mpImpl; // at 0x0
+    //! NW4R accessor
+    InternalAccessor* mpNWAccessor; // at 0x0
 };
 
 //! @}

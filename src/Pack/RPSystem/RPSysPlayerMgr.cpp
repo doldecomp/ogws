@@ -27,8 +27,8 @@ void RPSysPlayerMgr::resetOldData() {
  *
  * @param idx Player index
  */
-const RPSysPlayer& RPSysPlayerMgr::getPlayer(s32 idx) const {
-    return mpPlayers[idx];
+const RPSysPlayer* RPSysPlayerMgr::getPlayer(s32 idx) const {
+    return &mpPlayers[idx];
 }
 
 /**
@@ -47,7 +47,9 @@ u8 RPSysPlayerMgr::getChannel(s32 idx) const {
  * @param player Player index
  */
 u32 RPSysPlayerMgr::getSpeakerFlag(s32 player) const {
-    s32 chan = player < 0 ? RPSysCoreController::getActiveController()->getPlayerNo() : getChannel(player);
+    s32 chan = player < 0
+                   ? RPSysCoreController::getActiveController()->getPlayerNo()
+                   : getChannel(player);
 
     if (chan == WPAD_CHAN0) {
         return 1 << WPAD_CHAN0;
@@ -185,7 +187,7 @@ bool RPSysPlayerMgr::isValidOldData() {
                     continue;
                 }
 
-                if (RP_GET_CORE_CTRL(player)->getAddress().isEqual(
+                if (RP_GET_CORE_CTRL(player)->getAddress().isSame(
                         mpOldData[j].address)) {
 
                     found++;
@@ -246,7 +248,7 @@ bool RPSysPlayerMgr::isCtrlOldData(s32 idx) {
 
     if (mpOldData[idx + absIdx].dataSource >= RFLDataSource_Controller1 &&
         mpOldData[idx + absIdx].dataSource <= RFLDataSource_Controller4 &&
-        mpOldData[idx + absIdx].index < RFL_CTRL_CHAR_MAX) {
+        mpOldData[idx + absIdx].index < RFL_CONTROLLERDB_SIZE) {
 
         return true;
     }
@@ -364,7 +366,7 @@ void RPSysPlayerMgr::saveOldData() {
         s32 firstIdx = rel2Abs[i];
 
         if (mpOldData[firstIdx].dataSource != RFLDataSource_Official ||
-            mpOldData[firstIdx].index >= RFL_DB_CHAR_MAX ||
+            mpOldData[firstIdx].index >= RFL_DATABASE_SIZE ||
             !mpOldData[firstIdx].address.isValid()) {
 
             valid[firstIdx] = false;
@@ -463,14 +465,14 @@ RPSysPlayerMgr::RPSysPlayerMgr(EGG::Heap* pHeap)
       mppCtrlPartyPlayerData(NULL) {
 
 #if defined(PACK_SPORTS)
-    mpDefaultSportsPlayerData = new RPSportsPlayerData[RFL_DEFAULT_CHAR_MAX];
+    mpDefaultSportsPlayerData = new RPSportsPlayerData[RFL_DEFAULTDB_SIZE];
     mppCtrlSportsPlayerData = new RPSportsPlayerData*[RP_MAX_CONTROLLERS];
 
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {
         mppCtrlSportsPlayerData[i] = new RPSportsPlayerData[OLD_DATA_LEN];
     }
 #elif defined(PACK_PARTY)
-    mpDefaultPartyPlayerData = new RPPartyPlayerData[RFL_DEFAULT_CHAR_MAX];
+    mpDefaultPartyPlayerData = new RPPartyPlayerData[RFL_DEFAULTDB_SIZE];
     mppCtrlPartyPlayerData = new RPPartyPlayerData*[RP_MAX_CONTROLLERS];
 
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {

@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
 
@@ -17,26 +18,31 @@
 RPSysLytResAccessor::InternalAccessor::InternalAccessor() {}
 
 /**
- * @brief Gets the specified resource from the currently open archive
- * @details Font queries are redirected to the font manager
+ * @brief Gets the specified resource from the open archive
  *
- * @param type Resource type
+ * @param type Resource type (fourcc)
  * @param pName Resource name
  * @param[out] pSize Resource data size
  */
 void* RPSysLytResAccessor::InternalAccessor::GetResource(u32 type,
                                                          const char* pName,
                                                          u32* pSize) {
+    void* pRes = NULL;
+
     switch (type) {
     case RES_TYPE_FONT: {
-        return RP_GET_INSTANCE(RPSysFontManager)->GetResFontData(pName);
+        pRes = RP_GET_INSTANCE(RPSysFontManager)->GetResFontData(pName);
         break;
     }
 
     default: {
-        return nw4r::lyt::ArcResourceAccessor::GetResource(type, pName, pSize);
+        pRes = nw4r::lyt::ArcResourceAccessor::GetResource(type, pName, pSize);
+        break;
     }
     }
+
+    RP_ASSERT_MSG(pRes != NULL, "Can't Get Res:%s", pName);
+    return pRes;
 }
 
 /******************************************************************************
@@ -48,7 +54,7 @@ void* RPSysLytResAccessor::InternalAccessor::GetResource(u32 type,
 /**
  * @brief Constructor
  */
-RPSysLytResAccessor::RPSysLytResAccessor() : mpImpl(NULL) {}
+RPSysLytResAccessor::RPSysLytResAccessor() : mpNWAccessor(NULL) {}
 
 /**
  * @brief Creates a resource accessor from the specified heap
@@ -61,9 +67,11 @@ RPSysLytResAccessor* RPSysLytResAccessor::create(EGG::Heap* pHeap) {
     }
 
     RPSysLytResAccessor* p = new (pHeap) RPSysLytResAccessor();
+    RP_ASSERT(p != NULL);
 
     if (p != NULL) {
-        p->mpImpl = new (pHeap) InternalAccessor();
+        p->mpNWAccessor = new (pHeap) InternalAccessor();
+        RP_ASSERT(p->mpNWAccessor != NULL);
     }
 
     return p;
@@ -77,14 +85,18 @@ RPSysLytResAccessor* RPSysLytResAccessor::create(EGG::Heap* pHeap) {
  * @return Success
  */
 bool RPSysLytResAccessor::mountArchive(void* pBinary, const char* pRootDir) {
+    RP_ASSERT(pBinary != NULL);
+    RP_ASSERT(mpNWAccessor != NULL);
+    RP_ASSERT_MSG(!mpNWAccessor->IsAttached(), "This Archive is already mounted!!");
+
     bool success = false;
 
-    if (!mpImpl->IsAttached()) {
+    if (!mpNWAccessor->IsAttached()) {
         if (pRootDir == NULL) {
             pRootDir = "";
         }
 
-        success = mpImpl->Attach(pBinary, pRootDir);
+        success = mpNWAccessor->Attach(pBinary, pRootDir);
     }
 
     return success;

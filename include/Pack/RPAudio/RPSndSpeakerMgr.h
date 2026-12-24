@@ -19,6 +19,31 @@ class RPSndSpeakerMgr : public EGG::Disposer {
 
 public:
     /**
+     * @brief Remote speaker output line flag
+     */
+    enum RemoteFlag {
+        //! Output to no remotes
+        cRemoteFlag_None = 0,
+
+        //! Output to P1's remote
+        cRemoteFlag_P1 = 1 << 0,
+
+        //! Output to P2's remote
+        cRemoteFlag_P2 = 1 << 1,
+
+        //! Output to P3's remote
+        cRemoteFlag_P3 = 1 << 2,
+
+        //! Output to P4's remote
+        cRemoteFlag_P4 = 1 << 3,
+
+        //! Output to all remotes
+        cRemoteFlag_All =
+            cRemoteFlag_P1 | cRemoteFlag_P2 | cRemoteFlag_P3 | cRemoteFlag_P4
+    };
+
+public:
+    /**
      * @brief Resets the state of each remote speaker
      */
     void reset();

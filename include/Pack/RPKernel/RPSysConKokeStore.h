@@ -12,7 +12,7 @@
 //! @{
 
 // Forward declarations
-class IRPSysConKokeStoreCallback;
+class IRPSysCoreconDBLoader;
 class RPSysCoreconDB;
 class RPSysKokeshiIterater;
 
@@ -22,9 +22,20 @@ class RPSysKokeshiIterater;
 class RPSysConKokeStore {
 private:
     /**
-     * @brief Mii file resource
+     * @brief State machine state
      */
-    struct FileResource {
+    enum EState {
+        cState_Finish,   //!< Ready to handle requests
+        cState_Release,  //!< Wait for the loader to release resources
+        cState_Finalize, //!< Release all data store resources
+        cState_Load,     //!< Controller data is loading
+        cState_Create,   //!< Ready to create resources
+    };
+
+    /**
+     * @brief Mii resource information
+     */
+    struct ResInfo {
         //! Linked-list node
         NW4R_UT_LIST_LINK_DECL(); // at 0x0
         //! Resource file descriptor
@@ -32,24 +43,13 @@ private:
     };
 
     /**
-     * @brief Mii model resource
+     * @brief Mii model information
      */
-    struct ModelResource {
+    struct ModelInfo {
         //! Linked-list node
         NW4R_UT_LIST_LINK_DECL(); // at 0x0
         //! Model data
         RPGrpModel* pModel; // at 0x8
-    };
-
-    /**
-     * @brief State machine state
-     */
-    enum EState {
-        EState_Idle,    //!< Wait for a request
-        EState_Release, //!< Notify the user of released resources
-        EState_Reset,   //!< Release old data
-        EState_Load,    //!< Load controller data
-        EState_Create,  //!< Ready to create new resources
     };
 
 private:
@@ -58,35 +58,35 @@ private:
     //! Size of the controller data heap
     u32 mHeapSize; // at 0x4
 
-    //! Controller data loader
-    RPSysCoreconDB* mpLoader; // at 0x8
+    //! Controller Mii database
+    RPSysCoreconDB* mpCoreconDB; // at 0x8
     //! Controller Mii iterator
     RPSysKokeshiIterater* mpIterator; // at 0xC
-    //! Controller data callback
-    IRPSysConKokeStoreCallback* mpCallback; // at 0x10
+    //! Controller Mii resource loader
+    IRPSysCoreconDBLoader* mpCoreconDBLoader; // at 0x10
 
     //! Parent of the controller data heap
     EGG::Heap* mpParentHeap; // at 0x14
     //! Controller data heap
     EGG::Heap* mpHeap; // at 0x18
-    //! Controller data allocator
-    EGG::Allocator* mpAllocator; // at 0x1C
+    //! Mii model allocator
+    EGG::Allocator* mpModelAllocator; // at 0x1C
 
-    //! List of acquired resources
-    nw4r::ut::List mResourceList; // at 0x20
-    //! List of created models
-    nw4r::ut::List mModelList; // at 0x2C
+    //! Owned resource information
+    nw4r::ut::List mResInfoList; // at 0x20
+    //! Owned model information
+    nw4r::ut::List mModelInfoList; // at 0x2C
 
 public:
     /**
      * @brief Constructor
      *
-     * @param pCallback Controller data callback
-     * @param pParentHeap Heap to use as the parent of the controller data heap
+     * @param pCoreconDBLoader Controller Mii resource loader
+     * @param pParentHeap Parent heap for the controller data heap
      * @param heapSize Size of the controller data heap
-     * @param chan Remote channel
+     * @param chan Remote channel from which to read
      */
-    RPSysConKokeStore(IRPSysConKokeStoreCallback* pCallback,
+    RPSysConKokeStore(IRPSysCoreconDBLoader* pCoreconDBLoader,
                       EGG::Heap* pParentHeap, u32 heapSize, s32 chan);
 
     /**
@@ -95,51 +95,53 @@ public:
     virtual ~RPSysConKokeStore(); // at 0x8
 
     /**
-     * @brief Notifies the user that all resources will be destroyed
+     * @brief Requests that controller Mii data should be loaded
+     * @note Use @ref isFinish to check whether this function can do anything
      */
-    void notifyReleaseResource();
+    void requestLoad();
 
     /**
-     * @brief Resets the internal state for creating resources
+     * @brief Requests that controller Mii resources should be created
+     * @note Use @ref isFinish to check whether this function can do anything
      */
-    void resetResource();
+    void requestCreate();
 
     /**
-     * @brief Tests whether the manager is in an idle state
+     * @brief Tests whether all controller data operations have completed
      */
-    BOOL isIdle() const;
+    BOOL isFinish() const;
 
     /**
-     * @brief Tests whether an error occured while loading data
+     * @brief Tests whether an error occured while loading controller data
      */
-    BOOL isLoadError() const;
+    BOOL isErrorOccured() const;
 
     /**
-     * @brief Creates resources for the next Mii in the database
+     * @brief Creates resources for the next controller Mii
      */
-    void createResource();
+    void updateCreate();
 
     /**
-     * @brief Appends a new file to the file resource list
+     * @brief Registers a new resource with this data store
      *
      * @param handle Resource handle
      */
-    void appendFile(RPGrpHandle handle);
+    void addResource(RPGrpHandle handle);
 
     /**
-     * @brief Appends a new model to the model resource list
+     * @brief Registers a new model with this data store
      *
-     * @param pModel New model
+     * @param pModel Model
      */
-    void appendModel(RPGrpModel* pModel);
+    void addModel(RPGrpModel* pModel);
 
     /**
-     * @brief Updates the manager state
+     * @brief Updates this data store's state
      */
     void calc();
 
     /**
-     * @brief Gets the heap used by this data manager
+     * @brief Gets the heap used by this data store
      */
     EGG::Heap* getHeap() const {
         return mpHeap;
@@ -147,9 +149,9 @@ public:
 
 private:
     /**
-     * @brief Releases resources and attempts to reload controller Mii data
+     * @brief Releases all resources owned by this data store
      */
-    void resetData();
+    void finalizeData();
 };
 
 //! @}

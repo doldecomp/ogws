@@ -11,7 +11,7 @@
 //! @{
 
 /**
- * @brief Mii avatar model
+ * @brief Mii avatar doll
  */
 class RPSysKokeshi : public RPSysAvatar {
 public:
@@ -30,7 +30,7 @@ public:
     /**
      * @brief Loads the assets necessary for this avatar
      *
-     * @param pOverloadInfo Overload parameters
+     * @param pOverloadInfo Avatar overload parameters
      */
     virtual void LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo =
                                   NULL) override; // at 0xC
@@ -38,76 +38,68 @@ public:
     /**
      * @brief Applies all lightmap textures to this avatar
      *
-     * @param drawScene Draw scene index
+     * @param scene Model scene index
      */
-    virtual void ApplyLightTexture(u8 drawScene) override; // at 0x10
+    virtual void ApplyLightTexture(u8 scene) override; // at 0x10
 
     /**
-     * @brief Gets the transformation matrix of the head joint/node
+     * @brief Gets the transformation matrix of the head joint
      *
-     * @param[out] pMtx Transformation matrix
+     * @param[out] pDst Transformation matrix
      */
-    void GetHeadJointMtx(EGG::Matrix34f* pMtx);
+    void GetHeadJointMtx(EGG::Matrix34f* pDst);
 
     /**
-     * @brief Gets the transformation matrix of the left hand joint/node
+     * @brief Gets the transformation matrix of the left hand joint
      *
-     * @param[out] pMtx Transformation matrix
+     * @param[out] pDst Transformation matrix
      */
-    void GetLeftHandJointMtx(EGG::Matrix34f* pMtx);
+    void GetLeftHandJointMtx(EGG::Matrix34f* pDst);
 
     /**
-     * @brief Gets the transformation matrix of the right hand joint/node
+     * @brief Gets the transformation matrix of the right hand joint
      *
-     * @param[out] pMtx Transformation matrix
+     * @param[out] pDst Transformation matrix
      */
-    void GetRightHandJointMtx(EGG::Matrix34f* pMtx);
+    void GetRightHandJointMtx(EGG::Matrix34f* pDst);
 
     /**
-     * @brief Gets the face model
-     *
-     * @return Face model
+     * @brief Gets this doll's head model
      */
-    RPGrpModel* GetNigaoeModel() {
-        return mpNigaoeModel;
+    RPGrpModel* GetHeadModel() const {
+        return mpHeadModel;
     }
 
     /**
-     * @brief Gets the avatar body model
-     *
-     * @return Avatar body model
+     * @brief Gets this doll's body model
      */
-    RPGrpModel* GetBodyModel() {
+    RPGrpModel* GetBodyModel() const {
         return mpBodyModel;
     }
 
     /**
-     * @brief Gets the left-hand model
-     *
-     * @return Left-hand model
+     * @brief Gets this doll's left-hand model
      */
-    RPGrpModel* GetLeftHandModel() {
+    RPGrpModel* GetLeftHandModel() const {
         return mpLeftHandModel;
     }
 
     /**
-     * @brief Gets the right-hand model
-     *
-     * @return Right-hand model
+     * @brief Gets this doll's right-hand model
      */
-    RPGrpModel* GetRightHandModel() {
+    RPGrpModel* GetRightHandModel() const {
         return mpRightHandModel;
     }
 
 private:
     /**
-     * @brief Handles post-constructor initialization
+     * @brief Performs post-constructor initialization
      */
     void Construct();
 
 private:
     //! Face model
-    RPGrpModel* mpNigaoeModel; // at 0xA4
+    RPGrpModel* mpHeadModel; // at 0xA4
     //! Avatar body model
     RPGrpModel* mpBodyModel; // at 0xA8
     //! Left-hand model

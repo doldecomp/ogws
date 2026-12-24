@@ -266,9 +266,9 @@ protected:
     u32 mFSStickTrig;    // at 0xC
     u32 mFSStickRelease; // at 0x10
 
-    CoreStatus mCoreStatus[KPAD_MAX_SAMPLES]; // at 0x14
-    s32 mKPADReadLength;                      // at 0x854
-    Vector3f mAccelPrev;                      // at 0x858
+    CoreStatus mCoreStatus[KPAD_MAX_READ_BUFS]; // at 0x14
+    s32 mKPADReadLength;                        // at 0x854
+    Vector3f mAccelPrev;                        // at 0x858
 
     u32 mSimpleRumblePattern;        // at 0x864
     bool mEnableSimpleRumble;        // at 0x868
@@ -334,6 +334,7 @@ protected:
     TBuffer<CoreController*> mControllers;               // at 0x14
     CoreControllerExtensionCallback* mExtensionCallback; // at 0x20
     TBuffer<eCoreDevType> mDevTypes;                     // at 0x24
+    char unk30[0x60 - 0x30];
 
     static CoreControllerFactory sCoreControllerFactory;
     static CoreControllerConnectCallback sConnectCallback;

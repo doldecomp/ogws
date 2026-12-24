@@ -244,6 +244,7 @@ public:
     }
 #endif
 
+    // TODO(kiwi) Compile fixes until older model layout is well understood
 #if defined(VERSION_RSPE01_01)
     EGG::ModelEx* GetModelEx() const {
         return mpModelEx;
@@ -267,6 +268,30 @@ public:
 
     nw4r::g3d::ScnRfl* GetScnRfl() const {
         return mpModelEx->getScnRfl();
+    }
+#else
+    EGG::ModelEx* GetModelEx() const {
+        return NULL;
+    }
+
+    nw4r::g3d::ScnObj* GetScnObj() const {
+        return NULL;
+    }
+
+    nw4r::g3d::ScnLeaf* GetScnLeaf() const {
+        return NULL;
+    }
+
+    nw4r::g3d::ScnMdlSimple* GetScnMdlSimple() const {
+        return NULL;
+    }
+
+    nw4r::g3d::ScnMdl* GetScnMdl() const {
+        return NULL;
+    }
+
+    nw4r::g3d::ScnRfl* GetScnRfl() const {
+        return NULL;
     }
 #endif
 
@@ -307,8 +332,8 @@ public:
         return mDrawScene;
     }
 
-    void SetDrawScene(u8 drawScene) {
-        mDrawScene = drawScene;
+    void SetDrawScene(u8 scene) {
+        mDrawScene = scene;
     }
 
     u8 GetUnk4() const {

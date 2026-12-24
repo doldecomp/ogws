@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPGraphics.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
@@ -14,12 +15,14 @@ RP_SINGLETON_IMPL(RPSysTextWriter);
  * @brief Constructor
  */
 RPSysTextWriter::RPSysTextWriter() {
-    nw4r::ut::RomFont* pRomFont =
-        RP_GET_INSTANCE(RPSysFontManager)->GetRomFont();
+    RPSysFontManager* pFontManager = RP_GET_INSTANCE(RPSysFontManager);
+    RP_ASSERT(pFontManager != NULL);
+
+    nw4r::ut::RomFont* pRomFont = pFontManager->GetRomFont();
+    RP_ASSERT(pRomFont != NULL);
 
     SetFont(*pRomFont);
-
-    mIsInBegin = false;
+    mIsStarted = false;
 }
 
 /**
@@ -28,7 +31,7 @@ RPSysTextWriter::RPSysTextWriter() {
 RPSysTextWriter::~RPSysTextWriter() {}
 
 /**
- * @brief Resets all text settings
+ * @brief Resets this writer's configuration
  */
 void RPSysTextWriter::Reset() {
     SetAlpha(255);
@@ -51,33 +54,51 @@ void RPSysTextWriter::Reset() {
 }
 
 /**
- * @brief Prints formatted text to the screen at the specified coordinates
+ * @brief Prints formatted text to the screen
  * @details Coordinates use a left-upper origin
+ *
+ * @param x Text x-position
+ * @param y Text y-position
+ * @param pFmt Format string
+ * @param ... Format arguments
  */
-void RPSysTextWriter::Printf(f32 x, f32 y, const char* pMsg, ...) {
+void RPSysTextWriter::Printf(f32 x, f32 y, const char* pFmt, ...) {
+    RP_ASSERT(pFmt != NULL);
+
     std::va_list list;
-    va_start(list, pMsg);
+    va_start(list, pFmt);
 
     RPGrpScreen* pScreen = RPGrpRenderer::GetCurrentScreen();
+    RP_ASSERT(pScreen != NULL);
+
     if (pScreen->GetCanvasMode() == RPGrpScreen::CANVAS_CC) {
         y = -y;
     }
 
     SetCursor(x, y);
-    VPrintf(pMsg, list);
+    VPrintf(pFmt, list);
 
     va_end(list);
 }
 
 /**
- * @brief Prints formatted text to the screen at the specified coordinates
- * @details Coordinates use a center-canvas origin
+ * @brief Prints formatted text to the screen
+ * @details Coordinates use a center-canvas origin, and are normalized to
+ * the range [-1, 1]
+ *
+ * @param x Text x-position
+ * @param y Text y-position
+ * @param pFmt Format string
+ * @param ... Format arguments
  */
-void RPSysTextWriter::PrintfZeroCenter(f32 x, f32 y, const char* pMsg, ...) {
+void RPSysTextWriter::PrintfZeroCenter(f32 x, f32 y, const char* pFmt, ...) {
+    RP_ASSERT(pFmt != NULL);
+
     std::va_list list;
-    va_start(list, pMsg);
+    va_start(list, pFmt);
 
     RPGrpScreen* pScreen = RPGrpRenderer::GetCurrentScreen();
+    RP_ASSERT(pScreen != NULL);
 
     if (pScreen->GetCanvasMode() == RPGrpScreen::CANVAS_CC) {
         y = -y;
@@ -102,41 +123,44 @@ void RPSysTextWriter::PrintfZeroCenter(f32 x, f32 y, const char* pMsg, ...) {
     }
 
     SetCursor(x, y);
-    VPrintf(pMsg, list);
+    VPrintf(pFmt, list);
 
     va_end(list);
 }
 
 /**
- * @brief Sets up a GX context for rendering
+ * @brief Enters a new rendering context
  */
 void RPSysTextWriter::Begin() {
-    mIsInBegin = true;
+    RP_ASSERT(!mIsStarted);
+
+    mIsStarted = true;
     SetupGX();
 
     // Always pass the Z test (draw over everything)
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
 
-    nw4r::math::MTX34 posMtx;
-    nw4r::math::MTX34Identity(&posMtx);
+    nw4r::math::MTX34 pos;
+    nw4r::math::MTX34Identity(&pos);
+
+    RPGrpScreen* pScreen = RPGrpRenderer::GetCurrentScreen();
+    RP_ASSERT(pScreen != NULL);
 
     // Correct for centered canvas mode
-    // TODO(kiwi) How exactly does this work?
-    if (RPGrpRenderer::GetCurrentScreen()->GetCanvasMode() ==
-        RPGrpScreen::CANVAS_CC) {
-
-        posMtx._01 = -posMtx._01;
-        posMtx._11 = -posMtx._11;
-        posMtx._21 = -posMtx._21;
+    if (pScreen->GetCanvasMode() == RPGrpScreen::CANVAS_CC) {
+        pos._01 = -pos._01;
+        pos._11 = -pos._11;
+        pos._21 = -pos._21;
     }
 
-    GXLoadPosMtxImm(posMtx, GX_PNMTX0);
+    GXLoadPosMtxImm(pos, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 }
 
 /**
- * @brief Ends the rendering context
+ * @brief Exits the current rendering context
  */
 void RPSysTextWriter::End() {
-    mIsInBegin = false;
+    RP_ASSERT(mIsStarted);
+    mIsStarted = false;
 }

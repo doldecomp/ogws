@@ -2,6 +2,7 @@
 #define RP_KERNEL_OFFICIAL_DB_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel/RPSysKokeshiManager.h>
 
 #include <RVLFaceLib.h>
@@ -10,12 +11,12 @@
 //! @{
 
 /**
- * @brief NAND Mii database accessor
+ * @brief Official Mii database
  */
 class RPSysOfficialDB {
 private:
     //! Mii states by database index
-    RPSysKokeshiManager::OfficialDBState mStates[RFL_DB_CHAR_MAX]; // at 0x0
+    RPSysKokeshiManager::OfficialDBState mStates[RFL_DATABASE_SIZE]; // at 0x0
 
 public:
     /**
@@ -37,12 +38,12 @@ public:
     s16 GetIndexFromCreateID(const RFLCreateID* pCreateID);
 
     /**
-     * @brief Resets the database to the latest states
+     * @brief Resets this database to the latest states
      */
     void Reset();
 
     /**
-     * @brief Gets the number of valid Miis in the database
+     * @brief Gets the number of valid Miis in this database
      */
     u16 GetValidNum();
 
@@ -52,6 +53,7 @@ public:
      * @param index Database index
      */
     RPSysKokeshiManager::OfficialDBState GetState(u16 index) {
+        RP_ASSERT(index < RFL_DATABASE_SIZE);
         return mStates[index];
     }
 
@@ -62,6 +64,7 @@ public:
      * @param state New state
      */
     void SetState(u16 index, RPSysKokeshiManager::OfficialDBState state) {
+        RP_ASSERT(index < RFL_DATABASE_SIZE);
         mStates[index] = state;
     }
 };

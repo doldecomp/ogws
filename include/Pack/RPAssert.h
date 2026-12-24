@@ -2,25 +2,35 @@
 #define RP_ASSERT_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPConfig.h>
+
+// These don't actually use EGG, but we don't have the RP handler implemented.
 #include <egg/prim.h>
 
-/**
- * @brief Logs a formatted message to the console
- */
+#if defined(RP_FEATURE_ASSERT)
+
+//! Logs a message to the terminal
 #define RP_PRINT(...) EGG_PRINT(__VA_ARGS__)
 
-/**
- * @brief Asserts that a condition holds true
- * @details If the assertion fails, program execution is halted and the
- * expression is displayed.
- */
-#define RP_ASSERT(EXP) EGG_ASSERT(EXP)
+//! Displays an error and halts the program
+#define RP_PANIC(...) RP_ASSERT_MSG(false, __VA_ARGS__)
 
-/**
- * @brief Asserts that a condition holds true
- * @details If the assertion fails, program execution is halted and the provided
- * message is displayed.
- */
-#define RP_ASSERT_MSG(EXP, ...) EGG_ASSERT_MSG(EXP, __VA_ARGS__)
+//! Halts the program if the condition fails
+#define RP_ASSERT(expr) EGG_ASSERT(expr)
+//! Displays a message and halts the program if the condition fails
+#define RP_ASSERT_MSG(expr, ...) EGG_ASSERT_MSG(expr, __VA_ARGS__)
+
+//! Halts the program if the specified pointer is NULL
+#define RP_NULL_ASSERT(expr) RP_ASSERT_MSG(expr != NULL, "Null pointer.")
+
+#else
+
+#define RP_PRINT(...) ((void)0)
+#define RP_PANIC(...) ((void)0)
+#define RP_ASSERT(...) ((void)0)
+#define RP_ASSERT_MSG(...) ((void)0)
+#define RP_NULL_ASSERT(...) ((void)0)
+
+#endif
 
 #endif

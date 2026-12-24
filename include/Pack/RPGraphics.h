@@ -36,6 +36,7 @@
 #include <Pack/RPGraphics/RPGrpShadowTexture.h>
 #include <Pack/RPGraphics/RPGrpTexture.h>
 #include <Pack/RPGraphics/RPGrpView.h>
+#include <Pack/RPGraphics/RPGrpViewDefine.h>
 #include <Pack/RPGraphics/RPGrpViewRender2D.h>
 #include <Pack/RPGraphics/RPGrpViewRender3D.h>
 

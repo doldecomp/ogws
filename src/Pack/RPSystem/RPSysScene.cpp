@@ -134,7 +134,7 @@ void RPSysScene::incomingScene() {
     setDimming(true);
 
     RP_GET_INSTANCE(RPSysEffectMgr)
-        ->setCreator(mpEffectCreator, RPSysEffectMgr::EDrawScene_Scene);
+        ->setCreator(mpEffectCreator, RPSysEffectMgr::cCreatorType_Scene);
 
     Reset();
 
@@ -271,25 +271,26 @@ void RPSysScene::init() {
 
     mpCommonObject = new RPSysCommonObject();
 
-    mpEffectCreator = new RPSysEffectCreator(RPSysEffectMgr::EDrawScene_Scene);
+    mpEffectCreator =
+        new RPSysEffectCreator(RPSysEffectMgr::cCreatorType_Scene);
 
     RP_GET_INSTANCE(RPSysKokeshiManager)->Reset();
 
     RPSysSceneCreator::EAudioType audioType =
         RP_GET_INSTANCE(RPSysSceneCreator)->getAudioType(getSceneID());
 
-    if (audioType == RPSysSceneCreator::EAudioType_Common) {
+    if (audioType == RPSysSceneCreator::cAudioType_Common) {
         RP_GET_INSTANCE(RPSndAudioMgr)->configureTitle();
     }
 
-    RPSysSceneCreator::EExitType exitType =
-        RP_GET_INSTANCE(RPSysSceneCreator)->getExitType(getSceneID());
+    RPSysSceneCreator::EAttribute attribute =
+        RP_GET_INSTANCE(RPSysSceneCreator)->getAttribute(getSceneID());
 
-    if (exitType == RPSysSceneCreator::EExitType_Standard) {
+    if (attribute == RPSysSceneCreator::cAttribute_MiniGame) {
         RP_GET_INSTANCE(RPSysPlayerMgr)->loadAllData();
 
-    } else if (exitType == RPSysSceneCreator::EExitType_Sibling ||
-               exitType == RPSysSceneCreator::EExitType_2) {
+    } else if (attribute == RPSysSceneCreator::cAttribute_Title ||
+               attribute == RPSysSceneCreator::cAttribute_Menu) {
 
         RP_GET_INSTANCE(RPSysPlayerMgr)->reset();
     }

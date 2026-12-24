@@ -6,7 +6,7 @@
 //! @{
 
 /**
- * @brief Host I/O socket
+ * @brief Interface for host I/O sockets
  */
 class IRPSysHostIOSocket {
 public:
@@ -17,6 +17,7 @@ public:
      * @param ... Format string arguments
      */
     IRPSysHostIOSocket(const char* pName, ...);
+
     /**
      * @brief Constructor
      */
@@ -31,14 +32,14 @@ public:
      * @brief Handles property events from the host
      */
     virtual void ListenPropertyEvent() { // at 0xC
-        // Stubbed for release
+        // Stubbed for product
     }
 
     /**
      * @brief Generates UI control messages for the host
      */
     virtual void GenMessage() { // at 0x10
-        // Stubbed for release
+        // Stubbed for product
     }
 };
 

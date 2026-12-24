@@ -7,53 +7,59 @@
 #include <nw4r/math.h>
 
 /**
- * @brief Tests whether a point falls within this bounding pane
+ * @brief Tests whether the specified point falls within this bounding pane
  *
- * @param rInfo Pane draw info
- * @param rPoint Point to test
+ * @param drawInfo Pane draw info
+ * @param point Point to test
  */
-bool RPSysLytBounding::isInsideBounding(const nw4r::lyt::DrawInfo& rInfo,
-                                        const EGG::Vector2f& rPoint) {
-    bool inside = false;
+bool RPSysLytBounding::isInsideBounding(const nw4r::lyt::DrawInfo& drawInfo,
+                                        const EGG::Vector2f& point) {
+    bool ret = false;
 
     EGG::Vector3f bx(mGlbMtx._00, mGlbMtx._10, mGlbMtx._20);
     EGG::Vector3f by(mGlbMtx._01, mGlbMtx._11, mGlbMtx._21);
     EGG::Vector3f bw(mGlbMtx._03, mGlbMtx._13, mGlbMtx._23);
 
-    f32 lx = bx.length();
-    f32 ly = by.length();
+    f32 sx = bx.length();
+    f32 sy = by.length();
 
-    if (lx < EGG::Mathf::epsilon() || ly < EGG::Mathf::epsilon()) {
-        inside = false;
+    if (sx < EGG::Mathf::epsilon() || sy < EGG::Mathf::epsilon()) {
+        ret = false;
     } else {
-        nw4r::ut::Rect rect;
-        rect = GetPaneRect(rInfo);
+        nw4r::ut::Rect screenRect;
+        nw4r::ut::Rect layoutRect = GetPaneRect(drawInfo);
+        bool inside = false;
 
-        // TODO(kiwi) Inline? NW4R functions on EGG vectors is suspicious
-        bool inRect = false;
+        screenRect.left = layoutRect.left * sx;
+        screenRect.right = layoutRect.right * sx;
+        screenRect.top = layoutRect.top * sy;
+        screenRect.bottom = layoutRect.bottom * sy;
 
-        rect.left *= lx;
-        rect.right *= lx;
-        rect.top *= ly;
-        rect.bottom *= ly;
+        EGG::Vector3f delta;
+        delta.x = point.x - bw.x;
+        delta.y = point.y - bw.y;
+        delta.z = 0.0f;
 
-        EGG::Vector3f sp14(rPoint.x - bw.x, rPoint.y - bw.y, 0.0f);
+        f32 dx = nw4r::math::VEC3Dot(&delta, &bx);
+        f32 dy = nw4r::math::VEC3Dot(&delta, &by);
 
-        f32 dx = nw4r::math::VEC3Dot(&sp14, &bx);
-        f32 dy = nw4r::math::VEC3Dot(&sp14, &by);
+        EGG::Vector3f screenPos;
+        screenPos.x = dx / sx;
+        screenPos.y = dy / sy;
+        screenPos.z = 0.0f;
 
-        EGG::Vector3f sp08(dx / lx, dy / ly, 0.0f);
+        if (screenRect.left <= screenPos.x &&   //
+            screenPos.x <= screenRect.right &&  //
+            screenRect.bottom <= screenPos.y && //
+            screenPos.y <= screenRect.top) {
 
-        if (rect.left <= sp08.x && sp08.x <= rect.right &&
-            rect.bottom <= sp08.y && sp08.y <= rect.top) {
-
-            inRect = true;
+            inside = true;
         }
 
-        if (inRect) {
-            inside = true;
+        if (inside) {
+            ret = true;
         }
     }
 
-    return inside;
+    return ret;
 }

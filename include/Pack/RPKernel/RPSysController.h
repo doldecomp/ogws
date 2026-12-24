@@ -70,13 +70,13 @@ public:
     /**
      * @brief Tests whether two controller addresses are equivalent
      *
-     * @param rOther Other controller address
+     * @param other Other controller address
      */
-    bool isEqual(const RPSysCoreAddress& rOther) const;
+    bool isSame(const RPSysCoreAddress& other) const;
 
 private:
-    //! Number of read attempts before giving up
-    static const int RETRY_NUM = 1000;
+    //! Maximum number of attempts at reading a controller's address
+    static const int cReadRetryNum = 1000;
 
 private:
     //! Controller address work buffer
@@ -106,7 +106,7 @@ public:
     RPSysCoreInfo();
 
     /**
-     * @brief Clears the controller information
+     * @brief Clears this controller information
      */
     void reset();
 
@@ -115,13 +115,20 @@ public:
      */
     bool isLowBattery() const;
 
+    /**
+     * @brief Tests whether the latest information request has finished
+     */
+    bool isGetInfoFinish() const {
+        return mFlags & cFlag_GetInfoFinish;
+    }
+
 private:
     /**
      * @brief Information flags
      */
     enum {
-        EFlag_GetInfoSuccess = 1 << 0, //!< WPADGetInfoAsync succeeded
-        EFlag_GetInfoFail = 1 << 1,    //!< WPADGetInfoAsync failed
+        cFlag_GetInfoSuccess = 1 << 0, //!< WPADGetInfoAsync succeeded
+        cFlag_GetInfoFinish = 1 << 1,  //!< WPADGetInfoAsync finished
     };
 
 private:
@@ -145,13 +152,22 @@ class RPSysCoreController : public EGG::CoreController,
 
 public:
     /**
+     * @brief Screen edge where the pointer was lost
+     */
+    enum EOutOfScreen {
+        cOutOfScreen_None,   //!< Pointer is on-screen
+        cOutOfScreen_Bottom, //!< Pointer went below the screen
+        cOutOfScreen_Top,    //!< Pointer went above the screen
+    };
+
+    /**
      * @brief Rumble pattern
      */
     enum ERumblePattern {
-        ERumblePattern_Cursor,  //!< Cursor action
-        ERumblePattern_Connect, //!< Controller connected
-        ERumblePattern_2,
-        ERumblePattern_Change, //!< Active player change
+        cRumblePattern_Cursor,  //!< Cursor action
+        cRumblePattern_Connect, //!< Controller connected
+        cRumblePattern_2,
+        cRumblePattern_Change, //!< Active player change
     };
 
     /**
@@ -186,12 +202,12 @@ public:
         void set(f32 playRadius, f32 sensitivity);
 
         /**
-         * @brief Pushes the current parameter set onto the stack
+         * @brief Pushes the current parameter set onto this stack
          */
         void push();
 
         /**
-         * @brief Pops the top parameter set from the stack
+         * @brief Pops the top parameter set from this stack
          */
         void pop();
 
@@ -199,23 +215,23 @@ public:
          * @brief Gets the current play radius parameter
          */
         f32 getPlayRadius() const {
-            return mPlayRadiusStack[mSize];
+            return mPlayRadiusStack[mSP];
         }
 
         /**
          * @brief Gets the current sensitivity parameter
          */
         f32 getSensitivity() const {
-            return mSensitivityStack[mSize];
+            return mSensitivityStack[mSP];
         }
 
     private:
         //! Stack capacity
-        static const int CAPACITY = 8;
+        static const int cMaxNumStack = 8;
 
     private:
         //! Stack size
-        s16 mSize; // at 0x0
+        s16 mSP; // at 0x0
 
         //! Initial play radius parameter
         f32 mInitialPlayRadius; // at 0x4
@@ -223,13 +239,13 @@ public:
         f32 mInitialSensitivity; // at 0x8
 
         //! Play radius parameter stack
-        f32 mPlayRadiusStack[CAPACITY]; // at 0xC
+        f32 mPlayRadiusStack[cMaxNumStack]; // at 0xC
         //! Sensitivity parameter stack
-        f32 mSensitivityStack[CAPACITY]; // at 0x2C
+        f32 mSensitivityStack[cMaxNumStack]; // at 0x2C
     };
 
     /**
-     * @brief CoreStatus extension
+     * @brief CoreStatus extension with acceleration smoothing
      */
     class ExStatus {
     public:
@@ -241,10 +257,10 @@ public:
         /**
          * @brief Sets the current parameters
          *
-         * @param threshold Acceleration smoothing threshold
-         * @param rate Acceleration smoothing rate
+         * @param playRadius Acceleration smoothing threshold
+         * @param sensitivity Acceleration smoothing rate
          */
-        void set(f32 threshold, f32 rate);
+        void set(f32 playRadius, f32 sensitivity);
 
         /**
          * @brief Gets the specified core status
@@ -252,29 +268,29 @@ public:
          * @param idx Core status index
          */
         EGG::CoreStatus* getCoreStatus(int idx) {
-            return &status[idx];
+            return &mCoreStatus[idx];
         }
 
         /**
          * @brief Updates the controller input state
          *
          * @param pStatusArray Controller sample set
-         * @param count Number of controler samples
+         * @param count Number of controller samples
          */
-        void calc(EGG::CoreStatus* pStatusArray, s32 count);
+        void calc(const EGG::CoreStatus* pStatusArray, s32 count);
 
     private:
         //! Smoothing threshold
-        f32 mPassThreshold; // at 0x0
+        f32 mPlayRadius; // at 0x0
         //! Smoothing rate
-        f32 mPassRate; // at 0x4
+        f32 mSensitivity; // at 0x4
 
         //! Input samples
-        EGG::CoreStatus status[KPAD_MAX_SAMPLES]; // at 0x8
+        EGG::CoreStatus mCoreStatus[KPAD_MAX_READ_BUFS]; // at 0x8
     };
 
     //! Buttons considered for cursor auto-repeat
-    static const u32 CURSOR_BUTTONS =
+    static const u32 cCursorButtons =
         EGG::cCORE_BUTTON_UP | EGG::cCORE_BUTTON_DOWN |    //
         EGG::cCORE_BUTTON_LEFT | EGG::cCORE_BUTTON_RIGHT | //
         EGG::cCORE_FSSTICK_UP | EGG::cCORE_FSSTICK_DOWN |  //
@@ -490,10 +506,38 @@ public:
     }
 
     /**
+     * @brief Tests whether a controller has disconnected in this scene
+     */
+    static bool isDisconnectOccurred() {
+        return sDisconnectOccurred;
+    }
+
+    /**
      * @brief Gets this controller's player index
      */
     s32 getPlayerNo() const {
         return mPlayerNo;
+    }
+
+    /**
+     * @brief Gets this controller's pressed cursor buttons
+     */
+    u32 getCursorTrig() const {
+        return mCursorTrig;
+    }
+
+    /**
+     * @brief Gets the screen edge where the pointer was lost
+     */
+    EOutOfScreen getOutOfScreen() const {
+        return mOutOfScreen;
+    }
+
+    /**
+     * @brief Accesses this controller's information
+     */
+    const RPSysCoreInfo& getCoreInfo() const {
+        return mCoreInfo;
     }
 
     /**
@@ -514,42 +558,33 @@ private:
      * @brief Controller event
      */
     enum EEvent {
-        EEvent_None,       //!< Nothing happened
-        EEvent_Connect,    //!< Connected this frame
-        EEvent_Disconnect, //!< Disconnected this frame
+        cEvent_None,       //!< Nothing happened
+        cEvent_Connect,    //!< Connected this frame
+        cEvent_Disconnect, //!< Disconnected this frame
     };
 
     /**
      * @brief Extended status ID
      */
     enum EExStatus {
-        EExStatus_0,
-        EExStatus_1,
-        EExStatus_2,
-        EExStatus_3,
+        cExStatus_0,
+        cExStatus_1,
+        cExStatus_2,
+        cExStatus_3,
 
-        EExStatus_Max,
-    };
-
-    /**
-     * @brief Vertical Y acceleration type
-     */
-    enum EAccVYType {
-        EAccVYType_None, //!< DPD is invalid
-        EAccVYType_Low,  //!< Below average acceleration
-        EAccVYType_High, //!< Above average acceleration
+        cExStatus_Max,
     };
 
     //! DPD control stack size
-    static const int DPD_STACK_CAPACITY = 8;
+    static const int cMaxNumDpdCtrlStack = 8;
 
-    //! Number of samples to use for the vertical Y acceleration average
-    static const u32 ACC_VY_AVG_SAMPLES = 100;
+    //! Number of samples required to update the vertical-Y acceleration range
+    static const u32 cMaxAccVYValidNum = 100;
 
     //! Cursor auto-repeat delay, in frames
-    static const u32 CURSOR_REPEAT_DELAY = 40;
+    static const u32 cCursorRepeatDelay = 40;
     //! Cursor auto-repeat rate, in frames
-    static const u32 CURSOR_REPEAT_RATE = 5;
+    static const u32 cCursorRepeatRate = 5;
 
 private:
     /**
@@ -566,9 +601,9 @@ private:
      * @brief Assigns a new WPAD channel and address to this controller
      *
      * @param chan New WPAD channel
-     * @param rAddress New controller address
+     * @param address New controller address
      */
-    void set(s32 chan, const RPSysCoreAddress& rAddress);
+    void set(s32 chan, const RPSysCoreAddress& address);
 
     /**
      * @brief Updates the vertical Y acceleration statistics
@@ -584,10 +619,10 @@ private:
     static void getInfoCallback(s32 chan, s32 result);
 
 private:
-    //! Default threshold parameters for each extended status
-    static const f32 DEFAULT_EX_THRESHOLD[EExStatus_Max];
-    //! Default rate parameters for each extended status
-    static const f32 DEFAULT_EX_RATE[EExStatus_Max];
+    //! Default play radius parameters for each extended status
+    static const f32 cDefaultExStatusPlayRadius[cExStatus_Max];
+    //! Default sensitivity parameters for each extended status
+    static const f32 cDefaultExStatusSensitivity[cExStatus_Max];
 
     //! Next player index
     static s16 sNextPlayerNo;
@@ -610,8 +645,8 @@ private:
     //! Assigned player ID
     s32 mPlayerNo; // at 0x908
 
-    //! Held cursor buttons
-    u32 mCursorHold; // at 0x90C
+    //! Pressed cursor buttons
+    u32 mCursorTrig; // at 0x90C
     //! How long the cursor buttons have been held
     u32 mCursorHoldTime; // at 0x910
     //! Cursor buttons held during the previous frame
@@ -623,19 +658,19 @@ private:
     //! Rate for cursor auto-repeat
     u32 mCursorRepeatRate; // at 0x920
 
-    //! Vertical Y acceleration analysis result
-    EAccVYType mAccVYType; // at 0x924
+    //! Screen edge where the pointer was lost
+    EOutOfScreen mOutOfScreen; // at 0x924
     //! Minimum vertical Y acceleration
     f32 mAccVYMin; // at 0x928
     //! Maximum vertical Y acceleration
     f32 mAccVYMax; // at 0x92C
     //! Number of vertical Y samples taken for averaging
-    u16 mAccVYSamples; // at 0x930
+    u16 mAccVYValidNum; // at 0x930
 
     //! DPD control stack size
-    s16 mDpdCtrlStackSize; // at 0x932
+    s16 mDpdCtrlSP; // at 0x932
     //! DPD control stack space
-    bool mDpdCtrlStack[DPD_STACK_CAPACITY]; // at 0x934
+    bool mDpdCtrlStack[cMaxNumDpdCtrlStack]; // at 0x934
 
     //! KPAD position parameter stack
     ParamStack mPosParamStack; // at 0x93C
@@ -649,7 +684,7 @@ private:
     //! Controller information
     RPSysCoreInfo mCoreInfo; // at 0xA6C
     //! Extended controller status
-    ExStatus mExStatus[EExStatus_Max]; // at 0xA88
+    ExStatus mExStatus[cExStatus_Max]; // at 0xA88
     //! MAC address
     RPSysCoreAddress mAddress; // at 0x2BA8
 };

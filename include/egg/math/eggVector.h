@@ -128,9 +128,9 @@ public:
         return x * rOther.x + y * rOther.y;
     }
     f32 distance(const Vector2f& rOther) const {
-        f32 fx = rOther.x - x * rOther.x - x;
-        f32 fy = rOther.y - y * rOther.y - y;
-        return Math<f32>::sqrt(fx + fy);
+        f32 dx = x - rOther.x;
+        f32 dy = y - rOther.y;
+        return Math<f32>::sqrt(dx * dx + dy * dy);
     }
 };
 
@@ -143,7 +143,7 @@ public:
 
 public:
     Vector3f() {}
-    Vector3f(const nw4r::math::VEC3& rVec) : VEC3(rVec) {}
+    Vector3f(const nw4r::math::VEC3& rVec) : VEC3(rVec.x, rVec.y, rVec.z) {}
     Vector3f(f32 fx, f32 fy, f32 fz) : VEC3(fx, fy, fz) {}
     ~Vector3f() {}
 
@@ -168,6 +168,12 @@ public:
     }
 
     Vector3f& operator=(const Vector3f& rRhs) {
+        x = rRhs.x;
+        y = rRhs.y;
+        z = rRhs.z;
+        return *this;
+    }
+    Vector3f& operator=(const nw4r::math::VEC3& rRhs) {
         x = rRhs.x;
         y = rRhs.y;
         z = rRhs.z;
@@ -228,7 +234,7 @@ public:
         return x == rRhs.x && y == rRhs.y && z == rRhs.z;
     }
     bool operator!=(const Vector3f& rRhs) const {
-        return x != rRhs.x || y != rRhs.y && z != rRhs.z;
+        return x != rRhs.x || y != rRhs.y || z != rRhs.z;
     }
 
     void vtx() const {
@@ -267,10 +273,10 @@ public:
         return Vector3f(fx, fy, fz);
     }
     f32 distance(const Vector3f& rOther) const {
-        f32 fx = rOther.x - x * rOther.x - x;
-        f32 fy = rOther.y - y * rOther.y - y;
-        f32 fz = rOther.z - z * rOther.z - z;
-        return Math<f32>::sqrt(fx + fy + fz);
+        f32 dx = x - rOther.x;
+        f32 dy = y - rOther.y;
+        f32 dz = z - rOther.z;
+        return Math<f32>::sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     f32 normalise();

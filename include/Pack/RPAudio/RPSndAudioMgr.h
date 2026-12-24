@@ -135,9 +135,9 @@ public:
      * @param pHeap Sound heap
      * @return Archive player
      */
-    nw4r::snd::SoundArchivePlayer* attachArchive(const char* pPath,
-                                                 bool staticPath,
-                                                 nw4r::snd::SoundHeap* pHeap);
+    nw4r::snd::SoundArchivePlayer*
+    attachArchive(const char* pPath, bool staticPath,
+                  nw4r::snd::SoundHeap* pHeap = NULL);
 
     /**
      * @brief Attempts to start the specified BGM ("BGM_") sound

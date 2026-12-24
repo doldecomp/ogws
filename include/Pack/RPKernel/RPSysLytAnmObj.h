@@ -23,24 +23,34 @@ public:
     RPSysLytAnmObj();
 
     /**
-     * @brief Updates the layout animation
+     * @brief Updates this animation's state
      */
     void calc();
 
     /**
-     * @brief Resets the layout animation
+     * @brief Starts playing this animation from the beginning
      */
-    void reset();
+    void play() {
+        reset();
+        mFrameCtrl.play();
+    }
 
     /**
-     * @brief Starts playing the animation from the specified frame
+     * @brief Starts playing this animation from the specified frame
      *
      * @param frame Starting frame (-1 to play from the current frame)
      */
     void play(s16 frame);
 
     /**
-     * @brief Initializes the layout animation
+     * @brief Starts playing this animation from its ending frame
+     */
+    void playFromEnd() {
+        play(getFrameMax() - 1.0f);
+    }
+
+    /**
+     * @brief Initializes this animation
      *
      * @param frame Starting frame
      * @param frameNum Number of frames to animate
@@ -49,16 +59,25 @@ public:
     void init(s16 frame, s16 frameNum, RPSysFrameCtrl::EPlayMode playMode);
 
     /**
-     * @brief Stops playing the animation
+     * @brief Resets this animation's state
+     */
+    void reset() {
+        mFrameCtrl.reset();
+    }
+
+    /**
+     * @brief Stops playing this animation
      */
     void stop() {
         mFrameCtrl.stop();
     }
 
     /**
-     * @brief Gets the number of frames in this animation
+     * @brief Tests whether this animation is playing
      */
-    f32 getFrameMax();
+    bool isPlaying() const {
+        return mFrameCtrl.isPlaying();
+    }
 
     /**
      * @brief Tests whether this animation has finished
@@ -68,14 +87,13 @@ public:
     }
 
     /**
-     * @brief Tests whether this animation has looped at least once
+     * @brief Gets this animation's play policy
      */
-    bool isLooped() const {
-        return mFrameCtrl.isLooped();
+    RPSysFrameCtrl::EPlayMode getPlayMode() const {
+        return mFrameCtrl.getPlayMode();
     }
-
     /**
-     * @brief Sets the animation play policy
+     * @brief Sets this animation's play policy
      *
      * @param playMode New play policy
      */
@@ -84,32 +102,80 @@ public:
     }
 
     /**
-     * @brief Sets the animation result flags
-     *
-     * @param flags New flags
+     * @brief Gets this animation's starting frame
      */
-    void setFlags(u8 flags) {
-        mFrameCtrl.setFlags(flags);
-    }
-
-    /**
-     * @brief Sets whether the animation is enabled
-     *
-     * @param enabled New enabled state
-     */
-    void setEnabled(s16 enabled) {
-        mFrameCtrl.setEnabled(enabled);
-    }
-
-    /**
-     * @brief Gets the starting frame of this animation
-     */
-    s16 getStartFrame() {
+    s16 getStartFrame() const {
         return mFrameCtrl.getStartFrame();
     }
+    /**
+     * @brief Sets this animation's starting frame
+     *
+     * @param frame New starting frame
+     */
+    void setStartFrame(s16 frame) {
+        mFrameCtrl.setStartFrame(frame);
+    }
 
     /**
-     * @brief Sets the current animation position
+     * @brief Gets this animation's ending frame
+     */
+    s16 getEndFrame() const {
+        return mFrameCtrl.getEndFrame();
+    }
+    /**
+     * @brief Sets this animation's ending frame
+     *
+     * @param frame New ending frame
+     */
+    void setEndFrame(s16 frame) {
+        mFrameCtrl.setEndFrame(frame);
+    }
+
+    /**
+     * @brief Gets the length of this animation
+     */
+    s32 getLength() const {
+        return mFrameCtrl.getLength();
+    }
+
+    /**
+     * @brief Gets this animation's loop offset frame
+     */
+    s16 getLoopFrame() const {
+        return mFrameCtrl.getLoopFrame();
+    }
+    /**
+     * @brief Sets this animation's loop offset frame
+     *
+     * @param frame New loop offset frame
+     */
+    void setLoopFrame(s16 frame) {
+        mFrameCtrl.setLoopFrame(frame);
+    }
+
+    /**
+     * @brief Gets this animation's update rate
+     */
+    f32 getRate() const {
+        return mFrameCtrl.getRate();
+    }
+    /**
+     * @brief Sets this animation's update rate
+     *
+     * @param rate New update rate
+     */
+    void setRate(f32 rate) {
+        mFrameCtrl.setRate(rate);
+    }
+
+    /**
+     * @brief Gets this animation's current frame
+     */
+    f32 getFrame() const {
+        return mFrameCtrl.getFrame();
+    }
+    /**
+     * @brief Sets this animation's current frame
      *
      * @param frame New frame
      */
@@ -118,22 +184,16 @@ public:
     }
 
     /**
-     * @brief Sets the animation update rate
-     *
-     * @param rate New update rate
+     * @brief Gets the number of frames in this animation
      */
-    void setRate(f32 rate) {
-        mFrameCtrl.setRate(rate);
-    }
+    f32 getFrameMax();
 
-private:
     /**
-     * @brief Animation result flags
+     * @brief Accesses this animation's frame controller
      */
-    enum {
-        EFlag_Finished = 1 << 0, //!< Non-looping animation has finished
-        EFlag_Looped = 1 << 1,   //!< Animation has looped at least once
-    };
+    RPSysFrameCtrl* getFrameCtrl() {
+        return &mFrameCtrl;
+    }
 
 private:
     //! Animation transform
@@ -142,9 +202,9 @@ private:
     RPSysFrameCtrl mFrameCtrl; // at 0x4
 
     //! Number of animation contents
-    u16 mNumAnimContent; // at 0x18
+    u16 mNumAnimLinks; // at 0x18
     //! Animation contents
-    nw4r::lyt::AnimationLink* mpAnimContent; // at 0x1C
+    nw4r::lyt::AnimationLink* mpAnimLinks; // at 0x1C
 
 public:
     //! Linked-list node

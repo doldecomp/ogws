@@ -12,7 +12,7 @@
 
 /**
  * @brief Layout "dynamic" in/out animation
- * @details Direction and length configurable by layout artists via user data
+ * @details Layout designers can configure the animation via userdata
  */
 class RPSysLytDynamicAnm {
 public:
@@ -20,73 +20,67 @@ public:
      * @brief Direction in which the pane will animate out
      */
     enum EDirection {
-        EDirection_Up,
-        EDirection_Down,
-        EDirection_Left,
-        EDirection_Right,
-        EDirection_None,
+        cDirection_Up,    //!< Leave through the top screen edge
+        cDirection_Down,  //!< Leave through the bottom screen edge
+        cDirection_Left,  //!< Leave through the left screen edge
+        cDirection_Right, //!< Leave through the right screen edge
+        cDirection_None,  //!< Do not move
     };
 
 public:
     /**
      * @brief Constructor
      *
-     * @param pParent Parent pane
+     * @param pPane Pane to animate
      * @param direction Animation direction
-     * @param frameNum Number of frames to animate
+     * @param frameNum Number of frames in the animation
      */
-    RPSysLytDynamicAnm(nw4r::lyt::Pane* pParent, EDirection direction,
+    RPSysLytDynamicAnm(nw4r::lyt::Pane* pPane, EDirection direction,
                        s16 frameNum);
 
     /**
-     * @brief Resets the dynamic animation
+     * @brief Resets this animation's state
      */
     void reset();
 
     /**
-     * @brief Flips the horizontal direction of the animation
-     * @note If the animation has a vertical direction, this function will never
-     * reverse it.
+     * @brief Flips the horizontal direction of this animation
      *
-     * @param reverse Whether to reverse the horizontal direction
+     * @param reverse Whether to reverse the direction
      */
-    void reverseAnmHDirection(bool reverse);
+    void reverseDynAnmHDirection(bool reverse);
 
     /**
-     * @brief Starts playing the animation inwards
-     * @details The pane will move opposite the animation direction until it
-     * is back at its original position.
+     * @brief Starts playing this animation inwards towards
      *
      * @param frame Starting frame (-1 to play from the ending frame)
      */
-    void startAnmIn(s16 frame);
+    void startAnmIn(s16 frame = -1);
 
     /**
-     * @brief Starts playing the animation outwards
-     * @details The pane will move in the animation direction until it is no
-     * longer visible.
+     * @brief Starts playing this animation outwards
      *
      * @param frame Starting frame (-1 to play from the ending frame)
      */
-    void startAnmOut(s16 frame);
+    void startAnmOut(s16 frame = -1);
 
     /**
-     * @brief Updates the dynamic animation
+     * @brief Updates this animation's state
      */
     void calc();
 
     /**
-     * @brief Tests whether the pane has finished animating in
+     * @brief Tests whether this animation has finished moving inward
      */
     bool isFinishedAnmIn() const {
-        return mState == EState_FinishIn;
+        return mState == cState_FinishIn;
     }
 
     /**
-     * @brief Tests whether the pane has finished animating out
+     * @brief Tests whether this animation has finished moving outward
      */
     bool isFinishedAnmOut() const {
-        return mState == EState_FinishOut;
+        return mState == cState_FinishOut;
     }
 
 private:
@@ -94,11 +88,11 @@ private:
      * @brief Animation state
      */
     enum EState {
-        EState_FinishOut, //!< The pane has finished animating out
-        EState_StartIn,   //!< The pane is preparing to animate in
-        EState_FinishIn,  //!< The pane has finished animating in
-        EState_StartOut,  //!< The pane is preparing to animate out
-        EState_None,      //!< The pane is not animating
+        cState_FinishOut, //!< This animation has finished moving outward
+        cState_StartIn,   //!< This animation is preparing to move inward
+        cState_FinishIn,  //!< This animation has finished moving inward
+        cState_StartOut,  //!< This animation is preparing to move outward
+        cState_None,      //!< The pane is not animating
     };
 
 private:
@@ -109,30 +103,30 @@ private:
 
     //! Current frame of the animation
     s16 mFrame; // at 0x4
-    //! Last frame of the animation
-    s16 mEndFrame; // at 0x6
-    //! First frame of the animation
-    s16 mStartFrame; // at 0x8
+    //! Number of frames in the animation
+    s16 mFrameNum; // at 0x6
+    //! Requested animation frame
+    s16 mNextFrame; // at 0x8
     //! Animation direction
     EDirection mDirection; // at 0xC
 
-    //! Parent pane
-    nw4r::lyt::Pane* mpParent; // at 0x10
-    //! Transparency
-    u8 mAlpha; // at 0x14
+    //! Pane to animate
+    nw4r::lyt::Pane* mpPane; // at 0x10
+    //! Initial transparency
+    u8 mBaseAlpha; // at 0x14
 
-    //! Initial pane position
-    EGG::Vector3f mStartPos; // at 0x18
-    //! Current pane position
-    EGG::Vector3f mNowPos; // at 0x24
+    //! Stopping point of inward animation
+    EGG::Vector3f mInPosition; // at 0x18
+    //! Stopping point of outward animation
+    EGG::Vector3f mOutPosition; // at 0x24
 
 public:
     //! Linked-list node
     NW4R_UT_LIST_LINK_DECL(); // at 0x30
 
 private:
-    static const f32* lbl_804BF588;
-    static const f32 lbl_804C1750[];
+    static const u32* lbl_804BF588;
+    static const u32 lbl_804C1750[];
 };
 
 //! @}

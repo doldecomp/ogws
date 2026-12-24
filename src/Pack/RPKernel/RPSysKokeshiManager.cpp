@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPGraphics.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
@@ -11,72 +12,71 @@
 RP_SINGLETON_IMPL(RPSysKokeshiManager);
 
 /**
- * @brief Default value for output alpha
- */
-const u8 RPSysKokeshiManager::DEFAULT_OUTPUT_ALPHA = 128;
-
-/**
  * @brief Clothing texture filenames
  */
-const char* RPSysKokeshiManager::CLOTHING_TEXTURE_NAMES[ClothingTexture_Max] = {
-    "dummy_tex_a",
-    "dummy_tex_b",
+const char* RPSysKokeshiManager::cClothingTextureNames[cClothingTexture_Max] = {
+    "dummy_tex_a", // cClothingTexture_FavoriteColor
+    "dummy_tex_b", // cClothingTexture_SkinBloom
 };
 
 /**
- * @brief Lightmap texture names
+ * @brief Light map texture names
  */
-const char* RPSysKokeshiManager::LIGHT_TEXTURE_NAMES[LightMap_Max] = {
-    "lm_0",
-    "lm_1",
+const char* RPSysKokeshiManager::cLightMapTextureNames[cLightMap_Max] = {
+    "lm_0", // cLightMap_Lm0
+    "lm_1", // cLightMap_Lm1
 };
 
 /**
  * @brief Main material name
  */
-const char* RPSysKokeshiManager::MAIN_MATERIAL_NAME = "mt_main";
+const char* RPSysKokeshiManager::cMainMaterialName = "mt_main";
 
 /**
  * @brief Face library resource filename
  */
-const char* RPSysKokeshiManager::RFL_RES_NAME = "RFL_Res.dat";
+const char* RPSysKokeshiManager::cRflResName = "RFL_Res.dat";
 
 /**
  * @brief Common message filename
  */
-const char* RPSysKokeshiManager::COMMON_MESSAGE_NAME = "common_message.bmg";
+const char* RPSysKokeshiManager::cCommonMessageName = "common_message.bmg";
 
 /**
  * @brief Hand model filenames
  */
-const char* RPSysKokeshiManager::HAND_FILE_NAMES[HandType_Max] = {
-    "G3D/ava_handA.brres",
-    "G3D/ava_handB.brres",
+const char* RPSysKokeshiManager::cHandFileNames[cHandType_Max] = {
+    "G3D/ava_handA.brres", // cHandType_Human
+    "G3D/ava_handB.brres", // cHandType_Sphere
 };
 
 /**
  * @brief Constructor
  */
 RPSysKokeshiManager::RPSysKokeshiManager()
-    : IRPSysHostIOSocket("Kokeshi Manager") {
+    : IRPSysHostIOSocket("KokeshiManager") {
 
-    mpNglBuffer = new (32) u8[RFLGetWorkSize(false)];
-    mFriendRandomNum = RFL_DB_CHAR_MAX;
-    unk28 = unk2C = unk30 = 0.0f;
-    mOutputAlpha = DEFAULT_OUTPUT_ALPHA;
-    mLoadError = LoadError_Success;
+    mpWork = new (32) u8[RFLGetWorkSize(false)];
+    RP_ASSERT(mpWork != NULL);
 
-    mBaseScale = 0.08f;
-    RPGrpModelRfl::SetBaseScale(mBaseScale);
+    mRandomRetryNum = RFL_DATABASE_SIZE;
+    mNigaoeOffset.x = mNigaoeOffset.y = mNigaoeOffset.z = 0.0f;
+    mOutputAlpha = RPGrpModelRfl::DEFAULT_OUTPUT_ALPHA;
+    mLoadResult = cLoadResult_Success;
+
+    mNigaoeScale = 0.08f;
+    RPGrpModelRfl::SetBaseScale(mNigaoeScale);
 
     nw4r::math::MTX34 mtx;
     nw4r::math::MTX34Identity(&mtx);
     RPGrpModelRfl::SetMtx(mtx);
 
     mpOfficialDB = new RPSysOfficialDB();
+    RP_ASSERT(mpOfficialDB != NULL);
 
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {
-        mppCtrlDataLoaders[i] = new RPSysCoreconDB(i);
+        mpCoreconDBSet[i] = new RPSysCoreconDB(i);
+        RP_ASSERT(mpCoreconDBSet[i] != NULL);
     }
 
     mpStoreManager = NULL;
@@ -93,16 +93,21 @@ RPSysKokeshiManager::~RPSysKokeshiManager() {}
 /**
  * @brief Creates all lightmap textures
  *
- * @param drawScene Draw scene index
+ * @param scene Model scene index
  */
-void RPSysKokeshiManager::CreateLightTexture(u8 drawScene) {
-    RPGrpDrawPathLightMap* pLightMap = RPGrpModelManager::GetCurrent()
-                                           ->GetDrawPathManager(drawScene)
-                                           ->GetDrawPathLightMap();
+void RPSysKokeshiManager::CreateLightTexture(u8 scene) {
+    RPGrpModelManager* pModelManager = RPGrpModelManager::GetCurrent();
+    RP_ASSERT(pModelManager != NULL);
 
-    for (u8 i = 0; i < LightMap_Max; i++) {
-        pLightMap->GetLightTextureManager()->createTexture(
-            LIGHT_TEXTURE_NAMES[i]);
+    RPGrpDrawPathManager* pDrawPathManager =
+        pModelManager->GetDrawPathManager(scene);
+    RP_ASSERT(pDrawPathManager != NULL);
+
+    RPGrpDrawPathLightMap* pLightMap = pDrawPathManager->GetDrawPathLightMap();
+    RP_ASSERT(pLightMap != NULL);
+
+    for (u8 i = 0; i < cLightMap_Max; i++) {
+        pLightMap->CreateTexture(cLightMapTextureNames[i]);
     }
 }
 
@@ -114,22 +119,18 @@ void RPSysKokeshiManager::CreateLightTexture(u8 drawScene) {
  */
 void RPSysKokeshiManager::ChangeExpression(RPGrpModel* pModel,
                                            RFLExpression expr) {
-//! TODO(texline) Fix this
-#if defined(VERSION_RSPE01_00)
-#pragma unused(expr)
-#endif
-
+    RP_ASSERT(pModel != NULL);
     if (pModel->GetKind() != RPGrpModel::Kind_RFL) {
         return;
     }
 
-#if defined(VERSION_RSPE01_01)
     nw4r::g3d::ScnRfl* pScnRfl = pModel->GetScnRfl();
+    RP_ASSERT(pScnRfl != NULL);
 
     if (pScnRfl->GetExpressionFlag() & (1 << expr)) {
-        pScnRfl->SetExpression(expr);
+        bool success = pScnRfl->SetExpression(expr);
+        RP_ASSERT(success);
     }
-#endif
 }
 
 /**
@@ -138,20 +139,17 @@ void RPSysKokeshiManager::ChangeExpression(RPGrpModel* pModel,
  * @param pModel Mii model
  */
 RFLExpression RPSysKokeshiManager::GetExpression(RPGrpModel* pModel) {
-    //! TODO(texline) Fix this
+    RP_ASSERT(pModel != NULL);
     if (pModel->GetKind() != RPGrpModel::Kind_RFL) {
         return RFLExp_Normal;
     }
 
-#if defined(VERSION_RSPE01_01)
-
     nw4r::g3d::ScnRfl* pScnRfl = pModel->GetScnRfl();
+    RP_ASSERT(pScnRfl != NULL);
 
     RFLExpression expr;
     pScnRfl->GetExpression(&expr);
-
-#endif
-    return RFLExp_Max;
+    return expr;
 }
 
 /**
@@ -176,11 +174,11 @@ s16 RPSysKokeshiManager::GetOfficialDBIndexFromCreateID(
 }
 
 /**
- * @brief Resets the manager state
+ * @brief Resets this manager's state
  */
 void RPSysKokeshiManager::Reset() {
     mpOfficialDB->Reset();
-    mOutputAlpha = DEFAULT_OUTPUT_ALPHA;
+    mOutputAlpha = RPGrpModelRfl::DEFAULT_OUTPUT_ALPHA;
 }
 
 /**
@@ -191,6 +189,7 @@ void RPSysKokeshiManager::Reset() {
  */
 void RPSysKokeshiManager::SetMaterialType(RPGrpModel* pModel,
                                           RPGrpModelRfl::MaterialType type) {
+    RP_ASSERT(pModel != NULL);
     if (pModel->GetKind() != RPGrpModel::Kind_RFL) {
         return;
     }
@@ -202,15 +201,16 @@ void RPSysKokeshiManager::SetMaterialType(RPGrpModel* pModel,
  * @brief Sets the brightness color of the Mii model
  *
  * @param pModel Mii model
- * @param color New brightness color
+ * @param rColor New brightness color
  */
 void RPSysKokeshiManager::SetBrightnessColor(RPGrpModel* pModel,
-                                             GXColor color) {
+                                             const GXColor& rColor) {
+    RP_ASSERT(pModel != NULL);
     if (pModel->GetKind() != RPGrpModel::Kind_RFL) {
         return;
     }
 
-    static_cast<RPGrpModelRfl*>(pModel)->SetBrightnessColor(color);
+    static_cast<RPGrpModelRfl*>(pModel)->SetBrightnessColor(rColor);
 }
 
 /**
@@ -218,17 +218,23 @@ void RPSysKokeshiManager::SetBrightnessColor(RPGrpModel* pModel,
  */
 void RPSysKokeshiManager::LoadStaticResource() {
     RPSysSystem* pSystem = RP_GET_INSTANCE(RPSysSystem);
-    EGG::Heap* pResHeap = pSystem->getResourceHeap();
+    RP_ASSERT(pSystem != NULL);
+
+    EGG::Heap* pHeap = pSystem->getResourceHeap();
+    RP_ASSERT(pHeap != NULL);
 
     RPSysResourceManager* pResourceManager =
         RP_GET_INSTANCE(RPSysResourceManager);
+    RP_ASSERT(pResourceManager != NULL);
 
     pResourceManager->LoadKokeshiArchive();
     EGG::Archive* pKokeshiArchive = pResourceManager->GetKokeshiArchive();
+    RP_ASSERT(pKokeshiArchive != NULL);
 
-    u32 nglSize = 0;
-    void* pNglRes = RPSysResourceManager::GetFileFromArchive(
-        pKokeshiArchive, RFL_RES_NAME, &nglSize);
+    u32 resSize = 0;
+    void* pRes = RPSysResourceManager::GetFileFromArchive(
+        pKokeshiArchive, cRflResName, &resSize);
+    RP_ASSERT(pRes != NULL);
 
     pSystem->startLoadCount();
 
@@ -236,7 +242,7 @@ void RPSysKokeshiManager::LoadStaticResource() {
     s32 reason = NAND_RESULT_BUSY;
 
     while (err == RFLErrcode_NANDCommandfail && reason == NAND_RESULT_BUSY) {
-        err = RFLInitRes(mpNglBuffer, pNglRes, nglSize, false);
+        err = RFLInitRes(mpWork, pRes, resSize, false);
 
         if (err == RFLErrcode_NANDCommandfail) {
             reason = RFLGetLastReason();
@@ -250,94 +256,107 @@ void RPSysKokeshiManager::LoadStaticResource() {
 
     switch (err) {
     case RFLErrcode_Success: {
-        mLoadError = LoadError_Success;
+        mLoadResult = cLoadResult_Success;
         break;
     }
 
     case RFLErrcode_NANDCommandfail: {
         if (RFLGetLastReason() == NAND_RESULT_BUSY) {
-            mLoadError = LoadError_Busy;
+            mLoadResult = cLoadResult_Busy;
         } else {
-            mLoadError = LoadError_Fail;
+            mLoadResult = cLoadResult_Fail;
         }
         break;
     }
 
     case RFLErrcode_Loadfail:
     case RFLErrcode_Fatal: {
-        mLoadError = LoadError_Fail;
+        mLoadResult = cLoadResult_Fail;
         break;
     }
 
     case RFLErrcode_NotAvailable:
     default: {
-        mLoadError = LoadError_Fail;
+        RP_PANIC("RFLInitRes : Unknown error code!\n");
+        mLoadResult = cLoadResult_Fail;
         break;
     }
     }
 
-    void* pCommonRes =
-        RPSysResourceManager::GetMessageResource(COMMON_MESSAGE_NAME);
+    void* pData = RPSysResourceManager::GetMessageResource(cCommonMessageName);
+    RP_ASSERT(pData != NULL);
 
-    mpCommonMessage = new (pResHeap) RPSysMessage(pCommonRes, pResHeap);
+    mpMessage = new (pHeap) RPSysMessage(pData, pHeap);
+    RP_ASSERT(mpMessage != NULL);
 
-    static const bmg_message GUEST_NAME_MSGS[RFL_DEFAULT_CHAR_MAX] = {
+    static const bmg_message cGuestNameMsgs[RFL_DEFAULTDB_SIZE] = {
         MSG_TUPLE(CMN_MSG_660_000), MSG_TUPLE(CMN_MSG_661_000),
         MSG_TUPLE(CMN_MSG_662_000), MSG_TUPLE(CMN_MSG_663_000),
         MSG_TUPLE(CMN_MSG_664_000), MSG_TUPLE(CMN_MSG_665_000),
     };
 
-    for (u16 i = 0; i < RFL_DEFAULT_CHAR_MAX; i++) {
-        mpGuestNames[i] = mpCommonMessage->GetMsg(GUEST_NAME_MSGS[i].group,
-                                                  GUEST_NAME_MSGS[i].index);
+    for (u16 i = 0; i < RFL_DEFAULTDB_SIZE; i++) {
+        mpGuestNames[i] =
+            mpMessage->GetMsg(cGuestNameMsgs[i].group, cGuestNameMsgs[i].index);
     }
 }
 
 /**
  * @brief Creates a Kokeshi-related model
  *
- * @param pFile Resource file
+ * @param pData Resource file data
  * @param index Model index
- * @param viewNo Renderer view ID
+ * @param viewNum Number of views to allocate
  * @param typeOption Model type option
  * @param bufferOption nw4r::g3d replacement buffer option
  */
-RPGrpModel* RPSysKokeshiManager::CreateModel(void* pFile, u16 index, u8 viewNo,
+RPGrpModel* RPSysKokeshiManager::CreateModel(void* pData, u16 index, u8 viewNum,
                                              u32 typeOption, u32 bufferOption) {
-    RPGrpModelResManager* pResManager = RPGrpModelResManager::GetCurrent();
+    RP_ASSERT(pData != NULL);
 
-    s32 chan = -1;
-    bool ctrlFile = false;
+    RPGrpModelResManager* pModelResManager = RPGrpModelResManager::GetCurrent();
+    RP_ASSERT(pModelResManager != NULL);
+
+    s32 chan = WPAD_CHAN_INVALID;
+    bool isConResFile = false;
 
     if (mpStoreManager != NULL) {
-        chan = GetCurrentCtrlHeap();
+        chan = GetCurrentStoreChan();
 
-        if (chan != -1 && pResManager->SearchData(pFile) == -1) {
-            ctrlFile = true;
+        if (chan != WPAD_CHAN_INVALID &&
+            pModelResManager->SearchData(pData) == -1) {
+
+            isConResFile = true;
         }
     }
 
     RPGrpHandle fileHandle =
-        pResManager->CreateData(RPGrpModelResManager::Type_ResFile, pFile);
+        pModelResManager->CreateData(RPGrpModelResManager::Type_ResFile, pData);
 
-    void* pMdlRes = pResManager->GetPtr(RPGrpModelResManager::Type_ResMdl,
-                                        fileHandle, index);
-    RPGrpHandle mdlHandle =
-        pResManager->CreateData(RPGrpModelResManager::Type_ResMdl, pMdlRes);
+    void* pMdlData = pModelResManager->GetPtr( //
+        RPGrpModelResManager::Type_ResMdl, fileHandle, index);
 
-    RPGrpModel* pModel = RPGrpModel::Construct(
-        mdlHandle, viewNo, typeOption,
-        bufferOption | nw4r::g3d::ScnMdl::BUFFER_RESTEXOBJ |
-            nw4r::g3d::ScnMdl::BUFFER_RESGENMODE |
-            nw4r::g3d::ScnMdl::BUFFER_RESTEVCOLOR);
+    RPGrpHandle mdlHandle = pModelResManager->CreateData( //
+        RPGrpModelResManager::Type_ResMdl, pMdlData);
 
-    if (mpStoreManager != NULL && chan != -1) {
-        if (ctrlFile) {
-            mpStoreManager->appendFile(chan, fileHandle);
-            mpStoreManager->appendFile(chan, mdlHandle);
+    RPGrpModel* pModel = RPGrpModel::Construct(    //
+        mdlHandle,                                 //
+        viewNum,                                   //
+        typeOption,                                //
+        bufferOption |                             //
+            nw4r::g3d::ScnMdl::BUFFER_RESTEXOBJ |  //
+            nw4r::g3d::ScnMdl::BUFFER_RESGENMODE | //
+            nw4r::g3d::ScnMdl::BUFFER_RESTEVCOLOR  //
+    );
+    RP_ASSERT(pModel != NULL);
+
+    if (mpStoreManager != NULL && chan != WPAD_CHAN_INVALID) {
+        if (isConResFile) {
+            mpStoreManager->addResource(chan, fileHandle);
+            mpStoreManager->addResource(chan, mdlHandle);
         }
 
-        mpStoreManager->appendModel(chan, pModel);
+        mpStoreManager->addModel(chan, pModel);
     }
 
     return pModel;
@@ -346,76 +365,89 @@ RPGrpModel* RPSysKokeshiManager::CreateModel(void* pFile, u16 index, u8 viewNo,
 /**
  * @brief Creates a Kokeshi face model
  *
- * @param rLocation Mii location
+ * @param location Mii location
  * @param resolution Texture resolution
  * @param exprFlag Facial expression flags
- * @param viewNo Renderer view ID
+ * @param viewNum Number of views to allocate
  */
 RPGrpModel*
-RPSysKokeshiManager::CreateNigaoeModel(const RPSysKokeshiLocation& rLocation,
+RPSysKokeshiManager::CreateNigaoeModel(const RPSysKokeshiLocation& location,
                                        RFLResolution resolution, u32 exprFlags,
-                                       u8 viewNo) {
-    s32 chan = -1;
+                                       u8 viewNum) {
+    s32 chan = WPAD_CHAN_INVALID;
 
     if (mpStoreManager != NULL) {
-        chan = GetCurrentCtrlHeap();
+        chan = GetCurrentStoreChan();
     }
 
     RFLSetCoordinate(RFLCoordinateType_X, RFLCoordinateType_Y);
 
-    u16 index = rLocation.GetIndex();
+    u16 index = location.GetIndex();
     RFLMiddleDB* pMiddleDB = NULL;
 
-    if (rLocation.GetDataSource() == RFLDataSource_Middle) {
-        rLocation.GetMiddleDB()->GetRFLMiddleDB(index, &pMiddleDB, &index);
+    if (location.GetDataSource() == RFLDataSource_Middle) {
+        RP_ASSERT(location.GetMiddleDB() != NULL);
+        location.GetMiddleDB()->GetRFLMiddleDB(index, &pMiddleDB, &index);
     }
 
-    RPGrpModelRfl* pNigaoeModel = RPGrpModelRfl::Construct(
-        rLocation.GetDataSource(), index, pMiddleDB, resolution,
-        exprFlags | RFLExpFlag_Normal, viewNo);
+    RPGrpModelRfl* pModel = RPGrpModelRfl::Construct( //
+        location.GetDataSource(),                     //
+        index,                                        //
+        pMiddleDB,                                    //
+        resolution,                                   //
+        exprFlags | RFLExpFlag_Normal,                //
+        viewNum                                       //
+    );
+    RP_ASSERT(pModel != NULL);
 
-    if (mpStoreManager != NULL && chan != -1) {
-        mpStoreManager->appendModel(chan, pNigaoeModel);
+    if (mpStoreManager != NULL && chan != WPAD_CHAN_INVALID) {
+        mpStoreManager->addModel(chan, pModel);
     }
 
-    return pNigaoeModel;
+    return pModel;
 }
 
 /**
- * @brief Creates a Kokeshi-related texture
+ * @brief Creates a texture from a resource file
  *
- * @param pFile Resource file
+ * @param pData Resource file data
  * @param pName Texture name
  */
-RPGrpTexture* RPSysKokeshiManager::CreateTexture(void* pFile,
+RPGrpTexture* RPSysKokeshiManager::CreateTexture(void* pData,
                                                  const char* pName) {
-    RPGrpModelResManager* pResManager = RPGrpModelResManager::GetCurrent();
+    RP_ASSERT(pData != NULL);
 
-    s32 chan = -1;
-    bool ctrlFile = false;
+    RPGrpModelResManager* pModelResManager = RPGrpModelResManager::GetCurrent();
+    RP_ASSERT(pModelResManager != NULL);
+
+    s32 chan = WPAD_CHAN_INVALID;
+    bool isConResFile = false;
 
     if (mpStoreManager != NULL) {
-        chan = GetCurrentCtrlHeap();
+        chan = GetCurrentStoreChan();
 
-        if (chan != -1 && pResManager->SearchData(pFile) == -1) {
-            ctrlFile = true;
+        if (chan != WPAD_CHAN_INVALID &&
+            pModelResManager->SearchData(pData) == -1) {
+
+            isConResFile = true;
         }
     }
 
     RPGrpHandle fileHandle =
-        pResManager->CreateData(RPGrpModelResManager::Type_ResFile, pFile);
+        pModelResManager->CreateData(RPGrpModelResManager::Type_ResFile, pData);
 
-    void* pTexRes = pResManager->GetPtr(RPGrpModelResManager::Type_ResTex,
-                                        fileHandle, pName);
-    RPGrpHandle texHandle =
-        pResManager->CreateData(RPGrpModelResManager::Type_ResTex, pTexRes);
+    void* pTexData = pModelResManager->GetPtr(RPGrpModelResManager::Type_ResTex,
+                                              fileHandle, pName);
+    RPGrpHandle texHandle = pModelResManager->CreateData(
+        RPGrpModelResManager::Type_ResTex, pTexData);
 
     RPGrpTexture* pTexture = new RPGrpTexture(fileHandle, pName);
+    RP_ASSERT(pTexture != NULL);
 
-    if (mpStoreManager != NULL && chan != -1) {
-        if (ctrlFile) {
-            mpStoreManager->appendFile(chan, fileHandle);
-            mpStoreManager->appendFile(chan, texHandle);
+    if (mpStoreManager != NULL && chan != WPAD_CHAN_INVALID) {
+        if (isConResFile) {
+            mpStoreManager->addResource(chan, fileHandle);
+            mpStoreManager->addResource(chan, texHandle);
         }
     }
 
@@ -423,31 +455,42 @@ RPGrpTexture* RPSysKokeshiManager::CreateTexture(void* pFile,
 }
 
 /**
- * @brief Creates a Kokeshi-related texture
+ * @brief Creates a texture from an image
  *
- * @param pTexData Texture data
+ * @param pData Texture image data
  */
-RPGrpTexture* RPSysKokeshiManager::CreateTexture(void* pTexData) {
-    // TODO(kiwi) I think ResTIMG and GXTexObj have the same layout, but this
-    // cast still isn't safe because RPGrpTexture has a vtable!
-    return static_cast<RPGrpTexture*>(pTexData);
+EGG::ResTIMG* RPSysKokeshiManager::CreateTexture(void* pData) {
+    RP_ASSERT(pData != NULL);
+    return static_cast<EGG::ResTIMG*>(pData);
 }
 
 /**
  * @brief Changes the clothing textures of the specified Mii model
  *
  * @param pModel Mii model
- * @param pTextureA Clothing texture A
- * @param pTextureB Clothing texture B
+ * @param pColorFavoriteTex Texture used to apply the favorite color
+ * @param pSkinBloomTex Texture used to apply the skin bloom effect
  */
 void RPSysKokeshiManager::ChangeTexture(RPGrpModel* pModel,
-                                        RPGrpTexture* pTextureA,
-                                        RPGrpTexture* pTextureB) {
-    pModel->ReplaceTexture(CLOTHING_TEXTURE_NAMES[ClothingTexture_A],
-                           *pTextureA, true);
+                                        RPGrpTexture* pColorFavoriteTex,
+                                        RPGrpTexture* pSkinBloomTex) {
+    RP_ASSERT(pModel != NULL);
+    RP_ASSERT(pColorFavoriteTex != NULL);
+    RP_ASSERT(pSkinBloomTex != NULL);
 
-    pModel->ReplaceTexture(CLOTHING_TEXTURE_NAMES[ClothingTexture_B],
-                           *pTextureB, true);
+    u16 num = 0;
+
+    num = pModel->ReplaceTexture(                              //
+        cClothingTextureNames[cClothingTexture_FavoriteColor], //
+        *pColorFavoriteTex, true);
+
+    RP_ASSERT(num);
+
+    pModel->ReplaceTexture(                                //
+        cClothingTextureNames[cClothingTexture_SkinBloom], //
+        *pSkinBloomTex, true);
+
+    RP_ASSERT(num);
 }
 
 /**
@@ -459,15 +502,21 @@ void RPSysKokeshiManager::ChangeTexture(RPGrpModel* pModel,
  */
 void RPSysKokeshiManager::SetMatColor(RPGrpModel* pModel, GXColor body,
                                       GXColor skin) {
-    RPGrpModelMaterial* pMaterial = pModel->GetMaterial(MAIN_MATERIAL_NAME);
+    RP_ASSERT(pModel != NULL);
 
-    static const RPGrpModelMaterial::ETevColor TEV_REGS[] = {
+    RPGrpModelMaterial* pMaterial = pModel->GetMaterial(cMainMaterialName);
+    RP_ASSERT(pMaterial != NULL);
+
+    RPGrpModelMaterial::MatTevColor* pMatTevColor = pMaterial->GetMatTevColor();
+    RP_ASSERT(pMatTevColor != NULL);
+
+    static const u8 TEV_REGS[] = {
         RPGrpModelMaterial::ETevColor_Reg0, // body color
         RPGrpModelMaterial::ETevColor_Reg1  // skin color
     };
 
-    pMaterial->SetTevColor(TEV_REGS[0], body);
-    pMaterial->SetTevColor(TEV_REGS[1], skin);
+    pMatTevColor->SetTevColor(TEV_REGS[0], body);
+    pMatTevColor->SetTevColor(TEV_REGS[1], skin);
 
     pMaterial->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_ResMatTev);
 }
@@ -483,10 +532,16 @@ void RPSysKokeshiManager::SetMatColor(RPGrpModel* pModel, GXColor body,
  */
 void RPSysKokeshiManager::SetMatTevColorEffect(RPGrpModel* pModel, u8 alpha,
                                                u8 r, u8 g, u8 b) {
-    RPGrpModelMaterial* pMaterial = pModel->GetMaterial(MAIN_MATERIAL_NAME);
+    RP_ASSERT(pModel != NULL);
 
-    pMaterial->SetTevColorAlpha(RPGrpModelMaterial::ETevColor_Reg2, alpha);
-    pMaterial->SetTevKColor(RPGrpModelMaterial::ETevKColor_Reg0, r, g, b);
+    RPGrpModelMaterial* pMaterial = pModel->GetMaterial(cMainMaterialName);
+    RP_ASSERT(pMaterial != NULL);
+
+    RPGrpModelMaterial::MatTevColor* pMatTevColor = pMaterial->GetMatTevColor();
+    RP_ASSERT(pMatTevColor != NULL);
+
+    pMatTevColor->SetTevColorAlpha(RPGrpModelMaterial::ETevColor_Reg2, alpha);
+    pMatTevColor->SetTevKColor(RPGrpModelMaterial::ETevKColor_Reg0, r, g, b);
 
     pMaterial->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_ResMatTev);
 }
@@ -494,21 +549,24 @@ void RPSysKokeshiManager::SetMatTevColorEffect(RPGrpModel* pModel, u8 alpha,
 /**
  * @brief Gets the additional info about the specified Mii
  *
- * @param rLocation Mii location
+ * @param location Mii location
  * @param[out] pInfo Additional info
  */
 void RPSysKokeshiManager::GetAdditionalInfo(
-    const RPSysKokeshiLocation& rLocation, RFLAdditionalInfo* pInfo) {
+    const RPSysKokeshiLocation& location, RFLAdditionalInfo* pInfo) {
 
-    u16 index = rLocation.GetIndex();
+    RP_ASSERT(pInfo != NULL);
+
+    u16 index = location.GetIndex();
     RFLMiddleDB* pMiddleDB = NULL;
 
-    if (rLocation.GetDataSource() == RFLDataSource_Middle) {
-        rLocation.GetMiddleDB()->GetRFLMiddleDB(rLocation.GetIndex(),
-                                                &pMiddleDB, &index);
+    if (location.GetDataSource() == RFLDataSource_Middle) {
+        RP_ASSERT(location.GetMiddleDB() != NULL);
+        location.GetMiddleDB()->GetRFLMiddleDB(location.GetIndex(), &pMiddleDB,
+                                               &index);
     }
 
-    RFLGetAdditionalInfo(pInfo, rLocation.GetDataSource(), pMiddleDB, index);
+    RFLGetAdditionalInfo(pInfo, location.GetDataSource(), pMiddleDB, index);
 }
 
 /**
@@ -521,22 +579,24 @@ void RPSysKokeshiManager::GetAdditionalInfo(
 void RPSysKokeshiManager::GetModelBaseScaleInvalidatedMtx(
     nw4r::math::MTX34* pOut, RPGrpModel* pModel, const nw4r::math::MTX34* pIn) {
 
+    RP_ASSERT(pOut != NULL);
+    RP_ASSERT(pModel != NULL);
+    RP_ASSERT(pIn != NULL);
+
     nw4r::math::VEC3 scale = pModel->GetBaseScale();
-    nw4r::math::VEC3 scaleInv(1.0f / scale.x, 1.0f / scale.y, 1.0f / scale.z);
+
+    EGG::Vector3f inv;
+    inv.x = 1.0f / scale.x;
+    inv.y = 1.0f / scale.y;
+    inv.z = 1.0f / scale.z;
 
     nw4r::math::MTX34Copy(pOut, pIn);
 
-    pOut->_00 *= scaleInv.x;
-    pOut->_01 *= scaleInv.y;
-    pOut->_02 *= scaleInv.z;
-
-    pOut->_10 *= scaleInv.x;
-    pOut->_11 *= scaleInv.y;
-    pOut->_12 *= scaleInv.z;
-
-    pOut->_20 *= scaleInv.x;
-    pOut->_21 *= scaleInv.y;
-    pOut->_22 *= scaleInv.z;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            pOut->m[i][j] *= inv(j);
+        }
+    }
 }
 
 /**
@@ -545,7 +605,8 @@ void RPSysKokeshiManager::GetModelBaseScaleInvalidatedMtx(
  * @param type Hand model type
  */
 const char* RPSysKokeshiManager::GetHandFileName(u32 type) {
-    return HAND_FILE_NAMES[type];
+    RP_ASSERT(type < cHandType_Max);
+    return cHandFileNames[type];
 }
 
 /**
@@ -553,23 +614,30 @@ const char* RPSysKokeshiManager::GetHandFileName(u32 type) {
  * @details If the specified index is invalid, this function provides a
  * random guest Mii location.
  *
- * @param idx Player index
+ * @param playerNo Player index
  * @param[out] pLocation Mii location
  */
-void RPSysKokeshiManager::GetLocationPlayer(u8 idx,
+void RPSysKokeshiManager::GetLocationPlayer(u8 playerNo,
                                             RPSysKokeshiLocation* pLocation) {
-    if (RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayerNum() > idx) {
-        const RPSysPlayer& rPlayer =
-            RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayer(idx);
+    RP_ASSERT(playerNo < RP_MAX_PLAYERS);
+    RP_ASSERT(pLocation != NULL);
 
-        RFLDataSource src = static_cast<RFLDataSource>(rPlayer.getDataSource());
+    RPSysPlayerMgr* pPlayerMgr = RP_GET_INSTANCE(RPSysPlayerMgr);
+    RP_ASSERT(pPlayerMgr != NULL);
+
+    if (pPlayerMgr->getPlayerNum() > playerNo) {
+        const RPSysPlayer* pPlayer = pPlayerMgr->getPlayer(playerNo);
+        RP_ASSERT(pPlayer != NULL);
+
+        RFLDataSource src =
+            static_cast<RFLDataSource>(pPlayer->getDataSource());
 
         pLocation->SetDataSource(src);
-        pLocation->SetIndex(rPlayer.getIndex());
+        pLocation->SetIndex(pPlayer->getIndex());
         pLocation->SetMiddleDB(NULL);
     } else {
         // Pick a random guest Mii
-        u16 index = RPUtlRandom::getU32(RFL_DEFAULT_CHAR_MAX);
+        u16 index = RPUtlRandom::getU32(RFL_DEFAULTDB_SIZE);
 
         pLocation->SetDataSource(RFLDataSource_Default);
         pLocation->SetIndex(index);
@@ -587,16 +655,21 @@ void RPSysKokeshiManager::GetLocationPlayer(u8 idx,
 void RPSysKokeshiManager::GetLocationFriend(RFLDataSource src,
                                             RPSysMiddleDB* pMiddleDB,
                                             RPSysKokeshiLocation* pLocation) {
+    RP_ASSERT(pLocation != NULL);
+
+    RPSysKokeshiManager* pKokeshiManager = RP_GET_INSTANCE(RPSysKokeshiManager);
+    RP_ASSERT(pKokeshiManager != NULL);
+
     switch (src) {
     case RFLDataSource_Official: {
         u16 index = 0;
         bool valid = false;
 
         // Try picking a random Mii from the official database
-        for (u16 i = 0; i < mFriendRandomNum; i++) {
-            index = RPUtlRandom::getU32(RFL_DB_CHAR_MAX);
+        for (u16 i = 0; i < mRandomRetryNum; i++) {
+            index = RPUtlRandom::getU32(RFL_DATABASE_SIZE);
 
-            if (mpOfficialDB->GetState(index) == OfficialDBState_Valid) {
+            if (mpOfficialDB->GetState(index) == cOfficialDBState_Valid) {
                 valid = true;
                 pLocation->SetDataSource(RFLDataSource_Official);
                 break;
@@ -605,10 +678,10 @@ void RPSysKokeshiManager::GetLocationFriend(RFLDataSource src,
 
         // Linear search for the first valid Mii
         if (!valid) {
-            for (u16 i = 0; i < RFL_DB_CHAR_MAX; i++) {
+            for (u16 i = 0; i < RFL_DATABASE_SIZE; i++) {
                 index = i;
 
-                if (mpOfficialDB->GetState(i) == OfficialDBState_Valid) {
+                if (mpOfficialDB->GetState(i) == cOfficialDBState_Valid) {
                     valid = true;
                     pLocation->SetDataSource(RFLDataSource_Official);
                     break;
@@ -618,7 +691,7 @@ void RPSysKokeshiManager::GetLocationFriend(RFLDataSource src,
 
         // No valid official Miis, select a random guest
         if (!valid) {
-            index = RPUtlRandom::getU32(RFL_DEFAULT_CHAR_MAX);
+            index = RPUtlRandom::getU32(RFL_DEFAULTDB_SIZE);
             pLocation->SetDataSource(RFLDataSource_Default);
         }
 
@@ -629,6 +702,8 @@ void RPSysKokeshiManager::GetLocationFriend(RFLDataSource src,
     }
 
     case RFLDataSource_Middle: {
+        RP_ASSERT(pMiddleDB != NULL);
+
         pLocation->SetMiddleDB(pMiddleDB);
         pLocation->SetDataSource(RFLDataSource_Middle);
 
@@ -681,64 +756,66 @@ void RPSysKokeshiManager::GetLocationFriend(RFLDataSource src,
     }
 
     default: {
+        RP_PANIC("Invalid data source!\n");
         break;
     }
     }
 }
 
 /**
- * @brief Registers the specified Mii location with the in-memory official
- * database
+ * @brief Registers the specified Mii location with the official database
  *
- * @param rLocation Mii location
+ * @param location Mii location
  */
-void RPSysKokeshiManager::RegistLocation(
-    const RPSysKokeshiLocation& rLocation) {
-
-    if (rLocation.GetDataSource() != RFLDataSource_Official) {
+void RPSysKokeshiManager::RegistLocation(const RPSysKokeshiLocation& location) {
+    if (location.GetDataSource() != RFLDataSource_Official) {
         return;
     }
 
-    mpOfficialDB->SetState(rLocation.GetIndex(), OfficialDBState_Registered);
+    mpOfficialDB->SetState(location.GetIndex(), cOfficialDBState_Registered);
 }
 
 /**
- * @brief Sets the active controller manager
+ * @brief Sets the controller Mii store manager
  *
- * @param pStoreManager Controller manager
+ * @param pStoreManager Store manager
  */
 void RPSysKokeshiManager::SetStoreManager(
     RPSysConKokeStoreManager* pStoreManager) {
+
     mpStoreManager = pStoreManager;
 }
 
 /**
- * @brief Clears the active controller manager
+ * @brief Clears the controller Mii store manager
  */
 void RPSysKokeshiManager::ClearStoreManager() {
     mpStoreManager = NULL;
 }
 
 /**
- * @brief Updates the active controller manager's state
+ * @brief Updates the controller Mii store manager's state
  */
 void RPSysKokeshiManager::UpdateStoreManager() {
     if (mpStoreManager != NULL) {
-        mpStoreManager->calc();
+        mpStoreManager->updateCreate();
     }
 }
 
 /**
- * @brief Gets the index of the controller resource heap that is the current
- * global heap
+ * @brief Gets the controller channel of the active store manager
  *
- * @return Controller channel, or -1 if not applicable
+ * @return Controller channel
  */
-s32 RPSysKokeshiManager::GetCurrentCtrlHeap() const {
+s32 RPSysKokeshiManager::GetCurrentStoreChan() const {
+    RPSysSystem* pSystem = RP_GET_INSTANCE(RPSysSystem);
+    RP_ASSERT(pSystem != NULL);
+
     EGG::Heap* pCurrentHeap = EGG::Heap::getCurrentHeap();
+    RP_ASSERT(pCurrentHeap != NULL);
 
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {
-        if (mpStoreManager->getResourceHeap(i) == pCurrentHeap) {
+        if (mpStoreManager->getHeap(i) == pCurrentHeap) {
             return i;
         }
     }

@@ -1,5 +1,7 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPGraphics.h>
 #include <Pack/RPKernel.h>
+#include <Pack/RPSystem.h>
 
 #include <RVLFaceLib.h>
 
@@ -10,31 +12,44 @@
 /**
  * @brief Constructor
  *
- * @param pCallback Controller data callback
- * @param pParentHeap Heap to use as the parent of the controller data heap
+ * @param pCoreconDBLoader Controller Mii resource loader
+ * @param pParentHeap Parent heap for the controller data heap
  * @param heapSize Size of the controller data heap
- * @param chan Remote channel
+ * @param chan Remote channel from which to read
  */
-RPSysConKokeStore::RPSysConKokeStore(IRPSysConKokeStoreCallback* pCallback,
+RPSysConKokeStore::RPSysConKokeStore(IRPSysCoreconDBLoader* pCoreconDBLoader,
                                      EGG::Heap* pParentHeap, u32 heapSize,
                                      s32 chan) {
+    RP_ASSERT(pCoreconDBLoader != NULL);
+    RP_ASSERT(pParentHeap != NULL);
+    RP_ASSERT(heapSize > 0);
+    RP_ASSERT(chan < RP_MAX_CONTROLLERS);
 
     mHeapSize = heapSize;
 
-    mpLoader = RP_GET_INSTANCE(RPSysKokeshiManager)->GetCtrlDataLoader(chan);
+    RPSysKokeshiManager* pKokeshiManager = RP_GET_INSTANCE(RPSysKokeshiManager);
+    RP_ASSERT(pKokeshiManager != NULL);
+
+    mpCoreconDB = pKokeshiManager->GetCoreconDB(chan);
+    RP_ASSERT(mpCoreconDB != NULL);
+
     mpIterator = new RPSysKokeshiIterater(
         static_cast<RFLDataSource>(RFLDataSource_Controller1 + chan));
+    RP_ASSERT(mpIterator != NULL);
 
-    mpCallback = pCallback;
+    mpCoreconDBLoader = pCoreconDBLoader;
     mpParentHeap = pParentHeap;
 
     mpHeap = EGG::ExpHeap::create(mHeapSize, mpParentHeap);
-    mpAllocator = new (mpHeap) EGG::Allocator(mpHeap);
+    RP_ASSERT(mpHeap != NULL);
 
-    NW4R_UT_LIST_INIT(mResourceList, FileResource);
-    NW4R_UT_LIST_INIT(mModelList, ModelResource);
+    mpModelAllocator = new (mpHeap) EGG::Allocator(mpHeap);
+    RP_ASSERT(mpModelAllocator != NULL);
 
-    mState = EState_Idle;
+    NW4R_UT_LIST_INIT(mResInfoList, ResInfo);
+    NW4R_UT_LIST_INIT(mModelInfoList, ModelInfo);
+
+    mState = cState_Finish;
 }
 
 /**
@@ -43,155 +58,187 @@ RPSysConKokeStore::RPSysConKokeStore(IRPSysConKokeStoreCallback* pCallback,
 RPSysConKokeStore::~RPSysConKokeStore() {}
 
 /**
- * @brief Notifies the user that all resources will be destroyed
+ * @brief Requests that controller Mii data should be loaded
+ * @note Use @ref isFinish to check whether this function can do anything
  */
-void RPSysConKokeStore::notifyReleaseResource() {
-    if (mState != EState_Idle) {
+void RPSysConKokeStore::requestLoad() {
+    if (mState != cState_Finish) {
         return;
     }
 
-    mState = EState_Release;
+    mState = cState_Release;
 
-    for (u8 i = 0; i < RFL_CTRL_CHAR_MAX; i++) {
-        mpCallback->onReleaseResource(mpLoader->getChannel(), i);
+    for (u8 i = 0; i < RFL_CONTROLLERDB_SIZE; i++) {
+        mpCoreconDBLoader->releaseKokeshi(mpCoreconDB->getChannel(), i);
     }
 }
 
 /**
- * @brief Resets the internal state for creating resources
+ * @brief Requests that controller Mii resources should be created
+ * @note Use @ref isFinish to check whether this function can do anything
  */
-void RPSysConKokeStore::resetResource() {
-    if (mState != EState_Idle) {
+void RPSysConKokeStore::requestCreate() {
+    if (mState != cState_Finish) {
         return;
     }
 
-    if (mpLoader->isError() == TRUE) {
-        mState = EState_Idle;
+    if (mpCoreconDB->isErrorOccured() == TRUE) {
+        mState = cState_Finish;
+
+        // @bug Bad control flow ignores errors
+#if defined(BUG_FIX)
+        return;
+#endif
     }
 
-    mState = EState_Create;
+    mState = cState_Create;
     mpIterator->Reset();
 }
 
 /**
- * @brief Tests whether the manager is in an idle state
+ * @brief Tests whether all controller data operations have completed
  */
-BOOL RPSysConKokeStore::isIdle() const {
-    return mState == EState_Idle ? TRUE : FALSE;
+BOOL RPSysConKokeStore::isFinish() const {
+    return mState == cState_Finish ? TRUE : FALSE;
 }
 
 /**
- * @brief Tests whether an error occured while loading data
+ * @brief Tests whether an error occured while loading controller data
  */
-BOOL RPSysConKokeStore::isLoadError() const {
-    return mpLoader->isError();
+BOOL RPSysConKokeStore::isErrorOccured() const {
+    return mpCoreconDB->isErrorOccured();
 }
 
 /**
- * @brief Creates resources for the next Mii in the database
+ * @brief Creates resources for the next controller Mii
  */
-void RPSysConKokeStore::createResource() {
-    if (mState != EState_Create) {
+void RPSysConKokeStore::updateCreate() {
+    if (mState != cState_Create) {
         return;
     }
 
-    EGG::Heap* pOldHeap = EGG::Heap::getCurrentHeap();
-    EGG::Allocator* pOldAllocator = RPGrpModel::GetAllocator();
+    RP_ASSERT(mpHeap != NULL);
+    RP_ASSERT(mpModelAllocator != NULL);
+
+    RPSysSystem* pSystem = RP_GET_INSTANCE(RPSysSystem);
+    RP_ASSERT(pSystem != NULL);
+
+    EGG::Heap* pCurrentHeap = EGG::Heap::getCurrentHeap();
+    RP_ASSERT(pCurrentHeap != NULL);
+
+    EGG::Allocator* pCurrentModelAllocator = RPGrpModel::GetAllocator();
+    RP_ASSERT(pCurrentModelAllocator != NULL);
 
     // Take ownership of any graphics allocations in the callback
     mpHeap->becomeCurrentHeap();
-    RPGrpModel::SetAllocator(mpAllocator);
+    RPGrpModel::SetAllocator(mpModelAllocator);
 
     if (mpIterator->Update()) {
-        mpCallback->onCreateResource(mpLoader->getChannel(),
-                                     mpIterator->GetIndex());
+        mpCoreconDBLoader->createKokeshi(mpCoreconDB->getChannel(),
+                                         mpIterator->GetIndex());
     } else {
-        mState = EState_Idle;
+        mState = cState_Finish;
     }
 
     // Restore original management
-    RPGrpModel::SetAllocator(pOldAllocator);
-    pOldHeap->becomeCurrentHeap();
+    RPGrpModel::SetAllocator(pCurrentModelAllocator);
+    pCurrentHeap->becomeCurrentHeap();
 }
 
 /**
- * @brief Appends a new file to the file resource list
+ * @brief Registers a new resource with this data store
  *
  * @param handle Resource handle
  */
-void RPSysConKokeStore::appendFile(RPGrpHandle handle) {
-    FileResource* pResFile = new (mpHeap) FileResource();
-    pResFile->handle = handle;
-    nw4r::ut::List_Append(&mResourceList, pResFile);
+void RPSysConKokeStore::addResource(RPGrpHandle handle) {
+    RP_ASSERT(mpHeap != NULL);
+
+    ResInfo* pResInfo = new (mpHeap) ResInfo();
+    RP_ASSERT(pResInfo != NULL);
+
+    pResInfo->handle = handle;
+    nw4r::ut::List_Append(&mResInfoList, pResInfo);
 }
 
 /**
- * @brief Appends a new model to the model resource list
+ * @brief Registers a new model with this data store
  *
- * @param pModel New model
+ * @param pModel Model
  */
-void RPSysConKokeStore::appendModel(RPGrpModel* pModel) {
-    ModelResource* pResModel = new (mpHeap) ModelResource();
-    pResModel->pModel = pModel;
-    nw4r::ut::List_Append(&mModelList, pResModel);
+void RPSysConKokeStore::addModel(RPGrpModel* pModel) {
+    RP_ASSERT(mpHeap != NULL);
+    RP_ASSERT(pModel != NULL);
+
+    ModelInfo* pModelInfo = new (mpHeap) ModelInfo();
+    RP_ASSERT(pModelInfo != NULL);
+
+    pModelInfo->pModel = pModel;
+    nw4r::ut::List_Append(&mModelInfoList, pModelInfo);
 }
 
 /**
- * @brief Updates the manager state
+ * @brief Updates this data store's state
  */
 void RPSysConKokeStore::calc() {
-    mpLoader->calc();
+    mpCoreconDB->calc();
 
     switch (mState) {
-    case EState_Idle: {
+    case cState_Finish: {
         break;
     }
 
-    case EState_Release: {
-        // Destroy logic happens outside of this function
-        mState = EState_Reset;
+    case cState_Release: {
+        mState = cState_Finalize;
         break;
     }
 
-    case EState_Reset: {
-        resetData();
+    case cState_Finalize: {
+        finalizeData();
         break;
     }
 
-    case EState_Load: {
-        if (!mpLoader->isIdle()) {
+    case cState_Load: {
+        if (!mpCoreconDB->isAsyncFinish()) {
             break;
         }
 
-        if (mpLoader->isError() == TRUE) {
-            mState = EState_Idle;
+        if (mpCoreconDB->isErrorOccured() == TRUE) {
+            mState = cState_Finish;
+
+            // @bug Bad control flow ignores errors
+#if defined(BUG_FIX)
+            break;
+#endif
         }
 
-        mState = EState_Create;
+        mState = cState_Create;
         mpIterator->Reset();
         break;
     }
 
-    case EState_Create: {
+    case cState_Create: {
         break;
     }
     }
 }
 
 /**
- * @brief Releases resources and attempts to reload controller Mii data
+ * @brief Releases all resources owned by this data store
  */
-void RPSysConKokeStore::resetData() {
-    RPGrpModelResManager* pResManager = RPGrpModelResManager::GetCurrent();
+void RPSysConKokeStore::finalizeData() {
+    RPGrpModelResManager* pModelResManager = RPGrpModelResManager::GetCurrent();
+    RP_ASSERT(pModelResManager != NULL);
 
-    NW4R_UT_LIST_FOREACH_SAFE (FileResource, it, mResourceList, {
-        pResManager->Terminate(it->handle);
-        nw4r::ut::List_Remove(&mResourceList, it);
+    NW4R_UT_LIST_FOREACH_SAFE (ResInfo, it, mResInfoList, {
+        pModelResManager->Terminate(it->handle);
+        nw4r::ut::List_Remove(&mResInfoList, it);
     })
 
-    NW4R_UT_LIST_FOREACH_SAFE (ModelResource, it, mModelList, {
+    NW4R_UT_LIST_FOREACH_SAFE (ModelInfo, it, mModelInfoList, {
+        RP_ASSERT(it->pModel != NULL);
+
         it->pModel->RemoveGenList();
-        nw4r::ut::List_Remove(&mModelList, it);
+        nw4r::ut::List_Remove(&mModelInfoList, it);
     })
 
     if (mpHeap != NULL) {
@@ -199,11 +246,14 @@ void RPSysConKokeStore::resetData() {
     }
 
     mpHeap = NULL;
-    mpAllocator = NULL;
+    mpModelAllocator = NULL;
 
     mpHeap = EGG::ExpHeap::create(mHeapSize, mpParentHeap);
-    mpAllocator = new (mpHeap) EGG::Allocator(mpHeap);
+    RP_ASSERT(mpHeap != NULL);
 
-    mState = EState_Load;
-    mpLoader->load();
+    mpModelAllocator = new (mpHeap) EGG::Allocator(mpHeap);
+    RP_ASSERT(mpModelAllocator != NULL);
+
+    mState = cState_Load;
+    mpCoreconDB->loadAsync();
 }

@@ -11,27 +11,27 @@
 namespace RPSysEffectDefine {
 
 /**
- * @brief Effect userdata flags
+ * @brief System effect draw scene IDs (< RPSysEffectMgr::cDrawSceneID_Max)
  */
-enum EUserFlag {
-    EUserFlag_0 = 1 << 0,
-
-    //! Effect supports slow motion
-    EUserFlag_SlowSystem = 1 << 14,
-
-    EUserFlag_15 = 1 << 15,
+enum EDrawScene {
+    cDrawSceneID_Cursor = 15, //!< Cursor manager effects
 };
 
 /**
- * @brief Number of effect systems (standard + slow)
+ * @brief Effect userdata flags
  */
-static const u32 MAX_SYSTEM = 2;
+enum EUserDataFlag {
+    cUserDataFlag_Capture = 1 << 0, //!< Effect requires a framebuffer capture
+    cUserDataFlag_Slow = 1 << 14,   //!< Effect renders in slow motion
+    cUserDataFlag_2D = 1 << 15,     //!< Effect renders in 2D views
+};
 
 /**
- * @brief Maximum effect system group ID
+ * @brief Maximum effect group ID
  */
-static const u32 MAX_GROUP_ID = RPSysEffectMgr::EDrawGroup_Max * MAX_SYSTEM *
-                                RPSysEffectMgr::EDrawScene_Max;
+static const u32 cGroupIDMax =
+    RPSysEffectMgr::cCreatorType_Max
+    << (4 /* bits for draw scene ID */ + 3 /* bits for draw group */);
 
 } // namespace RPSysEffectDefine
 

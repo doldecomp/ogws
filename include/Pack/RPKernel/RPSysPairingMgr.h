@@ -16,7 +16,7 @@ public:
     RPSysPairingMgr();
 
     /**
-     * @brief Updates the pairing state
+     * @brief Updates the this manager's state
      */
     void calc();
 
@@ -33,10 +33,10 @@ private:
     /**
      * @brief Pairing state
      */
-    enum EPairingState {
-        EPairingState_Start, //! Begin sync search
-        EPairingState_Stop,  //!< End sync search
-        EPairingState_Wait,  //!< Wait for results
+    enum EState {
+        cState_SyncStart, //!< Begin sync search
+        cState_SyncStop,  //!< End sync search
+        cState_SyncWait,  //!< Wait for results
     };
 
 private:
@@ -49,11 +49,11 @@ private:
     static void simpleSyncCallback(s32 result, s32 num);
 
 private:
-    //! Whether pairing is ongoing
-    static bool sIsBusy;
+    //! Whether a sync attempt is in progress
+    static bool sIsBusySync;
 
     //! Current pairing state
-    EPairingState mPairingState; // at 0x0
+    EState mState; // at 0x0
     //! Whether pairing is enabled
     bool mIsEnabled; // at 0x4
 };

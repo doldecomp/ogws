@@ -51,7 +51,7 @@ public:
      *
      * @param idx Player index
      */
-    const RPSysPlayer& getPlayer(s32 idx) const;
+    const RPSysPlayer* getPlayer(s32 idx) const;
 
     /**
      * @brief Gets the remote channel associated with the specified player

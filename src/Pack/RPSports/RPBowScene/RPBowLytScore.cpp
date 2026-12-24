@@ -13,13 +13,13 @@ void RPBowLytScore::initIcons() {
         RPSysKokeshiGenInfo info;
         GXColor color = {0, 0, 0, 0};
 
-        info.SetGenType(RPSysKokeshiManager::GenType_Player);
+        info.SetGenType(RPSysKokeshiManager::cGenType_Player);
         info.SetPlayerNo(i);
-        info.SetIconWidth(48);
-        info.SetIconHeight(48);
+        info.SetWidth(48);
+        info.SetHeight(48);
         info.SetIconBGType((RFLIconBGType)1);
         info.SetIconBGColor(color);
-        info.SetIconMipMap(true);
+        info.SetOverSampling(true);
 
         mpIcons[i] = new RPSysKokeshiIcon(&info);
     }
@@ -63,12 +63,15 @@ void RPBowLytScore::init(RPSysLytResAccessor* pAcc, u32 unk) {
     for (int p = 0; p < 4; p++) {
         for (int f = 0; f < 11; f++) {
             if (f < 9) {
-                mFrames[p][f].layout = RPSysLayout::create(NULL, pAcc, "score_01.brlyt");
+                mFrames[p][f].layout =
+                    RPSysLayout::create(NULL, pAcc, "score_01.brlyt");
             } else {
-                mFrames[p][f].layout = RPSysLayout::create(NULL, pAcc, "score_02.brlyt");
+                mFrames[p][f].layout =
+                    RPSysLayout::create(NULL, pAcc, "score_02.brlyt");
             }
 
-            mFrames[p][f].scoreBG = mFrames[p][f].layout->findPane("P_scoreBG_00");
+            mFrames[p][f].scoreBG =
+                mFrames[p][f].layout->findPane("P_scoreBG_00");
             mFrames[p][f].rootPane = mFrames[p][f].layout->findPane("RootPane");
             mFrames[p][f].alpha = mFrames[p][f].scoreBG->GetAlpha();
 
@@ -77,7 +80,8 @@ void RPBowLytScore::init(RPSysLytResAccessor* pAcc, u32 unk) {
 
             for (int t = 0; t < 3; t++) {
                 sprintf(buf, "T_throw%d_00", t + 1);
-                mFrames[p][f].throwT[t] = mFrames[p][f].layout->findTextBox(buf);
+                mFrames[p][f].throwT[t] =
+                    mFrames[p][f].layout->findTextBox(buf);
 
                 sprintf(buf, "P_strike%d_00", t + 1);
                 mFrames[p][f].strikeP[t] = mFrames[p][f].layout->findPane(buf);
@@ -86,7 +90,8 @@ void RPBowLytScore::init(RPSysLytResAccessor* pAcc, u32 unk) {
                 mFrames[p][f].spareP[t] = mFrames[p][f].layout->findPane(buf);
             }
 
-            mFrames[p][f].totalT = mFrames[p][f].layout->findTextBox("T_total_00");
+            mFrames[p][f].totalT =
+                mFrames[p][f].layout->findTextBox("T_total_00");
         }
     }
 

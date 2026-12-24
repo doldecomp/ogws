@@ -31,7 +31,7 @@ public:
     /**
      * @brief Loads the assets necessary for this avatar
      *
-     * @param pOverloadInfo Overload parameters
+     * @param pOverloadInfo Avatar overload parameters
      */
     virtual void LoadResource(
         const RPSysKokeshiOverloadInfo* pOverloadInfo = NULL); // at 0xC
@@ -39,14 +39,21 @@ public:
     /**
      * @brief Applies all lightmap textures to this avatar
      *
-     * @param drawScene Draw scene index
+     * @param scene Model scene index
      */
-    virtual void ApplyLightTexture(u8 drawScene) = 0; // at 0x10
+    virtual void ApplyLightTexture(u8 scene) = 0; // at 0x10
 
     /**
-     * @brief Gets the RFL favorite color of this avatar
+     * @brief Gets the favorite color of this avatar
      */
     GXColor GetFavoriteColor() const;
+
+    /**
+     * @brief Gets the skin color of this avatar
+     */
+    GXColor GetSkinColor() const {
+        return mAdditionalInfo.skinColor;
+    }
 
     /**
      * @brief Accesses the Mii generation parameters
@@ -57,7 +64,7 @@ public:
 
 protected:
     /**
-     * @brief Handles post-constructor initialization
+     * @brief Performs post-constructor initialization
      */
     void Construct();
 

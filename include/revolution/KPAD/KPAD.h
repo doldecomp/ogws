@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 
-#define KPAD_MAX_SAMPLES 16
+#define KPAD_MAX_READ_BUFS 16
 
 typedef WPADCallback KPADCallback;
 

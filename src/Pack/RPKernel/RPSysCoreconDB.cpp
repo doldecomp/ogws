@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 
 #include <RVLFaceLib.h>
@@ -7,8 +8,10 @@
  *
  * @param chan Remote channel
  */
-RPSysCoreconDB::RPSysCoreconDB(s32 chan)
-    : mChannel(chan), mLoadState(ELoadState_Start) {}
+RPSysCoreconDB::RPSysCoreconDB(s32 chan) : mChannel(chan) {
+    RP_ASSERT(chan < RP_MAX_CONTROLLERS);
+    mState = cState_NotLoaded;
+}
 
 /**
  * @brief Destructor
@@ -16,25 +19,25 @@ RPSysCoreconDB::RPSysCoreconDB(s32 chan)
 RPSysCoreconDB::~RPSysCoreconDB() {}
 
 /**
- * @brief Tests whether an error occurred during loading
+ * @brief Tests whether an error occurred while loading Mii data
  */
-BOOL RPSysCoreconDB::isError() const {
-    return mLoadState != ELoadState_Finish ? TRUE : FALSE;
+BOOL RPSysCoreconDB::isErrorOccured() const {
+    return mState != cState_LoadFinish ? TRUE : FALSE;
 }
 
 /**
  * @brief Begins loading Mii data from the controller
  */
-void RPSysCoreconDB::load() {
-    if (mLoadState == ELoadState_Wait) {
+void RPSysCoreconDB::loadAsync() {
+    if (mState == cState_LoadWaiting) {
         return;
     }
 
-    mLoadState = ELoadState_Wait;
+    mState = cState_LoadWaiting;
 
     switch (RFLLoadControllerAsync(mChannel)) {
     case RFLErrcode_Controllerfail: {
-        mLoadState = ELoadState_Start;
+        mState = cState_NotLoaded;
         break;
     }
 
@@ -43,39 +46,44 @@ void RPSysCoreconDB::load() {
     }
 
     default: {
-        mLoadState = ELoadState_Start;
+        RP_PANIC("RFLLoadControllerAsync : Unknown error code!\n");
+        mState = cState_NotLoaded;
         break;
     }
     }
 }
 
 /**
- * @brief Tests whether the loader is in an idle state
+ * @brief Tests whether the asynchronous loading has completed
+ * @note Use @ref isErrorOccured to check for success.
  */
-BOOL RPSysCoreconDB::isIdle() const {
-    return mLoadState != ELoadState_Wait ? TRUE : FALSE;
+BOOL RPSysCoreconDB::isAsyncFinish() const {
+    return mState != cState_LoadWaiting ? TRUE : FALSE;
 }
 
 /**
- * @brief Updates the loader state
+ * @brief Updates this database's state
  */
 void RPSysCoreconDB::calc() {
-    switch (mLoadState) {
-    case ELoadState_Start: {
+    switch (mState) {
+    case cState_NotLoaded: {
         break;
     }
 
-    case ELoadState_Wait: {
-        switch (RFLGetAsyncStatus()) {
+    case cState_LoadWaiting: {
+        RFLErrcode err = RFLGetAsyncStatus();
+
+        switch (err) {
         case RFLErrcode_Success:
         case RFLErrcode_NANDCommandfail: {
-            mLoadState = ELoadState_Finish;
+            RP_ASSERT(err == RFLErrcode_Success);
+            mState = cState_LoadFinish;
             break;
         }
 
         case RFLErrcode_Loadfail:
         case RFLErrcode_Controllerfail: {
-            mLoadState = ELoadState_Start;
+            mState = cState_NotLoaded;
             break;
         }
 
@@ -84,7 +92,7 @@ void RPSysCoreconDB::calc() {
         }
 
         default: {
-            mLoadState = ELoadState_Start;
+            mState = cState_NotLoaded;
             break;
         }
         }
@@ -92,7 +100,7 @@ void RPSysCoreconDB::calc() {
         break;
     }
 
-    case ELoadState_Finish: {
+    case cState_LoadFinish: {
         break;
     }
     }

@@ -13,35 +13,36 @@ RP_SINGLETON_IMPL(RPSysResourceManager);
  * @brief List of scenes whose resources should be cached
  */
 const RPSysSceneCreator::ESceneID RPSysResourceManager::CACHED_SCENES[] = {
-    RPSysSceneCreator::ESceneID_RPSysPlayerSelectScene,
-    RPSysSceneCreator::ESceneID_RPSysNunchukCheckScene,
-
 #if defined(PACK_SPORTS)
-    RPSysSceneCreator::ESceneID_RPBsbScene,
-    RPSysSceneCreator::ESceneID_RPBowScene,
-    RPSysSceneCreator::ESceneID_RPGolScene,
-    RPSysSceneCreator::ESceneID_RPTnsScene,
-    RPSysSceneCreator::ESceneID_RPBoxScene,
-    RPSysSceneCreator::ESceneID_RPSportsPackTitleScene,
-    RPSysSceneCreator::ESceneID_RPSportsMainScene,
-    RPSysSceneCreator::ESceneID_RPSportsTrainingMenuScene,
-    RPSysSceneCreator::ESceneID_RPSportsPhysicalMenuScene,
-    RPSysSceneCreator::ESceneID_RPSportsPhysicalPreviewScene,
-    RPSysSceneCreator::ESceneID_RPSportsPhysicalResultScene,
-    RPSysSceneCreator::ESceneID_RPGolCourseSelectScene,
+    RPSysSceneCreator::cSceneID_RPSportsPlayerSelectScene,
+    RPSysSceneCreator::cSceneID_RPSportsNunchukCheckScene,
+    RPSysSceneCreator::cSceneID_RPBsbScene,
+    RPSysSceneCreator::cSceneID_RPBowScene,
+    RPSysSceneCreator::cSceneID_RPGolScene,
+    RPSysSceneCreator::cSceneID_RPTnsScene,
+    RPSysSceneCreator::cSceneID_RPBoxScene,
+    RPSysSceneCreator::cSceneID_RPSportsPackTitleScene,
+    RPSysSceneCreator::cSceneID_RPSportsMainScene,
+    RPSysSceneCreator::cSceneID_RPSportsTrainingMenuScene,
+    RPSysSceneCreator::cSceneID_RPSportsPhysicalMenuScene,
+    RPSysSceneCreator::cSceneID_RPSportsPhysicalExplainScene,
+    RPSysSceneCreator::cSceneID_RPSportsPhysicalResultScene,
+    RPSysSceneCreator::cSceneID_RPGolCourseSelectScene,
 #elif defined(PACK_PARTY)
-    RPSysSceneCreator::ESceneID_RPFshScene,
-    RPSysSceneCreator::ESceneID_RPHkyScene,
-    RPSysSceneCreator::ESceneID_RPDucScene,
-    RPSysSceneCreator::ESceneID_RPPnpScene,
-    RPSysSceneCreator::ESceneID_RPBilScene,
-    RPSysSceneCreator::ESceneID_RPCowScene,
-    RPSysSceneCreator::ESceneID_RPWlyScene,
-    RPSysSceneCreator::ESceneID_RPTnkScene,
-    RPSysSceneCreator::ESceneID_RPBomScene,
-    RPSysSceneCreator::ESceneID_RPPartyPackTitleScene,
-    RPSysSceneCreator::ESceneID_RPPartyRootScene,
-    RPSysSceneCreator::ESceneID_RPPartyMainScene,
+    RPSysSceneCreator::cSceneID_RPPartyPlayerSelectScene,
+    RPSysSceneCreator::cSceneID_RPPartyNunchukCheckScene,
+    RPSysSceneCreator::cSceneID_RPFshScene,
+    RPSysSceneCreator::cSceneID_RPHkyScene,
+    RPSysSceneCreator::cSceneID_RPDucScene,
+    RPSysSceneCreator::cSceneID_RPPnpScene,
+    RPSysSceneCreator::cSceneID_RPBilScene,
+    RPSysSceneCreator::cSceneID_RPCowScene,
+    RPSysSceneCreator::cSceneID_RPWlyScene,
+    RPSysSceneCreator::cSceneID_RPTnkScene,
+    RPSysSceneCreator::cSceneID_RPBomScene,
+    RPSysSceneCreator::cSceneID_RPPartyPackTitleScene,
+    RPSysSceneCreator::cSceneID_RPPartyRootScene,
+    RPSysSceneCreator::cSceneID_RPPartyMainScene,
 #endif
 };
 
@@ -49,11 +50,11 @@ const RPSysSceneCreator::ESceneID RPSysResourceManager::CACHED_SCENES[] = {
  * @brief Static directory names for each pack
  */
 // clang-format off
-const char* RPSysResourceManager::STATIC_DIR_NAMES[RPSysSceneCreator::EPackID_Max] = {
-    "SportsStatic/", // EPackID_SportsPack
-    "PartyStatic/",  // EPackID_PartyPack
-    "HealthStatic/", // EPackID_HealthPack
-    "MusicStatic/",  // EPackID_MusicPack
+const char* RPSysResourceManager::STATIC_DIR_NAMES[RPSysSceneCreator::cPackType_Max] = {
+    "SportsStatic/", // cPackType_SportsPack
+    "PartyStatic/",  // cPackType_PartyPack
+    "HealthStatic/", // cPackType_HealthPack
+    "MusicStatic/",  // cPackType_MusicPack
 };
 // clang-format on
 
@@ -70,7 +71,7 @@ RPSysResourceManager::RPSysResourceManager() {
     NW4R_UT_LIST_INIT(mResourceLists[EList_FileCache], RPSysFile);
     NW4R_UT_LIST_INIT(mResourceLists[EList_FileList], RPSysFile);
 
-    mpPathWork = new char[RPSysFile::PATH_MAX];
+    mpPathWork = new char[RPSysFile::cPathMax];
 }
 
 /**
@@ -102,17 +103,21 @@ void RPSysResourceManager::GetGameCommonPath(char* pBuffer, u32 /* maxlen */,
 EGG::Archive* RPSysResourceManager::LoadGameCommonArchive(s32 id,
                                                           EGG::Heap* pHeap) {
 
-    instance()->GetGameCommonPath(instance()->mpPathWork, RPSysFile::PATH_MAX,
-                                  id);
+    RP_GET_INSTANCE(RPSysResourceManager)
+        ->GetGameCommonPath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                            RPSysFile::cPathMax, id);
 
-    std::strcat(instance()->mpPathWork, "common.carc");
+    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                "common.carc");
 
     if (pHeap == NULL) {
         pHeap = EGG::Heap::getCurrentHeap();
     }
 
     void* pArcBinary =
-        instance()->LoadCompressed(instance()->mpPathWork, pHeap);
+        RP_GET_INSTANCE(RPSysResourceManager)
+            ->LoadCompressed(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                             pHeap);
 
     return EGG::Archive::mount(pArcBinary, pHeap);
 }
@@ -143,17 +148,21 @@ void RPSysResourceManager::GetGameLocalPath(char* pBuffer, u32 /* maxlen */,
  */
 EGG::Archive* RPSysResourceManager::LoadGameLocalArchive(s32 id,
                                                          EGG::Heap* pHeap) {
-    instance()->GetGameLocalPath(instance()->mpPathWork, RPSysFile::PATH_MAX,
-                                 id);
+    RP_GET_INSTANCE(RPSysResourceManager)
+        ->GetGameLocalPath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                           RPSysFile::cPathMax, id);
 
-    std::strcat(instance()->mpPathWork, "local.carc");
+    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                "local.carc");
 
     if (pHeap == NULL) {
         pHeap = EGG::Heap::getCurrentHeap();
     }
 
     void* pArcBinary =
-        instance()->LoadCompressed(instance()->mpPathWork, pHeap);
+        RP_GET_INSTANCE(RPSysResourceManager)
+            ->LoadCompressed(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                             pHeap);
 
     return EGG::Archive::mount(pArcBinary, pHeap);
 }
@@ -179,13 +188,17 @@ void RPSysResourceManager::GetGameStagePath(char* pBuffer, u32 /* maxlen */,
  * @param pName Archive name
  */
 EGG::Archive* RPSysResourceManager::LoadGameStageArchive(const char* pName) {
-    instance()->GetGameStagePath(instance()->mpPathWork, RPSysFile::PATH_MAX);
-    std::strcat(instance()->mpPathWork, pName);
+    RP_GET_INSTANCE(RPSysResourceManager)
+        ->GetGameStagePath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                           RPSysFile::cPathMax);
+    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork, pName);
 
     EGG::Heap* pHeap = EGG::Heap::getCurrentHeap();
 
     void* pArcBinary =
-        instance()->LoadCompressed(instance()->mpPathWork, pHeap);
+        RP_GET_INSTANCE(RPSysResourceManager)
+            ->LoadCompressed(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                             pHeap);
 
     return EGG::Archive::mount(pArcBinary, pHeap);
 }
@@ -216,7 +229,8 @@ void* RPSysResourceManager::GetFileFromArchive(EGG::Archive* pArchive,
  * @param pName Message file name
  */
 void* RPSysResourceManager::GetMessageResource(const char* pName) {
-    return GetFileFromArchive(instance()->GetMessageArchive(), pName);
+    return GetFileFromArchive(
+        RP_GET_INSTANCE(RPSysResourceManager)->GetMessageArchive(), pName);
 }
 
 /**
@@ -252,10 +266,10 @@ void RPSysResourceManager::LoadStaticArchives() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
 
     mpStaticCommonArchive =
-        LoadStaticCommonArchive(STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+        LoadStaticCommonArchive(STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
 
     mpStaticLocalArchive =
-        LoadStaticLocalArchive(STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+        LoadStaticLocalArchive(STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
 
 #if defined(PACK_SPORTS)
     mpAppMiiManager = new (pResHeap) RPSportsAppMiiManager(pResHeap);
@@ -305,19 +319,23 @@ void RPSysResourceManager::LoadCacheArchives() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
 
     for (int i = 0; i < static_cast<int>(ARRAY_SIZE(CACHED_SCENES)); i++) {
-        GetGameCommonPath(instance()->mpPathWork, RPSysFile::PATH_MAX,
-                          CACHED_SCENES[i]);
+        GetGameCommonPath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                          RPSysFile::cPathMax, CACHED_SCENES[i]);
 
-        std::strcat(instance()->mpPathWork, "common.carc");
-        LoadCachedFile(instance()->mpPathWork, EList_FileCache, pResHeap);
+        std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                    "common.carc");
+        LoadCachedFile(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                       EList_FileCache, pResHeap);
 
         // Local archives in Wii Play are small enough to also cache
 #if defined(PACK_PARTY)
-        GetGameLocalPath(instance()->mpPathWork, RPSysFile::PATH_MAX,
-                         CACHED_SCENES[i]);
+        GetGameLocalPath(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                         RPSysFile::cPathMax, CACHED_SCENES[i]);
 
-        std::strcat(instance()->mpPathWork, "local.carc");
-        LoadCachedFile(instance()->mpPathWork, EList_FileCache, pResHeap);
+        std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                    "local.carc");
+        LoadCachedFile(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                       EList_FileCache, pResHeap);
 #endif
     }
 }
@@ -328,10 +346,13 @@ void RPSysResourceManager::LoadCacheArchives() {
 void RPSysResourceManager::LoadKokeshiArchive() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
 
-    std::strcpy(instance()->mpPathWork, KOKESHI_ARCHIVE_PATH);
+    std::strcpy(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                KOKESHI_ARCHIVE_PATH);
 
     void* pArcBinary =
-        instance()->LoadCompressed(instance()->mpPathWork, pResHeap);
+        RP_GET_INSTANCE(RPSysResourceManager)
+            ->LoadCompressed(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                             pResHeap);
 
     mpKokeshiArchive = EGG::Archive::mount(pArcBinary, pResHeap);
 }
@@ -347,7 +368,7 @@ void RPSysResourceManager::GetStaticSoundCommonPath(char* pBuffer,
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
 
     std::strcpy(pBuffer, "Sound/");
-    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
 }
 
 /**
@@ -361,7 +382,7 @@ void RPSysResourceManager::GetStaticSoundLocalPath(char* pBuffer,
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
 
     std::strcpy(pBuffer, "Sound/");
-    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
     pProjectLocal->appendLocalDirectory(pBuffer);
 }
 
@@ -416,7 +437,9 @@ RPSysResourceManager::LoadStaticLocalArchive(const char* pStaticDir) {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
 
     void* pArcBinary =
-        instance()->LoadCompressed(instance()->mpPathWork, pResHeap);
+        RP_GET_INSTANCE(RPSysResourceManager)
+            ->LoadCompressed(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                             pResHeap);
 
     return EGG::Archive::mount(pArcBinary, pResHeap);
 }
@@ -449,12 +472,16 @@ void RPSysResourceManager::LoadMessageArchive() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
 
-    instance()->mpPathWork[0] = '\0';
-    pProjectLocal->appendLocalDirectory(instance()->mpPathWork);
-    std::strcat(instance()->mpPathWork, "Message/message.carc");
+    RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork[0] = '\0';
+    pProjectLocal->appendLocalDirectory(
+        RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork);
+    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                "Message/message.carc");
 
     void* pArcBinary =
-        instance()->LoadCompressed(instance()->mpPathWork, pResHeap);
+        RP_GET_INSTANCE(RPSysResourceManager)
+            ->LoadCompressed(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                             pResHeap);
 
     mpMessageArchive = EGG::Archive::mount(pArcBinary, pResHeap);
 }
@@ -466,12 +493,16 @@ void RPSysResourceManager::LoadFontArchive() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
 
-    instance()->mpPathWork[0] = '\0';
-    pProjectLocal->appendLocalDirectory(instance()->mpPathWork);
-    std::strcat(instance()->mpPathWork, "Font/font.carc");
+    RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork[0] = '\0';
+    pProjectLocal->appendLocalDirectory(
+        RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork);
+    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                "Font/font.carc");
 
     void* pArcBinary =
-        instance()->LoadCompressed(instance()->mpPathWork, pResHeap);
+        RP_GET_INSTANCE(RPSysResourceManager)
+            ->LoadCompressed(RP_GET_INSTANCE(RPSysResourceManager)->mpPathWork,
+                             pResHeap);
 
     mpFontArchive = EGG::Archive::mount(pArcBinary, pResHeap);
 }

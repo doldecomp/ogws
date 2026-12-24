@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 
 #include <nw4r/ef.h>
@@ -9,25 +10,31 @@
 /**
  * @brief Dummy effect handle
  */
-const nw4r::ef::Handle<nw4r::ef::Effect> RPSysEffect::INVALID_HANDLE;
+const nw4r::ef::Handle<nw4r::ef::Effect> RPSysEffect::cInvalidHandle;
 
 /**
  * @brief Constructor
  *
  * @param pName Effect name
- * @param drawGroup Effect draw group
- * @param drawScene Effect draw scene
+ * @param drawSceneID Effect draw scene ID
+ * @param creatorType Effect creator type
  */
-RPSysEffect::RPSysEffect(const char* pName, u32 drawGroup, u32 drawScene) {
+RPSysEffect::RPSysEffect(const char* pName, u32 drawSceneID, u32 creatorType) {
+    RP_ASSERT(pName != NULL);
+    RP_ASSERT(std::strlen(pName) < cNameMax);
+    RP_ASSERT(drawSceneID < RPSysEffectMgr::cDrawSceneID_Max);
+    RP_ASSERT(creatorType < RPSysEffectMgr::cCreatorType_Max);
+
     // @bug Unsafe string operations
 #if defined(BUG_FIX)
-    std::strncpy(mName, pName, ARRAY_SIZE(mName));
+    std::strncpy(mName, pName, cNameMax - 1);
+    mName[cNameMax - 1] = '\0';
 #else
     std::strcpy(mName, pName);
 #endif
 
-    mDrawGroup = drawGroup;
-    mDrawScene = drawScene;
+    mDrawSceneID = drawSceneID;
+    mCreatorType = creatorType;
 
     reset();
 }
@@ -44,14 +51,14 @@ RPSysEffect::~RPSysEffect() {}
  */
 bool RPSysEffect::create() {
     if (isValid() && !isAlive()) {
-        mHandle = INVALID_HANDLE;
+        mHandle = cInvalidHandle;
     }
 
     if (!isValid()) {
         reset();
 
         mHandle = RP_GET_INSTANCE(RPSysEffectMgr)
-                      ->createEffect(mName, mDrawGroup, mDrawScene);
+                      ->createEffect(mName, mDrawSceneID, mCreatorType);
 
         return isValid();
     }
@@ -65,7 +72,7 @@ bool RPSysEffect::create() {
 void RPSysEffect::fade() {
     if (isValid()) {
         mHandle.GetPtr()->RetireEmitterAll();
-        mHandle = INVALID_HANDLE;
+        mHandle = cInvalidHandle;
     }
 }
 
@@ -85,7 +92,7 @@ void RPSysEffect::forceKill() {
     if (isValid()) {
         mHandle.GetPtr()->RetireEmitterAll();
         mHandle.GetPtr()->RetireParticleAll();
-        mHandle = INVALID_HANDLE;
+        mHandle = cInvalidHandle;
     }
 }
 
@@ -151,7 +158,7 @@ void RPSysEffect::setLife(u16 life) {
                     continue;
                 }
 
-                pParticleManager->SetParticleLife(life);
+                pParticleManager->SetDefaultParticleLife(life);
             }
         }
     }
@@ -291,9 +298,9 @@ void RPSysEffect::setPowerSpecDirAdd(f32 add) {
 /**
  * @brief Sets the specified direction of emission
  *
- * @param rDir Specified direction
+ * @param dir Specified direction
  */
-void RPSysEffect::setSpecDir(const nw4r::math::VEC3& rDir) {
+void RPSysEffect::setSpecDir(const nw4r::math::VEC3& dir) {
     if (isValid()) {
         int numEmitter = mHandle.GetPtr()->GetNumEmitter();
 
@@ -316,7 +323,7 @@ void RPSysEffect::setSpecDir(const nw4r::math::VEC3& rDir) {
             }
 
             nw4r::math::VEC3 localDir;
-            nw4r::math::VEC3Transform(&localDir, &localMtx, &rDir);
+            nw4r::math::VEC3Transform(&localDir, &localMtx, &dir);
 
             pEmitter->mParameter.mVelSpecDir.x = //
                 std::acosf(localDir.y);
@@ -332,9 +339,9 @@ void RPSysEffect::setSpecDir(const nw4r::math::VEC3& rDir) {
 /**
  * @brief Adds to the specified direction of emission
  *
- * @param rDir Specified direction addend
+ * @param add Specified direction addend
  */
-void RPSysEffect::setSpecDirAdd(const nw4r::math::VEC3& rAdd) {
+void RPSysEffect::setSpecDirAdd(const nw4r::math::VEC3& add) {
     if (isValid()) {
         int numEmitter = mHandle.GetPtr()->GetNumEmitter();
 
@@ -371,7 +378,7 @@ void RPSysEffect::setSpecDirAdd(const nw4r::math::VEC3& rAdd) {
             nw4r::math::VEC3Transform(&dir, &rot, &dir);
             nw4r::math::VEC3Transform(&dir, &globalMtx, &dir);
 
-            dir += rAdd;
+            dir += add;
             nw4r::math::VEC3Normalize(&dir, &dir);
 
             if (!nw4r::math::MTX34Inv(&localMtx, &globalMtx)) {
@@ -395,11 +402,11 @@ void RPSysEffect::setSpecDirAdd(const nw4r::math::VEC3& rAdd) {
 /**
  * @brief Sets this effect's velocity
  *
- * @param rVelocity Velocity
+ * @param velocity Velocity
  */
-void RPSysEffect::setVelocity(const nw4r::math::VEC3& rVelocity) {
+void RPSysEffect::setVelocity(const nw4r::math::VEC3& velocity) {
     if (isValid()) {
-        mHandle.GetPtr()->SetVelocity(rVelocity);
+        mHandle.GetPtr()->SetVelocity(velocity);
     }
 }
 
@@ -447,15 +454,14 @@ void RPSysEffect::setColor(u8 a) {
 /**
  * @brief Sets the default size of all particles
  *
- * @param rSize Default particle size
+ * @param size Default particle size
  */
-void RPSysEffect::setDefaultParticleSize(const nw4r::math::VEC2& rSize) {
+void RPSysEffect::setDefaultParticleSize(nw4r::math::VEC2& size) {
     if (isValid()) {
         int numEmitter = mHandle.GetPtr()->GetNumEmitter();
 
         for (int i = 0; i < numEmitter; i++) {
             nw4r::ef::Emitter* pEmitter = mHandle.GetPtr()->GetEmitter(i);
-
             if (pEmitter == NULL) {
                 continue;
             }
@@ -472,7 +478,7 @@ void RPSysEffect::setDefaultParticleSize(const nw4r::math::VEC2& rSize) {
                     continue;
                 }
 
-                pParticleManager->SetParticleSize(rSize);
+                pParticleManager->SetDefaultParticleSize(size);
             }
         }
     }
@@ -481,28 +487,27 @@ void RPSysEffect::setDefaultParticleSize(const nw4r::math::VEC2& rSize) {
 /**
  * @brief Sets the scale of all particles
  *
- * @param rSize Particle scale
+ * @param scale Particle scale
  */
-void RPSysEffect::setParticleScale(nw4r::math::VEC2& rScale) {
+void RPSysEffect::setParticleScale(nw4r::math::VEC2& scale) {
     if (!isValid()) {
         return;
     }
 
-    mHandle.GetPtr()->Modifier_SetScale(rScale);
+    mHandle.GetPtr()->Modifier_SetScale(scale);
 }
 
 /**
  * @brief Sets the default rotation of all particles
  *
- * @param rRotate Default particle rotation
+ * @param rotate Default particle rotation
  */
-void RPSysEffect::setDefaultParticleRotate(const nw4r::math::VEC3& rRotate) {
+void RPSysEffect::setDefaultParticleRotate(const nw4r::math::VEC3& rotate) {
     if (isValid()) {
         int numEmitter = mHandle.GetPtr()->GetNumEmitter();
 
         for (int i = 0; i < numEmitter; i++) {
             nw4r::ef::Emitter* pEmitter = mHandle.GetPtr()->GetEmitter(i);
-
             if (pEmitter == NULL) {
                 continue;
             }
@@ -519,7 +524,7 @@ void RPSysEffect::setDefaultParticleRotate(const nw4r::math::VEC3& rRotate) {
                     continue;
                 }
 
-                pParticleManager->SetParticleRotate(rRotate);
+                pParticleManager->SetDefaultParticleRotate(rotate);
             }
         }
     }
@@ -528,20 +533,20 @@ void RPSysEffect::setDefaultParticleRotate(const nw4r::math::VEC3& rRotate) {
 /**
  * @brief Sets the rotation of all particles
  *
- * @param rRotate Particle rotation
+ * @param rotate Particle rotation
  */
-void RPSysEffect::setParticleRotate(const nw4r::math::VEC3& rRotate) {
+void RPSysEffect::setParticleRotate(const nw4r::math::VEC3& rotate) {
     if (isValid()) {
-        mHandle.GetPtr()->Modifier_SetRotate(rRotate);
+        mHandle.GetPtr()->Modifier_SetRotate(rotate);
     }
 }
 
 /**
  * @brief Sets the scale of all emitters
  *
- * @param rScale Emitter scale
+ * @param scale Emitter scale
  */
-void RPSysEffect::setLocalScale(const nw4r::math::VEC3& rScale) {
+void RPSysEffect::setLocalScale(const nw4r::math::VEC3& scale) {
     if (isValid()) {
         int numEmitter = mHandle.GetPtr()->GetNumEmitter();
 
@@ -551,7 +556,7 @@ void RPSysEffect::setLocalScale(const nw4r::math::VEC3& rScale) {
                 continue;
             }
 
-            pEmitter->mParameter.mScale = rScale;
+            pEmitter->mParameter.mScale = scale;
             pEmitter->SetMtxDirty();
         }
     }
@@ -560,32 +565,32 @@ void RPSysEffect::setLocalScale(const nw4r::math::VEC3& rScale) {
 /**
  * @brief Sets this effect's scale without also indirectly scaling particles
  *
- * @param rScale New effect scale
+ * @param scale New effect scale
  * @param pParticleScale Current particle scale (optional)
  */
-void RPSysEffect::setDynamicsScale(const nw4r::math::VEC3& rScale,
+void RPSysEffect::setDynamicsScale(const nw4r::math::VEC3& scale,
                                    const nw4r::math::VEC2* pParticleScale) {
     nw4r::math::VEC2 particleScale(1.0f, 1.0f);
 
     if (pParticleScale != NULL) {
         particleScale = *pParticleScale;
     } else {
-        f32 sx = rScale.x > 0.0f ? rScale.x : -rScale.x;
+        f32 sx = scale.x > 0.0f ? scale.x : -scale.x;
         if (sx < EGG::Mathf::epsilon()) {
             particleScale.x = 0.0f;
         } else {
-            particleScale.x /= rScale.x;
+            particleScale.x /= scale.x;
         }
 
-        f32 sy = rScale.y > 0.0f ? rScale.y : -rScale.y;
+        f32 sy = scale.y > 0.0f ? scale.y : -scale.y;
         if (sy < EGG::Mathf::epsilon()) {
             particleScale.y = 0.0f;
         } else {
-            particleScale.y /= rScale.y;
+            particleScale.y /= scale.y;
         }
     }
 
-    setScale(rScale);
+    setScale(scale);
     setParticleScale(particleScale);
 }
 
@@ -595,7 +600,7 @@ void RPSysEffect::setDynamicsScale(const nw4r::math::VEC3& rScale,
  * @param scale Effect scale (uniform)
  */
 void RPSysEffect::setScale(f32 scale) {
-    mFlags.setBit(EFlag_ScaleDirty);
+    mFlags.setBit(cFlag_ScaleDirty);
     mScale.x = scale;
     mScale.y = scale;
     mScale.z = scale;
@@ -604,40 +609,40 @@ void RPSysEffect::setScale(f32 scale) {
 /**
  * @brief Sets this effect's scale
  *
- * @param rScale Effect scale
+ * @param scale Effect scale
  */
-void RPSysEffect::setScale(const nw4r::math::VEC3& rScale) {
-    mFlags.setBit(EFlag_ScaleDirty);
-    mScale = rScale;
+void RPSysEffect::setScale(const nw4r::math::VEC3& scale) {
+    mFlags.setBit(cFlag_ScaleDirty);
+    mScale = scale;
 }
 
 /**
  * @brief Sets this effect's position
  *
- * @param rPosition Effect position
+ * @param position Effect position
  */
-void RPSysEffect::setPos(const nw4r::math::VEC3& rPosition) {
-    mFlags.setBit(EFlag_PositionDirty);
-    mPosition = rPosition;
+void RPSysEffect::setPos(const nw4r::math::VEC3& position) {
+    mFlags.setBit(cFlag_PositionDirty);
+    mPosition = position;
 }
 
 /**
  * @brief Sets this effect's transformation matrix
  *
- * @param rTransform Effect transformation matrix
+ * @param transform Effect transformation matrix
  */
-void RPSysEffect::setMtx(const nw4r::math::MTX34& rTransform) {
-    mFlags.setBit(EFlag_TransformDirty);
-    mTransform = rTransform;
+void RPSysEffect::setMtx(const nw4r::math::MTX34& transform) {
+    mFlags.setBit(cFlag_TransformDirty);
+    mTransform = transform;
 }
 
 /**
  * @brief Toggles whether a particle animation is enabled
  *
- * @param idx Particle animation index
+ * @param track Particle track index
  * @param enable Whether to enable the animation
  */
-void RPSysEffect::setPtclAnim(int idx, bool enable) {
+void RPSysEffect::setPtclAnim(int track, bool enable) {
     bool stop = !enable;
 
     if (isValid()) {
@@ -645,14 +650,16 @@ void RPSysEffect::setPtclAnim(int idx, bool enable) {
             nw4r::ef::Emitter* pEmitter = mHandle.GetPtr()->GetEmitter(0);
 
             if (pEmitter != NULL && pEmitter->mResource != NULL) {
+                RP_ASSERT(track < pEmitter->mResource->NumPtclTrack());
+
                 // clang-format off
-                if (idx < 0) {
+                if (track < 0) {
                     for (int i = 0; i < pEmitter->mResource->NumPtclTrack(); i++) {
                         nw4r::ef::ResAnimCurve res(pEmitter->mResource->GetPtclTrack(i));
                         res.SetStop(stop);
                     }
                 } else {
-                    nw4r::ef::ResAnimCurve res(pEmitter->mResource->GetPtclTrack(idx));
+                    nw4r::ef::ResAnimCurve res(pEmitter->mResource->GetPtclTrack(track));
                     res.SetStop(stop);
                 }
                 // clang-format on
@@ -662,15 +669,19 @@ void RPSysEffect::setPtclAnim(int idx, bool enable) {
         }
     }
 
-    nw4r::ef::ResEmitter res =
-        nw4r::ef::Resource::GetInstance()->FindEmitter(mName, NULL);
+    nw4r::ef::Resource* pResource = nw4r::ef::Resource::GetInstance();
+    RP_ASSERT(pResource != NULL);
 
-    if (idx < 0) {
-        for (int i = 0; i < res.ptr()->NumPtclTrack(); i++) {
+    nw4r::ef::ResEmitter res = pResource->FindEmitter(mName, NULL);
+    RP_ASSERT(res.IsValid());
+    RP_ASSERT(track < res.NumPtclTrack());
+
+    if (track < 0) {
+        for (int i = 0; i < res.NumPtclTrack(); i++) {
             res.GetPtclTrack(i).SetStop(stop);
         }
     } else {
-        res.GetPtclTrack(idx).SetStop(stop);
+        res.GetPtclTrack(track).SetStop(stop);
     }
 }
 
@@ -682,13 +693,13 @@ void RPSysEffect::update() {
         nw4r::math::MTX34 mtx;
 
         if (isAlive()) {
-            if (mFlags.onBit(EFlag_TransformDirty)) {
+            if (mFlags.onBit(cFlag_TransformDirty)) {
                 nw4r::math::MTX34Copy(&mtx, &mTransform);
             } else {
                 nw4r::math::MTX34Identity(&mtx);
             }
 
-            if (mFlags.onBit(EFlag_ScaleDirty)) {
+            if (mFlags.onBit(cFlag_ScaleDirty)) {
                 mtx._00 *= mScale.x;
                 mtx._10 *= mScale.x;
                 mtx._20 *= mScale.x;
@@ -702,7 +713,7 @@ void RPSysEffect::update() {
                 mtx._22 *= mScale.z;
             }
 
-            if (mFlags.onBit(EFlag_PositionDirty)) {
+            if (mFlags.onBit(cFlag_PositionDirty)) {
                 mtx._03 = mPosition.x;
                 mtx._13 = mPosition.y;
                 mtx._23 = mPosition.z;
@@ -710,7 +721,7 @@ void RPSysEffect::update() {
 
             mHandle.GetPtr()->SetRootMtx(mtx);
         } else {
-            mHandle = INVALID_HANDLE;
+            mHandle = cInvalidHandle;
         }
     }
 }
@@ -745,7 +756,13 @@ bool RPSysEffect::getUserFlag(int idx) const {
     return 1 << idx & flags;
 }
 
-u8 RPSysEffect::fn_801941BC(int idx) const {
+/**
+ * @brief Gets the value of the specified userdata slider
+ *
+ * @param idx Slider index
+ * @return Slider strength value (0-255)
+ */
+u8 RPSysEffect::getSlider(int idx) const {
     if (isValid()) {
         if (mHandle.GetPtr()->GetNumEmitter() > 0) {
             nw4r::ef::Emitter* pEmitter = mHandle.GetPtr()->GetEmitter(0);
@@ -778,5 +795,5 @@ void RPSysEffect::reset() {
 
     nw4r::math::MTX34Identity(&mTransform);
 
-    mHandle = INVALID_HANDLE;
+    mHandle = cInvalidHandle;
 }

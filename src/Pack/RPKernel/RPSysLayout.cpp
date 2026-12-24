@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 
 #include <nw4r/lyt.h>
@@ -9,56 +10,10 @@
 #include <cstdio>
 #include <cstring>
 
-namespace {
-
-//! Length of the "ID" suffix in panes (N_Pane_XX)
-const int ID_LEN = 2;
-
-//! Length of dynamic animation expressions
-const int DYN_LEN = 3;
-
-/**
- * @brief Finds the position of the ID suffix in the specified name string
- *
- * @param pName Name string
- * @return Index of the ID suffix
- */
-int FindID(const char* pName) {
-    int len = NW4R_LYT_RES_NAME_LEN;
-
-    for (int i = 0; i < NW4R_LYT_RES_NAME_LEN; i++) {
-        if (pName[i] == '\0') {
-            len = i;
-            break;
-        }
-    }
-
-    len -= ID_LEN;
-
-    // OOB when name is shorter than two characters.
-    // But that would mean there's no ID anyways??
-    if (len < 0) {
-        len = 0;
-    }
-
-    return len;
-}
-
-/**
- * @brief Reads the two character ID from the specified string
- *
- * @param pIdStr ID encoded as a string
- */
-u16 ReadID(const char* pIdStr) {
-    return *reinterpret_cast<const u16*>(pIdStr);
-}
-
-} // namespace
-
 /**
  * @brief Player slot TEV colors
  */
-const GXColor RPSysLayout::PLAYER_COLORS[RP_MAX_CONTROLLERS] = {
+const GXColor RPSysLayout::cPlayerColors[RP_MAX_CONTROLLERS] = {
     {0, 140, 255, 255},
     {255, 56, 56, 255},
     {16, 189, 13, 255},
@@ -68,20 +23,16 @@ const GXColor RPSysLayout::PLAYER_COLORS[RP_MAX_CONTROLLERS] = {
 /**
  * @brief CPU TEV color
  */
-const GXColor RPSysLayout::CPU_COLOR = {175, 170, 152, 255};
+const GXColor RPSysLayout::cCpuColor = {175, 170, 152, 255};
 
 /**
  * @brief Constructor
  */
 RPSysLayout::RPSysLayout()
     : mFlags(0),
-      mScaleX(1.0f),
-      unk8(1.0f),
-      unkC(1.0f),
-      mAdjScaleX(1.0f),
-      unk14(1.0f),
-      unk18(1.0f),
-      mpLayout(NULL) {
+      mBaseScale(1.0f, 1.0f, 1.0f),
+      mLocationAdjustScale(1.0f, 1.0f, 1.0f),
+      mpNWLayout(NULL) {
 
     NW4R_UT_LIST_INIT(mAnmObjList, RPSysLytAnmObj);
     NW4R_UT_LIST_INIT(mDynamicAnmList, RPSysLytDynamicAnm);
@@ -89,7 +40,6 @@ RPSysLayout::RPSysLayout()
 
 /**
  * @brief Initializes the layout system
- * @details Initializes the NW4R layout library
  */
 void RPSysLayout::initialize() {
     nw4r::lyt::LytInit();
@@ -101,11 +51,13 @@ void RPSysLayout::initialize() {
  * @param pLenStr Length encoded in text form
  */
 s16 RPSysLayout::parseDynamicAnmLength(const char* pLenStr) {
+    RP_ASSERT(pLenStr != NULL);
+
     s16 length = 0;
 
-    for (s16 i = 0; i < DYN_LEN - 1; i++, pLenStr++) {
+    for (s16 i = 0; i < cDynLen - 1; i++, pLenStr++) {
         s16 base = 1;
-        for (s16 j = 0; j < (DYN_LEN - 1) - 1 - i; j++) {
+        for (s16 j = 0; j < (cDynLen - 1) - 1 - i; j++) {
             base *= 10;
         }
 
@@ -124,8 +76,7 @@ s16 RPSysLayout::parseDynamicAnmLength(const char* pLenStr) {
  * @param pPane Pane to check
  * @param[out] pDirection Dynamic animation direction
  * @param[out] pLength Dynamic animation length
- *
- * @return Whether a dynamic animation was found
+ * @return Success
  */
 bool RPSysLayout::checkDynamicAnmPane(
     nw4r::lyt::Pane* pPane, RPSysLytDynamicAnm::EDirection* pDirection,
@@ -138,33 +89,33 @@ bool RPSysLayout::checkDynamicAnmPane(
     while (pUserData != pUserDataEnd) {
         switch (*pUserData) {
         case 'u': {
-            *pDirection = RPSysLytDynamicAnm::EDirection_Up;
+            *pDirection = RPSysLytDynamicAnm::cDirection_Up;
             *pLength = parseDynamicAnmLength(pUserData + 1);
-            pUserData += DYN_LEN;
+            pUserData += cDynLen;
             isDynAnm = true;
             break;
         }
 
         case 'd': {
-            *pDirection = RPSysLytDynamicAnm::EDirection_Down;
+            *pDirection = RPSysLytDynamicAnm::cDirection_Down;
             *pLength = parseDynamicAnmLength(pUserData + 1);
-            pUserData += DYN_LEN;
+            pUserData += cDynLen;
             isDynAnm = true;
             break;
         }
 
         case 'l': {
-            *pDirection = RPSysLytDynamicAnm::EDirection_Left;
+            *pDirection = RPSysLytDynamicAnm::cDirection_Left;
             *pLength = parseDynamicAnmLength(pUserData + 1);
-            pUserData += DYN_LEN;
+            pUserData += cDynLen;
             isDynAnm = true;
             break;
         }
 
         case 'r': {
-            *pDirection = RPSysLytDynamicAnm::EDirection_Right;
+            *pDirection = RPSysLytDynamicAnm::cDirection_Right;
             *pLength = parseDynamicAnmLength(pUserData + 1);
-            pUserData += DYN_LEN;
+            pUserData += cDynLen;
             isDynAnm = true;
             break;
         }
@@ -183,6 +134,7 @@ bool RPSysLayout::checkDynamicAnmPane(
         }
 
         default: {
+            RP_PANIC("Unknown Code(%02X)", *pUserData);
             break;
         }
         }
@@ -199,12 +151,7 @@ bool RPSysLayout::checkDynamicAnmPane(
  * @param pPane Pane expected to contain a dynamic animation
  */
 void RPSysLayout::createDynamicAnm(EGG::Heap* pHeap, nw4r::lyt::Pane* pPane) {
-    // TODO(kiwi) Force specific inline depth during recursion
-    (void)0;
-    (void)0;
-    (void)0;
-
-    RPSysLytDynamicAnm::EDirection dir = RPSysLytDynamicAnm::EDirection_None;
+    RPSysLytDynamicAnm::EDirection dir = RPSysLytDynamicAnm::cDirection_None;
     s16 length = 0;
 
     if (checkDynamicAnmPane(pPane, &dir, &length)) {
@@ -215,7 +162,8 @@ void RPSysLayout::createDynamicAnm(EGG::Heap* pHeap, nw4r::lyt::Pane* pPane) {
     }
 
     NW4R_UT_LINKLIST_FOREACH (it, pPane->GetChildList(), {
-        createDynamicAnm(pHeap, &*it); //
+        nw4r::lyt::Pane* pChild = &*it;
+        createDynamicAnm(pHeap, pChild);
     })
 }
 
@@ -230,7 +178,7 @@ void RPSysLayout::allocStringBuffer(nw4r::lyt::Pane* pPane) {
 
     if (pTextBox != NULL) {
         const wchar_t* pString = pTextBox->GetString();
-        pTextBox->AllocStringBuffer(MAX_STRING_LENGTH - 1);
+        pTextBox->AllocStringBuffer(cStringBufferMax - 1);
 
         if (pString != NULL) {
             pTextBox->SetString(pString);
@@ -252,6 +200,10 @@ void RPSysLayout::allocStringBuffer(nw4r::lyt::Pane* pPane) {
 RPSysLayout* RPSysLayout::create(EGG::Heap* pHeap,
                                  RPSysLytResAccessor* pAccessor,
                                  const char* pName) {
+
+    RP_ASSERT(pAccessor != NULL);
+    RP_ASSERT(pName != NULL);
+
     if (pHeap == NULL) {
         pHeap = EGG::Heap::getCurrentHeap();
     }
@@ -260,7 +212,9 @@ RPSysLayout* RPSysLayout::create(EGG::Heap* pHeap,
 
     if (p != NULL) {
         p->mpDrawInfo = new (pHeap) nw4r::lyt::DrawInfo();
-        p->mpLayout = new (pHeap) nw4r::lyt::Layout();
+
+        p->mpNWLayout = new (pHeap) nw4r::lyt::Layout();
+        RP_ASSERT(p->mpNWLayout != NULL);
 
         // Take ownership of any layout allocations
         RPSysLytAllocator allocator(pHeap);
@@ -269,16 +223,18 @@ RPSysLayout* RPSysLayout::create(EGG::Heap* pHeap,
             void* pBinary = pAccessor->getResource(
                 nw4r::lyt::ArcResourceAccessor::RES_TYPE_NAME, pName);
 
-            p->mpLayout->Build(pBinary, pAccessor->mpImpl);
+            RP_ASSERT(pBinary != NULL);
+
+            p->mpNWLayout->Build(pBinary, pAccessor->mpNWAccessor);
 
             allocStringBuffer(p->getRootPane());
         }
         nw4r::lyt::Layout::SetAllocator(NULL);
 
         p->createDynamicAnm(pHeap, p->getRootPane());
-        p->mpLayout->SetTagProcessor(RP_GET_INSTANCE(RPSysTagProcessor));
+        p->mpNWLayout->SetTagProcessor(RP_GET_INSTANCE(RPSysTagProcessor));
 
-        p->mpDrawInfo->SetViewRect(p->mpLayout->GetLayoutRect());
+        p->mpDrawInfo->SetViewRect(p->mpNWLayout->GetLayoutRect());
         nw4r::math::MTX34 ident;
         nw4r::math::MTX34Identity(&ident);
         p->mpDrawInfo->SetViewMtx(ident);
@@ -298,6 +254,9 @@ RPSysLayout* RPSysLayout::create(EGG::Heap* pHeap,
 RPSysLytAnmObj* RPSysLayout::createAnmObj(EGG::Heap* pHeap,
                                           RPSysLytResAccessor* pAccessor,
                                           const char* pName) {
+    RP_ASSERT(pAccessor != NULL);
+    RP_ASSERT(pName != NULL);
+
     if (pHeap == NULL) {
         pHeap = EGG::Heap::getCurrentHeap();
     }
@@ -312,21 +271,23 @@ RPSysLytAnmObj* RPSysLayout::createAnmObj(EGG::Heap* pHeap,
             void* pBinary = pAccessor->getResource(
                 nw4r::lyt::ArcResourceAccessor::RES_TYPE_NAME, pName);
 
-            p->mpAnimTrans =
-                mpLayout->CreateAnimTransform(pBinary, pAccessor->mpImpl);
+            RP_ASSERT(pBinary != NULL);
+
+            p->mpAnimTrans = mpNWLayout->CreateAnimTransform(
+                pBinary, pAccessor->mpNWAccessor);
 
             p->mFrameCtrl.init(p->mpAnimTrans->GetFrameMax() - 1.0f);
 
-            p->mNumAnimContent = p->mpAnimTrans->GetAnimResource()->animContNum;
-            p->mpAnimContent =
-                new (pHeap) nw4r::lyt::AnimationLink[p->mNumAnimContent];
+            p->mNumAnimLinks = p->mpAnimTrans->GetAnimResource()->animContNum;
+            p->mpAnimLinks =
+                new (pHeap) nw4r::lyt::AnimationLink[p->mNumAnimLinks];
         }
         nw4r::lyt::Layout::SetAllocator(NULL);
 
         if (p->mpAnimTrans->IsLoopData()) {
-            p->setPlayMode(RPSysFrameCtrl::EPlayMode_Loop);
+            p->setPlayMode(RPSysFrameCtrl::cPlayMode_Loop);
         } else {
-            p->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+            p->setPlayMode(RPSysFrameCtrl::cPlayMode_OneTime);
         }
 
         appendAnmObj(p);
@@ -341,7 +302,10 @@ RPSysLytAnmObj* RPSysLayout::createAnmObj(EGG::Heap* pHeap,
  * @param pAnmObj Animation object
  */
 void RPSysLayout::bindAnmObj(RPSysLytAnmObj* pAnmObj) {
-    mpLayout->BindAnimation(pAnmObj->mpAnimTrans);
+    RP_ASSERT(mpNWLayout != NULL);
+    RP_ASSERT(pAnmObj != NULL);
+
+    mpNWLayout->BindAnimation(pAnmObj->mpAnimTrans);
 }
 
 /**
@@ -350,14 +314,17 @@ void RPSysLayout::bindAnmObj(RPSysLytAnmObj* pAnmObj) {
  * @param pAnmObj Animation object
  */
 void RPSysLayout::unbindAnmObj(RPSysLytAnmObj* pAnmObj) {
-    mpLayout->UnbindAnimation(pAnmObj->mpAnimTrans);
+    RP_ASSERT(mpNWLayout != NULL);
+    RP_ASSERT(pAnmObj != NULL);
+
+    mpNWLayout->UnbindAnimation(pAnmObj->mpAnimTrans);
 }
 
 /**
  * @brief Unbinds all animation objects from this layout
  */
 void RPSysLayout::unbindAllAnmObj() {
-    mpLayout->UnbindAllAnimation();
+    mpNWLayout->UnbindAllAnimation();
 }
 
 /**
@@ -386,20 +353,90 @@ void RPSysLayout::bindAnmObjToPane(RPSysLytAnmObj* pAnmObj, const char* pName,
  */
 void RPSysLayout::bindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
                                    nw4r::lyt::Pane* pPane, bool recursive) {
+    RP_ASSERT(pAnmObj != NULL);
+    RP_ASSERT(pPane != NULL);
+
     pPane->BindAnimation(pAnmObj->mpAnimTrans, recursive);
 }
 
 /**
- * @brief Forcibly binds a new animation object to the specified pane
- * @details This function allows binding an animation object that shares a name
- * prefix with the pane.
+ * @brief Finds the position of the ID suffix in the specified name
  *
- * As long as the names match up to the ID (last two characters), this function
+ * @param pName Name string
+ * @return Index of the ID suffix
+ */
+s32 RPSysLayout::findID(const char* pName) {
+    s32 len = NW4R_LYT_RES_NAME_LEN;
+
+    for (int i = 0; i < NW4R_LYT_RES_NAME_LEN; i++) {
+        if (pName[i] == '\0') {
+            len = i;
+            break;
+        }
+    }
+
+    len -= cIDLen;
+    if (len < 0) {
+        len = 0;
+    }
+
+    return len;
+}
+
+/**
+ * @brief Tests whether a name ends with the specified ID
+ *
+ * @param pName Name string
+ * @param id ID suffix
+ */
+bool RPSysLayout::checkID(const char* pName, u32 id) {
+    bool same = false;
+
+    char idStr[cIDLen + 1];
+    std::snprintf(idStr, sizeof(idStr), "%02d", id);
+
+    if (readID(pName + findID(pName)) == readID(idStr)) {
+        same = true;
+    }
+
+    return same;
+}
+
+/**
+ * @brief Replaces the ID suffix of the specified name
+ *
+ * @param[out] pDst Output buffer
+ * @param pName Name string
+ * @param pID New ID suffix
+ */
+void RPSysLayout::changeID(char* pDst, const char* pName, const char* pID) {
+    pDst[NW4R_LYT_RES_NAME_LEN] = '\0';
+    std::strncpy(pDst, pName, NW4R_LYT_RES_NAME_LEN);
+
+    s32 idIndex = findID(pDst);
+
+    for (int i = 0; i < cIDLen; i++) {
+        int dstIndex = idIndex + i;
+        RP_ASSERT(dstIndex >= 0);
+        RP_ASSERT(dstIndex < NW4R_LYT_RES_NAME_LEN);
+
+        pDst[dstIndex] = pID[i];
+    }
+}
+
+/**
+ * @brief Forcibly binds a new animation object to the specified pane
+ * @details This function allows binding an animation object that shares a
+ * name prefix with the pane.
+ *
+ * As long as the names match up to the last two characters, this function
  * will correctly find the pane.
  *
  * This function is used to bind animations targeting panes such as
- * `P_MyPane_00` to any pane of the format `P_MyPane_XX`. NW4R requires an exact
- * name match to bind, so this function reimplements `AnimTransformBasic::Bind`.
+ * `P_MyPane_00` to any pane of the format `P_MyPane_XX`.
+ *
+ * NW4R requires an exact name match to bind, so this function reimplements
+ * `AnimTransformBasic::Bind`.
  *
  * @param pAnmObj Animation object
  * @param pPane Target pane
@@ -408,33 +445,32 @@ void RPSysLayout::bindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
 void RPSysLayout::forceBindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
                                         nw4r::lyt::Pane* pPane,
                                         bool recursive) {
+    RP_ASSERT(pAnmObj != NULL);
+    RP_ASSERT(pPane != NULL);
+
     const nw4r::lyt::res::AnimationBlock* pRes =
         pAnmObj->mpAnimTrans->GetAnimResource();
 
-    const u32* pContentOffsetTbl = reinterpret_cast<const u32*>(
-        reinterpret_cast<const u8*>(pRes) + pRes->animContOffsetsOffset);
+    const u32* const pContentOffsetTbl =
+        nw4r::lyt::detail::ConvertOffsToPtr<u32>(pRes,
+                                                 pRes->animContOffsetsOffset);
 
-    int srcIdx = FindID(pPane->GetName());
+    const char* pID = pPane->GetName() + findID(pPane->GetName());
 
     for (u16 idx = 0; idx < pRes->animContNum; idx++) {
-        const nw4r::lyt::res::AnimationContent* pContent =
-            reinterpret_cast<const nw4r::lyt::res::AnimationContent*>(
-                reinterpret_cast<const u8*>(pRes) + pContentOffsetTbl[idx]);
+        const nw4r::lyt::res::AnimationContent& content =
+            *nw4r::lyt::detail::ConvertOffsToPtr<
+                nw4r::lyt::res::AnimationContent>(pRes, pContentOffsetTbl[idx]);
 
-        nw4r::lyt::AnimationLink* pAnmLink = &pAnmObj->mpAnimContent[idx];
+        nw4r::lyt::AnimationLink* pAnmLink = &pAnmObj->mpAnimLinks[idx];
+        RP_ASSERT(idx < pAnmObj->mNumAnimLinks);
 
-        // Copy the name of the animation target...
+        // Transplant the ID from the pane name to the animation target name
         char nameWork[NW4R_LYT_RES_NAME_LEN + 1];
-        nameWork[NW4R_LYT_RES_NAME_LEN] = '\0';
-        std::strncpy(nameWork, pContent->name, NW4R_LYT_RES_NAME_LEN);
-
-        // And transplant the ID from the pane name!
-        int dstIdx = FindID(nameWork);
-        nameWork[dstIdx + 0] = pPane->GetName()[srcIdx + 0];
-        nameWork[dstIdx + 1] = pPane->GetName()[srcIdx + 1];
+        changeID(nameWork, content.name, pID);
 
         // Now the bind will find the specified pane (if it really exists)
-        if (pContent->type == nw4r::lyt::res::AnimationContent::ANIMTYPE_PANE) {
+        if (content.type == nw4r::lyt::res::AnimationContent::ANIMTYPE_PANE) {
             nw4r::lyt::Pane* pResult =
                 pPane->FindPaneByName(nameWork, recursive);
 
@@ -463,6 +499,9 @@ void RPSysLayout::forceBindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
  */
 void RPSysLayout::unbindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
                                      nw4r::lyt::Pane* pPane, bool recursive) {
+    RP_ASSERT(pAnmObj != NULL);
+    RP_ASSERT(pPane != NULL);
+
     pPane->UnbindAnimation(pAnmObj->mpAnimTrans, recursive);
 }
 
@@ -537,6 +576,8 @@ RPSysLytBounding* RPSysLayout::castToBounding(nw4r::lyt::Pane* pPane) {
  * @param pName Pane name
  */
 nw4r::lyt::Pane* RPSysLayout::findPane(const char* pName) {
+    RP_ASSERT(pName != NULL);
+
     return getRootPane()->FindPaneByName(pName, true);
 }
 
@@ -547,6 +588,7 @@ nw4r::lyt::Pane* RPSysLayout::findPane(const char* pName) {
  * @param pName Textbox name
  */
 RPSysLytTextBox* RPSysLayout::findTextBox(const char* pName) {
+    RP_ASSERT(pName != NULL);
     RPSysLytTextBox* pTextBox = NULL;
 
     nw4r::lyt::Pane* pPane = findPane(pName);
@@ -564,6 +606,7 @@ RPSysLytTextBox* RPSysLayout::findTextBox(const char* pName) {
  * @param pName Picture name
  */
 RPSysLytPicture* RPSysLayout::findPicture(const char* pName) {
+    RP_ASSERT(pName != NULL);
     RPSysLytPicture* pPicture = NULL;
 
     nw4r::lyt::Pane* pPane = findPane(pName);
@@ -581,6 +624,7 @@ RPSysLytPicture* RPSysLayout::findPicture(const char* pName) {
  * @param pName Window name
  */
 RPSysLytWindow* RPSysLayout::findWindow(const char* pName) {
+    RP_ASSERT(pName != NULL);
     RPSysLytWindow* pWindow = NULL;
 
     nw4r::lyt::Pane* pPane = findPane(pName);
@@ -598,6 +642,7 @@ RPSysLytWindow* RPSysLayout::findWindow(const char* pName) {
  * @param pName Bounding name
  */
 RPSysLytBounding* RPSysLayout::findBounding(const char* pName) {
+    RP_ASSERT(pName != NULL);
     RPSysLytBounding* pBounding = NULL;
 
     nw4r::lyt::Pane* pPane = findPane(pName);
@@ -615,7 +660,8 @@ RPSysLytBounding* RPSysLayout::findBounding(const char* pName) {
  * @param pName Group name
  */
 nw4r::lyt::Group* RPSysLayout::findGroup(const char* pName) {
-    return mpLayout->GetGroupContainer()->FindGroupByName(pName);
+    RP_ASSERT(pName != NULL);
+    return mpNWLayout->GetGroupContainer()->FindGroupByName(pName);
 }
 
 /**
@@ -659,40 +705,42 @@ void RPSysLayout::reset() {
         it->reset(); //
     })
 
-    mpLayout->Animate();
-    mpLayout->CalculateMtx(*mpDrawInfo);
+    mpNWLayout->Animate();
+    mpNWLayout->CalculateMtx(*mpDrawInfo);
 }
 
 /**
  * @brief Updates the state of this layout and any animations it owns
+ * @note This function must be ran at least once after reset/construction
  */
 void RPSysLayout::calc() {
+    RP_ASSERT(mpNWLayout != NULL);
+
     NW4R_UT_LIST_FOREACH (RPSysLytAnmObj, it, mAnmObjList, {
         it->calc(); //
     })
 
-    mpLayout->Animate();
+    mpNWLayout->Animate();
 
     NW4R_UT_LIST_FOREACH (RPSysLytDynamicAnm, it, mDynamicAnmList, {
         it->calc(); //
     })
 
-    f32 current = RPGrpScreen::GetSizeXMax();
-    f32 standard = RPGrpScreen::GetSizeYMax(RPGrpScreen::TV_MODE_STD);
+    mBaseScale.x = RPGrpScreen::GetSizeXRatio();
 
-    mScaleX = current / standard;
-    mAdjScaleX = 1.0f / mScaleX;
+    RP_ASSERT(mBaseScale.x >= 0.000001f);
+    mLocationAdjustScale.x = 1.0f / mBaseScale.x;
 
     // Fix the stretch effect on panes with location adjust enabled
-    nw4r::math::VEC2 adjScale(mAdjScaleX, 1.0f);
-    mpDrawInfo->SetLocationAdjustScale(adjScale);
+    mpDrawInfo->SetLocationAdjustScale(
+        nw4r::math::VEC2(mLocationAdjustScale.x, 1.0f));
 
     // Scale the root pane to position all panes for the aspect ratio
-    nw4r::math::VEC2 paneScale(mScaleX, 1.0f);
+    nw4r::math::VEC2 paneScale(mBaseScale.x, 1.0f);
     getRootPane()->SetScale(paneScale);
 
-    mpLayout->CalculateMtx(*mpDrawInfo);
-    mFlags |= EFlag_Visible;
+    mpNWLayout->CalculateMtx(*mpDrawInfo);
+    mFlags |= cFlag_IsConfigured;
 }
 
 /**
@@ -708,57 +756,55 @@ void RPSysLayout::drawInit() {
  * @brief Draws the contents of this layout
  */
 void RPSysLayout::draw() {
-    if (!(mFlags & EFlag_Visible)) {
-        return;
-    }
+    RP_ASSERT(mpNWLayout != NULL);
 
-    mpLayout->Draw(*mpDrawInfo);
+    if (mFlags & cFlag_IsConfigured) {
+        mpNWLayout->Draw(*mpDrawInfo);
+    }
 }
 
 /**
  * @brief Attempts to change the font color of the specified textbox by
  * fetching an alternate version matching the ID
- * @details This function relies on the same `Name_XX` pattern as
- * `forceBindAnmObjToPane`.
  *
  * @param pTextBox Textbox whose font color should be changed
  * @param id ID suffix of the textbox to fetch
  * @return Success
  */
 bool RPSysLayout::changeFontColor(RPSysLytTextBox* pTextBox, u32 id) {
+    // @bug Null-pointer check occurs after usage, even in debug
+#if defined(BUG_FIX)
+    if (pTextBox == NULL) {
+        return false;
+    }
+#endif
+
     bool success = false;
 
     // Before the null check?
     const char* pGroupName = pTextBox->GetName();
+    RP_ASSERT_MSG(pTextBox != NULL, "cannot find TextBox[%s]", pGroupName);
 
     if (pTextBox != NULL) {
         nw4r::lyt::Group* pGroup = findGroup(pGroupName);
+        RP_ASSERT_MSG(pGroup != NULL, "TextBox[%s]:cannot find Color Group", pGroupName);
 
         if (pGroup != NULL) {
             NW4R_UT_LINKLIST_FOREACH (it, pGroup->GetPaneList(), {
                 const RPSysLytTextBox* pChild = castToTextBox(it->mTarget);
 
-                if (pChild != NULL) {
-                    const char* pChildName = pChild->GetName();
-                    bool copy = false;
-
-                    char name[2 + 1];
-                    std::snprintf(name, sizeof(name), "%02d", id);
-
-                    if (ReadID(pChildName + FindID(pChildName)) == ReadID(name)) {
-                        copy = true;
-                    }
-
-                    if (copy) {
-                        pTextBox->copyFontColor(*pChild);
-                        success = true;
-                    }
+                if (pChild != NULL && checkID(pChild->GetName(), id)) {
+                    pTextBox->copyFontColor(*pChild);
+                    success = true;
                 }
 
                 if (success) {
                     break;
                 }
             })
+
+            RP_ASSERT_MSG(success, "TextBox[%s]:cannot find Color Pane[%02d]",
+                          pGroupName, id);
         }
     }
 
@@ -767,18 +813,19 @@ bool RPSysLayout::changeFontColor(RPSysLytTextBox* pTextBox, u32 id) {
 
 /**
  * @brief Tests whether a point falls within the specified bounding pane
- * @note Hit test is always ignored when the layout is invisible
  *
  * @param pBounding Bounding pane
- * @param rPoint Point to test
+ * @param point Point to test
  */
 bool RPSysLayout::isInsideBounding(RPSysLytBounding* pBounding,
-                                   const EGG::Vector2f& rPoint) {
+                                   const EGG::Vector2f& point) {
+    RP_ASSERT(pBounding != NULL);
+    RP_ASSERT(mpNWLayout != NULL);
 
     bool inside = false;
 
-    if (mFlags & EFlag_Visible) {
-        inside = pBounding->isInsideBounding(*mpDrawInfo, rPoint);
+    if (mFlags & cFlag_IsConfigured) {
+        inside = pBounding->isInsideBounding(*mpDrawInfo, point);
     }
 
     return inside;
@@ -796,47 +843,52 @@ void RPSysLayout::becomeYoungestChild(nw4r::lyt::Pane* pChild) {
 }
 
 /**
- * @brief Draws a Mii icon to the specified pane
+ * @brief Fills the specified pane with a Mii icon
  * @details This function defaults to a white material color.
  *
- * @param screen Screen to draw to
- * @param pane Pane to draw on
- * @param icon Mii icon
+ * @param pScreen Screen rendering surface
+ * @param pPane Target pane
+ * @param pIcon Mii icon
  */
 void RPSysLayout::drawKokeshiIcon(RPGrpScreen* pScreen, nw4r::lyt::Pane* pPane,
                                   RPSysKokeshiIcon* pIcon) {
+    RP_ASSERT(pScreen != NULL);
+    RP_ASSERT(pPane != NULL);
+    RP_ASSERT(pIcon != NULL);
 
     GXColor white = {255, 255, 255, 255};
     drawKokeshiIcon(pScreen, pPane, pIcon, white);
 }
 
 /**
- * @brief Draws a Mii icon to the specified pane
- * @details Uses default white material color
+ * @brief Fills the specified pane with a Mii icon
  *
- * @param screen Screen to draw to
- * @param pane Pane to draw on
- * @param icon Mii icon
- * @param matColor Material color
+ * @param pScreen Screen rendering surface
+ * @param pPane Target pane
+ * @param pIcon Mii icon
+ * @param color Material color
  */
 void RPSysLayout::drawKokeshiIcon(RPGrpScreen* pScreen, nw4r::lyt::Pane* pPane,
-                                  RPSysKokeshiIcon* pIcon, GXColor matColor) {
+                                  RPSysKokeshiIcon* pIcon, GXColor color) {
+    RP_ASSERT(pScreen != NULL);
+    RP_ASSERT(pPane != NULL);
+    RP_ASSERT(pIcon != NULL);
 
-    const nw4r::math::MTX34& rGlobalMtx = pPane->GetGlobalMtx();
+    const nw4r::math::MTX34& globalMtx = pPane->GetGlobalMtx();
     nw4r::lyt::Size size = pPane->GetSize();
 
     nw4r::math::VEC3 tl(-(size.width * 0.5f), size.height * 0.5f, 0.0f);
     nw4r::math::VEC3 br(size.width * 0.5f, -(size.height * 0.5f), 0.0f);
 
     nw4r::math::VEC3 gtl;
-    nw4r::math::VEC3Transform(&gtl, &rGlobalMtx, &tl);
+    nw4r::math::VEC3Transform(&gtl, &globalMtx, &tl);
 
     nw4r::math::VEC3 gbr;
-    nw4r::math::VEC3Transform(&gbr, &rGlobalMtx, &br);
+    nw4r::math::VEC3Transform(&gbr, &globalMtx, &br);
 
     pScreen->BeginDrawQuadTexture(false);
     pScreen->DrawQuadTexture(gtl.x, gtl.y, gbr.x, gbr.y, pIcon->GetResTIMG(),
-                             matColor);
+                             color);
 }
 
 /**
@@ -866,9 +918,9 @@ void RPSysLayout::startDynAnmOut(s16 frame) {
  *
  * @param reverse Whether to reverse the horizontal direction
  */
-void RPSysLayout::reverseAnmHDirection(bool reverse) {
+void RPSysLayout::reverseDynAnmHDirection(bool reverse) {
     NW4R_UT_LIST_FOREACH (RPSysLytDynamicAnm, it, mDynamicAnmList, {
-        it->reverseAnmHDirection(reverse); //
+        it->reverseDynAnmHDirection(reverse); //
     })
 }
 
@@ -907,17 +959,18 @@ bool RPSysLayout::isFinishedDynAnmOut() {
 }
 
 /**
- * @brief Gets the TEV color used to represent the specified player slot
+ * @brief Gets the color used to represent the specified player
  *
- * @param idx Player index
+ * @param playerNo Player index
  */
-const GXColor& RPSysLayout::getPlayerColor(u32 idx) {
-    return PLAYER_COLORS[idx];
+const GXColor& RPSysLayout::getPlayerColor(int playerNo) {
+    RP_ASSERT(playerNo >= 0 && playerNo < RP_MAX_PLAYERS);
+    return cPlayerColors[playerNo];
 }
 
 /**
- * @brief Gets the TEV color used to represent CPU players
+ * @brief Gets the color used to represent CPU players
  */
 const GXColor& RPSysLayout::getCpuColor() {
-    return CPU_COLOR;
+    return cCpuColor;
 }

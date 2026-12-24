@@ -19,14 +19,15 @@ class RPSysHomeMenuMgr {
 
 public:
     /**
-     * @brief Icon when HOME Menu is disabled
+     * @brief Icon which shows that the HOME Menu is disabled
      */
     class BanIcon {
     public:
         /**
          * @brief Constructor
          */
-        BanIcon();
+        BanIcon()
+            : mpTexture(NULL), mState(cState_Hide), mTimer(0), mAlpha(0) {}
 
         /**
          * @brief Updates this icon's state
@@ -42,7 +43,7 @@ public:
          * @brief Resets this icon's state
          */
         void clear() {
-            mState = EState_Hide;
+            mState = cState_Hide;
             mTimer = 0;
             mAlpha = 0;
         }
@@ -51,7 +52,7 @@ public:
          * @brief Enables this icon
          */
         void switchOn() {
-            mState = EState_FadeIn;
+            mState = cState_FadeIn;
             mTimer = 0;
             mAlpha = 0;
         }
@@ -60,7 +61,7 @@ public:
          * @brief Tests whether this icon is visible
          */
         bool isDisp() const {
-            return mState != EState_Hide;
+            return mState != cState_Hide;
         }
 
         /**
@@ -77,16 +78,16 @@ public:
          * @brief State machine state
          */
         enum EState {
-            EState_Hide,    //!< Icon is not displaying
-            EState_FadeIn,  //!< Icon is appearing
-            EState_Disp,    //!< Icon is fully visible
-            EState_FadeOut, //!< Icon is disappearing
+            cState_Hide,    //!< Icon is not displaying
+            cState_FadeIn,  //!< Icon is appearing
+            cState_Disp,    //!< Icon is fully visible
+            cState_FadeOut, //!< Icon is disappearing
         };
 
         //! Time to fade in/out the icon, in frames
-        static const int FADE_LENGTH = 15;
+        static const int cFadeLen = 15;
         //! Time to fully display the icon, in frames
-        static const int DISP_LENGTH = 60;
+        static const int cDispLen = 60;
 
     private:
         //! Ban icon texture
@@ -105,10 +106,10 @@ public:
      * @brief HOME Menu state
      */
     enum EMenuState {
-        EMenuState_End,   //!< Menu is closing
-        EMenuState_Start, //!< Menu is opening
-        EMenuState_Open,  //!< Menu is interactable
-        EMenuState_Reset, //!< Menu is performing a soft reset
+        cMenuState_End,   //!< Menu is closing
+        cMenuState_Start, //!< Menu is opening
+        cMenuState_Open,  //!< Menu is interactable
+        cMenuState_Reset, //!< Menu is performing a soft reset
     };
 
 public:
@@ -147,7 +148,7 @@ public:
     /**
      * @brief Toggles whether the HOME Menu is disabled
      *
-     * @param disable Whether to disable the menu
+     * @param disable Whether to disable this menu
      */
     void disable(bool disable) {
         mIsDisabled = disable;
@@ -162,9 +163,9 @@ public:
 
 private:
     //! HBM work memory size
-    static const u32 HBM_WORK_SIZE = OS_MEM_KB_TO_B(512);
+    static const u32 cWorkSize = OS_MEM_KB_TO_B(512);
     //! Size of the HBM config.txt file
-    static const u32 HBM_CONFIG_SIZE = 0x23;
+    static const u32 cConfigSize = 0x23;
 
 private:
     /**
@@ -194,23 +195,21 @@ private:
 
     //! Whether the HBM resources have been initialized
     bool mIsInitialized; // at 0x8
-
-    //! Whether the menu is disabled
+    //! Whether this menu is disabled
     bool mIsDisabled; // at 0x9
-    //! Whether the menu is opening due to a button press
+    //! Whether this menu is opening due to a button press
     bool mIsStarting; // at 0xA
-    //! Whether the menu is interactable
+    //! Whether this menu is interactable
     bool mIsActive; // at 0xB
-    //! Whether the menu should be drawn
+    //! Whether this menu should be drawn
     bool mIsVisible; // at 0xC
-
     //! Whether a soft reset is in progress
     bool mIsSoftReset; // at 0xD
 
     //! Current state machine state
     EMenuState mMenuState; // at 0x10
-    //! Current state duration
-    s16 mStateTimer; // at 0x14
+    //! How long it takes to open this menu
+    s16 mTimer; // at 0x14
 
     //! Runtime project localization
     RPSysProjectLocal* mpProjectLocal; // at 0x18
@@ -220,7 +219,6 @@ private:
 
     //! HBM library configuration
     HBMDataInfo mHBMDataInfo; // at 0x20
-
     //! HBM controller input state
     HBMControllerData mHBMControllerData; // at 0x60
     //! Local controller input state

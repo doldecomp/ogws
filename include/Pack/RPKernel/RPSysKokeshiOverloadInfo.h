@@ -32,7 +32,6 @@ public:
     u16 GetClothesType() const {
         return mClothesType;
     }
-
     /**
      * @brief Sets the type of clothes to wear
      *

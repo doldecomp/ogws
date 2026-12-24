@@ -400,6 +400,10 @@ public:
     }
 
     ResAnimCurve GetPtclTrack(u16 idx);
+
+    u16 NumPtclTrack() {
+        return ptr()->NumPtclTrack();
+    }
 };
 
 } // namespace ef

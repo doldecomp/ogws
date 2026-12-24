@@ -1,7 +1,7 @@
 #ifndef RP_PUBLIC_KERNEL_H
 #define RP_PUBLIC_KERNEL_H
 
-#include <Pack/RPKernel/IRPSysConKokeStoreCallback.h>
+#include <Pack/RPKernel/IRPSysCoreconDBLoader.h>
 #include <Pack/RPKernel/IRPSysHostIOSocket.h>
 #include <Pack/RPKernel/IRPSysKokeshiBodyManager.h>
 #include <Pack/RPKernel/RPSysAppMiiManager.h>
@@ -38,6 +38,7 @@
 #include <Pack/RPKernel/RPSysLytTextBox.h>
 #include <Pack/RPKernel/RPSysLytWindow.h>
 #include <Pack/RPKernel/RPSysMessage.h>
+#include <Pack/RPKernel/RPSysMessageWinMgr.h>
 #include <Pack/RPKernel/RPSysMiddleDB.h>
 #include <Pack/RPKernel/RPSysMiddleDBGenInfo.h>
 #include <Pack/RPKernel/RPSysNwc24Manager.h>

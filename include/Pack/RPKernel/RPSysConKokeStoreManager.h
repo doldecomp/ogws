@@ -2,6 +2,7 @@
 #define RP_KERNEL_CON_KOKE_STORE_MANAGER_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAssert.h>
 #include <Pack/RPGraphics.h>
 #include <Pack/RPKernel/RPSysKokeshiManager.h>
 
@@ -13,7 +14,7 @@
 //! @{
 
 // Forward declarations
-class IRPSysConKokeStoreCallback;
+class IRPSysCoreconDBLoader;
 class RPSysConKokeStore;
 
 /**
@@ -22,37 +23,46 @@ class RPSysConKokeStore;
 class RPSysConKokeStoreManager {
 private:
     /**
-     * @brief Lifetime manager
+     * @brief Manager disposer
      */
-    class T__Disposer : public EGG::Disposer {
+    class Disposer : public EGG::Disposer {
+        friend class RPSysConKokeStoreManager;
+
     public:
+        /**
+         * @brief Constructor
+         */
+        Disposer() : mpManager(NULL) {}
+
         /**
          * @brief Destructor
          */
-        virtual ~T__Disposer() override { // at 0x8
+        virtual ~Disposer() override { // at 0x8
             RP_GET_INSTANCE(RPSysKokeshiManager)->ClearStoreManager();
         }
+
+    private:
+        //! Manager to be disposed
+        RPSysConKokeStoreManager* mpManager; // at 0x10
     };
 
-    //! Disposer for this manager
-    T__Disposer mDisposer; // at 0x0
-
 private:
-    void* unk10;
+    //! Disposer for this manager
+    Disposer mDisposer; // at 0x0
 
-    //! Data manager for each controller
-    RPSysConKokeStore* mpDataMgrs[RP_MAX_CONTROLLERS]; // at 0x14
+    //! Data store for each controller
+    RPSysConKokeStore* mpConKokeStoreSet[RP_MAX_CONTROLLERS]; // at 0x14
 
 public:
     /**
      * @brief Constructor
      *
-     * @param pCallback Controller data callback
-     * @param pParentHeap Heap to use as the parent of the controller data heap
+     * @param pCoreconDBLoader Controller Mii resource loader
+     * @param pSceneHeap Scene heap
      * @param heapSize Size of the controller data heap
      */
-    RPSysConKokeStoreManager(IRPSysConKokeStoreCallback* pCallback,
-                             EGG::Heap* pParentHeap, u32 heapSize);
+    RPSysConKokeStoreManager(IRPSysCoreconDBLoader* pCallback,
+                             EGG::Heap* pSceneHeap, u32 heapSize);
 
     /**
      * @brief Destructor
@@ -60,64 +70,63 @@ public:
     virtual ~RPSysConKokeStoreManager(); // at 0x8
 
     /**
-     * @brief Notifies the user that all resources will be destroyed
+     * @brief Requests that controller Mii data should be loaded
      *
-     * @param chan WPAD channel of the data manager
+     * @param chan Remote channel of the target data store
      */
-    void notifyReleaseResource(s32 chan);
+    void requestLoad(s32 chan);
 
     /**
-     * @brief Resets the internal state for creating resources
+     * @brief Requests that controller Mii resources should be created
      *
-     * @param chan WPAD channel of the data manager
+     * @param chan Remote channel of the target data store
      */
-    void resetResource(s32 chan);
+    void requestCreate(s32 chan);
 
     /**
-     * @brief Tests whether the specified data manager is in an idle state
+     * @brief Tests whether all controller data operations have completed
      *
-     * @param chan WPAD channel of the data manager
+     * @param chan Remote channel of the target data store
      */
-    BOOL isIdle(s32 chan) const;
+    BOOL isFinish(s32 chan) const;
 
     /**
-     * @brief Tests whether an error occured while loading data
+     * @brief Tests whether an error occured while loading controller data
      *
-     * @param chan WPAD channel of the data manager
+     * @param chan Remote channel of the target data store
      */
-    BOOL isLoadError(s32 chan) const;
+    BOOL isErrorOccured(s32 chan) const;
 
     /**
-     * @brief Creates resources for the next Mii in each database
+     * @brief Creates resources for the next controller Mii
      */
-    void createResource();
+    void updateCreate();
 
     /**
-     * @brief Gets the heap used for resource allocation by the specified data
-     * manager
+     * @brief Gets the heap used by the specified data store
      *
-     * @param chan WPAD channel of the data manager
+     * @param chan Remote channel of the target data store
      */
-    EGG::Heap* getResourceHeap(s32 chan);
+    EGG::Heap* getHeap(s32 chan);
 
     /**
-     * @brief Appends a new file to the file resource list
+     * @brief Registers a new resource with the specified data store
      *
-     * @param chan WPAD channel of the data manager
+     * @param chan Remote channel of the target data store
      * @param handle Resource handle
      */
-    void appendFile(s32 chan, RPGrpHandle handle);
+    void addResource(s32 chan, RPGrpHandle handle);
 
     /**
-     * @brief Appends a new model to the model resource list
+     * @brief Registers a new model with the specified data store
      *
-     * @param chan WPAD channel of the data manager
-     * @param pModel New model
+     * @param chan Remote channel of the target data store
+     * @param pModel Model
      */
-    void appendModel(s32 chan, RPGrpModel* pModel);
+    void addModel(s32 chan, RPGrpModel* pModel);
 
     /**
-     * @brief Updates each data manager's state
+     * @brief Updates this manager's state
      */
     void calc();
 };

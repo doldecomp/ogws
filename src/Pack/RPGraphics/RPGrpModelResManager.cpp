@@ -18,8 +18,8 @@ RPGrpModelResManager::RPGrpModelResManager() {}
  * @brief Initializes the manager state
  */
 void RPGrpModelResManager::Configure() {
-    mResNum = 0;
-    mpResList = NULL;
+    mBufferMax = 0;
+    mpData = NULL;
 }
 
 /**
@@ -28,7 +28,7 @@ void RPGrpModelResManager::Configure() {
  * @param num Resource list capacity
  */
 void RPGrpModelResManager::CreateResourceList(u16 num) {
-    if (mResNum > 0) {
+    if (mBufferMax > 0) {
         return;
     }
 
@@ -36,12 +36,12 @@ void RPGrpModelResManager::CreateResourceList(u16 num) {
         return;
     }
 
-    mpResList = new Resource[num];
-    mResNum = num;
+    mpData = new Data[num];
+    mBufferMax = num;
 
     for (int i = 0; i < num; i++) {
         RPGrpHandle handle = static_cast<RPGrpHandle>(i);
-        mpResList[handle].Reset();
+        mpData[handle].Reset();
     }
 }
 
@@ -51,9 +51,9 @@ void RPGrpModelResManager::CreateResourceList(u16 num) {
  * @param handle Resource handle
  */
 void RPGrpModelResManager::Terminate(RPGrpHandle handle) {
-    switch (mpResList[handle].type) {
+    switch (mpData[handle].type) {
     case Type_ResFile: {
-        nw4r::g3d::ResFile file = mpResList[handle].pResFile->Get();
+        nw4r::g3d::ResFile file = GetData<Type_ResFile>(handle);
 
         file.Release();
         file.Terminate();
@@ -65,14 +65,14 @@ void RPGrpModelResManager::Terminate(RPGrpHandle handle) {
     }
     }
 
-    mpResList[handle].Reset();
+    mpData[handle].Reset();
 }
 
 /**
  * @brief Releases all resources
  */
 void RPGrpModelResManager::TerminateAll() {
-    for (RPGrpHandle handle = 0; handle < mResNum; handle++) {
+    for (RPGrpHandle handle = 0; handle < mBufferMax; handle++) {
         Terminate(handle);
     }
 }
@@ -84,8 +84,8 @@ void RPGrpModelResManager::TerminateAll() {
  * @return Resource handle, or -1 if not found
  */
 int RPGrpModelResManager::SearchData(void* pBinary) const {
-    for (int i = 0; i < mResNum; i++) {
-        if (mpResList[i].pBinary == pBinary) {
+    for (int i = 0; i < mBufferMax; i++) {
+        if (mpData[i].pBinary == pBinary) {
             return i;
         }
     }
@@ -98,25 +98,23 @@ int RPGrpModelResManager::SearchData(void* pBinary) const {
  *
  * @param type Resource type
  * @param pBinary Binary resource data
- * @param arg2
+ * @param userData User-specific data
  * @return New resource handle
  */
 RPGrpHandle RPGrpModelResManager::CreateData(Type type, void* pBinary,
-                                             u32 arg2) {
-    for (int i = 0; i < mResNum; i++) {
-        if (mpResList[i].pBinary == pBinary) {
+                                             u32 userData) {
+    for (int i = 0; i < mBufferMax; i++) {
+        if (mpData[i].pBinary == pBinary) {
             return static_cast<RPGrpHandle>(i);
         }
     }
 
-    RPGrpHandle handle = static_cast<RPGrpHandle>(mResNum);
-    while (handle > 0) {
-        if (mpResList[--handle].pBinary == NULL) {
-            break;
-        }
+    RPGrpHandle handle = static_cast<RPGrpHandle>(mBufferMax);
+    while (handle > 0 && GetType(--handle) != Type_None) {
+        ;
     }
 
-    InternalCreateData(handle, type, pBinary, arg2);
+    InternalCreateData(handle, type, pBinary, userData);
     return handle;
 }
 
@@ -131,43 +129,53 @@ void* RPGrpModelResManager::GetPtr(Type type, RPGrpHandle handle,
                                    const char* pName) const {
     switch (type) {
     case Type_ResMdl: {
-        return mpResList[handle].pResFile->Get().GetResMdl(pName).ptr();
+        return const_cast<nw4r::g3d::ResMdlData*>(
+            GetData<Type_ResMdl>(handle, pName).ptr());
     }
 
     case Type_ResPltt: {
-        return mpResList[handle].pResFile->Get().GetResPltt(pName).ptr();
+        return const_cast<nw4r::g3d::ResPlttData*>(
+            GetData<Type_ResPltt>(handle, pName).ptr());
     }
 
     case Type_ResTex: {
-        return mpResList[handle].pResFile->Get().GetResTex(pName).ptr();
+        return const_cast<nw4r::g3d::ResTexData*>(
+            GetData<Type_ResTex>(handle, pName).ptr());
     }
 
     case Type_ResAnmChr: {
-        return mpResList[handle].pResFile->Get().GetResAnmChr(pName).ptr();
+        return const_cast<nw4r::g3d::ResAnmChrData*>(
+            GetData<Type_ResAnmChr>(handle, pName).ptr());
     }
 
     case Type_ResAnmVis: {
-        return mpResList[handle].pResFile->Get().GetResAnmVis(pName).ptr();
+        return const_cast<nw4r::g3d::ResAnmVisData*>(
+            GetData<Type_ResAnmVis>(handle, pName).ptr());
     }
 
     case Type_ResAnmClr: {
-        return mpResList[handle].pResFile->Get().GetResAnmClr(pName).ptr();
+        return const_cast<nw4r::g3d::ResAnmClrData*>(
+            GetData<Type_ResAnmClr>(handle, pName).ptr());
     }
 
     case Type_ResAnmTexPat: {
-        return mpResList[handle].pResFile->Get().GetResAnmTexPat(pName).ptr();
+        return const_cast<nw4r::g3d::ResAnmTexPatData*>(
+            GetData<Type_ResAnmTexPat>(handle, pName).ptr());
     }
 
     case Type_ResAnmTexSrt: {
-        return mpResList[handle].pResFile->Get().GetResAnmTexSrt(pName).ptr();
+        return const_cast<nw4r::g3d::ResAnmTexSrtData*>(
+            GetData<Type_ResAnmTexSrt>(handle, pName).ptr());
     }
 
     case Type_ResAnmShp: {
-        return mpResList[handle].pResFile->Get().GetResAnmShp(pName).ptr();
+        return const_cast<nw4r::g3d::ResAnmShpData*>(
+            GetData<Type_ResAnmShp>(handle, pName).ptr());
     }
 
     case Type_ResAnmScn: {
-        return mpResList[handle].pResFile->Get().GetResAnmScn(pName).ptr();
+        return const_cast<nw4r::g3d::ResAnmScnData*>(
+            GetData<Type_ResAnmScn>(handle, pName).ptr());
     }
 
     default: {
@@ -187,43 +195,43 @@ void* RPGrpModelResManager::GetPtr(Type type, RPGrpHandle handle,
                                    int index) const {
     switch (type) {
     case Type_ResMdl: {
-        return mpResList[handle].pResFile->Get().GetResMdl(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResMdl(index).ptr();
     }
 
     case Type_ResPltt: {
-        return mpResList[handle].pResFile->Get().GetResPltt(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResPltt(index).ptr();
     }
 
     case Type_ResTex: {
-        return mpResList[handle].pResFile->Get().GetResTex(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResTex(index).ptr();
     }
 
     case Type_ResAnmChr: {
-        return mpResList[handle].pResFile->Get().GetResAnmChr(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResAnmChr(index).ptr();
     }
 
     case Type_ResAnmVis: {
-        return mpResList[handle].pResFile->Get().GetResAnmVis(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResAnmVis(index).ptr();
     }
 
     case Type_ResAnmClr: {
-        return mpResList[handle].pResFile->Get().GetResAnmClr(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResAnmClr(index).ptr();
     }
 
     case Type_ResAnmTexPat: {
-        return mpResList[handle].pResFile->Get().GetResAnmTexPat(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResAnmTexPat(index).ptr();
     }
 
     case Type_ResAnmTexSrt: {
-        return mpResList[handle].pResFile->Get().GetResAnmTexSrt(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResAnmTexSrt(index).ptr();
     }
 
     case Type_ResAnmShp: {
-        return mpResList[handle].pResFile->Get().GetResAnmShp(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResAnmShp(index).ptr();
     }
 
     case Type_ResAnmScn: {
-        return mpResList[handle].pResFile->Get().GetResAnmScn(index).ptr();
+        return GetData<Type_ResFile>(handle).GetResAnmScn(index).ptr();
     }
 
     default: {
@@ -233,115 +241,102 @@ void* RPGrpModelResManager::GetPtr(Type type, RPGrpHandle handle,
 }
 
 void RPGrpModelResManager::InternalCreateData(RPGrpHandle handle, Type type,
-                                              void* pBinary, u32 arg3) {
-    Resource& rResource = mpResList[handle];
-    rResource.pBinary = pBinary;
-    rResource.type = type;
-    rResource.unkC = arg3;
+                                              void* pBinary, u32 userData) {
+    Data& data = mpData[handle];
+    data.pBinary = pBinary;
+    data.type = type;
+    data.userData = userData;
 
     switch (type) {
     case Type_ResFile: {
-        nw4r::g3d::ResFile* pResFile =
-            new nw4r::g3d::ResFile(rResource.pBinary);
-
+        nw4r::g3d::ResFile* pResFile = new nw4r::g3d::ResFile(data.pBinary);
         pResFile->CheckRevision();
         pResFile->Init();
         pResFile->Bind(*pResFile);
 
-        for (u32 i = 0; i < pResFile->GetResAnmScnNumEntries(); i++) {
+        for (int i = 0; i < pResFile->GetResAnmScnNumEntries(); i++) {
             nw4r::g3d::ResAnmScn scn = pResFile->GetResAnmScn(i);
             scn.Bind(scn);
         }
 
-        // TODO(kiwi) Not sure how this wrapper works.
-        // Could ResType be ResCommon? But then you access private members...
-        rResource.pResFile = reinterpret_cast<ResType<Type_ResFile>*>(pResFile);
+        data.pRes = pResFile;
         break;
     }
 
     case Type_ResMdl: {
-        rResource.pResMdl = new ResType<Type_ResMdl>();
-
-        rResource.pResMdl->pResData =
-            static_cast<nw4r::g3d::ResMdlData*>(pBinary);
+        nw4r::g3d::ResMdl* pObject = new nw4r::g3d::ResMdl();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResMdl(pBinary);
         break;
     }
 
     case Type_ResPltt: {
-        rResource.pResPltt = new ResType<Type_ResPltt>();
-
-        rResource.pResPltt->pResData =
-            static_cast<nw4r::g3d::ResPlttData*>(pBinary);
+        nw4r::g3d::ResPltt* pObject = new nw4r::g3d::ResPltt();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResPltt(pBinary);
         break;
     }
 
     case Type_ResTex: {
-        rResource.pResTex = new ResType<Type_ResTex>();
-
-        rResource.pResTex->pResData =
-            static_cast<nw4r::g3d::ResTexData*>(pBinary);
+        nw4r::g3d::ResTex* pObject = new nw4r::g3d::ResTex();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResTex(pBinary);
         break;
     }
 
     case Type_ResAnmChr: {
-        rResource.pResAnmChr = new ResType<Type_ResAnmChr>();
-
-        rResource.pResAnmChr->pResData =
-            static_cast<nw4r::g3d::ResAnmChrData*>(pBinary);
+        nw4r::g3d::ResAnmChr* pObject = new nw4r::g3d::ResAnmChr();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResAnmChr(pBinary);
         break;
     }
 
     case Type_ResAnmVis: {
-        rResource.pResAnmVis = new ResType<Type_ResAnmVis>();
-
-        rResource.pResAnmVis->pResData =
-            static_cast<nw4r::g3d::ResAnmVisData*>(pBinary);
+        nw4r::g3d::ResAnmVis* pObject = new nw4r::g3d::ResAnmVis();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResAnmVis(pBinary);
         break;
     }
 
     case Type_ResAnmClr: {
-        rResource.pResAnmClr = new ResType<Type_ResAnmClr>();
-
-        rResource.pResAnmClr->pResData =
-            static_cast<nw4r::g3d::ResAnmClrData*>(pBinary);
+        nw4r::g3d::ResAnmClr* pObject = new nw4r::g3d::ResAnmClr();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResAnmClr(pBinary);
         break;
     }
 
     case Type_ResAnmTexPat: {
-        rResource.pResAnmTexPat = new ResType<Type_ResAnmTexPat>();
-
-        rResource.pResAnmTexPat->pResData =
-            static_cast<nw4r::g3d::ResAnmTexPatData*>(pBinary);
+        nw4r::g3d::ResAnmTexPat* pObject = new nw4r::g3d::ResAnmTexPat();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResAnmTexPat(pBinary);
         break;
     }
 
     case Type_ResAnmTexSrt: {
-        rResource.pResAnmTexSrt = new ResType<Type_ResAnmTexSrt>();
-
-        rResource.pResAnmTexSrt->pResData =
-            static_cast<nw4r::g3d::ResAnmTexSrtData*>(pBinary);
+        nw4r::g3d::ResAnmTexSrt* pObject = new nw4r::g3d::ResAnmTexSrt();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResAnmTexSrt(pBinary);
         break;
     }
 
     case Type_ResAnmShp: {
-        rResource.pResAnmShp = new ResType<Type_ResAnmShp>();
-
-        rResource.pResAnmShp->pResData =
-            static_cast<nw4r::g3d::ResAnmShpData*>(pBinary);
+        nw4r::g3d::ResAnmShp* pObject = new nw4r::g3d::ResAnmShp();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResAnmShp(pBinary);
         break;
     }
 
     case Type_ResAnmScn: {
-        rResource.pResAnmScn = new ResType<Type_ResAnmScn>();
-
-        rResource.pResAnmScn->pResData =
-            static_cast<nw4r::g3d::ResAnmScnData*>(pBinary);
+        nw4r::g3d::ResAnmScn* pObject = new nw4r::g3d::ResAnmScn();
+        data.pRes = pObject;
+        *pObject = nw4r::g3d::ResAnmScn(pBinary);
         break;
     }
 
-    case Type_Unknown: {
-        rResource.pResUnknown = new ResType<Type_Unknown>();
-        rResource.pResUnknown->pResData = pBinary;
+    case Type_Image: {
+        ResType<Type_Image>::TRes* pObject = new ResType<Type_Image>::TRes;
+        data.pRes = pObject;
+        *pObject = static_cast<EGG::ResTIMG*>(pBinary);
         break;
     }
 
@@ -362,49 +357,43 @@ bool RPGrpModelResManager::HasFile(Type type, RPGrpHandle handle,
                                    const char* pName) const {
     switch (type) {
     case Type_ResMdl: {
-        return mpResList[handle].pResFile->Get().GetResMdl(pName).IsValid();
+        return GetData<Type_ResMdl>(handle, pName).IsValid();
     }
 
     case Type_ResPltt: {
-        return mpResList[handle].pResFile->Get().GetResPltt(pName).IsValid();
+        return GetData<Type_ResPltt>(handle, pName).IsValid();
     }
 
     case Type_ResTex: {
-        return mpResList[handle].pResFile->Get().GetResTex(pName).IsValid();
+        return GetData<Type_ResTex>(handle, pName).IsValid();
     }
 
     case Type_ResAnmChr: {
-        return mpResList[handle].pResFile->Get().GetResAnmChr(pName).IsValid();
+        return GetData<Type_ResAnmChr>(handle, pName).IsValid();
     }
 
     case Type_ResAnmVis: {
-        return mpResList[handle].pResFile->Get().GetResAnmVis(pName).IsValid();
+        return GetData<Type_ResAnmVis>(handle, pName).IsValid();
     }
 
     case Type_ResAnmClr: {
-        return mpResList[handle].pResFile->Get().GetResAnmClr(pName).IsValid();
+        return GetData<Type_ResAnmClr>(handle, pName).IsValid();
     }
 
     case Type_ResAnmTexPat: {
-        return mpResList[handle]
-            .pResFile->Get()
-            .GetResAnmTexPat(pName)
-            .IsValid();
+        return GetData<Type_ResAnmTexPat>(handle, pName).IsValid();
     }
 
     case Type_ResAnmTexSrt: {
-        return mpResList[handle]
-            .pResFile->Get()
-            .GetResAnmTexSrt(pName)
-            .IsValid();
+        return GetData<Type_ResAnmTexSrt>(handle, pName).IsValid();
     }
 
     case Type_ResAnmShp: {
-        return mpResList[handle].pResFile->Get().GetResAnmShp(pName).IsValid();
+        return GetData<Type_ResAnmShp>(handle, pName).IsValid();
     }
 
     case Type_ResAnmScn: {
-        return mpResList[handle].pResFile->Get().GetResAnmScn(pName).IsValid();
+        return GetData<Type_ResAnmScn>(handle, pName).IsValid();
     }
 
     default: {
@@ -428,10 +417,10 @@ void RPGrpModelResManager::GetResultTransform(
     RPGrpHandle handle, u16 idx, f32 frame, EGG::Matrix34f* pRotTrans,
     EGG::Vector3f* pTrans, EGG::Vector3f* pRotate, EGG::Vector3f* pScale) {
 
-    switch (mpResList[handle].type) {
+    switch (mpData[handle].type) {
     case Type_ResAnmChr: {
-        InternalGetResultTransform(mpResList[handle].pResAnmChr->Get(), idx,
-                                   frame, pRotTrans, pTrans, pRotate, pScale);
+        InternalGetResultTransform(GetData<Type_ResAnmChr>(handle), idx, frame,
+                                   pRotTrans, pTrans, pRotate, pScale);
         break;
     }
 

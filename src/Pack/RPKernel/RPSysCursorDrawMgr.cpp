@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPGraphics.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
@@ -10,7 +11,7 @@
 /**
  * @brief Position way outside of the screen boundaries
  */
-const EGG::Vector2f RPSysCursorDrawMgr::OUT_OF_SCREEN_POS(0.0f, 12800.0f);
+const EGG::Vector2f RPSysCursorDrawMgr::cOutOfScreenPos(0.0f, 12800.0f);
 
 RP_SINGLETON_IMPL_EX(RPSysCursorDrawMgr);
 
@@ -35,30 +36,30 @@ void RPSysCursorDrawMgr::popControllerSetting() {
  */
 void RPSysCursorDrawMgr::startDpdCheck() {
     mActiveCursorIndex = -1;
-    for (int i = 0; i < EPlayer_Max; i++) {
+    for (int i = 0; i < cPlayer_Max; i++) {
         mCursorIndex[i] = -1;
     }
 
-    if (checkActiveCursorEnable()) {
-        for (int i = (FLAG_STACK_SIZE - 1) - 1; i >= 0; i--) {
+    if (isDpdCheckEnable()) {
+        for (int i = (cMaxNumFlagStack - 1) - 1; i >= 0; i--) {
             mCursorFlagStack[i + 1] = mCursorFlagStack[i];
         }
     }
 
     // Clear all other flags
-    mCursorFlagStack[0] = 1 << EFlag_ActiveCursorEnable;
+    mCursorFlagStack[0] = 1 << cFlag_DpdCheckEnable;
 
     // Cursors draw in port priority
-    for (int i = EPlayer_P4; i >= EPlayer_P1; i--) {
-        mpEffCursorShadow[i]->create();
-        mpEffCursorBlur[i]->create();
-        mpEffCursorNormal[i]->create();
+    for (int i = cPlayer_P4; i >= cPlayer_P1; i--) {
+        createShadow(i);
+        createBlur(i);
+        createCursor(i);
 
         drawCursor(i, false, false);
     }
 
-    for (int i = 0; i < EPlayer_Max; i++) {
-        mCursorPos[i] = OUT_OF_SCREEN_POS;
+    for (int i = 0; i < cPlayer_Max; i++) {
+        mCursorPos[i] = cOutOfScreenPos;
         mCursorHideTime[i] = mCursorHideTimeMax;
         updateCursor(i, i);
     }
@@ -71,22 +72,19 @@ void RPSysCursorDrawMgr::startDpdCheck() {
  */
 void RPSysCursorDrawMgr::finishDpdCheck() {
     // May need to create cursors from previous configuration
-    if (mCursorFlagStack[1].onBit(EFlag_ActiveCursorEnable)) {
-        for (int i = 0; i < FLAG_STACK_SIZE - 1; i++) {
+    if (mCursorFlagStack[1].onBit(cFlag_DpdCheckEnable)) {
+        for (int i = 0; i < cMaxNumFlagStack - 1; i++) {
             mCursorFlagStack[i] = mCursorFlagStack[i + 1];
         }
 
-        mCursorFlagStack[FLAG_STACK_SIZE - 1].makeAllZero();
+        mCursorFlagStack[cMaxNumFlagStack - 1].makeAllZero();
 
-        if (mCursorFlagStack[0] & //
-            (1 << EFlag_ActiveCursorValid | 1 << EFlag_9 | 1 << EFlag_10 |
-             1 << EFlag_11)) {
-
+        if (checkActiveCursorEnable()) {
             createActiveCursor();
 
         } else if (checkPlayerCursorEnable()) {
-            for (int i = 0; i < EPlayer_Max; i++) {
-                if (getPlayerCursorValid(static_cast<EPlayer>(i))) {
+            for (int i = 0; i < cPlayer_Max; i++) {
+                if (isPlayerCursorEnable(static_cast<EPlayer>(i))) {
                     createPlayerCursor(static_cast<EPlayer>(i));
                 }
             }
@@ -95,10 +93,8 @@ void RPSysCursorDrawMgr::finishDpdCheck() {
     } else {
         mCursorFlagStack[0].makeAllZero();
 
-        for (int i = 0; i < EPlayer_Max; i++) {
-            mpEffCursorShadow[i]->forceKill();
-            mpEffCursorBlur[i]->forceKill();
-            mpEffCursorNormal[i]->forceKill();
+        for (int i = 0; i < cPlayer_Max; i++) {
+            killCursor(i);
         }
     }
 
@@ -109,20 +105,20 @@ void RPSysCursorDrawMgr::finishDpdCheck() {
  * @brief Creates the active (main player) cursor
  */
 void RPSysCursorDrawMgr::createActiveCursor() {
-    if (checkActiveCursorEnable()) {
+    if (isDpdCheckEnable()) {
         mActiveCursorIndex =
             RPSysCoreController::getActiveController()->getPlayerNo();
 
-        for (int i = 0; i < EPlayer_Max; i++) {
+        for (int i = 0; i < cPlayer_Max; i++) {
             mCursorIndex[i] = -1;
         }
 
         mCursorFlagStack[0].makeAllZero();
-        mCursorFlagStack[0].setBit(EFlag_ActiveCursorEnable);
-        mCursorFlagStack[0].setBit(EFlag_ActiveCursorValid);
+        mCursorFlagStack[0].setBit(cFlag_DpdCheckEnable);
+        mCursorFlagStack[0].setBit(cFlag_ActiveCursorEnable);
 
-        for (int i = 0; i < EPlayer_Max; i++) {
-            mCursorPos[i] = OUT_OF_SCREEN_POS;
+        for (int i = 0; i < cPlayer_Max; i++) {
+            mCursorPos[i] = cOutOfScreenPos;
 
             drawCursor(i, true, mActiveCursorIndex == i);
             updateCursor(i, i);
@@ -134,11 +130,11 @@ void RPSysCursorDrawMgr::createActiveCursor() {
  * @brief Fades away the active (main player) cursor
  */
 void RPSysCursorDrawMgr::fadeActiveCursor() {
-    if (checkActiveCursorEnable()) {
+    if (isDpdCheckEnable()) {
         // Clear all other flags
-        mCursorFlagStack[0] = 1 << EFlag_ActiveCursorEnable;
+        mCursorFlagStack[0] = 1 << cFlag_DpdCheckEnable;
 
-        for (int i = 0; i < EPlayer_Max; i++) {
+        for (int i = 0; i < cPlayer_Max; i++) {
             drawCursor(i, false, false);
         }
     }
@@ -148,27 +144,26 @@ void RPSysCursorDrawMgr::fadeActiveCursor() {
  * @brief Gets the screen position of the active (main player) cursor
  */
 const EGG::Vector2f& RPSysCursorDrawMgr::getActiveCursorPos() const {
-    if (checkActiveCursorEnable() && getActiveCursorValid() &&
+    if (isDpdCheckEnable() && isActiveCursorEnable() &&
         mActiveCursorIndex >= 0) {
 
         return mCursorPos[mActiveCursorIndex];
     }
 
-    return OUT_OF_SCREEN_POS;
+    return cOutOfScreenPos;
 }
 
 /**
- * @brief Gets the DPD cursor type of the active (main player) cursor
+ * @brief Gets the DPD valid flag of the active (main player) cursor
  */
-RPSysCursorDrawMgr::ECursorType
-RPSysCursorDrawMgr::getActiveCursorType() const {
-    if (checkActiveCursorEnable() && getActiveCursorValid() &&
+s32 RPSysCursorDrawMgr::getActiveCursorValid() const {
+    if (isDpdCheckEnable() && isActiveCursorEnable() &&
         mActiveCursorIndex >= 0) {
 
-        return mCursorType[mActiveCursorIndex];
+        return mCursorValid[mActiveCursorIndex];
     }
 
-    return ECursorType_Invalid;
+    return 0;
 }
 
 /**
@@ -177,7 +172,7 @@ RPSysCursorDrawMgr::getActiveCursorType() const {
  * @return Player slot index, or -1 if no such cursor exists
  */
 s32 RPSysCursorDrawMgr::getActiveCursorPlayer() const {
-    if (checkActiveCursorEnable() && getActiveCursorValid()) {
+    if (isDpdCheckEnable() && isActiveCursorEnable()) {
         return RPSysCoreController::getActiveController()->getPlayerNo();
     }
 
@@ -190,7 +185,9 @@ s32 RPSysCursorDrawMgr::getActiveCursorPlayer() const {
  * @param player Player slot index
  */
 void RPSysCursorDrawMgr::createPlayerCursor(EPlayer player) {
-    if (checkActiveCursorEnable()) {
+    RP_ASSERT(player >= cPlayer_P1 && player < cPlayer_Max);
+
+    if (isDpdCheckEnable()) {
         mActiveCursorIndex = -1;
         mCursorIndex[player] = -1;
 
@@ -198,11 +195,17 @@ void RPSysCursorDrawMgr::createPlayerCursor(EPlayer player) {
 
         if (player < pPlayerMgr->getPlayerNum()) {
             mCursorIndex[player] = pPlayerMgr->getChannel(player);
-            mCursorFlagStack[0].setBit(EFlag_Player1CursorValid + player);
+            mCursorFlagStack[0].setBit(cFlag_Player1CursorEnable + player);
 
-            for (int i = 0; i < EPlayer_Max; i++) {
-                mCursorPos[i] = OUT_OF_SCREEN_POS;
-                drawCursor(i, getPlayerCursorValid(player), true);
+            // Player cursors replace the active cursor
+            mCursorFlagStack[0] = mCursorFlagStack[0] & cPlayerFlagMask;
+
+            for (int i = 0; i < cPlayer_Max; i++) {
+                mCursorPos[i] = cOutOfScreenPos;
+
+                drawCursor(i, isPlayerCursorEnable(static_cast<EPlayer>(i)),
+                           true);
+
                 updateCursor(i, i);
             }
         }
@@ -210,15 +213,16 @@ void RPSysCursorDrawMgr::createPlayerCursor(EPlayer player) {
 }
 
 /**
- * @brief Moves the specified player cursor outside the screen
+ * @brief Fades away the specified player cursor
  *
  * @param player Player slot index
  */
-void RPSysCursorDrawMgr::setPlayerCursorOutOfScreen(EPlayer player) {
-    if (checkActiveCursorEnable()) {
-        mCursorFlagStack[0].resetBit(EFlag_Player1CursorValid + player);
-        mCursorPos[player] = OUT_OF_SCREEN_POS;
+void RPSysCursorDrawMgr::fadePlayerCursor(EPlayer player) {
+    if (isDpdCheckEnable()) {
+        mCursorFlagStack[0].resetBit(cFlag_Player1CursorEnable + player);
+        mCursorFlagStack[0] = mCursorFlagStack[0] & cPlayerFlagMask;
 
+        mCursorPos[player] = cOutOfScreenPos;
         drawCursor(player, false, false);
     }
 }
@@ -230,13 +234,13 @@ void RPSysCursorDrawMgr::setPlayerCursorOutOfScreen(EPlayer player) {
  */
 const EGG::Vector2f&
 RPSysCursorDrawMgr::getPlayerCursorPos(EPlayer player) const {
-    if (checkActiveCursorEnable() && getPlayerCursorValid(player) &&
+    if (isDpdCheckEnable() && isPlayerCursorEnable(player) &&
         mCursorIndex[player] >= 0) {
 
         return mCursorPos[mCursorIndex[player]];
     }
 
-    return OUT_OF_SCREEN_POS;
+    return cOutOfScreenPos;
 }
 
 /**
@@ -246,7 +250,7 @@ RPSysCursorDrawMgr::getPlayerCursorPos(EPlayer player) const {
  * @return Controller channel, or -1 if no such cursor exists
  */
 s32 RPSysCursorDrawMgr::getPlayerCursorChannel(EPlayer player) const {
-    if (checkActiveCursorEnable() && getPlayerCursorValid(player)) {
+    if (isDpdCheckEnable() && isPlayerCursorEnable(player)) {
         return RP_GET_INSTANCE(RPSysPlayerMgr)->getChannel(player);
     }
 
@@ -262,8 +266,8 @@ s32 RPSysCursorDrawMgr::getPlayerCursorChannel(EPlayer player) const {
  */
 void RPSysCursorDrawMgr::setPlayerCursorPos(const EGG::Vector2f& rPos,
                                             EPlayer player, bool clearHorizon) {
-    if (checkActiveCursorEnable() && getPlayerCursorValid(player) &&
-        mCursorIndex[player] >= 0) {
+    if (isDpdCheckEnable() && //
+        isPlayerCursorEnable(player) && mCursorIndex[player] >= 0) {
 
         mCursorPos[mCursorIndex[player]] = rPos;
 
@@ -277,25 +281,23 @@ void RPSysCursorDrawMgr::setPlayerCursorPos(const EGG::Vector2f& rPos,
  * @brief Clears this manager's state
  */
 void RPSysCursorDrawMgr::init() {
-    for (int i = 0; i < FLAG_STACK_SIZE; i++) {
+    for (int i = 0; i < cMaxNumFlagStack; i++) {
         mCursorFlagStack[i].makeAllZero();
     }
 
     mActiveCursorIndex = -1;
-    for (int i = 0; i < EPlayer_Max; i++) {
+    for (int i = 0; i < cPlayer_Max; i++) {
         mCursorIndex[i] = -1;
     }
 
-    for (int i = 0; i < EPlayer_Max; i++) {
+    for (int i = 0; i < cPlayer_Max; i++) {
         mCursorHideTime[i] = mCursorHideTimeMax;
     }
 
-    for (int i = 0; i < EPlayer_Max; i++) {
-        mCursorPos[i] = OUT_OF_SCREEN_POS;
+    for (int i = 0; i < cPlayer_Max; i++) {
+        mCursorPos[i] = cOutOfScreenPos;
 
-        mpEffCursorShadow[i]->forceKill();
-        mpEffCursorBlur[i]->forceKill();
-        mpEffCursorNormal[i]->forceKill();
+        killCursor(i);
     }
 }
 
@@ -304,10 +306,11 @@ void RPSysCursorDrawMgr::init() {
  */
 void RPSysCursorDrawMgr::preUpdateActive() {
     // Hide active DPD cursor when buttons are pressed
-    if (getActiveCursorValid() && mActiveCursorIndex >= 0) {
+    if (isActiveCursorEnable() && mActiveCursorIndex >= 0) {
+
         if (RP_GET_CORE_CTRL(mActiveCursorIndex)
                 ->getCoreStatus()
-                ->down(RPSysCoreController::CURSOR_BUTTONS)) {
+                ->down(RPSysCoreController::cCursorButtons)) {
 
             mCursorHideTime[mActiveCursorIndex] = 0;
         }
@@ -324,14 +327,14 @@ void RPSysCursorDrawMgr::preUpdatePlayer() {
 
         for (int i = 0; i < playerNum; i++) {
             if (mCursorIndex[i] < 0 ||
-                !getPlayerCursorValid(static_cast<EPlayer>(i))) {
+                !isPlayerCursorEnable(static_cast<EPlayer>(i))) {
 
                 continue;
             }
 
             if (RP_GET_CORE_CTRL(mCursorIndex[i])
                     ->getCoreStatus()
-                    ->down(RPSysCoreController::CURSOR_BUTTONS)) {
+                    ->down(RPSysCoreController::cCursorButtons)) {
 
                 mCursorHideTime[mCursorIndex[i]] = 0;
             }
@@ -340,33 +343,28 @@ void RPSysCursorDrawMgr::preUpdatePlayer() {
 }
 
 /**
- * @brief Performs logic that must occur before the scene is updated
+ * @brief Gets the number of remotes to poll for cursor data
  */
-void RPSysCursorDrawMgr::preUpdate() {
-    if (!checkActiveCursorEnable()) {
-        return;
-    }
-
-    s32 remoteNum = RP_GET_INSTANCE(RPSysPlayerMgr)->getRemoteNum();
+s32 RPSysCursorDrawMgr::getRemoteNum() const {
+    int remoteNum = RP_GET_INSTANCE(RPSysPlayerMgr)->getRemoteNum();
 
     if (remoteNum == 0) {
-        remoteNum = RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-                            RPSysSceneCreator::EPackID_SportsPack
-                        ? RP_SPORTS_MAX_PLAYERS
-                        : RP_PARTY_MAX_PLAYERS;
-    }
+        remoteNum = RP_PARTY_MAX_PLAYERS;
 
-    // Hide active cursor if the device is not supported
-    if (getActiveCursorValid()) {
-        if (RPSysCoreController::getActiveController()->isCoreBaseDevice()) {
-            mActiveCursorIndex =
-                RPSysCoreController::getActiveController()->getPlayerNo();
+        if (RP_GET_INSTANCE(RPSysProjectLocal)->getPackType() ==
+            RPSysSceneCreator::cPackType_SportsPack) {
 
-        } else if (mActiveCursorIndex >= 0) {
-            mCursorPos[mActiveCursorIndex] = OUT_OF_SCREEN_POS;
+            remoteNum = RP_SPORTS_MAX_PLAYERS;
         }
     }
 
+    return remoteNum;
+}
+
+/**
+ * @brief Hides player cursors whose controller is not supported
+ */
+void RPSysCursorDrawMgr::checkPlayerCursorDevice() {
     // Hide player cursors if the device is not supported
     if (checkPlayerCursorEnable()) {
         s32 playerNum = RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayerNum();
@@ -378,12 +376,36 @@ void RPSysCursorDrawMgr::preUpdate() {
                 continue;
             }
 
-            mCursorPos[mCursorIndex[i]] = OUT_OF_SCREEN_POS;
+            mCursorPos[mCursorIndex[i]] = cOutOfScreenPos;
+        }
+    }
+}
+
+/**
+ * @brief Performs logic that must occur before the scene is updated
+ */
+void RPSysCursorDrawMgr::preUpdate() {
+    if (!isDpdCheckEnable()) {
+        return;
+    }
+
+    s32 remoteNum = getRemoteNum();
+
+    // Hide active cursor if the device is not supported
+    if (isActiveCursorEnable()) {
+        if (RPSysCoreController::getActiveController()->isCoreBaseDevice()) {
+            mActiveCursorIndex =
+                RPSysCoreController::getActiveController()->getPlayerNo();
+
+        } else if (mActiveCursorIndex >= 0) {
+            mCursorPos[mActiveCursorIndex] = cOutOfScreenPos;
         }
     }
 
+    checkPlayerCursorDevice();
+
     RPGrpView* pCursorView = RPGrpRenderer::GetCurrent() //
-                                 ->GetView(RPSysCommonObject::EView_2D_Cursor);
+                                 ->GetView(RPGrpViewDefine::cViewID_System2D);
 
     if (pCursorView != NULL) {
         RPGrpScreen* pScreen = pCursorView->GetScreen();
@@ -396,21 +418,16 @@ void RPSysCursorDrawMgr::preUpdate() {
             for (int i = 0; i < remoteNum; i++) {
                 // Hidden cursor(s) wait to wake-up
                 if (mCursorHideTime[i] < mCursorHideTimeMax) {
-                    mCursorType[i] = ECursorType_Invalid;
-                    mCursorPos[i] = OUT_OF_SCREEN_POS;
-
-                    mCursorHideTime[i] +=
-                        RP_GET_INSTANCE(RPSysSystem)->getFrameRate();
+                    updateUnusedController(i);
                 }
                 // Process valid cursor
                 else {
                     EGG::CoreStatus status =
                         *RP_GET_CORE_CTRL(i)->getCoreStatus();
 
-                    mCursorType[i] =
-                        static_cast<ECursorType>(status.getDPDValidFlag());
+                    mCursorValid[i] = status.getDPDValidFlag();
 
-                    if (mCursorType[i] > 0 &&
+                    if (mCursorValid[i] > 0 &&
                         RP_GET_CORE_CTRL(i)->isCoreBaseDevice()) {
 
                         EGG::Vector2f pos = status.getDpdPos();
@@ -423,7 +440,7 @@ void RPSysCursorDrawMgr::preUpdate() {
                         EGG::Vector2f hori = status.getHorizon();
                         mCursorHorizon[i] = EGG::Mathf::atan2(hori.y, hori.x);
                     } else {
-                        mCursorPos[i] = OUT_OF_SCREEN_POS;
+                        mCursorPos[i] = cOutOfScreenPos;
                     }
                 }
             }
@@ -435,7 +452,7 @@ void RPSysCursorDrawMgr::preUpdate() {
  * @brief Performs logic that must occur after the scene is updated
  */
 void RPSysCursorDrawMgr::postUpdate() {
-    if (checkActiveCursorEnable()) {
+    if (isDpdCheckEnable()) {
         postUpdateActive();
         postUpdatePlayer();
     }
@@ -445,13 +462,16 @@ void RPSysCursorDrawMgr::postUpdate() {
  * @brief Performs post-update logic for the active (main player) cursor
  */
 void RPSysCursorDrawMgr::postUpdateActive() {
-    if (mCursorFlagStack[0] & 1 << EFlag_ActiveCursorValid) {
-        s32 playerNum = RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-                                RPSysSceneCreator::EPackID_PartyPack
-                            ? RP_PARTY_MAX_PLAYERS
-                            : RP_MAX_PLAYERS;
+    if (mCursorFlagStack[0] & 1 << cFlag_ActiveCursorEnable) {
+        int playerNum = RP_MAX_PLAYERS;
 
-        if (mCursorFlagStack[0] & 1 << EFlag_ActiveCursorValid) {
+        if (RP_GET_INSTANCE(RPSysProjectLocal)->getPackType() ==
+            RPSysSceneCreator::cPackType_PartyPack) {
+
+            playerNum = RP_PARTY_MAX_PLAYERS;
+        }
+
+        if (mCursorFlagStack[0] & 1 << cFlag_ActiveCursorEnable) {
             for (int i = 0; i < playerNum; i++) {
                 updateCursor(i, i);
             }
@@ -471,9 +491,9 @@ void RPSysCursorDrawMgr::postUpdatePlayer() {
 
     // @bug Undefined behavior
 #if defined(BUG_FIX)
-    bool update[EPlayer_Max] = {};
+    bool update[cPlayer_Max] = {};
 #else
-    bool update[EPlayer_Max];
+    bool update[cPlayer_Max];
 #endif
 
     for (int i = 0; i < playerNum; i++) {
@@ -489,7 +509,7 @@ void RPSysCursorDrawMgr::postUpdatePlayer() {
             continue;
         }
 
-        if (!getPlayerCursorValid(static_cast<EPlayer>(i))) {
+        if (!isPlayerCursorEnable(static_cast<EPlayer>(i))) {
             continue;
         }
 
@@ -512,40 +532,100 @@ void RPSysCursorDrawMgr::postUpdatePlayer() {
 }
 
 /**
+ * @brief Updates the state of an unused cursor
+ *
+ * @param idx Controller index
+ */
+void RPSysCursorDrawMgr::updateUnusedController(int idx) {
+    mCursorValid[idx] = 0;
+    mCursorPos[idx] = cOutOfScreenPos;
+
+    mCursorHideTime[idx] += RP_GET_INSTANCE(RPSysSystem)->getFrameRate();
+}
+
+/**
+ * @brief Creates the cursor effect of the specified cursor
+ *
+ * @param idx Cursor index
+ */
+void RPSysCursorDrawMgr::createCursor(int idx) {
+    RP_ASSERT(0 <= idx && idx < cPlayer_Max);
+    mpCursorEffect[idx]->create();
+}
+
+/**
+ * @brief Creates the blur effect of the specified cursor
+ *
+ * @param idx Cursor index
+ */
+void RPSysCursorDrawMgr::createBlur(int idx) {
+    RP_ASSERT(0 <= idx && idx < cPlayer_Max);
+    mpBlurEffect[idx]->create();
+}
+
+/**
+ * @brief Creates the shadow effect of the specified cursor
+ *
+ * @param idx Cursor index
+ */
+void RPSysCursorDrawMgr::createShadow(int idx) {
+    RP_ASSERT(0 <= idx && idx < cPlayer_Max);
+    mpShadowEffect[idx]->create();
+}
+
+/**
+ * @brief Kills all effects of the specified cursor
+ *
+ * @param idx Cursor index
+ */
+void RPSysCursorDrawMgr::killCursor(int idx) {
+    RP_ASSERT(0 <= idx && idx < cPlayer_Max);
+
+    mpShadowEffect[idx]->forceKill();
+    mpBlurEffect[idx]->forceKill();
+    mpCursorEffect[idx]->forceKill();
+}
+
+/**
  * @brief Configures the effect draw settings of the specified cursor
  *
- * @param cursor Cursor index
+ * @param idx Cursor index
  * @param visible Whether the cursor should be visible
  * @param enabled Whether the cursor should be enabled (not faded)
  */
-void RPSysCursorDrawMgr::drawCursor(s32 cursor, bool visible, bool enabled) {
+void RPSysCursorDrawMgr::drawCursor(s32 idx, bool visible, bool enabled) {
+    RP_ASSERT(idx >= 0 && idx < cPlayer_Max);
+
     if (visible) {
         if (enabled) {
-            mpEffCursorNormal[cursor]->setColor(255, 255, 255, 255);
-            mpEffCursorNormal[cursor]->setDisableDraw(false);
-            mpEffCursorBlur[cursor]->setDisableDraw(false);
-            mpEffCursorShadow[cursor]->setDisableDraw(false);
+            mpCursorEffect[idx]->setColor(255, 255, 255, 255);
+            mpCursorEffect[idx]->setDisableDraw(false);
+            mpBlurEffect[idx]->setDisableDraw(false);
+            mpShadowEffect[idx]->setDisableDraw(false);
         } else {
-            mpEffCursorNormal[cursor]->setColor(255, 255, 255, mDisabledAlpha);
-            mpEffCursorNormal[cursor]->setDisableDraw(false);
+            mpCursorEffect[idx]->setColor(255, 255, 255, mDisabledAlpha);
+            mpCursorEffect[idx]->setDisableDraw(false);
 
-            mpEffCursorBlur[cursor]->setDisableDraw(true);
-            mpEffCursorShadow[cursor]->setDisableDraw(true);
+            mpBlurEffect[idx]->setDisableDraw(true);
+            mpShadowEffect[idx]->setDisableDraw(true);
         }
     } else {
-        mpEffCursorNormal[cursor]->setDisableDraw(true);
-        mpEffCursorBlur[cursor]->setDisableDraw(true);
-        mpEffCursorShadow[cursor]->setDisableDraw(true);
+        mpCursorEffect[idx]->setDisableDraw(true);
+        mpBlurEffect[idx]->setDisableDraw(true);
+        mpShadowEffect[idx]->setDisableDraw(true);
     }
 }
 
 /**
  * @brief Updates the specified cursor to match the latest DPD data
  *
- * @param cursor Cursor index
+ * @param idx Cursor index
  * @param player Player index
  */
-void RPSysCursorDrawMgr::updateCursor(s32 cursor, s32 player) {
+void RPSysCursorDrawMgr::updateCursor(s32 idx, s32 player) {
+    RP_ASSERT(idx >= 0 && idx < cPlayer_Max);
+    RP_ASSERT(player >= cPlayer_P1 && player < cPlayer_Max);
+
     EGG::Vector3f cursorPos(  //
         mCursorPos[player].x, //
         mCursorPos[player].y, //
@@ -564,17 +644,17 @@ void RPSysCursorDrawMgr::updateCursor(s32 cursor, s32 player) {
         mCursorHorizon[player] //
     );
 
-    mpEffCursorNormal[cursor]->setPos(cursorPos);
-    mpEffCursorNormal[cursor]->setParticleRotate(cursorRot);
-    mpEffCursorNormal[cursor]->update();
+    mpCursorEffect[idx]->setPos(cursorPos);
+    mpCursorEffect[idx]->setParticleRotate(cursorRot);
+    mpCursorEffect[idx]->update();
 
-    mpEffCursorBlur[cursor]->setPos(cursorPos);
-    mpEffCursorBlur[cursor]->setParticleRotate(cursorRot);
-    mpEffCursorBlur[cursor]->update();
+    mpBlurEffect[idx]->setPos(cursorPos);
+    mpBlurEffect[idx]->setParticleRotate(cursorRot);
+    mpBlurEffect[idx]->update();
 
-    mpEffCursorShadow[cursor]->setPos(shadowPos);
-    mpEffCursorShadow[cursor]->setParticleRotate(cursorRot);
-    mpEffCursorShadow[cursor]->update();
+    mpShadowEffect[idx]->setPos(shadowPos);
+    mpShadowEffect[idx]->setParticleRotate(cursorRot);
+    mpShadowEffect[idx]->update();
 }
 
 /**
@@ -585,23 +665,23 @@ void RPSysCursorDrawMgr::updateCursor(s32 cursor, s32 player) {
 RPSysCursorDrawMgr::RPSysCursorDrawMgr(EGG::Heap* pHeap)
     : IRPSysHostIOSocket("Cursor Manager"), mpParentHeap(pHeap) {
 
-    for (int i = 0; i < FLAG_STACK_SIZE; i++) {
+    for (int i = 0; i < cMaxNumFlagStack; i++) {
         mCursorFlagStack[i].makeAllZero();
     }
 
     mActiveCursorIndex = -1;
-    for (int i = 0; i < EPlayer_Max; i++) {
+    for (int i = 0; i < cPlayer_Max; i++) {
         mCursorIndex[i] = -1;
     }
 
-    mCursorHideTimeMax = HIDE_TIME_MAX;
-    for (int i = 0; i < EPlayer_Max; i++) {
+    mCursorHideTimeMax = cDefaultMaxHideTime;
+    for (int i = 0; i < cPlayer_Max; i++) {
         mCursorHideTime[i] = mCursorHideTimeMax;
     }
 
-    mDisabledAlpha = DISABLED_ALPHA;
+    mDisabledAlpha = cDefaultDisabledAlpha;
 
-    const char* pNormalNames[EPlayer_Max][2] = {
+    const char* pNormalNames[cPlayer_Max][2] = {
         // clang-format off
         "def_cursor_normal_1p",
         "def_cursor_normal_1p_n",
@@ -617,7 +697,7 @@ RPSysCursorDrawMgr::RPSysCursorDrawMgr(EGG::Heap* pHeap)
         // clang-format on
     };
 
-    const char* pBlurNames[EPlayer_Max] = {
+    const char* pBlurNames[cPlayer_Max] = {
         "def_cursor_normal_1p_blur",
         "def_cursor_normal_2p_blur",
         "def_cursor_normal_3p_blur",
@@ -626,30 +706,36 @@ RPSysCursorDrawMgr::RPSysCursorDrawMgr(EGG::Heap* pHeap)
 
     // Wii Sports uses the _n ("neon"?) version
     int cursorType = 0;
-    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-        RPSysSceneCreator::EPackID_SportsPack) {
+    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPackType() ==
+        RPSysSceneCreator::cPackType_SportsPack) {
 
         cursorType = 1;
     }
 
-    for (int i = 0; i < EPlayer_Max; i++) {
-        mCursorType[i] = ECursorType_Invalid;
-        mCursorPos[i] = OUT_OF_SCREEN_POS;
+    for (int i = 0; i < cPlayer_Max; i++) {
+        mCursorValid[i] = 0;
+        mCursorPos[i] = cOutOfScreenPos;
 
-        mpEffCursorNormal[i] = new (pHeap) RPSysEffect( //
-            pNormalNames[i][cursorType],                //
-            RPSysEffectMgr::EDrawGroup_Cursor,          //
-            RPSysEffectMgr::EDrawScene_Cursor);
+        mpCursorEffect[i] = new (pHeap) RPSysEffect( //
+            pNormalNames[i][cursorType],             //
+            RPSysEffectDefine::cDrawSceneID_Cursor,  //
+            RPSysEffectMgr::cCreatorType_Cursor);
 
-        mpEffCursorBlur[i] = new (pHeap) RPSysEffect( //
-            pBlurNames[i],                            //
-            RPSysEffectMgr::EDrawGroup_Cursor,        //
-            RPSysEffectMgr::EDrawScene_Cursor);
+        RP_ASSERT(mpCursorEffect[i] != NULL);
 
-        mpEffCursorShadow[i] = new (pHeap) RPSysEffect( //
-            "def_cursor_normal_sd",                     //
-            RPSysEffectMgr::EDrawGroup_Cursor,          //
-            RPSysEffectMgr::EDrawScene_Cursor);
+        mpBlurEffect[i] = new (pHeap) RPSysEffect(  //
+            pBlurNames[i],                          //
+            RPSysEffectDefine::cDrawSceneID_Cursor, //
+            RPSysEffectMgr::cCreatorType_Cursor);
+
+        RP_ASSERT(mpBlurEffect[i] != NULL);
+
+        mpShadowEffect[i] = new (pHeap) RPSysEffect( //
+            "def_cursor_normal_sd",                  //
+            RPSysEffectDefine::cDrawSceneID_Cursor,  //
+            RPSysEffectMgr::cCreatorType_Cursor);
+
+        RP_ASSERT(mpShadowEffect[i] != NULL);
     }
 }
 

@@ -10,41 +10,53 @@
 //! @{
 
 /**
- * @brief Screen text writer
+ * @brief ASCII screen text writer
  */
 class RPSysTextWriter : public nw4r::ut::TextWriter {
     RP_SINGLETON_DECL(RPSysTextWriter);
 
 public:
     /**
-     * @brief Resets all text settings
+     * @brief Resets this writer's configuration
      */
     void Reset();
 
     /**
-     * @brief Prints formatted text to the screen at the specified coordinates
+     * @brief Prints formatted text to the screen
      * @details Coordinates use a left-upper origin
+     *
+     * @param x Text x-position
+     * @param y Text y-position
+     * @param pFmt Format string
+     * @param ... Format arguments
      */
-    void Printf(f32 x, f32 y, const char* pMsg, ...);
+    void Printf(f32 x, f32 y, const char* pFmt, ...);
 
     /**
-     * @brief Prints formatted text to the screen at the specified coordinates
-     * @details Coordinates use a center-canvas origin
+     * @brief Prints formatted text to the screen
+     * @details Coordinates use a center-canvas origin, and are normalized to
+     * the range [-1, 1]
+     *
+     * @param x Text x-position
+     * @param y Text y-position
+     * @param pFmt Format string
+     * @param ... Format arguments
      */
-    void PrintfZeroCenter(f32 x, f32 y, const char* pMsg, ...);
+    void PrintfZeroCenter(f32 x, f32 y, const char* pFmt, ...);
 
     /**
-     * @brief Sets up a GX context for rendering
+     * @brief Enters a new rendering context
      */
     void Begin();
+
     /**
-     * @brief Ends the rendering context
+     * @brief Exits the current rendering context
      */
     void End();
 
 private:
-    //! Whether we are inside a rendering context
-    BOOL mIsInBegin; // at 0x68
+    //! Whether a rendering context was entered
+    BOOL mIsStarted; // at 0x68
 };
 
 //! @}

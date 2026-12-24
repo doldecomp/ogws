@@ -2,6 +2,7 @@
 #define RP_KERNEL_LAYOUT_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel/RPSysLytDynamicAnm.h>
 
 #include <egg/core.h>
@@ -34,7 +35,6 @@ class RPSysLayout {
 public:
     /**
      * @brief Initializes the layout system
-     * @details Initializes the NW4R layout library
      */
     static void initialize();
 
@@ -87,7 +87,7 @@ public:
      * @param recursive Whether to recursively resolve the animation target
      */
     void bindAnmObjToPane(RPSysLytAnmObj* pAnmObj, const char* pName,
-                          bool recursive);
+                          bool recursive = true);
 
     /**
      * @brief Binds a new animation object to the specified pane
@@ -97,7 +97,7 @@ public:
      * @param recursive Whether to recursively resolve the animation target
      */
     static void bindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
-                                 nw4r::lyt::Pane* pPane, bool recursive);
+                                 nw4r::lyt::Pane* pPane, bool recursive = true);
 
     /**
      * @brief Forcibly binds a new animation object to the specified pane
@@ -108,8 +108,9 @@ public:
      * will correctly find the pane.
      *
      * This function is used to bind animations targeting panes such as
-     * `P_MyPane_00` to any pane of the format `P_MyPane_XX`. NW4R requires an
-     * exact name match to bind, so this function reimplements
+     * `P_MyPane_00` to any pane of the format `P_MyPane_XX`.
+     *
+     * NW4R requires an exact name match to bind, so this function reimplements
      * `AnimTransformBasic::Bind`.
      *
      * @param pAnmObj Animation object
@@ -117,7 +118,8 @@ public:
      * @param recursive Whether to recursively resolve the animation target
      */
     static void forceBindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
-                                      nw4r::lyt::Pane* pPane, bool recursive);
+                                      nw4r::lyt::Pane* pPane,
+                                      bool recursive = true);
 
     /**
      * @brief Unbinds an animation object from the specified pane
@@ -127,7 +129,8 @@ public:
      * @param recursive Whether to also unbind the animation from all children
      */
     static void unbindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
-                                   nw4r::lyt::Pane* pPane, bool recursive);
+                                   nw4r::lyt::Pane* pPane,
+                                   bool recursive = true);
 
     /**
      * @brief Attempts to dynamic-cast the specified pane to a textbox pane
@@ -211,13 +214,12 @@ public:
 
     /**
      * @brief Resets the state of this layout and any animations it owns
-     * @note This function makes the layout become invisible
      */
     void reset();
 
     /**
      * @brief Updates the state of this layout and any animations it owns
-     * @note The layout is invisible until this function is ran
+     * @note This function must be ran at least once after reset/construction
      */
     void calc();
 
@@ -234,8 +236,6 @@ public:
     /**
      * @brief Attempts to change the font color of the specified textbox by
      * fetching an alternate version matching the ID
-     * @details This function relies on the same `Name_XX` pattern as
-     * `forceBindAnmObjToPane`.
      *
      * @param pTextBox Textbox whose font color should be changed
      * @param id ID suffix of the textbox to fetch
@@ -245,13 +245,12 @@ public:
 
     /**
      * @brief Tests whether a point falls within the specified bounding pane
-     * @note Hit test is always ignored when the layout is invisible
      *
      * @param pBounding Bounding pane
-     * @param rPoint Point to test
+     * @param point Point to test
      */
     bool isInsideBounding(RPSysLytBounding* pBounding,
-                          const EGG::Vector2f& rPoint);
+                          const EGG::Vector2f& point);
 
     /**
      * @brief Moves the specified pane to the front of its parent's children
@@ -261,27 +260,26 @@ public:
     static void becomeYoungestChild(nw4r::lyt::Pane* pChild);
 
     /**
-     * @brief Draws a Mii icon to the specified pane
+     * @brief Fills the specified pane with a Mii icon
      * @details This function defaults to a white material color.
      *
-     * @param screen Screen to draw to
-     * @param pane Pane to draw on
-     * @param icon Mii icon
+     * @param pScreen Screen rendering surface
+     * @param pPane Target pane
+     * @param pIcon Mii icon
      */
     static void drawKokeshiIcon(RPGrpScreen* pScreen, nw4r::lyt::Pane* pPane,
                                 RPSysKokeshiIcon* pIcon);
 
     /**
-     * @brief Draws a Mii icon to the specified pane
-     * @details Uses default white material color
+     * @brief Fills the specified pane with a Mii icon
      *
-     * @param screen Screen to draw to
-     * @param pane Pane to draw on
-     * @param icon Mii icon
-     * @param matColor Material color
+     * @param pScreen Screen rendering surface
+     * @param pPane Target pane
+     * @param pIcon Mii icon
+     * @param color Material color
      */
     static void drawKokeshiIcon(RPGrpScreen* pScreen, nw4r::lyt::Pane* pPane,
-                                RPSysKokeshiIcon* pIcon, GXColor matColor)
+                                RPSysKokeshiIcon* pIcon, GXColor color)
         DECOMP_DONT_INLINE;
 
     /**
@@ -289,21 +287,21 @@ public:
      *
      * @param frame Starting frame (-1 to play from the ending frame)
      */
-    void startDynAnmIn(s16 frame);
+    void startDynAnmIn(s16 frame = -1);
 
     /**
      * @brief Starts playing all dynamic animations outwards
      *
      * @param frame Starting frame (-1 to play from the ending frame)
      */
-    void startDynAnmOut(s16 frame);
+    void startDynAnmOut(s16 frame = -1);
 
     /**
      * @brief Flips the direction of all horizonal dynamic animations
      *
      * @param reverse Whether to reverse the horizontal direction
      */
-    void reverseAnmHDirection(bool reverse);
+    void reverseDynAnmHDirection(bool reverse);
 
     /**
      * @brief Tests whether all dynamic animations have finished animating
@@ -318,14 +316,14 @@ public:
     bool isFinishedDynAnmOut();
 
     /**
-     * @brief Gets the TEV color used to represent the specified player slot
+     * @brief Gets the color used to represent the specified player
      *
-     * @param idx Player index
+     * @param playerNo Player index
      */
-    static const GXColor& getPlayerColor(u32 idx);
+    static const GXColor& getPlayerColor(int playerNo);
 
     /**
-     * @brief Gets the TEV color used to represent CPU players
+     * @brief Gets the color used to represent CPU players
      */
     static const GXColor& getCpuColor();
 
@@ -340,18 +338,24 @@ public:
      * @brief Accesses the top-most pane in the tree
      */
     nw4r::lyt::Pane* getRootPane() {
-        return mpLayout->GetRootPane();
+        RP_ASSERT(mpNWLayout != NULL);
+        return mpNWLayout->GetRootPane();
     }
 
 private:
     //! Maximum textbox string length to consider when creating the buffer
-    static const int MAX_STRING_LENGTH = 512;
+    static const int cStringBufferMax = 512;
+
+    //! Length of the "ID" suffix in panes (N_Pane_XX)
+    static const int cIDLen = 2;
+    //! Length of dynamic animation expressions
+    static const int cDynLen = 3;
 
     /**
      * @brief State flags
      */
     enum {
-        EFlag_Visible = 1 << 0,
+        cFlag_IsConfigured = 1 << 0, //!< Initial setup has been performed
     };
 
 private:
@@ -361,11 +365,45 @@ private:
     RPSysLayout();
 
     /**
+     * @brief Finds the position of the ID suffix in the specified name
+     *
+     * @param pName Name string
+     * @return Index of the ID suffix
+     */
+    static s32 findID(const char* pName);
+
+    /**
+     * @brief Reads the two character ID from the specified string
+     *
+     * @param pID ID encoded as a string
+     */
+    static u32 readID(const char* pID) {
+        return *reinterpret_cast<const u16*>(pID);
+    }
+
+    /**
+     * @brief Tests whether a name ends with the specified ID
+     *
+     * @param pName Name string
+     * @param id ID suffix
+     */
+    static bool checkID(const char* pName, u32 id);
+
+    /**
+     * @brief Replaces the ID suffix of the specified name
+     *
+     * @param[out] pDst Output buffer
+     * @param pName Name string
+     * @param pID New ID suffix
+     */
+    static void changeID(char* pDst, const char* pName, const char* pID);
+
+    /**
      * @brief Parses the length portion of a dynamic animation string
      *
      * @param pLenStr Length encoded in text form
      */
-    static s16 parseDynamicAnmLength(const char* pLenStr) DECOMP_DONT_INLINE;
+    static s16 parseDynamicAnmLength(const char* pLenStr);
 
     /**
      * @brief Attempts to parse a dynamic animation string from a pane
@@ -374,8 +412,7 @@ private:
      * @param pPane Pane to check
      * @param[out] pDirection Dynamic animation direction
      * @param[out] pLength Dynamic animation length
-     *
-     * @return Whether a dynamic animation was found
+     * @return Success
      */
     bool checkDynamicAnmPane(nw4r::lyt::Pane* pPane,
                              RPSysLytDynamicAnm::EDirection* pDirection,
@@ -420,27 +457,22 @@ private:
 
 private:
     //! Player slot TEV colors
-    static const GXColor PLAYER_COLORS[RP_MAX_CONTROLLERS];
+    static const GXColor cPlayerColors[RP_MAX_CONTROLLERS];
     //! CPU TEV color
-    static const GXColor CPU_COLOR;
+    static const GXColor cCpuColor;
 
     //! State flags
     u16 mFlags; // at 0x0
 
-    //! Horizontal scale applied to the root pane
-    f32 mScaleX; // at 0x4
-    f32 unk8;
-    f32 unkC;
-
-    //! Horizontal scale applied to panes with location adjust
-    f32 mAdjScaleX; // at 0x10
-    f32 unk14;
-    f32 unk18;
+    //! Base scale applied to the root pane
+    nw4r::math::VEC3 mBaseScale; // at 0x4
+    //! Scale applied to panes with location adjust enabled
+    nw4r::math::VEC3 mLocationAdjustScale; // at 0x10
 
     //! Layout draw info
     nw4r::lyt::DrawInfo* mpDrawInfo; // at 0x1C
-    //! Parent layout
-    nw4r::lyt::Layout* mpLayout; // at 0x20
+    //! NW4R layout
+    nw4r::lyt::Layout* mpNWLayout; // at 0x20
 
     //! List of basic animations
     nw4r::ut::List mAnmObjList; // at 0x24

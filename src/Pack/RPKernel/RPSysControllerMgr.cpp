@@ -29,13 +29,16 @@ u16 RPSysCoreControllerMgr::sDpdCtrlEnableFlag = 0;
  */
 bool RPSysCoreControllerMgr::sClearDeviceFlag = false;
 
-RP_SINGLETON_IMPL(RPSysCoreControllerMgr);
+/**
+ * @brief Class singleton instance
+ */
+RPSysCoreControllerMgr* RPSysCoreControllerMgr::spInstance = NULL;
 
 /**
  * @brief Constructor
  */
 RPSysCoreControllerMgr::RPSysCoreControllerMgr()
-    : mSearchType(ESearchType_Channel) {
+    : mSearchType(cSearchType_Channel) {
 
     mpPairingMgr = new RPSysPairingMgr();
 }
@@ -43,21 +46,21 @@ RPSysCoreControllerMgr::RPSysCoreControllerMgr()
 /**
  * @brief Controller connect callback
  *
- * @param rArg Callback argument
+ * @param arg Callback argument
  */
 void RPSysCoreControllerMgr::connectCallback(
-    const EGG::CoreControllerConnectArg& rArg) {
+    const EGG::CoreControllerConnectArg& arg) {
 
-    switch (rArg.result) {
+    switch (arg.result) {
     case WPAD_ERR_OK: {
-        sConnectionFlag |= 1 << rArg.chan;
-        RPSndSpeakerMgr::setSpeakerOnCallback(rArg.chan, rArg.result);
+        sConnectionFlag |= 1 << arg.chan;
+        RPSndSpeakerMgr::setSpeakerOnCallback(arg.chan, arg.result);
         break;
     }
 
     case WPAD_ERR_NO_CONTROLLER: {
-        sConnectionFlag &= ~(1 << rArg.chan);
-        RPSndSpeakerMgr::setSpeakerOffCallback(rArg.chan, rArg.result);
+        sConnectionFlag &= ~(1 << arg.chan);
+        RPSndSpeakerMgr::setSpeakerOffCallback(arg.chan, arg.result);
         break;
     }
     }
@@ -116,16 +119,15 @@ void RPSysCoreControllerMgr::controlDpdCallback(s32 chan, s32 result) {
  */
 void RPSysCoreControllerMgr::create() {
     u32 workSize = WPADGetWorkMemorySize();
-    if (workSize <= MIN_WORK_SIZE) {
-        workSize = MIN_WORK_SIZE;
+    if (workSize <= cMinWorkMemorySize) {
+        workSize = cMinWorkMemorySize;
     }
 
     sWPADWorkSize = workSize;
 
     // Override the EGG manager
-    RPSysCoreControllerMgr* p = new RPSysCoreControllerMgr();
-    EGG::CoreControllerMgr::sInstance = p;
-    spInstance = p;
+    spInstance = new RPSysCoreControllerMgr();
+    EGG::CoreControllerMgr::sInstance = spInstance;
 
     WPADSetClearDeviceCallback(clearDeviceCallback);
     setConnectCallback(connectCallback);
@@ -136,7 +138,7 @@ void RPSysCoreControllerMgr::create() {
 }
 
 /**
- * @brief Accesses the controller using the specified channel
+ * @brief Finds the controller using the specified channel
  *
  * @param chan Remote channel
  */
@@ -186,16 +188,67 @@ void RPSysCoreControllerMgr::sceneReset() {
 
         // Swap the data, moving all connected controllers towards the front
         if (pTarget != NULL) {
-            s32 fromChan = pIt->getChannelID();
+            int fromChan = pIt->getChannelID();
             RPSysCoreAddress fromAddr = pIt->getAddress();
 
-            s32 toChan = pTarget->getChannelID();
+            int toChan = pTarget->getChannelID();
             RPSysCoreAddress toAddr = pTarget->getAddress();
 
             pIt->set(toChan, toAddr);
             pTarget->set(fromChan, fromAddr);
         }
     }
+}
+
+/**
+ * @brief Finds the controller which last used the specified address
+ *
+ * @param addr Remote address
+ * @param maxSearchNum Maximum number of controllers to search
+ */
+RPSysCoreController*
+RPSysCoreControllerMgr::findControllerByAddress(const RPSysCoreAddress& addr,
+                                                int maxSearchNum) const {
+    RPSysCoreController* pFound = NULL;
+
+    for (int i = 0; i < maxSearchNum; i++) {
+        if (i < mControllers.getSize()) {
+            RPSysCoreController* pIt =
+                static_cast<RPSysCoreController*>(mControllers.get(i));
+
+            if (pIt->getAddress().isSame(addr)) {
+                pFound = pIt;
+                break;
+            }
+        }
+    }
+
+    return pFound;
+}
+
+/**
+ * @brief Finds the first controller which is available for a new connection
+ *
+ * @param connectOn Bitfield of newly connected controllers
+ * @param connected Bitfield of controllers currently connected
+ */
+RPSysCoreController*
+RPSysCoreControllerMgr::findFreeController(u16 connectOn, u16 connected) const {
+    RPSysCoreController* pFound = NULL;
+
+    for (int i = 0; i < mControllers.getSize(); i++) {
+        RPSysCoreController* pIt =
+            static_cast<RPSysCoreController*>(mControllers.get(i));
+
+        if ((connectOn & 1 << pIt->getChannelID()) ||
+            !(connected & 1 << pIt->getChannelID())) {
+
+            pFound = pIt;
+            break;
+        }
+    }
+
+    return pFound;
 }
 
 /**
@@ -220,12 +273,10 @@ void RPSysCoreControllerMgr::beginFrame() {
         RPSysCoreController* pIt =
             static_cast<RPSysCoreController*>(mControllers.get(i));
 
-        pIt->mEvent = RPSysCoreController::EEvent_None;
+        pIt->mEvent = RPSysCoreController::cEvent_None;
     }
 
-    s32 chan = 0;
-
-    do {
+    for (s32 chan = 0; chan < RP_MAX_CONTROLLERS; chan++) {
         if (connectOn & 1 << chan) {
             RPSysCoreAddress addr;
             addr.read(chan);
@@ -235,18 +286,22 @@ void RPSysCoreControllerMgr::beginFrame() {
 
                 // Try to find the controller that belongs to this connection
                 switch (mSearchType) {
-                case ESearchType_Channel: {
+                case cSearchType_Channel: {
                     pConnected = findController(chan);
                     break;
                 }
 
-                default: /* ESearchType_Address */ {
-                    int players = mControllers.getSize();
+                default: /* cSearchType_Address */ {
+                    RPSysProjectLocal* pProjectLocal =
+                        RP_GET_INSTANCE(RPSysProjectLocal);
+                    RP_ASSERT(pProjectLocal != NULL);
 
-                    if (RP_GET_INSTANCE(RPSysProjectLocal) != NULL) {
-                        switch (RP_GET_INSTANCE(RPSysProjectLocal)->getPack()) {
-                        case RPSysSceneCreator::EPackID_PartyPack: {
-                            players = RP_PARTY_MAX_PLAYERS;
+                    int maxSearchNum = mControllers.getSize();
+
+                    if (pProjectLocal != NULL) {
+                        switch (pProjectLocal->getPackType()) {
+                        case RPSysSceneCreator::cPackType_PartyPack: {
+                            maxSearchNum = RP_PARTY_MAX_PLAYERS;
                             break;
                         }
 
@@ -256,42 +311,15 @@ void RPSysCoreControllerMgr::beginFrame() {
                         }
                     }
 
-                    pConnected = NULL;
-
-                    for (int i = 0; i < players; i++) {
-                        if (i >= mControllers.getSize()) {
-                            continue; // ???
-                        }
-
-                        RPSysCoreController* pIt =
-                            static_cast<RPSysCoreController*>(
-                                mControllers.get(i));
-
-                        if (pIt->getAddress().isEqual(addr)) {
-                            pConnected = pIt;
-                            break;
-                        }
-                    }
+                    RP_ASSERT(maxSearchNum <= mControllers.getSize());
+                    pConnected = findControllerByAddress(addr, maxSearchNum);
                     break;
                 }
                 }
 
                 // Take the first available controller instead
                 if (pConnected == NULL) {
-                    pConnected = NULL; // ???
-
-                    for (int i = 0; i < mControllers.getSize(); i++) {
-                        RPSysCoreController* pIt =
-                            static_cast<RPSysCoreController*>(
-                                mControllers.get(i));
-
-                        if ((connectOn & 1 << pIt->getChannelID()) ||
-                            !(prevConnected & 1 << pIt->getChannelID())) {
-
-                            pConnected = pIt;
-                            break;
-                        }
-                    }
+                    pConnected = findFreeController(connectOn, connected);
                 }
 
                 // Swap the controller assignment
@@ -299,8 +327,8 @@ void RPSysCoreControllerMgr::beginFrame() {
                     RPSysCoreController* pChanOwner = findController(chan);
 
                     if (pChanOwner != pConnected) {
-                        RPSysCoreAddress foundAddr = pConnected->getAddress();
-                        pChanOwner->set(pConnected->getChannelID(), foundAddr);
+                        RPSysCoreAddress owneaddr = pChanOwner->getAddress();
+                        pChanOwner->set(pConnected->getChannelID(), owneaddr);
                     }
 
                     pConnected->set(chan, addr);
@@ -310,14 +338,14 @@ void RPSysCoreControllerMgr::beginFrame() {
                     }
 
                     pConnected->rumble(
-                        RPSysCoreController::ERumblePattern_Connect);
+                        RPSysCoreController::cRumblePattern_Connect);
 
                     RP_GET_INSTANCE(RPSndAudioMgr)
                         ->getStaticMgr()
                         .startSe(rp_STATIC_CONNECT_01_CTSP,
                                  pConnected->mPlayerNo);
 
-                    pConnected->mEvent = RPSysCoreController::EEvent_Connect;
+                    pConnected->mEvent = RPSysCoreController::cEvent_Connect;
                 }
             }
 
@@ -326,12 +354,11 @@ void RPSysCoreControllerMgr::beginFrame() {
 
         if (connectOff & 1 << chan) {
             RPSysCoreController* pDisconnected = findController(chan);
-            pDisconnected->mEvent = RPSysCoreController::EEvent_Disconnect;
+            pDisconnected->mEvent = RPSysCoreController::cEvent_Disconnect;
 
             RPSysCoreController::sDisconnectOccurred = true;
         }
-
-    } while (++chan < RP_MAX_CONTROLLERS);
+    }
 
     EGG::CoreControllerMgr::beginFrame();
     mpPairingMgr->calc();

@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 
 #include <RVLFaceLib.h>
@@ -5,10 +6,10 @@
 /**
  * @brief Constructor
  *
- * @param src Mii data source to view
+ * @param dataSrc Mii data source to view
  */
-RPSysKokeshiIterater::RPSysKokeshiIterater(RFLDataSource src)
-    : mDataSource(src) {
+RPSysKokeshiIterater::RPSysKokeshiIterater(RFLDataSource dataSrc)
+    : mDataSource(dataSrc) {
 
     Reset();
 }
@@ -82,6 +83,7 @@ bool RPSysKokeshiIterater::Update() {
         }
 
         default: {
+            RP_PANIC("Invalid data source!\n");
             break;
         }
         }
@@ -106,7 +108,7 @@ bool RPSysKokeshiIterater::Increment() {
 
     switch (mDataSource) {
     case RFLDataSource_Official: {
-        if (mIndex >= RFL_DB_CHAR_MAX) {
+        if (mIndex >= RFL_DATABASE_SIZE) {
             return false;
         }
         break;
@@ -116,20 +118,21 @@ bool RPSysKokeshiIterater::Increment() {
     case RFLDataSource_Controller2:
     case RFLDataSource_Controller3:
     case RFLDataSource_Controller4: {
-        if (mIndex >= RFL_CTRL_CHAR_MAX) {
+        if (mIndex >= RFL_CONTROLLERDB_SIZE) {
             return false;
         }
         break;
     }
 
     case RFLDataSource_Default: {
-        if (mIndex >= RFL_DEFAULT_CHAR_MAX) {
+        if (mIndex >= RFL_DEFAULTDB_SIZE) {
             return false;
         }
         break;
     }
 
     default: {
+        RP_PANIC("Invalid data source!\n");
         break;
     }
     }
