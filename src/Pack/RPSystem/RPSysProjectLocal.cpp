@@ -19,9 +19,9 @@ RPSysProjectLocal::RPSysProjectLocal(EGG::Heap* pHeap)
       mSoundStorage(EStorage_DVDStream),
 
 #if defined(PACK_SPORTS)
-      mPack(RPSysSceneCreator::EPackID_SportsPack)
+      mPackType(RPSysSceneCreator::cPackType_SportsPack)
 #elif defined(PACK_PARTY)
-      mPack(RPSysSceneCreator::EPackID_PartyPack)
+      mPackType(RPSysSceneCreator::cPackType_PartyPack)
 #endif
 {
 }

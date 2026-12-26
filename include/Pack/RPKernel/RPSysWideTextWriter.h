@@ -10,23 +10,24 @@
 //! @{
 
 /**
- * @brief Wide-char screen text writer
+ * @brief Wide-character (UTF-16) screen text writer
  */
 class RPSysWideTextWriter : public nw4r::ut::WideTextWriter {
     RP_SINGLETON_DECL(RPSysWideTextWriter);
 
 public:
     /**
-     * @brief Creates the text buffer
+     * @brief Creates the text formatting buffer
      */
     static void Initialize();
 
 private:
     //! Size of the text work buffer
-    static const int TEXT_BUFFER_SIZE = 256;
+    static const int cStrExpBufferSize = 256;
 
+private:
     //! Work buffer for string formatting
-    static wchar_t* spTextBuffer;
+    static wchar_t* spStrExpBuffer;
 };
 
 //! @}

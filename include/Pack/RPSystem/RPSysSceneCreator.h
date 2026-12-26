@@ -20,173 +20,179 @@ class RPSysSceneCreator : public EGG::SceneCreator {
 
 public:
     /**
-     * @brief Pack Project scene ID
+     * @brief Scene ID
      */
     enum ESceneID {
-        // RPSystem
-        ESceneID_RPSysBootScene,         //!< Logo
-        ESceneID_RPSysPlayerSelectScene, //!< Player Select
-        ESceneID_RPSysNunchukCheckScene, //!< Nunchuk Check
+    // RPSystem
+#if defined(PACK_SPORTS)
+        cSceneID_RPSportsPackBootScene,     //!< Logo
+        cSceneID_RPSportsPlayerSelectScene, //!< Player Select
+        cSceneID_RPSportsNunchukCheckScene, //!< Nunchuk Check
+#elif defined(PACK_PARTY)
+        cSceneID_RPPartyPackBootScene,     //!< Logo
+        cSceneID_RPPartyPlayerSelectScene, //!< Player Select
+        cSceneID_RPPartyNunchukCheckScene, //!< Nunchuk Check
+#endif
 
         // RPSports
-        ESceneID_RPBsbScene,                   //!< Baseball
-        ESceneID_RPBowScene,                   //!< Bowling
-        ESceneID_RPGolScene,                   //!< Golf
-        ESceneID_RPTnsScene,                   //!< Tennis
-        ESceneID_RPBoxScene,                   //!< Boxing
-        ESceneID_RPSportsPackTitleScene,       //!< Sports Pack
-        ESceneID_RPSportsMainScene,            //!< Main Menu
-        ESceneID_RPSportsTrainingMenuScene,    //!< Training Menu
-        ESceneID_RPSportsPhysicalMenuScene,    //!< Physical Test (Menu)
-        ESceneID_RPSportsPhysicalPreviewScene, //!< Physical Test (Description)
-        ESceneID_RPSportsPhysicalResultScene,  //!< Physical Test (Result)
-        ESceneID_RPGolCourseSelectScene,       //!< Golf (Course Select)
+        cSceneID_RPBsbScene,                   //!< Baseball
+        cSceneID_RPBowScene,                   //!< Bowling
+        cSceneID_RPGolScene,                   //!< Golf
+        cSceneID_RPTnsScene,                   //!< Tennis
+        cSceneID_RPBoxScene,                   //!< Boxing
+        cSceneID_RPSportsPackTitleScene,       //!< Sports Pack
+        cSceneID_RPSportsMainScene,            //!< Main Menu
+        cSceneID_RPSportsTrainingMenuScene,    //!< Training Menu
+        cSceneID_RPSportsPhysicalMenuScene,    //!< Physical Test (Menu)
+        cSceneID_RPSportsPhysicalExplainScene, //!< Physical Test (Explanation)
+        cSceneID_RPSportsPhysicalResultScene,  //!< Physical Test (Result)
+        cSceneID_RPGolCourseSelectScene,       //!< Golf (Course Select)
 
 #if defined(PACK_SPORTS)
-        ESceneID_Max,
+        cSceneID_Max,
 #endif
 
         // RPParty
-        ESceneID_Unknown09h,
-        ESceneID_RPFshScene,            //!< Fishing
-        ESceneID_RPHkyScene,            //!< Laser Hockey
-        ESceneID_RPDucScene,            //!< Shooting Range
-        ESceneID_RPPnpScene,            //!< Table Tennis
-        ESceneID_RPBilScene,            //!< Billiards
-        ESceneID_RPCowScene,            //!< Charge!
-        ESceneID_RPWlyScene,            //!< Find Mii
-        ESceneID_RPTnkScene,            //!< Tanks!
-        ESceneID_RPBomScene,            //!< Pose Mii
-        ESceneID_RPPartyPackTitleScene, //!< Party Pack
-        ESceneID_RPPartyRootScene,      //!< Mii/GameMgr Setup
-        ESceneID_RPPartyMainScene,      //!< Main Menu
+        cSceneID_Unknown09h,
+        cSceneID_RPFshScene,            //!< Fishing
+        cSceneID_RPHkyScene,            //!< Laser Hockey
+        cSceneID_RPDucScene,            //!< Shooting Range
+        cSceneID_RPPnpScene,            //!< Table Tennis
+        cSceneID_RPBilScene,            //!< Billiards
+        cSceneID_RPCowScene,            //!< Charge!
+        cSceneID_RPWlyScene,            //!< Find Mii
+        cSceneID_RPTnkScene,            //!< Tanks!
+        cSceneID_RPBomScene,            //!< Pose Mii
+        cSceneID_RPPartyPackTitleScene, //!< Party Pack
+        cSceneID_RPPartyRootScene,      //!< Mii/GameMgr Setup
+        cSceneID_RPPartyMainScene,      //!< Main Menu
 
 #if defined(PACK_PARTY)
-        ESceneID_Max,
+        cSceneID_Max,
 #endif
 
     // During the development of Wii Sports and Wii Play,
     // Wii Fit and Wii Music were very early in development.
 #if defined(PACK_SPORTS) || defined(PACK_PARTY)
         // RPHealth
-        ESceneID_RPHealthTitleScene,    //!< Health Pack
-        ESceneID_RPHealthCounselScene,  //!< Counseling
-        ESceneID_RPHealthYogaScene,     //!< Yoga
-        ESceneID_RPHealthTrainingScene, //!< Training (Menu)
-        ESceneID_RPHealthRadioGymScene, //!< Radio Calisthenics
-        ESceneID_RPHealthGraphScene,    //!< Health Graph
-        ESceneID_RPHealthBalanceScene,  //!< Balance Test
-        ESceneID_RPHealthSkiScene,      //!< Balance Ski
-        ESceneID_Unknown23h,
-        ESceneID_Unknown24h,
+        cSceneID_RPHealthTitleScene,    //!< Health Pack
+        cSceneID_RPHealthCounselScene,  //!< Counseling
+        cSceneID_RPHealthYogaScene,     //!< Yoga
+        cSceneID_RPHealthTrainingScene, //!< Training (Menu)
+        cSceneID_RPHealthRadioGymScene, //!< Radio Calisthenics
+        cSceneID_RPHealthGraphScene,    //!< Health Graph
+        cSceneID_RPHealthBalanceScene,  //!< Balance Test
+        cSceneID_RPHealthSkiScene,      //!< Balance Ski
+        cSceneID_Unknown23h,
+        cSceneID_Unknown24h,
 
         // RPMusic
-        ESceneID_RPDrmScene,        //!< Drum
-        ESceneID_RPOchScene,        //!< Orchestra
-        ESceneID_RPMpeScene1,       //!< Music Experiment 1
-        ESceneID_RPMpeScene2,       //!< Music Experiment 2
-        ESceneID_RPMpeScene3,       //!< Music Experiment 3
-        ESceneID_RPMpeScene4,       //!< Music Experiment 4
-        ESceneID_RPMpeScene5,       //!< Music Experiment 5
-        ESceneID_RPMusicTitleScene, //!< Music Pack
+        cSceneID_RPDrmScene,        //!< Drum
+        cSceneID_RPOchScene,        //!< Orchestra
+        cSceneID_RPMpeScene1,       //!< Music Experiment 1
+        cSceneID_RPMpeScene2,       //!< Music Experiment 2
+        cSceneID_RPMpeScene3,       //!< Music Experiment 3
+        cSceneID_RPMpeScene4,       //!< Music Experiment 4
+        cSceneID_RPMpeScene5,       //!< Music Experiment 5
+        cSceneID_RPMusicTitleScene, //!< Music Pack
 
         // Pack Project
-        ESceneID_RPAllPackScene,        //!< Pack Project
-        ESceneID_RPBasicDebugScene,     //!< Basic
-        ESceneID_RPGraphicsDebugScene,  //!< Graphics
-        ESceneID_RPSystemDebugScene,    //!< System
-        ESceneID_RPLayoutDebugScene,    //!< Layout
-        ESceneID_RPCursorDebugScene,    //!< Cursor
-        ESceneID_RPVibrationDebugScene, //!< Vibration
-        ESceneID_RPResultDebugScene,    //!< Result
-        ESceneID_RPUIDebugScene,        //!< UI Test
-        ESceneID_RPSmkTrainingScene,    //!< New Recruit Training (Mr. Sumaki)
-        ESceneID_RPMntTrainingScene,    //!< New Recruit Training (Mr. Minato)
-        ESceneID_RPBsbDebugScene,       //!< Baseball Debug
-        ESceneID_RPDrmDebugScene,       //!< Drum Debug
-        ESceneID_RPOchDebugScene,       //!< Orchestra Debug
-        ESceneID_RPOchSelectScene,      //!< Orchestra Music Select
+        cSceneID_RPAllPackScene,        //!< Pack Project
+        cSceneID_RPBasicDebugScene,     //!< Basic
+        cSceneID_RPGraphicsDebugScene,  //!< Graphics
+        cSceneID_RPSystemDebugScene,    //!< System
+        cSceneID_RPLayoutDebugScene,    //!< Layout
+        cSceneID_RPCursorDebugScene,    //!< Cursor
+        cSceneID_RPVibrationDebugScene, //!< Vibration
+        cSceneID_RPResultDebugScene,    //!< Result
+        cSceneID_RPUIDebugScene,        //!< UI Test
+        cSceneID_RPSmkTrainingScene,    //!< New Recruit Training (Mr. Sumaki)
+        cSceneID_RPMntTrainingScene,    //!< New Recruit Training (Mr. Minato)
+        cSceneID_RPBsbDebugScene,       //!< Baseball Debug
+        cSceneID_RPDrmDebugScene,       //!< Drum Debug
+        cSceneID_RPOchDebugScene,       //!< Orchestra Debug
+        cSceneID_RPOchSelectScene,      //!< Orchestra Music Select
 #endif
     };
 
     /**
-     * @brief Pack Project game ID
+     * @brief Game pack
      */
-    enum EPackID {
-        EPackID_SportsPack, //!< Wii Sports
-        EPackID_PartyPack,  //!< Wii Play
-        EPackID_HealthPack, //!< Wii Fit
-        EPackID_MusicPack,  //!< Wii Music
+    enum EPackType {
+        cPackType_SportsPack, //!< Wii Sports
+        cPackType_PartyPack,  //!< Wii Play
+        cPackType_HealthPack, //!< Wii Fit
+        cPackType_MusicPack,  //!< Wii Music
 
-        EPackID_Max,
-        EPackID_AllPack = EPackID_Max, //!< Pack Project
+        cPackType_Max,
+        cPackType_AllPack = cPackType_Max, //!< Pack Project
     };
 
     /**
      * @brief Scene create type
      */
     enum ECreateType {
-        ECreateType_Standard, //!< Overwrite outgoing scene
-        ECreateType_Sibling,  //!< Become sibling of outgoing scene
-        ECreateType_Child,    //!< Become child of outgoing scene
+        cCreateType_Standard, //!< Overwrite outgoing scene
+        cCreateType_Sibling,  //!< Become sibling of outgoing scene
+        cCreateType_Child,    //!< Become child of outgoing scene
     };
 
     /**
      * @brief Scene load type
      */
     enum ELoadType {
-        ELoadType_Blank,   //!< No additional display
-        ELoadType_Message, //!< Display "Now Loading" message
+        cLoadType_Blank,   //!< No additional display
+        cLoadType_Message, //!< Display "Now Loading" message
     };
 
     /**
-     * @brief Scene exit type
+     * @brief Scene attribute/category
      */
-    enum EExitType {
-        EExitType_Standard, //!< Incoming scene overwrites this scene
-        EExitType_Sibling,  //!< Incoming scene is a sibling of this scene
-        EExitType_2,
-        EExitType_3,
-        EExitType_Child, //!< Incoming scene is a child of this scene
+    enum EAttribute {
+        cAttribute_MiniGame, //!< Game or sport scene
+        cAttribute_Title,    //!< Boot/title scene
+        cAttribute_Menu,     //!< Menu scene
+        cAttribute_SubMenu,  //!< Sub-menu scene
+        cAttribute_Root,     //!< Root scene
     };
 
     /**
      * @brief Scene audio type
      */
     enum EAudioType {
-        EAudioType_Scene,  //!< Use the scene's sound archive
-        EAudioType_Common, //!< Use the common sound archive
+        cAudioType_Scene,  //!< Use the scene's sound archive
+        cAudioType_Common, //!< Use the common sound archive
     };
 
     /**
-     * @brief Sport ID
+     * @brief Minigame ID
      */
-    enum ESportID {
-        ESportID_Bsb, //!< Baseball
-        ESportID_Tns, //!< Tennis
-        ESportID_Gol, //!< Golf
-        ESportID_Box, //!< Boxing
-        ESportID_Bow, //!< Bowling
+    enum EGameID {
+        cGameID_Bsb, //!< Baseball
+        cGameID_Tns, //!< Tennis
+        cGameID_Gol, //!< Golf
+        cGameID_Box, //!< Boxing
+        cGameID_Bow, //!< Bowling
 
-        ESportID_Max,
+        cGameID_Max,
     };
 
     /**
      * @brief Scene attributes
      */
-    struct SceneAttr {
+    struct SceneEntry {
         //! Scene ID
         ESceneID scene; // at 0x0
-        //! Pack ID
-        EPackID pack; // at 0x4
 
-        //! How to create the scene
+        //! Pack type
+        EPackType packType; // at 0x4
+        //! How to create this scene
         ECreateType createType; // at 0x8
-        //! How to load the scene
+        //! How to load resources
         ELoadType loadType; // at 0xC
-        //! How to exit the scene
-        EExitType exitType; // at 0x10
-        //! How to configure the scene audio
+        //! Attribute/category
+        EAttribute attribute; // at 0x10
+        //! How to configure the audio
         EAudioType audioType; // at 0x14
 
         //! Root resource directory
@@ -199,30 +205,29 @@ public:
     /**
      * @brief Creates the specified scene
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    virtual EGG::Scene* create(s32 id); // at 0x8
+    virtual EGG::Scene* create(s32 sceneID); // at 0x8
 
     /**
      * @brief Destroys the specified scene
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    virtual void destroy(s32 id); // at 0xC
+    virtual void destroy(s32 sceneID); // at 0xC
 
     /**
-     * @brief Requests a scene change after fading out
+     * @brief Requests a scene change behind the fader
      * @details A scene id of -1 will select the current scene.
      *
      * @param id New scene ID
-     * @param reconfigure Whether to fully reconfigure the scene
+     * @param reconfigure Whether to fully reconfigure the scene (only for -1!)
      * @return Success
      */
-    bool changeSceneAfterFade(s32 id, bool reconfigure = false)
-        DECOMP_DONT_INLINE;
+    bool changeSceneAfterFade(s32 sceneID, bool reconfigure = false);
 
     /**
-     * @brief Changes to the title scene
+     * @brief Requests a change to the title screen scene
      *
      * @return Success
      */
@@ -232,67 +237,67 @@ public:
      * @brief Gets the specified scene's resource directory
      * @details A scene id of -1 will select the current scene.
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    const char* getResDirName(s32 id = -1);
+    const char* getResDirName(s32 sceneID = -1);
 
     /**
-     * @brief Gets the specified scene's sport ID
+     * @brief Gets the specified scene's game ID
      * @details A scene id of -1 will select the current scene.
-     * @note If no sport corresponds to the scene, this function returns -1.
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
+     * @return Game ID, or -1 if not found
      */
-    s32 getSportID(s32 id = -1);
+    s32 getGameID(s32 sceneID = -1);
 
     /**
-     * @brief Gets the specified sport's scene ID
-     * @note If no scene corresponds to the sport, this function returns -1.
+     * @brief Gets the specified game's scene ID
      *
-     * @param sport Sport ID
+     * @param gameID Game ID
+     * @return Scene ID, or -1 if not found
      */
-    s32 getSceneID(ESportID sport);
+    s32 getSceneID(s32 gameID);
 
     /**
-     * @brief Gets the specified scene's pack ID
+     * @brief Gets the specified scene's pack type
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    EPackID getPackID(s32 id);
+    EPackType getPackType(s32 sceneID);
 
     /**
-     * @brief Gets the specified scene's creation type
+     * @brief Gets the specified scene's create type
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    ECreateType getCreateType(s32 id);
+    ECreateType getCreateType(s32 sceneID);
 
     /**
      * @brief Gets the specified scene's load type
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    ELoadType getLoadType(s32 id);
+    ELoadType getLoadType(s32 sceneID);
 
     /**
-     * @brief Gets the specified scene's exit type
+     * @brief Gets the specified scene's attribute
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    EExitType getExitType(s32 id);
+    EAttribute getAttribute(s32 sceneID);
 
     /**
      * @brief Gets the specified scene's audio type
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    EAudioType getAudioType(s32 id);
+    EAudioType getAudioType(s32 sceneID);
 
 private:
     /**
-     * @brief Gets the index of the specified scene's entry in the table
+     * @brief Gets the index of the specified scene's entry
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      * @return Entry index, or -1 if not found
      */
     s32 getEntryIndex(ESceneID id);
@@ -301,41 +306,30 @@ private:
     /**
      * @brief Creates the specified Sports Pack scene
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    RPSysScene* createSportsScene(s32 id) DECOMP_DONT_INLINE;
+    RPSysScene* createSportsScene(s32 sceneID);
 #endif
 
 #if defined(PACK_PARTY)
     /**
      * @brief Creates the specified Party Pack scene
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    RPSysScene* createPartyScene(s32 id) DECOMP_DONT_INLINE;
+    RPSysScene* createPartyScene(s32 sceneID);
 #endif
 
-#if defined(PACK_HEALTH)
     /**
-     * @brief Creates the specified Health Pack scene
+     * @brief Creates the specified common scene
      *
-     * @param id Scene ID
+     * @param sceneID Scene ID
      */
-    RPSysScene* createHealthScene(s32 id) DECOMP_DONT_INLINE;
-#endif
-
-#if defined(PACK_MUSIC)
-    /**
-     * @brief Creates the specified Music Pack scene
-     *
-     * @param id Scene ID
-     */
-    RPSysScene* createMusicScene(s32 id) DECOMP_DONT_INLINE;
-#endif
+    RPSysScene* createAllPackScene(s32 sceneID);
 
 private:
-    //! Information about every Pack Project scene
-    static const SceneAttr SCENE_ATTR_TABLE[];
+    //! Information about every scene
+    static const SceneEntry cSceneEntrySet[];
 
     //! ID of the previous scene
     s32 mPrevSceneID; // at 0x8

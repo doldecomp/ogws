@@ -25,7 +25,7 @@ public:
         return spCurrent;
     }
 
-    RPGrpDrawPathManager* GetDrawPathManager(u8 drawScene) const;
+    RPGrpDrawPathManager* GetDrawPathManager(u8 scene) const;
 
     RPGrpModelScene* GetModelScene(int i) {
         return mpModelScenes[i];

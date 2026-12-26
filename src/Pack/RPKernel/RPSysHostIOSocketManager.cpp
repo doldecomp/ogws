@@ -6,14 +6,14 @@ RP_SINGLETON_IMPL(RPSysHostIOSocketManager);
  * @brief Constructor
  */
 RPSysHostIOSocketManager::RPSysHostIOSocketManager() {
-    // Stubbed for release
+    // Stubbed for product
 }
 
 /**
  * @brief Destructor
  */
 RPSysHostIOSocketManager::~RPSysHostIOSocketManager() {
-    // Stubbed for release
+    // Stubbed for product
 }
 
 /**
@@ -24,12 +24,12 @@ RPSysHostIOSocketManager::~RPSysHostIOSocketManager() {
  */
 void RPSysHostIOSocketManager::AddHostIOSocket(
     IRPSysHostIOSocket* /* pChild */, IRPSysHostIOSocket* /* pParent */) {
-    // Stubbed for release
+    // Stubbed for product
 }
 
 /**
  * @brief Updates the state of the host I/O sockets
  */
 void RPSysHostIOSocketManager::Update() {
-    // Stubbed for release
+    // Stubbed for product
 }

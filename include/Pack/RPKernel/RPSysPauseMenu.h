@@ -1,58 +1,256 @@
 #ifndef RP_KERNEL_PAUSE_MENU_H
 #define RP_KERNEL_PAUSE_MENU_H
+#include <Pack/types_pack.h>
+
+#include <egg/core.h>
 
 #include <nw4r/lyt.h>
-#include <Pack/types_pack.h>
 
 //! @addtogroup rp_kernel
 //! @{
 
 // Forward declarations
-class RPSysLayout;
 class RPSysLytBounding;
-class RPSysLytAnmObj;
+class RPSysLytResAccessor;
 class RPSysLytTextBox;
+class RPUtlLytFrameCursor;
+class RPSysLayout;
+class RPSysLytAnmObj;
 
 /**
- * @brief Library that handles pause menu layout.
+ * @brief Pause menu
  */
-
 class RPSysPauseMenu {
-    virtual ~RPSysPauseMenu();
+public:
+    /**
+     * @brief Menu update result
+     */
+    enum EResult {
+        cResult_Continue, //!< Resume the game
+        cResult_Retry,    //!< Restart the game
+        cResult_Quit,     //!< Exit to the main menu
+
+        cResult_None
+    };
 
 public:
+    /**
+     * @brief Constructor
+     */
+    RPSysPauseMenu();
+
+    /**
+     * @brief Destructor
+     */
+    ~RPSysPauseMenu();
+
+    /**
+     * @brief Loads this menu's resources
+     */
+    void loadResource();
+
+    /**
+     * @brief Opens this menu
+     */
+    void init();
+
+    /**
+     * @brief Updates this menu's state
+     * @note Value returned is of @ref EResult
+     */
+    u8 update();
+
+    /**
+     * @brief Renders this menu's state
+     */
     void draw();
 
+    /**
+     * @brief Sets the index of the player who opened this menu
+     *
+     * @param player Player index
+     */
+    void setPausePlayer(u8 player) {
+        mPausePlayer = player;
+    }
+
 private:
-    RPSysLayout* mLayout; // at 0x4
-    RPSysLytAnmObj* mAnmObj_0x04;
-    RPSysLytAnmObj* mAnmObj_0x08;
-    void* mUNK_0x10;
-    nw4r::lyt::Pane* mPane_0x14;
-    nw4r::lyt::Pane* mPane_0x18;
-    bool mUNK_0x1C;
-    bool mUNK_0x1D;
-    u8 mPAD_0x1E[2];
-    nw4r::lyt::Pane* mPane_0x20;
-    RPSysLytBounding* mBounding; // at 0x24
-    RPSysLytTextBox* mTextBox; // at 0x28
-    bool mUNK_0x2C;
-    bool mUNK_0x2D;
-    u8 mPAD_0x2E[10];
-    bool mUNK_0x38;
-    bool mUNK_0x39;
-    u8 mPAD_0x3A[26];
-    bool mUNK_0x54;
-    bool mUNK_0x55;
-    u8 mPAD_0x56[26];
-    void* mUtlCursor; //! At 0x70. RPUtlLytFrameCursor is not defined yet.
-    u8 mPAD_0x74[4];
-    bool mUNK_0x78;
-    u8 mPAD_0x79[4];
-    bool mUNK_0x7D;
-    bool mUNK_0x7E;
-    bool mUNK_0x7F;
-    u8 mPAD_0x80[8];
+    /**
+     * @brief Menu button
+     */
+    enum EButton {
+        cMenuButton_Top,    //!< "Continue" button
+        cMenuButton_Middle, //!< "Start over" button
+        cMenuButton_Bottom, //!< "Quit" button
+
+        cMenuButton_Max
+    };
+
+    /**
+     * @brief Menu flags
+     */
+    enum {
+        cFlag_In = 1 << 0,         //!< Menu is opening
+        cFlag_Active = 1 << 1,     //!< Menu is accepting input
+        cFlag_ButtonPush = 1 << 2, //!< Button was pushed
+        cFlag_Out = 1 << 3         //!< Menu is closing
+    };
+
+    /**
+     * @brief Button animation
+     */
+    enum EButtonAnm {
+        cButtonAnm_Off,  //!< Button is deselected
+        cButtonAnm_On,   //!< Button is selected
+        cButtonAnm_Push, //!< Button is pushed
+
+        cButtonAnm_Max
+    };
+
+    /**
+     * @brief Menu button information
+     */
+    struct ButtonInfo {
+        //! Animation index
+        u8 anm; // at 0x0
+        //! Animation index during the previous frame
+        u8 prevAnm; // at 0x1
+
+        //! Button pane
+        nw4r::lyt::Pane* pNPane; // at 0x4
+        //! Button bounding
+        RPSysLytBounding* pBPane; // at 0x8
+        //! Button text-box
+        RPSysLytTextBox* pTxtPane; // at 0xC
+
+        //! Button animations
+        RPSysLytAnmObj* pAnmObj[cButtonAnm_Max]; // at 0x10
+
+        /**
+         * @brief Resets this button information
+         */
+        void reset();
+    };
+
+private:
+    /**
+     * @brief Tests whether the cursor is pointing at any button
+     */
+    bool IsDpdOnMenu();
+
+    /**
+     * @brief Tests whether the player has pressed any direction button
+     */
+    bool IsKeyMenu();
+
+    /**
+     * @brief Updates this menu's active input type
+     */
+    void CheckInput();
+
+    /**
+     * @brief Begins animating the selected button
+     */
+    void PushButtonStart();
+
+    /**
+     * @brief Updates this menu while waiting for a choice
+     */
+    void CalcInActive();
+
+    /**
+     * @brief Finishes animating the selected button
+     */
+    void PushButtonEnd();
+
+    /**
+     * @brief Changes the specified button's animation
+     *
+     * @param button Button index
+     * @param anm Animation index
+     */
+    void ChangeButtonAnm(u8 button, u8 anm);
+
+    /**
+     * @brief Updates this menu's selected button
+     */
+    void ChangeMenu();
+
+    /**
+     * @brief Plays the specified button's sound effect
+     *
+     * @param button Button index
+     * @param player Player index
+     */
+    void StartButtonSe(u8 button, u8 player);
+
+    /**
+     * @brief Forces all buttons to the end of their selection animations
+     */
+    void AllButtonAdjust();
+
+    /**
+     * @brief Deselects all buttons
+     */
+    void AllButtonOff();
+
+private:
+    //! Names of the button animations
+    static const char* cButtonAnmNames[cButtonAnm_Max];
+
+    //! Names of the button panes
+    static const char* cButtonPaneNames[cMenuButton_Max];
+    //! Names of the button bounding panes
+    static const char* cButtonBoundingNames[cMenuButton_Max];
+    //! Names of the button text-boxes
+    static const char* cButtonTextBoxNames[cMenuButton_Max];
+
+private:
+    //! Layout resource accessor
+    RPSysLytResAccessor* mpAccessor; // at 0x0
+    //! Menu layout
+    RPSysLayout* mpLayout; // at 0x4
+    //! Opening animation
+    RPSysLytAnmObj* mpAnmObjIn; // at 0x8
+    //! Closing animation
+    RPSysLytAnmObj* mpAnmObjOut; // at 0xC
+    //! Frames until the next status
+    s32 mWaitTimer; // at 0x10
+
+    //! Pane affected by the opening and closing animations
+    nw4r::lyt::Pane* mpTargetPane; // at 0x14
+    //! Background pane
+    nw4r::lyt::Pane* mpBgPane; // at 0x18
+
+    //! Menu buttons
+    ButtonInfo mMenuButton[cMenuButton_Max]; // at 0x1C
+    //! Cursor which surrounds the selected button
+    RPUtlLytFrameCursor* mpFrameCursor; // at 0x70
+
+    //! Menu status
+    EGG::TBitFlag<u32> mFlags; // at 0x74
+    //! Whether the cursor must be created
+    bool mIsNotInitCursor; // at 0x78
+    //! Whether the player is pointing at a button
+    bool mIsDpdOnMenu; // at 0x79
+    //! Whether the player was pointing at a button during the previous frame
+    bool mPrevIsDpdOnMenu; // at 0x7A
+    //! Whether the player has pressed a direction button
+    bool mIsKeyMenu; // at 0x7B
+    //! Whether this menu is being controlled using direction buttons
+    bool mIsKeyMode; // at 0x7C
+
+    //! Index of the button selected by the cursor
+    u8 mDpdButton; // at 0x7D
+    //! Index of the button selected by the direction buttons
+    u8 mKeyButton; // at 0x7E
+    //! Index of the button selected by the current input mode
+    u8 mSelectButton; // at 0x7F
+
+    //! Index of the player who opened this menu
+    u8 mPausePlayer; // at 0x80
+    //! Frames until the button animation ends
+    s32 mButtonTimer; // at 0x84
 };
 
 //! @}

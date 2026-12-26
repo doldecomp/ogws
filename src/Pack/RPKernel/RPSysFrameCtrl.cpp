@@ -1,14 +1,14 @@
 #include <Pack/RPKernel.h>
 
 /**
- * @brief Initializes the animation state
+ * @brief Initializes this animation's state
  *
  * @param frameNum Number of frames to animate
  */
 void RPSysFrameCtrl::init(s16 frameNum) {
-    mPlayMode = EPlayMode_OneTime;
+    mPlayMode = cPlayMode_OneTime;
     mFlags = 0;
-    mIsEnabled = false;
+    mState = cState_Stopped;
 
     mStartFrame = 0;
     mEndFrame = frameNum;
@@ -18,31 +18,32 @@ void RPSysFrameCtrl::init(s16 frameNum) {
 }
 
 /**
- * @brief Updates the animation state
+ * @brief Updates this animation's state
  */
 void RPSysFrameCtrl::update() {
     mFlags = 0;
 
-    if (mIsEnabled == true) {
+    if (mState == cState_Playing) {
         mFrame += mUpdateRate;
     }
 
     switch (mPlayMode) {
-    case EPlayMode_OneTime: {
-        // OneTime finishes once it leaves the (start, end] range
+    case cPlayMode_OneTime: {
         if (mFrame < mStartFrame) {
             mFrame = mStartFrame;
-            mFlags |= EFlag_Finished;
-            mIsEnabled = false;
+
+            mFlags |= cFlag_Finished;
+            mState = cState_Stopped;
         } else if (mFrame >= mEndFrame) {
             mFrame = mEndFrame;
-            mFlags |= EFlag_Finished;
-            mIsEnabled = false;
+
+            mFlags |= cFlag_Finished;
+            mState = cState_Stopped;
         }
         break;
     }
 
-    case EPlayMode_Loop: {
+    case cPlayMode_Loop: {
         s16 remain = mEndFrame - mStartFrame + 1;
 
         while (mFrame < mStartFrame) {
@@ -51,27 +52,28 @@ void RPSysFrameCtrl::update() {
                 frame = remain - mLoopFrame - 1;
             }
 
-            mFlags |= EFlag_Looped;
+            mFlags |= cFlag_Looped;
             mFrame += remain - frame;
         }
 
         while (mFrame > mEndFrame) {
-            mFlags |= EFlag_Looped;
+            mFlags |= cFlag_Looped;
             mFrame -= remain - mLoopFrame;
         }
         break;
     }
 
-    case EPlayMode_Reset: {
-        // Reset jumps back once it leaves the (start, end] range
+    case cPlayMode_Rewind: {
         if (mFrame < mStartFrame) {
             mFrame = mStartFrame;
-            mFlags |= EFlag_Finished;
-            mIsEnabled = false;
+
+            mFlags |= cFlag_Finished;
+            mState = cState_Stopped;
         } else if (mFrame >= mEndFrame) {
             mFrame = mStartFrame;
-            mFlags |= EFlag_Finished;
-            mIsEnabled = false;
+
+            mFlags |= cFlag_Finished;
+            mState = cState_Stopped;
         }
         break;
     }

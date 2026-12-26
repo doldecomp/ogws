@@ -228,7 +228,7 @@ RFLiCharData* RFLiGetCharData(u16 index) {
     RFLiCharData* data;
     RFLiCharInfo info;
 
-    if (index >= RFL_DB_CHAR_MAX) {
+    if (index >= RFL_DATABASE_SIZE) {
         return NULL;
     }
 
@@ -430,7 +430,7 @@ RFLErrcode RFLiGetCharRawData(RFLiCharData* out, u16 index) {
         return RFLErrcode_WrongParam;
     }
 
-    if (index >= RFL_DB_CHAR_MAX) {
+    if (index >= RFL_DATABASE_SIZE) {
         return RFLErrcode_WrongParam;
     }
 
@@ -450,7 +450,7 @@ RFLErrcode RFLiGetCharInfo(RFLiCharInfo* out, u16 index) {
         return RFLErrcode_WrongParam;
     }
 
-    if (index >= RFL_DB_CHAR_MAX) {
+    if (index >= RFL_DATABASE_SIZE) {
         return RFLErrcode_WrongParam;
     }
 
@@ -469,7 +469,7 @@ RFLErrcode RFLiGetCharInfo(RFLiCharInfo* out, u16 index) {
 }
 
 BOOL RFLIsAvailableOfficialData(u16 index) {
-    if (index >= RFL_DB_CHAR_MAX) {
+    if (index >= RFL_DATABASE_SIZE) {
         return FALSE;
     }
 
@@ -585,7 +585,7 @@ BOOL RFLSearchOfficialData(const RFLCreateID* id, u16* index) {
     }
 
     head = mgr->database->rawData;
-    for (i = 0; i < RFL_DB_CHAR_MAX; i++) {
+    for (i = 0; i < RFL_DATABASE_SIZE; i++) {
         if (RFLIsAvailableOfficialData(i) &&
             RFLiIsSameID(&head[i].createID, id)) {
             success = TRUE;

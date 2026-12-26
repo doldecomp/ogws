@@ -16,7 +16,7 @@ static void clearDatabase_(RFLiCtrlBuf* buf) {
     buf->deleted = 0;
     buf->checksum = 0;
 
-    for (i = 0; i < RFL_CTRL_CHAR_MAX; i++) {
+    for (i = 0; i < RFL_CONTROLLERDB_SIZE; i++) {
         memset(&buf->data[i], 0, sizeof(RFLiCharData));
     }
 }
@@ -47,10 +47,10 @@ void RFLiInitCtrlBuf(MEMiHeapHead* heap) {
     mgr->verifyBuffer = NULL;
 
     buffer = MEMAllocFromExpHeapEx(
-        heap, RFLGetMiddleDBBufferSize(RFL_CTRL_CHAR_MAX), 32);
+        heap, RFLGetMiddleDBBufferSize(RFL_CONTROLLERDB_SIZE), 32);
 
     RFLInitMiddleDB(&mgr->hiddenMDB, RFLMiddleDBType_HiddenRandom, buffer,
-                    RFL_CTRL_CHAR_MAX);
+                    RFL_CONTROLLERDB_SIZE);
 }
 
 BOOL RFLiCheckCtrlBufferCore(const RFLiCtrlBuf* buf, u8 index,
@@ -80,7 +80,7 @@ static void validBufferFound_(RFLiCtrlBuf* buf, s32 chan) {
     mgr = RFLiGetCtrlBufManager();
     memcpy(mgr->buffer[chan], buf, sizeof(RFLiCtrlBuf));
 
-    for (i = 0; i < RFL_CTRL_CHAR_MAX; i++) {
+    for (i = 0; i < RFL_CONTROLLERDB_SIZE; i++) {
         if (RFLiIsValidID(&mgr->buffer[chan]->data[i].createID)) {
             RFLiConvertRaw2Info(&mgr->buffer[chan]->data[i], &info);
 
@@ -142,7 +142,7 @@ static void clearDeleted_(RFLiCtrlBuf* buf) {
     int i;
     u16 mask;
 
-    for (i = 0; i < RFL_CTRL_CHAR_MAX; i++) {
+    for (i = 0; i < RFL_CONTROLLERDB_SIZE; i++) {
         mask = 1 << i;
         if (buf->deleted & mask) {
             memset(&buf->data[i], 0, sizeof(RFLiCharData));
@@ -283,7 +283,7 @@ BOOL RFLiGetControllerData(RFLiCharInfo* info, s32 chan, u16 index,
         return FALSE;
     }
 
-    if (index >= RFL_CTRL_CHAR_MAX) {
+    if (index >= RFL_CONTROLLERDB_SIZE) {
         return FALSE;
     }
 
@@ -321,7 +321,7 @@ BOOL RFLIsAvailableControllerData(s32 chan, u8 index) {
         return RFLErrcode_WrongParam;
     }
 
-    if (index >= RFL_CTRL_CHAR_MAX) {
+    if (index >= RFL_CONTROLLERDB_SIZE) {
         // @bug Will be interpreted as TRUE
         return RFLErrcode_WrongParam;
     }

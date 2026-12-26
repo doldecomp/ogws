@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 
 #include <egg/core.h>
@@ -19,23 +20,23 @@
 #define KPAD_PULSE_FREQ 12.0f
 
 /**
- * @brief Default threshold parameters for each extended status
+ * @brief Default play radius parameters for each extended status
  */
-const f32 RPSysCoreController::DEFAULT_EX_THRESHOLD[EExStatus_Max] = {
-    0.01f, // EExStatus_0
-    0.1f,  // EExStatus_1
-    0.1f,  // EExStatus_2
-    0.1f,  // EExStatus_3
+const f32 RPSysCoreController::cDefaultExStatusPlayRadius[cExStatus_Max] = {
+    0.01f, // cExStatus_0
+    0.1f,  // cExStatus_1
+    0.1f,  // cExStatus_2
+    0.1f,  // cExStatus_3
 };
 
 /**
- * @brief Default rate parameters for each extended status
+ * @brief Default sensitivity parameters for each extended status
  */
-const f32 RPSysCoreController::DEFAULT_EX_RATE[EExStatus_Max] = {
-    0.1f,   // EExStatus_0
-    0.015f, // EExStatus_1
-    0.05f,  // EExStatus_2
-    0.02f,  // EExStatus_3
+const f32 RPSysCoreController::cDefaultExStatusSensitivity[cExStatus_Max] = {
+    0.1f,   // cExStatus_0
+    0.015f, // cExStatus_1
+    0.05f,  // cExStatus_2
+    0.02f,  // cExStatus_3
 };
 
 /**
@@ -73,9 +74,9 @@ f32 RPSysCoreController::sSensorHeight = SENSOR_HEIGHT_TOP;
  * @brief Constructor
  */
 RPSysCoreController::ParamStack::ParamStack()
-    : mSize(0), mInitialPlayRadius(0.0f), mInitialSensitivity(0.0f) {
+    : mSP(0), mInitialPlayRadius(0.0f), mInitialSensitivity(0.0f) {
 
-    for (int i = 0; i < CAPACITY; i++) {
+    for (int i = 0; i < cMaxNumStack; i++) {
         mPlayRadiusStack[i] = 0.0f;
         mSensitivityStack[i] = 0.0f;
     }
@@ -85,9 +86,9 @@ RPSysCoreController::ParamStack::ParamStack()
  * @brief Clears the parameter stack
  */
 void RPSysCoreController::ParamStack::reset() {
-    mSize = 0;
+    mSP = 0;
 
-    for (int i = 0; i < CAPACITY; i++) {
+    for (int i = 0; i < cMaxNumStack; i++) {
         mPlayRadiusStack[i] = 0.0f;
         mSensitivityStack[i] = 0.0f;
     }
@@ -115,28 +116,32 @@ void RPSysCoreController::ParamStack::configure(f32 playRadius,
  * @param sensitivity DPD sensitivity
  */
 void RPSysCoreController::ParamStack::set(f32 playRadius, f32 sensitivity) {
-    mPlayRadiusStack[mSize] = playRadius;
-    mSensitivityStack[mSize] = sensitivity;
+    RP_ASSERT(mSP >= 0 && mSP < cMaxNumStack);
+
+    mPlayRadiusStack[mSP] = playRadius;
+    mSensitivityStack[mSP] = sensitivity;
 }
 
 /**
- * @brief Pushes the current parameter set onto the stack
+ * @brief Pushes the current parameter set onto this stack
  */
 void RPSysCoreController::ParamStack::push() {
-    ++mSize;
+    ++mSP;
 
-    if (mSize >= 0 && mSize < CAPACITY) {
-        mPlayRadiusStack[mSize] = mInitialPlayRadius;
-        mSensitivityStack[mSize] = mInitialSensitivity;
+    RP_ASSERT(mSP >= 0 && mSP < cMaxNumStack);
+
+    if (mSP >= 0 && mSP < cMaxNumStack) {
+        mPlayRadiusStack[mSP] = mInitialPlayRadius;
+        mSensitivityStack[mSP] = mInitialSensitivity;
     }
 }
 
 /**
- * @brief Pops the top parameter set from the stack
+ * @brief Pops the top parameter set from this stack
  */
 void RPSysCoreController::ParamStack::pop() {
-    if (mSize > 0) {
-        mSize--;
+    if (mSP > 0) {
+        mSP--;
     }
 }
 
@@ -149,70 +154,72 @@ void RPSysCoreController::ParamStack::pop() {
 /**
  * @brief Performs smoothing on an acceleration component
  *
- * @param pValue Value to modify
- * @param target Smoothing target
- * @param threshold Smoothing threshold
- * @param rate Smoothing rate
+ * @param pAcc Value to modify
+ * @param acc2 Smoothing target
+ * @param playRadius Smoothing threshold
+ * @param sensitivity Smoothing rate
  */
-static void CalcAcc(f32* pValue, f32 target, f32 threshold, f32 rate) {
-    f32 t;
-    f32 delta = target - *pValue;
+static void CalcAcc(f32* pAcc, f32 acc2, f32 playRadius, f32 sensitivity) {
+    f32 f1;
+    f32 f2 = acc2 - *pAcc;
 
-    if (delta < 0.0f) {
-        t = -delta;
+    if (f2 < 0.0f) {
+        f1 = -f2;
     } else {
-        t = delta;
+        f1 = f2;
     }
 
-    if (t >= threshold) {
-        t = 1.0f;
+    if (f1 >= playRadius) {
+        f1 = 1.0f;
     } else {
-        t /= threshold;
-        t *= t;
-        t *= t;
+        f1 /= playRadius;
+        f1 *= f1;
+        f1 *= f1;
     }
 
-    t *= rate;
-    *pValue += t * delta;
+    f1 *= sensitivity;
+    *pAcc += f1 * f2;
 }
 
 /**
  * @brief Constructor
  */
 RPSysCoreController::ExStatus::ExStatus()
-    : mPassThreshold(0.0f), mPassRate(1.0f) {
+    : mPlayRadius(0.0f), mSensitivity(1.0f) {
 
-    std::memset(status, 0, sizeof(status));
+    std::memset(mCoreStatus, 0, sizeof(mCoreStatus));
 }
 
 /**
  * @brief Sets the current parameters
  *
- * @param threshold Acceleration smoothing threshold
- * @param rate Acceleration smoothing rate
+ * @param playRadius Acceleration smoothing threshold
+ * @param sensitivity Acceleration smoothing rate
  */
-void RPSysCoreController::ExStatus::set(f32 threshold, f32 rate) {
-    mPassThreshold = threshold;
-    mPassRate = rate;
+void RPSysCoreController::ExStatus::set(f32 playRadius, f32 sensitivity) {
+    mPlayRadius = playRadius;
+    mSensitivity = sensitivity;
 }
 
 /**
  * @brief Updates the controller input state
  *
  * @param pStatusArray Controller sample set
- * @param count Number of controler samples
+ * @param count Number of controller samples
  */
-void RPSysCoreController::ExStatus::calc(EGG::CoreStatus* pStatusArray,
+void RPSysCoreController::ExStatus::calc(const EGG::CoreStatus* pStatusArray,
                                          s32 count) {
-    Vec prev = status[0].acc;
+    Vec prev = mCoreStatus[0].acc;
 
     for (s32 i = count - 1; i >= 0; i--) {
-        EGG::CoreStatus* pOut = &status[i];
+        RP_ASSERT(i < KPAD_MAX_READ_BUFS);
+
+        EGG::CoreStatus* pOut = &mCoreStatus[i];
         Vec acc = prev;
 
-        CalcAcc(&acc.x, pStatusArray[i].acc.x, mPassThreshold, mPassRate);
-        CalcAcc(&acc.y, pStatusArray[i].acc.y, mPassThreshold, mPassRate);
-        CalcAcc(&acc.z, pStatusArray[i].acc.z, mPassThreshold, mPassRate);
+        CalcAcc(&acc.x, pStatusArray[i].acc.x, mPlayRadius, mSensitivity);
+        CalcAcc(&acc.y, pStatusArray[i].acc.y, mPlayRadius, mSensitivity);
+        CalcAcc(&acc.z, pStatusArray[i].acc.z, mPlayRadius, mSensitivity);
         pOut->acc = acc;
 
         pOut->acc_value =
@@ -281,7 +288,7 @@ bool RPSysCoreAddress::read(s32 chan) {
                 break;
             }
         }
-    } while (!success && attempts < RETRY_NUM);
+    } while (!success && attempts < cReadRetryNum);
 
     return success;
 }
@@ -301,6 +308,7 @@ void RPSysCoreAddress::set(const u8* pData) {
  * @param idx Digit index
  */
 u8 RPSysCoreAddress::get(int idx) const {
+    RP_ASSERT(idx >= 0 && idx < WPAD_ADDR_LEN);
     return mData[idx];
 }
 
@@ -323,13 +331,13 @@ bool RPSysCoreAddress::isValid() const {
 /**
  * @brief Tests whether two controller addresses are equivalent
  *
- * @param rOther Other controller address
+ * @param other Other controller address
  */
-bool RPSysCoreAddress::isEqual(const RPSysCoreAddress& rOther) const {
+bool RPSysCoreAddress::isSame(const RPSysCoreAddress& other) const {
     bool same = true;
 
     for (int i = 0; i < WPAD_ADDR_LEN; i++) {
-        if (mData[i] != rOther.mData[i]) {
+        if (mData[i] != other.mData[i]) {
             same = false;
             break;
         }
@@ -352,7 +360,7 @@ RPSysCoreInfo::RPSysCoreInfo() {
 }
 
 /**
- * @brief Clears the controller information
+ * @brief Clears this controller information
  */
 void RPSysCoreInfo::reset() {
     std::memset(this, 0, sizeof(*this));
@@ -365,16 +373,16 @@ void RPSysCoreInfo::reset() {
 bool RPSysCoreInfo::isLowBattery() const {
     bool isLow = false;
 
-    if (mFlags & EFlag_GetInfoSuccess) {
+    if (mFlags & cFlag_GetInfoSuccess) {
         switch (battery) {
         case 0:
         case 1: {
             isLow = true;
             break;
+        }
 
         default: {
             break;
-        }
         }
         }
     }
@@ -482,20 +490,20 @@ void RPSysCoreController::initScene() {
  */
 RPSysCoreController::RPSysCoreController(s32 playerNo) {
     mWPADProbeResult = WPAD_ERR_NO_CONTROLLER;
-    mEvent = EEvent_None;
+    mEvent = cEvent_None;
     mPlayerNo = playerNo;
 
-    mCursorHold = 0;
+    mCursorTrig = 0;
     mCursorHoldTime = 0;
     mPrevCursorHold = 0;
-    mCursorButtons = CURSOR_BUTTONS;
-    mCursorRepeatDelay = CURSOR_REPEAT_DELAY;
-    mCursorRepeatRate = CURSOR_REPEAT_RATE;
+    mCursorButtons = cCursorButtons;
+    mCursorRepeatDelay = cCursorRepeatDelay;
+    mCursorRepeatRate = cCursorRepeatRate;
 
-    mAccVYType = EAccVYType_None;
+    mOutOfScreen = cOutOfScreen_None;
     mAccVYMin = 0.0f;
     mAccVYMax = 0.0f;
-    mAccVYSamples = 0;
+    mAccVYValidNum = 0;
 
     resetDpdCtrlStack();
 
@@ -504,8 +512,9 @@ RPSysCoreController::RPSysCoreController(s32 playerNo) {
     mDistParamStack.configure(0.0f, 1.0f);
     mAccParamStack.configure(0.0f, 1.0f);
 
-    for (int i = 0; i < EExStatus_Max; i++) {
-        setExAccParam(i, DEFAULT_EX_THRESHOLD[i], DEFAULT_EX_RATE[i]);
+    for (int i = 0; i < cExStatus_Max; i++) {
+        setExAccParam(i, cDefaultExStatusPlayRadius[i],
+                      cDefaultExStatusSensitivity[i]);
     }
 }
 
@@ -522,6 +531,8 @@ RPSysCoreController::~RPSysCoreController() {}
  * @param rate Smoothing rate
  */
 void RPSysCoreController::setExAccParam(int idx, f32 threshold, f32 rate) {
+    RP_ASSERT(idx >= 0 && idx < cExStatus_Max);
+
     mExStatus[idx].set(threshold, rate);
 }
 
@@ -532,6 +543,9 @@ void RPSysCoreController::setExAccParam(int idx, f32 threshold, f32 rate) {
  * @param sample Core status sample index
  */
 EGG::CoreStatus* RPSysCoreController::getExCoreStatus(int idx, int sample) {
+    RP_ASSERT(idx >= 0 && idx < cExStatus_Max);
+    RP_ASSERT(sample >= 0 && sample < KPAD_MAX_READ_BUFS);
+
     return mExStatus[idx].getCoreStatus(sample);
 }
 
@@ -544,7 +558,7 @@ void RPSysCoreController::beginFrame(PADStatus* pStatus) {
     s32 devType;
     mWPADProbeResult = WPADProbe(mChannelID, &devType);
 
-    if (mDpdCtrlStack[mDpdCtrlStackSize]) {
+    if (mDpdCtrlStack[mDpdCtrlSP]) {
         KPADEnableDPD(mChannelID);
     } else {
         KPADDisableDPD(mChannelID);
@@ -574,7 +588,7 @@ void RPSysCoreController::beginFrame(PADStatus* pStatus) {
         getCoreStatus()->release = 0;
     }
 
-    mCursorHold = 0;
+    mCursorTrig = 0;
     u32 nowHold = mCursorButtons & getCoreStatus()->hold;
 
     if (nowHold == 0) {
@@ -590,17 +604,17 @@ void RPSysCoreController::beginFrame(PADStatus* pStatus) {
                 (time > mCursorRepeatDelay &&
                  (time - mCursorRepeatDelay) % mCursorRepeatRate == 0)) {
 
-                mCursorHold = nowHold;
+                mCursorTrig = nowHold;
             }
         } else {
             mPrevCursorHold = nowHold;
             mCursorHoldTime = 0;
 
-            mCursorHold = nowHold & (0xFFFFFFFF ^ prevHold);
+            mCursorTrig = nowHold & (0xFFFFFFFF ^ prevHold);
         }
     }
 
-    for (int i = 0; i < EExStatus_Max; i++) {
+    for (int i = 0; i < cExStatus_Max; i++) {
         mExStatus[i].calc(mCoreStatus, mKPADReadLength);
     }
 
@@ -638,14 +652,14 @@ void RPSysCoreController::stopMotorAll() {
  */
 void RPSysCoreController::rumble(ERumblePattern pattern) {
     switch (pattern) {
-    case ERumblePattern_Cursor: {
+    case cRumblePattern_Cursor: {
         startPatternRumble("****--------", sizeof("****--------") - 1);
         break;
     }
 
-    case ERumblePattern_Connect:
-    case ERumblePattern_2:
-    case ERumblePattern_Change: {
+    case cRumblePattern_Connect:
+    case cRumblePattern_2:
+    case cRumblePattern_Change: {
         startPatternRumble("***-***---*", sizeof("***-***---*") - 1);
         break;
     }
@@ -704,11 +718,13 @@ void RPSysCoreController::disableConnection() {
  * @brief Assigns a new WPAD channel and address to this controller
  *
  * @param chan New WPAD channel
- * @param rAddress New controller address
+ * @param address New controller address
  */
-void RPSysCoreController::set(s32 chan, const RPSysCoreAddress& rAddress) {
+void RPSysCoreController::set(s32 chan, const RPSysCoreAddress& address) {
+    RP_ASSERT(chan >= WPAD_CHAN0 && chan <= WPAD_CHAN3);
+
     mChannelID = chan;
-    mAddress = rAddress;
+    mAddress = address;
 }
 
 /**
@@ -717,8 +733,8 @@ void RPSysCoreController::set(s32 chan, const RPSysCoreAddress& rAddress) {
  * @param enable Whether to enable DPD control
  */
 void RPSysCoreController::enableDpdCtrl(bool enable) {
-    if (mDpdCtrlStackSize >= 0 && mDpdCtrlStackSize < DPD_STACK_CAPACITY) {
-        mDpdCtrlStack[mDpdCtrlStackSize] = enable;
+    if (mDpdCtrlSP >= 0 && mDpdCtrlSP < cMaxNumDpdCtrlStack) {
+        mDpdCtrlStack[mDpdCtrlSP] = enable;
     }
 }
 
@@ -735,9 +751,9 @@ void RPSysCoreController::disableDpdCtrlAll() {
  * @brief Resets the state of the DPD control stack
  */
 void RPSysCoreController::resetDpdCtrlStack() {
-    mDpdCtrlStackSize = 0;
+    mDpdCtrlSP = 0;
 
-    for (int i = 0; i < DPD_STACK_CAPACITY; i++) {
+    for (int i = 0; i < cMaxNumDpdCtrlStack; i++) {
         mDpdCtrlStack[i] = true;
     }
 }
@@ -748,10 +764,11 @@ void RPSysCoreController::resetDpdCtrlStack() {
  * @param enable Whether to enable DPD control
  */
 void RPSysCoreController::pushDpdCtrlStack(bool enable) {
-    ++mDpdCtrlStackSize;
+    ++mDpdCtrlSP;
+    RP_ASSERT(mDpdCtrlSP >= 0 && mDpdCtrlSP < cMaxNumDpdCtrlStack);
 
-    if (mDpdCtrlStackSize >= 0 && mDpdCtrlStackSize < DPD_STACK_CAPACITY) {
-        mDpdCtrlStack[mDpdCtrlStackSize] = enable;
+    if (mDpdCtrlSP >= 0 && mDpdCtrlSP < cMaxNumDpdCtrlStack) {
+        mDpdCtrlStack[mDpdCtrlSP] = enable;
     }
 }
 
@@ -770,9 +787,11 @@ void RPSysCoreController::pushDpdCtrlStackAll(bool enable) {
  * @brief Pops the top value from the DPD control stack
  */
 void RPSysCoreController::popDpdCtrlStack() {
-    if (mDpdCtrlStackSize > 0) {
-        mDpdCtrlStackSize--;
+    if (mDpdCtrlSP > 0) {
+        mDpdCtrlSP--;
     }
+
+    RP_ASSERT(mDpdCtrlSP >= 0 && mDpdCtrlSP < cMaxNumDpdCtrlStack);
 }
 
 /**
@@ -788,7 +807,7 @@ void RPSysCoreController::popDpdCtrlStackAll() {
  * @brief Tests whether DPD control was enabled at the previous stack level
  */
 bool RPSysCoreController::isPrevDpdCtrlEnable() {
-    s16 prev = mDpdCtrlStackSize - 1;
+    s16 prev = mDpdCtrlSP - 1;
 
     if (prev < 0) {
         prev = 0;
@@ -866,19 +885,18 @@ void RPSysCoreController::popKPADParamStackAll() {
  * @brief Updates the vertical Y acceleration statistics
  */
 void RPSysCoreController::updateAccVYMinMax() {
-    // TODO(kiwi) What is this flag value?
     if (getCoreStatus()->getDPDValidFlag() == 2) {
-        if (mAccVYSamples < ACC_VY_AVG_SAMPLES) {
-            mAccVYSamples++;
+        if (mAccVYValidNum < cMaxAccVYValidNum) {
+            mAccVYValidNum++;
         }
 
         mAccVYMin += (getCoreStatus()->acc_vertical.y - mAccVYMin) * 0.05f;
         mAccVYMax += (getCoreStatus()->acc_vertical.y - mAccVYMax) * 0.05f;
     } else {
-        mAccVYSamples = 0;
+        mAccVYValidNum = 0;
     }
 
-    if (mAccVYSamples >= ACC_VY_AVG_SAMPLES) {
+    if (mAccVYValidNum >= cMaxAccVYValidNum) {
         if (getCoreStatus()->acc_vertical.y < mAccVYMin) {
             mAccVYMin = getCoreStatus()->acc_vertical.y;
         }
@@ -888,15 +906,14 @@ void RPSysCoreController::updateAccVYMinMax() {
         }
     }
 
-    // TODO(kiwi) What is this flag value?
     if (getCoreStatus()->getDPDValidFlag() == 0) {
         if (getCoreStatus()->acc_vertical.y > (mAccVYMin + mAccVYMax) * 0.5f) {
-            mAccVYType = EAccVYType_High;
+            mOutOfScreen = cOutOfScreen_Top;
         } else {
-            mAccVYType = EAccVYType_Low;
+            mOutOfScreen = cOutOfScreen_Bottom;
         }
     } else {
-        mAccVYType = EAccVYType_None;
+        mOutOfScreen = cOutOfScreen_None;
     }
 }
 
@@ -915,10 +932,10 @@ void RPSysCoreController::getInfoCallback(s32 chan, s32 result) {
     }
 
     if (result == WPAD_ERR_OK) {
-        p->mCoreInfo.mFlags |= RPSysCoreInfo::EFlag_GetInfoSuccess;
+        p->mCoreInfo.mFlags |= RPSysCoreInfo::cFlag_GetInfoSuccess;
     }
 
-    p->mCoreInfo.mFlags |= RPSysCoreInfo::EFlag_GetInfoFail;
+    p->mCoreInfo.mFlags |= RPSysCoreInfo::cFlag_GetInfoFinish;
 }
 
 /**
@@ -934,7 +951,7 @@ bool RPSysCoreController::requestCoreInfoAsync() {
     if (result == WPAD_ERR_OK) {
         success = true;
     } else {
-        mCoreInfo.mFlags |= RPSysCoreInfo::EFlag_GetInfoFail;
+        mCoreInfo.mFlags |= RPSysCoreInfo::cFlag_GetInfoFinish;
     }
 
     return success;

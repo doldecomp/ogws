@@ -13,16 +13,16 @@
 class RPSysLytPicture : public nw4r::lyt::Picture {
 public:
     /**
-     * @brief Applies the specified player material color
-     * @details The color is applied to TEV color register 1
+     * @brief Applies the color used to represent the specified player
+     * @note The color is applied to TEV color register 1
      *
-     * @param idx Player index
+     * @param playerNo Player index
      */
-    void applyPlayerColor(u32 idx);
+    void applyPlayerColor(int playerNo);
 
     /**
-     * @brief Applies the CPU player material color
-     * @details The color is applied to TEV color register 1
+     * @brief Applies the color used to represent CPU players
+     * @note The color is applied to TEV color register 1
      */
     void applyCpuColor();
 };

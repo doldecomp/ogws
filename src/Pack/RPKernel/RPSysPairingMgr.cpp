@@ -3,9 +3,9 @@
 #include <revolution/WPAD.h>
 
 /**
- * @brief Whether pairing is ongoing
+ * @brief Whether a sync attempt is in progress
  */
-bool RPSysPairingMgr::sIsBusy = false;
+bool RPSysPairingMgr::sIsBusySync = false;
 
 /**
  * @brief WPAD simple sync callback
@@ -20,12 +20,12 @@ void RPSysPairingMgr::simpleSyncCallback(s32 result, s32 /* num*/) {
     }
 
     case WPAD_SYNC_BUSY: {
-        sIsBusy = false;
+        sIsBusySync = false;
         break;
     }
 
     case WPAD_SYNC_DONE: {
-        sIsBusy = false;
+        sIsBusySync = false;
         break;
     }
 
@@ -39,42 +39,42 @@ void RPSysPairingMgr::simpleSyncCallback(s32 result, s32 /* num*/) {
  * @brief Constructor
  */
 RPSysPairingMgr::RPSysPairingMgr()
-    : mPairingState(EPairingState_Start), mIsEnabled(false) {
+    : mState(cState_SyncStart), mIsEnabled(false) {
 
     WPADSetSimpleSyncCallback(simpleSyncCallback);
 }
 
 /**
- * @brief Updates the pairing state
+ * @brief Updates the this manager's state
  */
 void RPSysPairingMgr::calc() {
-    switch (mPairingState) {
-    case EPairingState_Start: {
+    switch (mState) {
+    case cState_SyncStart: {
         if (!mIsEnabled) {
             break;
         }
 
         if (WPADStartSimpleSync()) {
-            mPairingState = EPairingState_Stop;
-            sIsBusy = true;
+            mState = cState_SyncStop;
+            sIsBusySync = true;
         }
         break;
     }
 
-    case EPairingState_Stop: {
+    case cState_SyncStop: {
         if (mIsEnabled) {
             break;
         }
 
         if (WPADStopSimpleSync()) {
-            mPairingState = EPairingState_Wait;
+            mState = cState_SyncWait;
         }
         break;
     }
 
-    case EPairingState_Wait: {
-        if (!sIsBusy) {
-            mPairingState = EPairingState_Start;
+    case cState_SyncWait: {
+        if (!sIsBusySync) {
+            mState = cState_SyncStart;
         }
         break;
     }

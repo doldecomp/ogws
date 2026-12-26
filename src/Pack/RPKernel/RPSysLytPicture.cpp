@@ -3,29 +3,29 @@
 #include <revolution/GX.h>
 
 /**
- * @brief Applies the specified player material color
- * @details The color is applied to TEV color register 1
+ * @brief Applies the color used to represent the specified player
+ * @note The color is applied to TEV color register 1
  *
- * @param idx Player index
+ * @param playerNo Player index
  */
-void RPSysLytPicture::applyPlayerColor(u32 idx) {
+void RPSysLytPicture::applyPlayerColor(int playerNo) {
     nw4r::lyt::Material* pMaterial = GetMaterial();
 
-    const GXColor& rColor = RPSysLayout::getPlayerColor(idx);
-    GXColorS10 tevColor = {rColor.r, rColor.g, rColor.b, rColor.a};
+    const GXColor& color = RPSysLayout::getPlayerColor(playerNo);
+    GXColorS10 tevColor = {color.r, color.g, color.b, color.a};
 
     pMaterial->SetTevColor(nw4r::lyt::TEVCOLOR_REG1, tevColor);
 }
 
 /**
- * @brief Applies the CPU player material color
- * @details The color is applied to TEV color register 1
+ * @brief Applies the color used to represent CPU players
+ * @note The color is applied to TEV color register 1
  */
 void RPSysLytPicture::applyCpuColor() {
     nw4r::lyt::Material* pMaterial = GetMaterial();
 
-    const GXColor& rColor = RPSysLayout::getCpuColor();
-    GXColorS10 tevColor = {rColor.r, rColor.g, rColor.b, rColor.a};
+    const GXColor& color = RPSysLayout::getCpuColor();
+    GXColorS10 tevColor = {color.r, color.g, color.b, color.a};
 
     pMaterial->SetTevColor(nw4r::lyt::TEVCOLOR_REG1, tevColor);
 }

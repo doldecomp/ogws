@@ -12,8 +12,8 @@ extern "C" {
 #endif
 
 typedef struct RFLiDatabase {
-    u32 identifier;                        // at 0x0
-    RFLiCharData rawData[RFL_DB_CHAR_MAX]; // at 0x4
+    u32 identifier;                          // at 0x0
+    RFLiCharData rawData[RFL_DATABASE_SIZE]; // at 0x4
 
     // at 0x1CEC
     u32 isolation : 1;

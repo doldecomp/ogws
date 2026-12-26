@@ -1,7 +1,9 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPUtility.h>
 
 #include <RVLFaceLib.h>
+
 #include <cwchar>
 
 /**
@@ -10,6 +12,9 @@
  * @param pGenInfo Mii generation parameters
  */
 RPSysAvatar::RPSysAvatar(const RPSysKokeshiGenInfo* pGenInfo) {
+    RP_ASSERT(pGenInfo != NULL);
+    RP_ASSERT(pGenInfo->GetGenType() < RPSysKokeshiManager::cGenType_Invalid);
+
     mGenInfo = *pGenInfo;
 }
 
@@ -24,15 +29,13 @@ RPSysAvatar::~RPSysAvatar() {}
  * @param pOverloadInfo Overload parameters
  */
 void RPSysAvatar::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
-    if (pOverloadInfo == NULL) {
-        return;
+    if (pOverloadInfo != NULL) {
+        mOverloadInfo = *pOverloadInfo;
     }
-
-    mOverloadInfo = *pOverloadInfo;
 }
 
 /**
- * @brief Gets the RFL favorite color of this avatar
+ * @brief Gets the favorite color of this avatar
  */
 GXColor RPSysAvatar::GetFavoriteColor() const {
     return RFLGetFavoriteColor(
@@ -40,7 +43,7 @@ GXColor RPSysAvatar::GetFavoriteColor() const {
 }
 
 /**
- * @brief Handles post-constructor initialization
+ * @brief Performs post-constructor initialization
  */
 void RPSysAvatar::Construct() {}
 
@@ -49,22 +52,28 @@ void RPSysAvatar::Construct() {}
  */
 void RPSysAvatar::Setup() {
     RPSysKokeshiManager* pKokeshiManager = RP_GET_INSTANCE(RPSysKokeshiManager);
+    RP_ASSERT(pKokeshiManager != NULL);
 
     RPSysKokeshiLocation location = mGenInfo.GetLocation();
     pKokeshiManager->GetAdditionalInfo(location, &mAdditionalInfo);
 
     // Guest names are not part of the character data
     if (location.GetDataSource() == RFLDataSource_Default) {
+        RP_ASSERT(std::wcslen(pKokeshiManager->GetGuestName(location.GetIndex())) <= RFL_NAME_LEN);
+
         std::wcscpy(mAdditionalInfo.name,
                     pKokeshiManager->GetGuestName(location.GetIndex()));
     }
 
     // Middle database Miis have their physical appearance randomized
-    if (location.GetDataSource() == RFLDataSource_Middle &&
-        location.GetMiddleDB()->GetStoredNum() <= location.GetIndex()) {
+    if (location.GetDataSource() == RFLDataSource_Middle) {
+        RPSysMiddleDB* pMiddleDB = location.GetMiddleDB();
+        RP_ASSERT(pMiddleDB != NULL);
 
-        mAdditionalInfo.height = RPUtlRandom::getU32(RFL_MAX_BODY_HEIGHT);
-        mAdditionalInfo.build = RPUtlRandom::getU32(RFL_MAX_BODY_BUILD);
+        if (pMiddleDB->GetStoredNum() <= location.GetIndex()) {
+            mAdditionalInfo.height = RPUtlRandom::getU32(RFL_MAX_BODY_HEIGHT);
+            mAdditionalInfo.build = RPUtlRandom::getU32(RFL_MAX_BODY_BUILD);
+        }
     }
 
     pKokeshiManager->RegistLocation(location);

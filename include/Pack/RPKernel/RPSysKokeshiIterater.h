@@ -9,7 +9,6 @@
 
 /**
  * @brief Mii data source iterator
- * @typo
  */
 class RPSysKokeshiIterater {
 private:
@@ -24,9 +23,9 @@ public:
     /**
      * @brief Constructor
      *
-     * @param src Mii data source to view
+     * @param dataSrc Mii data source to view
      */
-    explicit RPSysKokeshiIterater(RFLDataSource src);
+    explicit RPSysKokeshiIterater(RFLDataSource dataSrc);
 
     /**
      * @brief Destructor

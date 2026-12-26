@@ -75,7 +75,7 @@ void RPSysPlayer::setAvatar(s8 dataSrc, u16 index,
 void RPSysPlayer::loadData(const RPSysPlayerArg& rArg) {
     mPlayerDataIndex = mIndex;
 
-    if (mDataSource == RFLDataSource_Official && mIndex < RFL_DB_CHAR_MAX) {
+    if (mDataSource == RFLDataSource_Official && mIndex < RFL_DATABASE_SIZE) {
         RPSysSaveDataMgr* pSaveDataMgr = RP_GET_INSTANCE(RPSysSaveDataMgr);
 
         if (mpSportsPlayerData != NULL) {
@@ -89,7 +89,7 @@ void RPSysPlayer::loadData(const RPSysPlayerArg& rArg) {
         }
 
     } else if (mDataSource == RFLDataSource_Default &&
-               mIndex < RFL_DEFAULT_CHAR_MAX) {
+               mIndex < RFL_DEFAULTDB_SIZE) {
 
         if (mpSportsPlayerData != NULL &&
             rArg.pDefaultSportsPlayerData != NULL) {
@@ -103,7 +103,7 @@ void RPSysPlayer::loadData(const RPSysPlayerArg& rArg) {
 
     } else if (mDataSource >= RFLDataSource_Controller1 &&
                mDataSource <= RFLDataSource_Controller4 &&
-               mIndex < RFL_CTRL_CHAR_MAX) {
+               mIndex < RFL_CONTROLLERDB_SIZE) {
 
         u32 ctrlIndex = mDataSource - RFLDataSource_Controller1;
 
@@ -138,7 +138,7 @@ void RPSysPlayer::saveData(const RPSysPlayerArg& rArg) {
     }
 
     if (mDataSource == RFLDataSource_Official &&
-        mPlayerDataIndex < RFL_DB_CHAR_MAX) {
+        mPlayerDataIndex < RFL_DATABASE_SIZE) {
 
         RPSysSaveDataMgr* pSaveDataMgr = RP_GET_INSTANCE(RPSysSaveDataMgr);
 
@@ -153,7 +153,7 @@ void RPSysPlayer::saveData(const RPSysPlayerArg& rArg) {
         }
 
     } else if (mDataSource == RFLDataSource_Default &&
-               mPlayerDataIndex < RFL_DEFAULT_CHAR_MAX) {
+               mPlayerDataIndex < RFL_DEFAULTDB_SIZE) {
 
         if (mpSportsPlayerData != NULL &&
             rArg.pDefaultSportsPlayerData != NULL) {
@@ -167,7 +167,7 @@ void RPSysPlayer::saveData(const RPSysPlayerArg& rArg) {
 
     } else if (mDataSource >= RFLDataSource_Controller1 &&
                mDataSource <= RFLDataSource_Controller4 &&
-               mPlayerDataIndex < RFL_CTRL_CHAR_MAX) {
+               mPlayerDataIndex < RFL_CONTROLLERDB_SIZE) {
 
         u32 ctrlIndex = mDataSource - RFLDataSource_Controller1;
 

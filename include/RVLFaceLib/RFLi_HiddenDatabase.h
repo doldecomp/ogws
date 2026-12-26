@@ -23,9 +23,9 @@ typedef struct RFLiHiddenDB {
 } RFLiHiddenDB;
 
 typedef struct RFLiHDBList {
-    RFLiHiddenCharData data[RFL_DB_CHAR_MAX]; // at 0x0
-    u8 num;                                   // at 0x1900
-    u8 current;                               // at 0x1901
+    RFLiHiddenCharData data[RFL_DATABASE_SIZE]; // at 0x0
+    u8 num;                                     // at 0x1900
+    u8 current;                                 // at 0x1901
 } RFLiHDBList;
 
 typedef struct RFLiHDBManager {

@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 
 #include <egg/core.h>
@@ -12,27 +13,29 @@
 /**
  * @brief Constructor
  *
- * @param drawScene Effect draw scene
+ * @param type Effect creator type
  */
-RPSysEffectCreator::RPSysEffectCreator(u32 drawScene) {
-    // 6 bits needed to represent [0, MAX_GROUP_ID]
-    mBaseGroupID = drawScene << 7;
+RPSysEffectCreator::RPSysEffectCreator(u32 type) {
+    RP_ASSERT(type < RPSysEffectMgr::cCreatorType_Max);
+
+    mCreatorGroupID =
+        type << (4 /* bits for draw scene ID */ + 3 /* bits for draw group */);
 
     mpEffectProject = NULL;
     mpTextureProject = NULL;
 
-    mBackSaveBuffer = ESaveBuffer_2nd;
+    mSlowBuffer = cSlowBuffer_2;
     mIsSlowEffect = false;
 
     mFrame = 0.0f;
     mFrameRate = 1.0f;
 
-    mpSlowSystem = NULL;
-    mpMemoryManager = NULL;
+    mpSlowEffectSystem = NULL;
+    mpSlowMemoryManager = NULL;
 
-    for (int i = 0; i < ESaveBuffer_Max; i++) {
-        mpEmitterParamSave[i] = NULL;
-        mpParticleParamSave[i] = NULL;
+    for (int i = 0; i < cSlowBuffer_Max; i++) {
+        mpSlowEmitter[i] = NULL;
+        mpSlowParticle[i] = NULL;
     }
 }
 
@@ -51,13 +54,19 @@ RPSysEffectCreator::~RPSysEffectCreator() {
  */
 void RPSysEffectCreator::setEffectResource(void* pEffectProject,
                                            void* pTextureProject) {
-
     if (mpEffectProject == NULL && mpTextureProject == NULL) {
         nw4r::ef::Resource* pResource = nw4r::ef::Resource::GetInstance();
+        RP_ASSERT(pResource != NULL);
 
-        mpEffectProject = pResource->Add(static_cast<u8*>(pEffectProject));
-        mpTextureProject =
+        mpEffectProject = //
+            pResource->Add(static_cast<u8*>(pEffectProject));
+
+        RP_ASSERT(mpEffectProject != NULL);
+
+        mpTextureProject = //
             pResource->AddTexture(static_cast<u8*>(pTextureProject));
+
+        RP_ASSERT(mpTextureProject != NULL);
 
         pResource->RelocateCommand();
     }
@@ -70,7 +79,9 @@ void RPSysEffectCreator::resetEffectResource() {
     stopAllEffect();
 
     bool relocate = false;
+
     nw4r::ef::Resource* pResource = nw4r::ef::Resource::GetInstance();
+    RP_ASSERT(pResource != NULL);
 
     if (mpEffectProject != NULL) {
         pResource->RemoveEffectProject(mpEffectProject);
@@ -94,49 +105,57 @@ void RPSysEffectCreator::resetEffectResource() {
  */
 void RPSysEffectCreator::createSlowSystem() {
     u32 workSize = RPSysEffectMemoryManager::CalcMemorySize( //
-        SLOW_MAX_EFFECT,                                     //
-        SLOW_MAX_EMITTER,                                    //
-        SLOW_MAX_PARTICLE_MANAGER,                           //
-        SLOW_MAX_PARTICLE,                                   //
-        RPSysEffectDefine::MAX_GROUP_ID);
+        cSlowEffectMax,                                      //
+        cSlowEmitterMax,                                     //
+        cSlowParticleManagerMax,                             //
+        cSlowParticleMax,                                    //
+        RPSysEffectDefine::cGroupIDMax);
 
     void* pEffectWork = EGG::Heap::alloc(workSize + 32, 32, NULL);
+    RP_ASSERT(pEffectWork != NULL);
+
     pEffectWork = nw4r::ut::RoundUp(pEffectWork, 32);
 
-    mpMemoryManager = new RPSysEffectMemoryManager( //
-        pEffectWork,                                //
-        workSize,                                   //
-        SLOW_MAX_EFFECT,                            //
-        SLOW_MAX_EMITTER,                           //
-        SLOW_MAX_PARTICLE_MANAGER,                  //
-        SLOW_MAX_PARTICLE);
+    mpSlowMemoryManager = new RPSysEffectMemoryManager( //
+        pEffectWork,                                    //
+        workSize,                                       //
+        cSlowEffectMax,                                 //
+        cSlowEmitterMax,                                //
+        cSlowParticleManagerMax,                        //
+        cSlowParticleMax);
 
-    mpSlowSystem = new nw4r::ef::EffectSystem();
-    mpSlowSystem->SetMemoryManager(mpMemoryManager,
-                                   RPSysEffectDefine::MAX_GROUP_ID);
+    RP_ASSERT(mpSlowMemoryManager != NULL);
 
-    for (int i = 0; i < ESaveBuffer_Max; i++) {
-        mpEmitterParamSave[i] = //
-            new nw4r::ef::EmitterParameter[SLOW_MAX_EMITTER];
-        mpParticleParamSave[i] = //
-            new nw4r::ef::ParticleParameter[SLOW_MAX_PARTICLE];
+    mpSlowEffectSystem = new nw4r::ef::EffectSystem();
+    RP_ASSERT(mpSlowEffectSystem != NULL);
+
+    mpSlowEffectSystem->SetMemoryManager(mpSlowMemoryManager,
+                                         RPSysEffectDefine::cGroupIDMax);
+
+    for (int i = 0; i < cSlowBuffer_Max; i++) {
+        mpSlowEmitter[i] = new nw4r::ef::EmitterParameter[cSlowEmitterMax];
+        RP_ASSERT(mpSlowEmitter[i] != NULL);
+
+        mpSlowParticle[i] = new nw4r::ef::ParticleParameter[cSlowParticleMax];
+        RP_ASSERT(mpSlowParticle[i] != NULL);
     }
 }
 
 /**
  * @brief Sets the frame rate of the slow-motion system
  *
- * @param frameRate Frame rate (0, 1)
+ * @param rate Frame rate (0, 1)
  */
-void RPSysEffectCreator::setFrameRate(f32 frameRate) {
-    if (frameRate >= 1.0f - MY_EPSILON) {
+void RPSysEffectCreator::setFrameRate(f32 rate) {
+    RP_ASSERT(rate >= 0.0f);
+    RP_ASSERT(rate <= 1.0f);
+
+    if (rate >= 1.0f - MY_EPSILON) {
         mFrameRate = 1.0f - MY_EPSILON;
-
-    } else if (frameRate <= MY_EPSILON) {
+    } else if (rate <= MY_EPSILON) {
         mFrameRate = MY_EPSILON;
-
     } else {
-        mFrameRate = frameRate;
+        mFrameRate = rate;
     }
 }
 
@@ -144,7 +163,7 @@ void RPSysEffectCreator::setFrameRate(f32 frameRate) {
  * @brief Tests whether the slow-motion effect system exists
  */
 bool RPSysEffectCreator::isSlowSystem() const {
-    return mpSlowSystem != NULL;
+    return mpSlowEffectSystem != NULL;
 }
 
 /**
@@ -159,18 +178,19 @@ bool RPSysEffectCreator::isSlowEffect() const {
  */
 void RPSysEffectCreator::stopAllEffect() {
     nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
+    RP_ASSERT(pSystem != NULL);
 
-    for (int i = 0; i < RPSysEffectMgr::EDrawGroup_Max; i++) {
-        u32 groupID = mBaseGroupID | i;
+    for (int i = 0; i < RPSysEffectMgr::cDrawGroup_Max; i++) {
+        u32 groupID = mCreatorGroupID | i;
         pSystem->RetireEmitterAll(groupID);
         pSystem->RetireParticleAll(groupID);
     }
 
-    if (mpSlowSystem != NULL) {
-        for (int i = 0; i < RPSysEffectMgr::EDrawGroup_Max; i++) {
-            u32 groupID = mBaseGroupID | i;
-            mpSlowSystem->RetireEmitterAll(groupID);
-            mpSlowSystem->RetireParticleAll(groupID);
+    if (mpSlowEffectSystem != NULL) {
+        for (int i = 0; i < RPSysEffectMgr::cDrawGroup_Max; i++) {
+            u32 groupID = mCreatorGroupID | i;
+            mpSlowEffectSystem->RetireEmitterAll(groupID);
+            mpSlowEffectSystem->RetireParticleAll(groupID);
         }
     }
 }
@@ -179,36 +199,41 @@ void RPSysEffectCreator::stopAllEffect() {
  * @brief Creates an instance of the specified effect
  *
  * @param pName Effect name
- * @param drawGroup Effect draw group
+ * @param drawSceneID Effect draw scene ID
  */
 nw4r::ef::Effect* RPSysEffectCreator::createEffect(const char* pName,
-                                                   u32 drawGroup) {
-    u32 groupID = mBaseGroupID | drawGroup;
+                                                   u32 drawSceneID) {
+    u32 groupID = mCreatorGroupID | drawSceneID;
 
-    nw4r::ef::ResEmitter res =
-        nw4r::ef::Resource::GetInstance()->FindEmitter(pName, NULL);
+    nw4r::ef::Resource* pResource = nw4r::ef::Resource::GetInstance();
+    RP_ASSERT(pResource != NULL);
+
+    nw4r::ef::ResEmitter res = pResource->FindEmitter(pName, NULL);
+    RP_ASSERT_MSG(res.IsValid(), "Emitter : %s", pName);
 
     u16 flags = res.ptr()->GetEmitterDesc()->userdata[2] << 8 |
                 res.ptr()->GetEmitterDesc()->userdata[3];
 
-    // TODO(kiwi) These should be EDrawGroup values I think?
-    if (flags & RPSysEffectDefine::EUserFlag_15) {
-        if (flags & RPSysEffectDefine::EUserFlag_0) {
-            groupID |= 0x30;
+    // Default groupID is zero (cDrawGroup_3DCapture)
+    if (flags & RPSysEffectDefine::cUserDataFlag_2D) {
+        if (flags & RPSysEffectDefine::cUserDataFlag_Capture) {
+            groupID |= RPSysEffectMgr::cDrawGroup_2DCapture;
         } else {
-            groupID |= 0x20;
+            groupID |= RPSysEffectMgr::cDrawGroup_2D;
         }
-    } else if (!(flags & RPSysEffectDefine::EUserFlag_0)) {
-        groupID |= 0x10;
+    } else if (!(flags & RPSysEffectDefine::cUserDataFlag_Capture)) {
+        groupID |= RPSysEffectMgr::cDrawGroup_3D;
     }
 
-    if (mpSlowSystem != NULL &&
-        flags & RPSysEffectDefine::EUserFlag_SlowSystem) {
+    if (mpSlowEffectSystem != NULL &&
+        flags & RPSysEffectDefine::cUserDataFlag_Slow) {
 
-        return mpSlowSystem->CreateEffect(pName, groupID, 0);
+        return mpSlowEffectSystem->CreateEffect(pName, groupID, 0);
     } else {
-        return nw4r::ef::EffectSystem::GetInstance() //
-            ->CreateEffect(pName, groupID, 0);
+        nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
+        RP_ASSERT(pSystem != NULL);
+
+        return pSystem->CreateEffect(pName, groupID, 0);
     }
 }
 
@@ -217,36 +242,34 @@ nw4r::ef::Effect* RPSysEffectCreator::createEffect(const char* pName,
  */
 void RPSysEffectCreator::update() {
     nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
+    RP_ASSERT(pSystem != NULL);
 
-    for (int i = 0; i < RPSysEffectMgr::EDrawGroup_Max; i++) {
-        pSystem->Calc(mBaseGroupID | i, false);
+    for (int i = 0; i < RPSysEffectMgr::cDrawGroup_Max; i++) {
+        pSystem->Calc(mCreatorGroupID | i, false);
     }
 
-    if (mpSlowSystem != NULL) {
+    if (mpSlowEffectSystem != NULL) {
         const nw4r::ut::List *pListEmitter, *pListParticle;
 
         const nw4r::ef::EmitterParameter* pLoadEmitter =
-            mpEmitterParamSave[mBackSaveBuffer == ESaveBuffer_1st
-                                   ? ESaveBuffer_2nd
-                                   : ESaveBuffer_1st];
+            mpSlowEmitter[mSlowBuffer == cSlowBuffer_1 ? cSlowBuffer_2
+                                                       : cSlowBuffer_1];
 
         const nw4r::ef::ParticleParameter* pLoadParticle =
-            mpParticleParamSave[mBackSaveBuffer == ESaveBuffer_1st
-                                    ? ESaveBuffer_2nd
-                                    : ESaveBuffer_1st];
+            mpSlowParticle[mSlowBuffer == cSlowBuffer_1 ? cSlowBuffer_2
+                                                        : cSlowBuffer_1];
 
-        nw4r::ef::EmitterParameter* pSaveEmitter =
-            mpEmitterParamSave[mBackSaveBuffer];
+        nw4r::ef::EmitterParameter* pSaveEmitter = mpSlowEmitter[mSlowBuffer];
 
         nw4r::ef::ParticleParameter* pSaveParticle =
-            mpParticleParamSave[mBackSaveBuffer];
+            mpSlowParticle[mSlowBuffer];
 
-        pListEmitter = &mpMemoryManager->mEmitterOM->mLeasedList;
-        pListParticle = &mpMemoryManager->mParticleOM->mLeasedList;
+        pListEmitter = &mpSlowMemoryManager->mEmitterOM->mLeasedList;
+        pListParticle = &mpSlowMemoryManager->mParticleOM->mLeasedList;
 
         if (mIsSlowEffect) {
-            for (int i = 0; i < RPSysEffectMgr::EDrawGroup_Max; i++) {
-                mpSlowSystem->Calc(mBaseGroupID | i, false);
+            for (int i = 0; i < RPSysEffectMgr::cDrawGroup_Max; i++) {
+                mpSlowEffectSystem->Calc(mCreatorGroupID | i, false);
             }
 
             RP_NW4R_LIST_FOREACH (nw4r::ef::Emitter, it, *pListEmitter) {
@@ -267,14 +290,14 @@ void RPSysEffectCreator::update() {
             const nw4r::ef::EmitterParameter* pT1 =
                 &pSaveEmitter[it->GetObjectIdx()];
 
-            if (it->mTick <= ESaveBuffer_Max - 1) {
+            if (it->mTick <= cSlowBuffer_Max - 1) {
                 it->mParameter.mComFlags |=
                     nw4r::ef::EmitterDesc::CMN_FLAG_DISABLE_DRAW;
 
                 continue;
             }
 
-            if (it->mTick == ESaveBuffer_Max) {
+            if (it->mTick == cSlowBuffer_Max) {
                 it->mParameter.mComFlags &=
                     ~nw4r::ef::EmitterDesc::CMN_FLAG_DISABLE_DRAW;
             }
@@ -350,7 +373,7 @@ void RPSysEffectCreator::update() {
 
         if (mFrame >= 1.0f) {
             mIsSlowEffect = true;
-            mBackSaveBuffer ^= 1;
+            mSlowBuffer ^= 1;
             mFrame -= 1.0f;
         } else {
             mIsSlowEffect = false;
@@ -361,17 +384,20 @@ void RPSysEffectCreator::update() {
 /**
  * @brief Draws the specified set of effects
  *
- * @param rDrawInfo Graphics configuration
+ * @param drawInfo Graphics configuration
+ * @param drawSceneID Effect draw scene ID
  * @param drawGroup Effect draw group
- * @param drawScene Effect draw scene
  */
-void RPSysEffectCreator::draw(const nw4r::ef::DrawInfo& rDrawInfo,
-                              u32 drawGroup, u32 drawScene) {
+void RPSysEffectCreator::draw(const nw4r::ef::DrawInfo& drawInfo,
+                              u32 drawSceneID, u32 drawGroup) {
 
-    nw4r::ef::EffectSystem::GetInstance() //
-        ->Draw(rDrawInfo, mBaseGroupID | drawScene | drawGroup);
+    nw4r::ef::EffectSystem* pSystem = nw4r::ef::EffectSystem::GetInstance();
+    RP_ASSERT(pSystem != NULL);
 
-    if (mpSlowSystem != NULL) {
-        mpSlowSystem->Draw(rDrawInfo, mBaseGroupID | drawScene | drawGroup);
+    pSystem->Draw(drawInfo, mCreatorGroupID | drawGroup | drawSceneID);
+
+    if (mpSlowEffectSystem != NULL) {
+        mpSlowEffectSystem->Draw(drawInfo,
+                                 mCreatorGroupID | drawGroup | drawSceneID);
     }
 }

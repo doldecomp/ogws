@@ -55,7 +55,7 @@ void RFLInitMiddleDB(RFLMiddleDB* db, RFLMiddleDBType type, void* buffer,
     case RFLMiddleDBType_Random: {
         rparam = (RandomParam*)&idb->userData1;
 
-        if (size > RFL_DB_CHAR_MAX) {
+        if (size > RFL_DATABASE_SIZE) {
             return;
         }
 

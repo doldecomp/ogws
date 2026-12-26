@@ -14,8 +14,8 @@ public:
      * @brief Decimal point fill type
      */
     enum FillType {
-        FillType_HalfWidth, //!< Use half-width characters
-        FillType_FullWidth, //!< Use full-width characters
+        cFillType_HalfWidth, //!< Use half-width characters
+        cFillType_FullWidth, //!< Use full-width characters
     };
 
 public:
@@ -86,11 +86,11 @@ public:
      * @param day Day
      * @param[out] pBuffer String buffer
      * @param maxLen Buffer length
-     * @param yearSize Number of digits to use when expressing the year
+     * @param yearFigure Number of digits to use when expressing the year
      */
     static void GetStringHalfSizeDate(u32 year, u32 month, u32 day,
                                       wchar_t* pBuffer, u32 maxLen,
-                                      s32 yearSize = 4);
+                                      s32 yearFigure = 4);
 
     /**
      * @brief Converts the specified time to a half-width string
@@ -99,7 +99,8 @@ public:
      * @param min Minute
      * @param[out] pBuffer String buffer
      */
-    static void GetStringHalfSizeTime(u32 hour, u32 min, wchar_t* pBuffer);
+    static void GetStringHalfSizeTime(u32 hour, u32 min, wchar_t* pBuffer,
+                                      u32 maxLen);
 
     /**
      * @brief Parses a float value from the specified string

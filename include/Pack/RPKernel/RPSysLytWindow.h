@@ -16,10 +16,10 @@ public:
      * @brief Applies the specified player material color to the window frame
      * @details The color is applied to TEV color register 1
      *
-     * @param idx Player index
+     * @param playerNo Player index
      * @param content Whether to also apply the color to the content
      */
-    void applyPlayerColor(u32 idx, bool content);
+    void applyPlayerColor(int playerNo, bool content);
 
     /**
      * @brief Applies the CPU player material color to the window frame

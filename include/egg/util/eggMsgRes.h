@@ -7,6 +7,9 @@
 namespace EGG {
 
 class MsgRes {
+public:
+    static const u16 cTagMark = '\x1A';
+
 protected:
     enum EDataBlkKind {
         DATABLK_MSGINFO,
@@ -72,7 +75,6 @@ protected:
 
     struct FlowLabelInfoDataBlock : DataBlock {};
 
-    static const u16 cTagMark = '\x1A';
     static const u32 cDataBlkKindCodeSet[DATABLK_MAX];
 
     static const u32 cFormSupplementMax = 5;

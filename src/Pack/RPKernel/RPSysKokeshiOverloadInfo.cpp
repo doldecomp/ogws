@@ -4,7 +4,7 @@
  * @brief Constructor
  */
 RPSysKokeshiOverloadInfo::RPSysKokeshiOverloadInfo()
-    : mClothesType(RPSysKokeshiManager::ClothesType_Random) {}
+    : mClothesType(RPSysKokeshiManager::cClothesType_Random) {}
 
 /**
  * @brief Destructor

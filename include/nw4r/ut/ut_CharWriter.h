@@ -2,9 +2,8 @@
 #define NW4R_UT_CHAR_WRITER_H
 #include <nw4r/types_nw4r.h>
 
-#include <nw4r/ut/ut_Color.h>
-
 #include <nw4r/math.h>
+#include <nw4r/ut/ut_Color.h>
 
 #include <revolution/GX.h>
 
@@ -40,6 +39,10 @@ public:
 
     void ResetColorMapping() {
         SetColorMapping(DEFAULT_COLOR_MAPPING_MIN, DEFAULT_COLOR_MAPPING_MAX);
+    }
+
+    Color GetTextColor() const {
+        return mTextColor.start;
     }
 
     void SetTextColor(Color start) {

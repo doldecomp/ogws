@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
 
@@ -8,24 +9,32 @@
  *
  * @param pGenInfo Middle DB generation parameters
  */
-RPSysMiddleDB::RPSysMiddleDB(const RPSysMiddleDBGenInfo* pGenInfo)
-    : mSize(pGenInfo->GetSize()), mStoredNum(0), mCurrentIndex(0) {
+RPSysMiddleDB::RPSysMiddleDB(const RPSysMiddleDBGenInfo* pGenInfo) {
+    RP_ASSERT(pGenInfo != NULL);
+    RP_ASSERT(pGenInfo->GetNum() > 0);
 
-    u32 middleBufSize = RFLGetMiddleDBBufferSize(pGenInfo->GetSize());
+    mNum = pGenInfo->GetNum();
+    mStoredNum = 0;
+    mCurrentIndex = 0;
+
+    u32 middleBufSize = RFLGetMiddleDBBufferSize(pGenInfo->GetNum());
 
     switch (pGenInfo->GetType()) {
     case RFLMiddleDBType_HiddenRandom:
     case RFLMiddleDBType_HiddenNewer:
     case RFLMiddleDBType_HiddenOlder: {
         u8* pHiddenBuf = new u8[middleBufSize];
-        mpMiddleDB = new RFLMiddleDB();
+        RP_ASSERT(pHiddenBuf != NULL);
 
-        RFLInitMiddleDB(mpMiddleDB, pGenInfo->GetType(), pHiddenBuf,
-                        pGenInfo->GetSize());
+        mpHiddenDB = new RFLMiddleDB();
+        RP_ASSERT(mpHiddenDB != NULL);
 
-        RFLSetMiddleDBHiddenMask(mpMiddleDB, pGenInfo->GetGenderMask());
+        RFLInitMiddleDB(mpHiddenDB, pGenInfo->GetType(), pHiddenBuf,
+                        pGenInfo->GetNum());
 
-        switch (RFLUpdateMiddleDBAsync(mpMiddleDB)) {
+        RFLSetMiddleDBHiddenMask(mpHiddenDB, pGenInfo->GetGenderMask());
+
+        switch (RFLUpdateMiddleDBAsync(mpHiddenDB)) {
         case RFLErrcode_DBNodata: {
             mStoredNum = 0;
             break;
@@ -44,7 +53,7 @@ RPSysMiddleDB::RPSysMiddleDB(const RPSysMiddleDBGenInfo* pGenInfo)
         switch (RFLWaitAsync()) {
         case RFLErrcode_Success:
         case RFLErrcode_DBNodata: {
-            mStoredNum = RFLGetMiddleDBStoredSize(mpMiddleDB);
+            mStoredNum = RFLGetMiddleDBStoredSize(mpHiddenDB);
             break;
         }
 
@@ -66,48 +75,65 @@ RPSysMiddleDB::RPSysMiddleDB(const RPSysMiddleDBGenInfo* pGenInfo)
 
     case RFLMiddleDBType_UserSet: {
         RPSysAppMiiManager* pMiiManager = pGenInfo->GetMiiManager();
+        RP_ASSERT(pMiiManager != NULL);
 
         u8* pUserSetBuf = new u8[middleBufSize];
-        mpMiddleDB = new RFLMiddleDB();
+        mpHiddenDB = new RFLMiddleDB();
 
-        RFLInitMiddleDB(mpMiddleDB, pGenInfo->GetType(), pUserSetBuf,
-                        pGenInfo->GetSize());
+        RFLInitMiddleDB(mpHiddenDB, pGenInfo->GetType(), pUserSetBuf,
+                        pGenInfo->GetNum());
 
-        u16 userSetSize = pGenInfo->GetSize();
+        u16 userSetSize = pGenInfo->GetNum();
         if (userSetSize >= pMiiManager->GetNumData()) {
             userSetSize = pMiiManager->GetNumData();
         }
 
         for (u16 i = 0; i < userSetSize; i++) {
-            // Only Wii Sports uses character data (no checksum)
-            if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-                RPSysSceneCreator::EPackID_SportsPack) {
+            RPSysProjectLocal* pProjectLocal =
+                RP_GET_INSTANCE(RPSysProjectLocal);
 
-                RFLiAddMiddleDBUserData(mpMiddleDB,
-                                        pMiiManager->GetCharData(i));
+            RP_ASSERT(pProjectLocal != NULL);
+
+            // Only Wii Sports uses character data (no checksum)
+            if (pProjectLocal->getPackType() ==
+                RPSysSceneCreator::cPackType_SportsPack) {
+
+                const RFLCharData* pCharData = pMiiManager->GetCharData(i);
+                RP_ASSERT(pCharData != NULL);
+
+                RFLErrcode err = RFLiAddMiddleDBUserData(mpHiddenDB, pCharData);
+                RP_ASSERT(err == RFLErrcode_Success);
             } else {
-                RFLAddMiddleDBStoreData(mpMiddleDB,
-                                        pMiiManager->GetStoreData(i));
+                const RFLStoreData* pStoreData = pMiiManager->GetStoreData(i);
+                RP_ASSERT(pStoreData != NULL);
+
+                RFLErrcode err =
+                    RFLAddMiddleDBStoreData(mpHiddenDB, pStoreData);
+                RP_ASSERT(err == RFLErrcode_Success);
             }
         }
 
-        mStoredNum = RFLGetMiddleDBStoredSize(mpMiddleDB);
+        mStoredNum = RFLGetMiddleDBStoredSize(mpHiddenDB);
         break;
     }
 
     default: {
-        mpMiddleDB = NULL;
+        mpHiddenDB = NULL;
         break;
     }
     }
 
-    u32 randomBufSize = RFLGetMiddleDBBufferSize(mSize);
-    u8* pRandomBuf = new u8[randomBufSize];
-    mpRandomDB = new RFLMiddleDB();
+    u32 randomBufSize = RFLGetMiddleDBBufferSize(mNum);
 
-    u16 randomSize = pGenInfo->GetSize();
-    if (randomSize > RFL_DB_CHAR_MAX) {
-        randomSize = RFL_DB_CHAR_MAX;
+    u8* pRandomBuf = new u8[randomBufSize];
+    RP_ASSERT(pRandomBuf != NULL);
+
+    mpRandomDB = new RFLMiddleDB();
+    RP_ASSERT(mpRandomDB != NULL);
+
+    u16 randomSize = pGenInfo->GetNum();
+    if (randomSize > RFL_DATABASE_SIZE) {
+        randomSize = RFL_DATABASE_SIZE;
     }
 
     RFLInitMiddleDB(mpRandomDB, RFLMiddleDBType_Random, pRandomBuf, randomSize);
@@ -125,32 +151,36 @@ RPSysMiddleDB::~RPSysMiddleDB() {}
 
 /**
  * @brief Increments the current database index
- * @details The current index wraps around when it becomes invalid
+ * @details The index will wrap around the highest value.
  */
 void RPSysMiddleDB::IncrementCurrentIndex() {
     mCurrentIndex++;
 
-    if (mSize <= mCurrentIndex) {
+    if (mNum <= mCurrentIndex) {
         mCurrentIndex = 0;
     }
 }
 
 /**
  * @brief Gets the RFL parameters necessary to access the specified Mii
- * @details If the index is invalid for the middle database, the parameters
- * returned will instead fetch a Mii from the random database.
+ * @details This function uses the random DB when given invalid input.
  *
  * @param index Database index
- * @param ppMiddleDB Middle DB to use with RFL
- * @param pIndex Database index to use with RFL
+ * @param ppRFLMiddleDB Middle DB to use with RFL
+ * @param pRFLIndex Database index to use with RFL
  */
-void RPSysMiddleDB::GetRFLMiddleDB(u16 index, RFLMiddleDB** ppMiddleDB,
-                                   u16* pIndex) {
+void RPSysMiddleDB::GetRFLMiddleDB(u16 index, RFLMiddleDB** ppRFLMiddleDB,
+                                   u16* pRFLIndex) {
+    RP_ASSERT(index < mNum);
+    RP_ASSERT(ppRFLMiddleDB != NULL);
+    RP_ASSERT(pRFLIndex != NULL);
+
     if (mStoredNum > index) {
-        *ppMiddleDB = mpMiddleDB;
-        *pIndex = index;
+        *ppRFLMiddleDB = mpHiddenDB;
+        *pRFLIndex = index;
     } else {
-        *ppMiddleDB = mpRandomDB;
-        *pIndex = (index - mStoredNum) % RFLGetMiddleDBStoredSize(mpRandomDB);
+        *ppRFLMiddleDB = mpRandomDB;
+        *pRFLIndex =
+            (index - mStoredNum) % RFLGetMiddleDBStoredSize(mpRandomDB);
     }
 }

@@ -16,12 +16,12 @@ class RPSysMiddleDBGenInfo;
 class RPSysMiddleDB {
 private:
     //! Middle/hidden database
-    RFLMiddleDB* mpMiddleDB; // at 0x0
+    RFLMiddleDB* mpHiddenDB; // at 0x0
     //! Random database for bad queries
     RFLMiddleDB* mpRandomDB; // at 0x4
 
     //! Database capacity
-    u16 mSize; // at 0x8
+    u16 mNum; // at 0x8
     //! Number of Miis stored in the middle database
     u16 mStoredNum; // at 0xA
     //! Current database index (only for RFLMiddleDBType_UserSet)
@@ -42,20 +42,19 @@ public:
 
     /**
      * @brief Increments the current database index
-     * @details The current index wraps around when it becomes invalid
+     * @details The index will wrap around the highest value.
      */
     void IncrementCurrentIndex();
 
     /**
      * @brief Gets the RFL parameters necessary to access the specified Mii
-     * @details If the index is invalid for the middle database, the parameters
-     * returned will instead fetch a Mii from the random database.
+     * @details This function uses the random DB when given invalid input.
      *
      * @param index Database index
-     * @param ppMiddleDB Middle DB to use with RFL
-     * @param pIndex Database index to use with RFL
+     * @param ppRFLMiddleDB Middle DB to use with RFL
+     * @param pRFLIndex Database index to use with RFL
      */
-    void GetRFLMiddleDB(u16 index, RFLMiddleDB** ppMiddleDB, u16* pIndex);
+    void GetRFLMiddleDB(u16 index, RFLMiddleDB** ppRFLMiddleDB, u16* pRFLIndex);
 
     /**
      * @brief Gets the number of Miis stored in the middle database

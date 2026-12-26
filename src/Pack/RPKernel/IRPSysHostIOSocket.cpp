@@ -7,19 +7,19 @@
  * @param ... Format string arguments
  */
 IRPSysHostIOSocket::IRPSysHostIOSocket(const char* /* pName */, ...) {
-    // Stubbed for release
+    // Stubbed for product
 }
 
 /**
  * @brief Constructor
  */
 IRPSysHostIOSocket::IRPSysHostIOSocket() {
-    // Stubbed for release
+    // Stubbed for product
 }
 
 /**
  * @brief Destructor
  */
 IRPSysHostIOSocket::~IRPSysHostIOSocket() {
-    // Stubbed for release
+    // Stubbed for product
 }

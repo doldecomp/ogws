@@ -3,7 +3,7 @@
 /**
  * @brief Constructor
  */
-RPSysParticleManager::RPSysParticleManager() : mModifyFlags(0) {
+RPSysParticleManager::RPSysParticleManager() : mFlags(0) {
     Reset();
 }
 
@@ -28,12 +28,12 @@ bool RPSysParticleManager::Initialize(nw4r::ef::Emitter* pParent,
 }
 
 /**
- * @brief Updates the particles' state and applies any modifiers
+ * @brief Updates the particles' state and applies any parameter overrides
  */
 void RPSysParticleManager::Calc() {
     nw4r::ef::ParticleManager::Calc();
 
-    if (mModifyFlags == 0) {
+    if (mFlags == 0) {
         return;
     }
 
@@ -41,20 +41,18 @@ void RPSysParticleManager::Calc() {
 
     RP_NW4R_LIST_FOREACH (nw4r::ef::Particle, it,
                           GetParticleList()->mActiveList) {
+        nw4r::ef::ReferencedObject::LifeStatus status = it->GetLifeStatus();
         if (it->mTick != 1) {
             continue;
         }
 
-        if (it->GetLifeStatus() ==
-                nw4r::ef::ReferencedObject::NW4R_EF_LS_WAIT ||
-            it->GetLifeStatus() ==
-                nw4r::ef::ReferencedObject::NW4R_EF_LS_CLOSING) {
-
+        if (!(status == nw4r::ef::ReferencedObject::NW4R_EF_LS_ACTIVE ||
+              status == nw4r::ef::ReferencedObject::NW4R_EF_LS_WAIT)) {
             continue;
         }
 
-        if (mModifyFlags & EFlag_ModifyLife) {
-            it->mLife = mModifyLife;
+        if (mFlags & cFlag_DefaultParticleLife) {
+            it->mLife = mDefaultParticleLife;
         }
 
         nw4r::ef::ParticleParameter* pParameter = it->GetParticleParameter();
@@ -62,12 +60,12 @@ void RPSysParticleManager::Calc() {
             continue;
         }
 
-        if (mModifyFlags & EFlag_ModifySize) {
-            pParameter->mSize = mModifySize;
+        if (mFlags & cFlag_DefaultParticleSize) {
+            pParameter->mSize = mDefaultParticleSize;
         }
 
-        if (mModifyFlags & EFlag_ModifyRotate) {
-            pParameter->mRotate = mModifyRotate;
+        if (mFlags & cFlag_DefaultParticleRotate) {
+            pParameter->mRotate = mDefaultParticleRotate;
         }
 
         pPrev = it;
@@ -75,47 +73,49 @@ void RPSysParticleManager::Calc() {
 }
 
 /**
- * @brief Sets the life of all active particles
+ * @brief Sets the life of all new particles
  *
  * @param life New life
  */
-void RPSysParticleManager::SetParticleLife(u16 life) {
-    mModifyFlags |= EFlag_ModifyLife;
-    mModifyLife = life;
+void RPSysParticleManager::SetDefaultParticleLife(u16 life) {
+    mFlags |= cFlag_DefaultParticleLife;
+    mDefaultParticleLife = life;
 }
 
 /**
- * @brief Sets the size of all active particles
+ * @brief Sets the size of all new particles
  *
- * @param rSize New size
+ * @param size New size
  */
-void RPSysParticleManager::SetParticleSize(const nw4r::math::VEC2& rSize) {
-    mModifyFlags |= EFlag_ModifySize;
-    mModifySize = rSize;
+void RPSysParticleManager::SetDefaultParticleSize(nw4r::math::VEC2& size) {
+    mFlags |= cFlag_DefaultParticleSize;
+    mDefaultParticleSize.set(size.x, size.y);
 }
 
 /**
- * @brief Sets the rotation of all active particles
+ * @brief Sets the rotation of all new particles
  *
- * @param rRotate New rotation
+ * @param rotate New rotation
  */
-void RPSysParticleManager::SetParticleRotate(const nw4r::math::VEC3& rRotate) {
-    mModifyFlags |= EFlag_ModifyRotate;
-    mModifyRotate = rRotate;
+void RPSysParticleManager::SetDefaultParticleRotate(
+    const nw4r::math::VEC3& rotate) {
+
+    mFlags |= cFlag_DefaultParticleRotate;
+    mDefaultParticleRotate = rotate;
 }
 
 /**
- * @brief Resets all particle modifiers
+ * @brief Resets all parameter overrides
  */
 void RPSysParticleManager::Reset() {
-    mModifyFlags = 0;
+    mFlags = 0;
 
-    mModifyLife = 0;
+    mDefaultParticleLife = 0;
 
-    mModifySize.x = 1.0f;
-    mModifySize.y = 1.0f;
+    mDefaultParticleSize.x = 1.0f;
+    mDefaultParticleSize.y = 1.0f;
 
-    mModifyRotate.x = 0.0f;
-    mModifyRotate.y = 0.0f;
-    mModifyRotate.z = 0.0f;
+    mDefaultParticleRotate.x = 0.0f;
+    mDefaultParticleRotate.y = 0.0f;
+    mDefaultParticleRotate.z = 0.0f;
 }

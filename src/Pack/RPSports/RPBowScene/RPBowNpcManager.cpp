@@ -1,115 +1,106 @@
-#include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPSports/RPBowScene/RPBowLaneManager.h>
+#include <Pack/RPSports/RPBowScene/RPBowNPC.h>
+#include <Pack/RPSports/RPBowScene/RPBowNPCManager.h>
+#include <Pack/RPSports/RPBowScene/RPBowObjManager.h>
+#include <Pack/RPUtility/RPUtlRandom.h>
 
-extern "C" int rand();
-
-namespace Bowling {
-
-// Extern functions:
-void fn_80334270(NpcContext* pContext);
-void InitNpcContext(NpcContext* pContext, int laneIdx, int npcIdx);
-
-/**
- * @brief Initializes audio-related structures for the manager
- * @details Allocates memory for sound actors and configures 3D audio settings.
- *
- * @param laneIdx Index of the lane
- */
-// void RPBowNpcManager::InitAudioActors(int laneIdx) {
-//     ;
-// }
-
-/**
- * @brief Configures internal pointers and prepares initial contexts
- *
- * @param pLaneContext Pointer to the lane physics and gameplay context
- * @param pNpc0 Pointer to the first NPC object
- * @param pNpc1 Pointer to the second NPC object
- * @param pNpc2 Pointer to the third NPC object
- * @param laneIdx Lane index
- * @param pReturnRack Rack containing usable balls
- * @param pAudioStruct Pointer to the audio structure
- */
-void RPBowNpcManager::Setup(LaneContext* pLaneContext, NpcContext* pNpc0, NpcContext* pNpc1, NpcContext* pNpc2, int laneIdx, RPBowBallReturnRack* pReturnRack, void* pAudioStruct) {
-    mpNpcs[0] = pNpc0;
-    mpNpcs[1] = pNpc1;
-    mpNpcs[2] = pNpc2;
-
-    mpLaneContext = pLaneContext;
-    mLaneIdx = laneIdx;
-    mpReturnRack = pReturnRack;
-    mpSomeAudioStruct = pAudioStruct;
-
-    memset(&mStateId, 0, 12);
-
-    for (int i = 0; i < 3; i++) {
-        fn_80334270(mpNpcs[i]);
-        InitNpcContext(mpNpcs[i], mLaneIdx, i);
-    }
-
-    mpCurrentNpc = mpNpcs[0];
-    mCurrentNpcIdx = 0;
-}
-
-/**
- * @brief Tests whether the lane is idle
- *
- * @return 1 if idle, 0 otherwise
- */
-int RPBowNpcManager::IsLaneIdle() {
-    return mStateId == 0;
-}
-
-/**
- * @brief Sets the NPC state flag
- *
- * @param flag Status value applied
- */
-void RPBowNpcManager::SetStateFlag(u8 flag) {
-    mDisableResultSfx = flag;
-}
-
-/**
- * @brief Activates a new NPC turn for the lane
- * @details Cycles to the next NPC in the lane (0->1->2->0).
- */
-void RPBowNpcManager::ActivateNpcTurn() {
-    memset(&mStateId, 0, 12);
-    mStateId = 1;
-    mStateTimer = -1;
-    mpLaneContext->throwContext.throwState = 0;
-
-    mpCurrentNpc = mpNpcs[mCurrentNpcIdx];
-
-    int nextIdx = mCurrentNpcIdx; // TODO: remove?
-    mCurrentNpcIdx = mCurrentNpcIdx + 1;
-    if (mCurrentNpcIdx == 3) {
-        mCurrentNpcIdx = 0;
-    }
-}
-
-// States for RPBowNpcManager::Update()
-enum NpcBowlingStates {
-    NPC_BOWLING_STATE_IDLE = 0,               // Inactive, ball hidden off-screen
-    NPC_BOWLING_STATE_WAIT_PREPARE_LINE = 1,  // Walk to approach area, pick up ball
-    NPC_BOWLING_STATE_PREPARE = 2,            // Idle at line, RNG delay before bowling
-    NPC_BOWLING_STATE_RUN = 3,                // Swing and release ball
-    NPC_BOWLING_STATE_SEE = 4,                // Watch ball roll, handle result SFX
-    NPC_BOWLING_STATE_BACK = 5,               // Walk to ball return or back to seat
+struct WeightedLanes {
+    u8 data[15];
 };
 
-/**
- * @brief Updates the manager's state machine
- */
-// void RPBowNpcManager::Update() {
-//     ;
-// }
+static const WeightedLanes sTargetLaneWeights = {{
+    0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x01, 0x01, 0x01, 0x02,
+    0x02, 0x03, 0x03, 0x04, 0x05
+}};
 
 /**
- * @brief Prints debug information for this NPC manager
- * @details Example string formats: 'NPC[0(1st)] PREPARE phy:0'
+ * @brief Initializes the manager context and its sub-managers
  */
-// void RPBowNpcManager::DebugPrintNpcState() {
-//     ;
-// }
+void RPBowNPCManager::initialize() {
+    for (int i = 0; i < 6; i++) {
+        mpManagers[i] = new RPBowNPC();
+        mpManagers[i]->initAudioActors(i);
+    }
+    mIsEnabled = 0;
+}
 
-} // namespace Bowling
+/**
+ * @brief Links NPC lanes to ball returns and balls
+ *
+ * @param pLaneManager Global lane manager instance
+ * @param pSceneObjectManager Scene object manager instance
+ */
+void RPBowNPCManager::linkNpcLanes(RPBowLaneManager* pLaneManager, RPBowObjManager* pSceneObjectManager) {
+    for (int i = 0; i < 6; i++) {
+        const int sBallReturnMapping[] = { 0, 1, 0, 3, 2, 3 };
+
+        mpManagers[i]->setup(
+            pLaneManager->pLanes[i + 1],
+            pSceneObjectManager->entities.npcs[i * 3 + 0],
+            pSceneObjectManager->entities.npcs[i * 3 + 1],
+            pSceneObjectManager->entities.npcs[i * 3 + 2],
+            i,
+            pSceneObjectManager->entities.ballReturns[sBallReturnMapping[i]],
+            pSceneObjectManager->entities.balls[i + 1]
+        );
+    }
+}
+
+/**
+ * @brief Sets the state flag for all NPC managers
+ *
+ * @param flag Status value applied to each NPC manager
+ */
+void RPBowNPCManager::setNpcStateFlags(u8 flag) {
+    for (int i = 0; i < 6; i++) {
+        mpManagers[i]->setStateFlag(flag);
+    }
+}
+
+/**
+ * @brief Updates the six NPC bowling lanes and starts a new NPC turn if permitted
+ *
+ * @details Lanes closer to the player are heavily preferred when a new NPC is activated.
+ * A maximum of 2 NPCs are allowed to be active at once. New NPCs have a 1-in-180 chance to start per frame.
+ */
+void RPBowNPCManager::updateNpcs() {
+    int activeCount = 0;
+
+    for (int i = 0; i < 6; i++) {
+        mpManagers[i]->update();
+
+        if (mpManagers[i]->isLaneIdle() == 0) {
+            activeCount++;
+        }
+    }
+
+    if (activeCount >= 2) {
+        return;
+    }
+
+    int targetLane = -1;
+
+    if ((RPUtlRandom::getU32() % 180) == 0) {
+        WeightedLanes weightedLanes = sTargetLaneWeights;
+        u32 idx = (u32)(RPUtlRandom::getF32() * 15.0f);
+        targetLane = weightedLanes.data[idx];
+    }
+
+    if (targetLane != -1) {
+        if (mpManagers[targetLane]->isLaneIdle() != 0) {
+            mpManagers[targetLane]->activateNpcTurn();
+        }
+    }
+}
+
+/**
+ * @brief Prints debug information for all NPC managers
+ */
+void RPBowNPCManager::debugPrintStates() {
+    if (mIsEnabled != 0) {
+        for (int i = 0; i < 6; i++) {
+            mpManagers[i]->debugPrintNpcState();
+        }
+    }
+}

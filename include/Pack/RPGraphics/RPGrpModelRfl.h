@@ -2,6 +2,7 @@
 #define RP_GRAPHICS_MODEL_RFL_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAssert.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 
 #include <RVLFaceLib.h>
@@ -26,6 +27,8 @@ public:
         MaterialType_Max
     };
 
+    static const u8 DEFAULT_OUTPUT_ALPHA;
+
 public:
     static RPGrpModelRfl* Construct(RFLDataSource src, u16 index,
                                     RFLMiddleDB* pMiddleDB,
@@ -49,6 +52,7 @@ public:
         return 0;
     }
 
+#if defined(VERSION_RSPE01_01)
     virtual void
     GetWorldMtx(u16 /* idx */,
                 nw4r::math::MTX34* pMtx) const override { // at 0x3C
@@ -61,12 +65,14 @@ public:
     GetWorldMtx(u16 /* nodeIdx */) const override { // at 0x40
         return GetScnObj()->GetMtxPtr(nw4r::g3d::ScnObj::MTX_LOCAL);
     }
+#endif
 
     virtual nw4r::math::MTX34*
     ReferWorldMtx(u16 /* nodeIdx */) const override { // at 0x44
         return &spCalcWorldMtxArray[0];
     }
 
+#if defined(VERSION_RSPE01_01)
     virtual void GetViewMtx(nw4r::math::MTX34* pMtx) const override { // at 0x4C
         GetScnObj()->GetMtx(nw4r::g3d::ScnObj::MTX_VIEW, pMtx);
     }
@@ -75,6 +81,7 @@ public:
                             nw4r::math::MTX34* pMtx) const override { // at 0x48
         GetViewMtx(pMtx);
     }
+#endif
 
     virtual const char* GetJointName(u16 idx) const override; // at 0x54
 
@@ -150,6 +157,7 @@ public:
     }
 
     static void SetBaseScale(f32 scale) {
+        RP_ASSERT(scale > 0.0f);
         sBaseScale = scale;
     }
 

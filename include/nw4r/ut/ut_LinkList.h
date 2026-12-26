@@ -2,6 +2,7 @@
 #define NW4R_UT_LINK_LIST_H
 #include <nw4r/types_nw4r.h>
 
+#include <nw4r/db/db_assert.h>
 #include <nw4r/ut/ut_NonCopyable.h>
 
 namespace nw4r {
@@ -254,7 +255,9 @@ public:
         }
 
         T& operator*() const {
-            return *this->operator->();
+            T* p = this->operator->();
+            NW4R_NULL_ASSERT(p);
+            return *p;
         }
 
         friend bool operator==(Iterator lhs, Iterator rhs) {
@@ -304,7 +307,9 @@ public:
         }
 
         const T& operator*() const {
-            return *this->operator->();
+            const T* p = this->operator->();
+            NW4R_NULL_ASSERT(p);
+            return *p;
         }
 
         friend bool operator==(ConstIterator lhs, ConstIterator rhs) {
@@ -391,17 +396,20 @@ public:
         return Iterator(LinkListImpl::GetIteratorFromPointer(pNode));
     }
 
-    static LinkListNode* GetNodeFromPointer(T* pElem) {
-        return reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(pElem) +
+    static LinkListNode* GetNodeFromPointer(T* p) {
+        NW4R_NULL_ASSERT(p);
+        return reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(p) +
                                                Ofs);
     }
 
-    static T* GetPointerFromNode(LinkListNode* pNode) {
-        return reinterpret_cast<T*>(reinterpret_cast<char*>(pNode) - Ofs);
+    static T* GetPointerFromNode(LinkListNode* p) {
+        NW4R_NULL_ASSERT(p);
+        return reinterpret_cast<T*>(reinterpret_cast<char*>(p) - Ofs);
     }
 
-    static const T* GetPointerFromNode(const LinkListNode* pNode) {
-        return reinterpret_cast<const T*>(reinterpret_cast<const char*>(pNode) -
+    static const T* GetPointerFromNode(const LinkListNode* p) {
+        NW4R_NULL_ASSERT(p);
+        return reinterpret_cast<const T*>(reinterpret_cast<const char*>(p) -
                                           Ofs);
     }
 };

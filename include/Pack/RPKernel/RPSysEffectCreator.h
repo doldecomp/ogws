@@ -19,9 +19,9 @@ public:
     /**
      * @brief Constructor
      *
-     * @param drawScene Effect draw scene
+     * @param type Effect creator type
      */
-    explicit RPSysEffectCreator(u32 drawScene);
+    explicit RPSysEffectCreator(u32 type);
 
     /**
      * @brief Destructor
@@ -49,9 +49,9 @@ public:
     /**
      * @brief Sets the frame rate of the slow-motion system
      *
-     * @param frameRate Frame rate (0, 1)
+     * @param rate Frame rate (0, 1)
      */
-    void setFrameRate(f32 frameRate);
+    void setFrameRate(f32 rate);
 
     /**
      * @brief Tests whether the slow-motion effect system exists
@@ -72,9 +72,9 @@ public:
      * @brief Creates an instance of the specified effect
      *
      * @param pName Effect name
-     * @param drawGroup Effect draw group
+     * @param drawSceneID Effect draw scene ID
      */
-    nw4r::ef::Effect* createEffect(const char* pName, u32 drawGroup);
+    nw4r::ef::Effect* createEffect(const char* pName, u32 drawSceneID);
 
     /**
      * @brief Updates all effects owned by this creator
@@ -84,12 +84,12 @@ public:
     /**
      * @brief Draws the specified set of effects
      *
-     * @param rDrawInfo Graphics configuration
+     * @param drawInfo Graphics configuration
+     * @param drawSceneID Effect draw scene ID
      * @param drawGroup Effect draw group
-     * @param drawScene Effect draw scene
      */
-    void draw(const nw4r::ef::DrawInfo& rDrawInfo, u32 drawGroup,
-              u32 drawScene);
+    void draw(const nw4r::ef::DrawInfo& drawInfo, u32 drawSceneID,
+              u32 drawGroup);
 
     /**
      * @brief Tests whether this creator has resource files attached
@@ -107,27 +107,27 @@ public:
 
 private:
     /**
-     * @brief Save buffer index
+     * @brief Slow-motion parameter buffer index
      */
-    enum ESaveBuffer {
-        ESaveBuffer_1st, //!< First of the two alternating buffers
-        ESaveBuffer_2nd, //!< Second of the two alternating buffers
+    enum ESlowBuffer {
+        cSlowBuffer_1, //!< First of the two alternating buffers
+        cSlowBuffer_2, //!< Second of the two alternating buffers
 
-        ESaveBuffer_Max
+        cSlowBuffer_Max
     };
 
     //! Slow system effect object pool size
-    static const u16 SLOW_MAX_EFFECT = 50;
+    static const u16 cSlowEffectMax = 50;
     //! Slow system emitter object pool size
-    static const u16 SLOW_MAX_EMITTER = 100;
+    static const u16 cSlowEmitterMax = 100;
     //! Slow system particle manager object pool size
-    static const u16 SLOW_MAX_PARTICLE_MANAGER = 100;
+    static const u16 cSlowParticleManagerMax = 100;
     //! Slow system particle object pool size
-    static const u16 SLOW_MAX_PARTICLE = 500;
+    static const u16 cSlowParticleMax = 500;
 
 private:
     //! Group ID prefix inherited by child effects
-    u32 mBaseGroupID; // at 0x10
+    u32 mCreatorGroupID; // at 0x10
 
     //! Effect data project (.BREFF)
     nw4r::ef::EffectProject* mpEffectProject; // at 0x14
@@ -135,7 +135,7 @@ private:
     nw4r::ef::TextureProject* mpTextureProject; // at 0x18
 
     //! Parameter save buffer where slow system data will be saved
-    u32 mBackSaveBuffer; // at 0x1C
+    u32 mSlowBuffer; // at 0x1C
     //! Whether slow-motion effects are about to be processed
     BOOL mIsSlowEffect; // at 0x20
 
@@ -145,15 +145,14 @@ private:
     f32 mFrameRate; // at 0x28
 
     //! Effect system for slow-motion effects
-    nw4r::ef::EffectSystem* mpSlowSystem; // at 0x2C
+    nw4r::ef::EffectSystem* mpSlowEffectSystem; // at 0x2C
     //! Effect memory manager
-    RPSysEffectMemoryManager* mpMemoryManager; // at 0x30
+    RPSysEffectMemoryManager* mpSlowMemoryManager; // at 0x30
 
-    //! Emitter parameter save buffers
-    nw4r::ef::EmitterParameter* mpEmitterParamSave[ESaveBuffer_Max]; // at 0x34
-    //! Particle parameter save buffers
-    nw4r::ef::ParticleParameter*
-        mpParticleParamSave[ESaveBuffer_Max]; // at 0x3C
+    //! Emitter parameters for slow-motion effects
+    nw4r::ef::EmitterParameter* mpSlowEmitter[cSlowBuffer_Max]; // at 0x34
+    //! Particle parameter for slow-motion effects
+    nw4r::ef::ParticleParameter* mpSlowParticle[cSlowBuffer_Max]; // at 0x3C
 };
 
 //! @}

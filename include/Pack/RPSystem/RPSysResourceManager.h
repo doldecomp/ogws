@@ -3,7 +3,7 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPSingleton.h>
-#include <Pack/RPSports/RPSportsCommon.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsAppMiiManager.h>
 #include <Pack/RPSystem/RPSysSceneCreator.h>
 
 #include <egg/core.h>
@@ -47,7 +47,7 @@ public:
      * @brief Loads the common asset archive for the specified scene
      *
      * @param id Scene ID (defaults to the current scene)
-     * @param pHeap Heap to use for allocations (defaults to the current heap)
+     * @param pHeap Heap to use for allocations
      */
     static EGG::Archive* LoadGameCommonArchive(s32 id = -1,
                                                EGG::Heap* pHeap = NULL);
@@ -65,7 +65,7 @@ public:
      * @brief Loads the local asset archive for the specified scene
      *
      * @param id Scene ID (defaults to the current scene)
-     * @param pHeap Heap to use for allocations (defaults to the current heap)
+     * @param pHeap Heap to use for allocations
      */
     static EGG::Archive* LoadGameLocalArchive(s32 id = -1,
                                               EGG::Heap* pHeap = NULL);
@@ -312,7 +312,7 @@ private:
     //! List of scenes whose resources should be cached
     static const RPSysSceneCreator::ESceneID CACHED_SCENES[];
     //! Static directory names for each pack
-    static const char* STATIC_DIR_NAMES[RPSysSceneCreator::EPackID_Max];
+    static const char* STATIC_DIR_NAMES[RPSysSceneCreator::cPackType_Max];
     //! Absolute path to the kokeshi asset archive
     static const char* KOKESHI_ARCHIVE_PATH;
 

@@ -7,7 +7,7 @@
  */
 RPSysMiddleDBGenInfo::RPSysMiddleDBGenInfo()
     : mType(RFLMiddleDBType_Random),
-      mSize(0),
+      mNum(0),
       mGenderMask(RFLSex_All),
       mAgeMask(RFLAge_All),
       mRaceMask(RFLRace_All),

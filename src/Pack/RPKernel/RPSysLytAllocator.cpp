@@ -8,12 +8,14 @@
 #include <revolution/MEM.h>
 
 /**
- * @brief Disables freeing layout memory in favor of garbage collection
+ * @brief Releases memory back to the heap
  *
  * @param pAllocator Memory allocator
  * @param pBlock Memory block
  */
-static void FreeMemory(MEMAllocator* /* pAllocator */, void* /* pBlock */) {}
+static void FreeMemory(MEMAllocator* /* pAllocator */, void* /* pBlock */) {
+    // Disables freeing layout memory in favor of garbage collection
+}
 
 /**
  * @brief Constructor

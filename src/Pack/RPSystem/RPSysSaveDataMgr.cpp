@@ -538,14 +538,14 @@ void RPSysSaveDataMgr::update(bool display) {
 
             if (mFlags.offBit(EFlag_ErrorWindow)) {
                 // "Unable to save."
-                pWinMgr->setSystemWindow(RPSysSystemWinMgr::E_WINDOW_TYPE_ERROR,
+                pWinMgr->setSystemWindow(RPSysSystemWinMgr::cWindowType_Warning,
                                          MSG_GROUP(CMN_MSG_171_000), NULL, 0);
 
                 pWinMgr->setCursors();
                 mFlags.setBit(EFlag_ErrorWindow);
 
             } else if (pWinMgr->getResult() ==
-                       RPSysSystemWinMgr::RESULT_CONTINUE) {
+                       RPSysSystemWinMgr::cResult_Continue) {
 
                 mFlags.resetBit(EFlag_AsyncSave);
                 mFlags.resetBit(EFlag_ErrorWindow);
@@ -619,21 +619,21 @@ void RPSysSaveDataMgr::checkContinueReject() {
 
     if (mFlags.offBit(EFlag_ErrorWindow)) {
         // "The game could not be saved. Continue without saving?"
-        pWinMgr->setSystemWindow(RPSysSystemWinMgr::E_WINDOW_TYPE_ERROR,
+        pWinMgr->setSystemWindow(RPSysSystemWinMgr::cWindowType_Warning,
                                  MSG_GROUP(CMN_MSG_052_000), NULL, 0);
 
-        pWinMgr->setDefaultCursor(RPSysSystemWinMgr::E_BUTTON_YES);
+        pWinMgr->setDefaultCursor(RPSysSystemWinMgr::cButton_Left);
         pWinMgr->setCursors();
 
         mFlags.setBit(EFlag_ErrorWindow);
 
-    } else if (pWinMgr->getResult() == RPSysSystemWinMgr::RESULT_YES) {
+    } else if (pWinMgr->getResult() == RPSysSystemWinMgr::cResult_Yes) {
         mFlags.setBit(EFlag_DisableSave);
 
         mFlags.resetBit(EFlag_AsyncSave);
         mFlags.resetBit(EFlag_ErrorWindow);
 
-    } else if (pWinMgr->getResult() == RPSysSystemWinMgr::RESULT_NO) {
+    } else if (pWinMgr->getResult() == RPSysSystemWinMgr::cResult_No) {
         RP_GET_INSTANCE(RPSysSceneMgr)->returnToMenu(false);
 
         mFlags.resetBit(EFlag_AsyncSave);

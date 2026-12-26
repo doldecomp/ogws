@@ -3,7 +3,7 @@
 /**
  * @brief Constructor
  *
- * @param pBinary Binary file data
+ * @param pBinary Binary message resource
  * @param pHeap Heap to use for allocations
  */
 RPSysMessage::RPSysMessage(const void* pBinary, EGG::Heap* /* pHeap */)
@@ -15,9 +15,9 @@ RPSysMessage::RPSysMessage(const void* pBinary, EGG::Heap* /* pHeap */)
 RPSysMessage::~RPSysMessage() {}
 
 /**
- * @brief Gets the text for the specified message
+ * @brief Gets the text of the specified message
  *
- * @param group Group ID
+ * @param group Message group ID
  * @param idx Message index
  */
 const wchar_t* RPSysMessage::GetMsg(u32 group, u32 idx) {
@@ -25,42 +25,42 @@ const wchar_t* RPSysMessage::GetMsg(u32 group, u32 idx) {
 }
 
 /**
- * @brief Gets the info block for the specified message
+ * @brief Gets the extended entry of the specified message
  *
- * @param group Group ID
+ * @param group Message group ID
  * @param idx Message index
  */
-const RPSysMessage::Entry* RPSysMessage::GetMsgEntry(u32 group, u32 idx) {
-    return static_cast<const Entry*>(getMsgEntry(group, idx));
+const RPSysMessage::MsgEntryEx* RPSysMessage::GetMsgEntryEx(u32 group,
+                                                            u32 idx) {
+    return static_cast<const MsgEntryEx*>(getMsgEntry(group, idx));
 }
 
 /**
- * @brief Gets the attributes for the specified message
+ * @brief Gets the user-specific attributes of the specified message
  *
- * @param group Group ID
+ * @param group Message group ID
  * @param idx Message index
  */
 u32 RPSysMessage::GetAttribute(u32 group, u32 idx) {
-    return GetMsgEntry(group, idx)->mAttribute;
+    return GetMsgEntryEx(group, idx)->mAttribute;
 }
 
 /**
- * @brief Gets the scale of the specified message
- * @details The decimal scale is obtained by dividing this value by 100.
+ * @brief Gets the scale of the specified message, measured as a percentage
  *
- * @param group Group ID
+ * @param group Message group ID
  * @param idx Message index
  */
 u16 RPSysMessage::GetScale(u32 group, u32 idx) {
-    return GetMsgEntry(group, idx)->scale;
+    return GetMsgEntryEx(group, idx)->scale;
 }
 
 /**
  * @brief Gets the character spacing of the specified message
  *
- * @param group Group ID
+ * @param group Message group ID
  * @param idx Message index
  */
 u8 RPSysMessage::GetCharSpace(u32 group, u32 idx) {
-    return GetMsgEntry(group, idx)->charSpace;
+    return GetMsgEntryEx(group, idx)->charSpace;
 }

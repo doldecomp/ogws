@@ -9,18 +9,19 @@ RPGolResourceManager::RPGolResourceManager()
 RPGolResourceManager::~RPGolResourceManager() {}
 
 void RPGolResourceManager::getGameArchive(const char* pName) {
-    instance()->mppArchives[EArchive_GameCommon] =
+    RP_GET_INSTANCE(RPGolResourceManager)->mppArchives[EArchive_GameCommon] =
         RPSysResourceManager::LoadGameCommonArchive();
     RPSysResourceManager::LoadGameStageArchive(pName);
 }
 
 void* RPGolResourceManager::hasFile(const char* pName, EArchive archive) {
     return RPSysResourceManager::GetFileFromArchive(
-        instance()->mppArchives[archive], pName);
+        RP_GET_INSTANCE(RPGolResourceManager)->mppArchives[archive], pName);
 }
 
 bool RPGolResourceManager::checkFile(const char* pName, EArchive archive) {
-    return (instance()->mppArchives[archive])->getFile(pName, NULL) != NULL;
+    return (RP_GET_INSTANCE(RPGolResourceManager)->mppArchives[archive])
+               ->getFile(pName, NULL) != NULL;
 }
 
 RPGrpHandle RPGolResourceManager::createModel(const char* pName,
@@ -28,6 +29,6 @@ RPGrpHandle RPGolResourceManager::createModel(const char* pName,
     RPGrpModelResManager* pResMgr = RPGrpModelResManager::GetCurrent();
 
     void* pFileData = RPSysResourceManager::GetFileFromArchive(
-        (instance()->mppArchives[archive]), pName);
+        (RP_GET_INSTANCE(RPGolResourceManager)->mppArchives[archive]), pName);
     return pResMgr->CreateData(RPGrpModelResManager::Type_ResFile, pFileData);
 }

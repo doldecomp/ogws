@@ -58,16 +58,19 @@ bool RPSysStringUtility::IsSingular(f32 x) {
  * @param x Integer value
  * @param[out] pBuffer String buffer
  * @param maxLen Buffer length
- * @param plusSign Whether to include signage for positive values
+ * @param isSign Whether to include signage for positive values
  */
 void RPSysStringUtility::GetStringHalfSizeNumber(s32 x, wchar_t* pBuffer,
-                                                 u32 maxLen, bool plusSign) {
+                                                 u32 maxLen, bool isSign) {
+    RP_ASSERT(pBuffer != NULL);
+    RP_ASSERT(!isSign && 0 < maxLen || isSign && 1 < maxLen);
+
     s32 skip = 0;
 
-    if (plusSign && x == 0) {
+    if (isSign && x == 0) {
         skip = 1;
         *pBuffer = L'±';
-    } else if (plusSign && x > 0) {
+    } else if (isSign && x > 0) {
         skip = 1;
         *pBuffer = L'+';
     }
@@ -81,11 +84,11 @@ void RPSysStringUtility::GetStringHalfSizeNumber(s32 x, wchar_t* pBuffer,
  * @param x Integer value
  * @param[out] pBuffer String buffer
  * @param maxLen Buffer length
- * @param plusSign Whether to include signage for positive values
+ * @param isSign Whether to include signage for positive values
  */
 void RPSysStringUtility::GetStringFullSizeNumber(s32 x, wchar_t* pBuffer,
-                                                 u32 maxLen, bool plusSign) {
-    GetStringHalfSizeNumber(x, pBuffer, maxLen, plusSign);
+                                                 u32 maxLen, bool isSign) {
+    GetStringHalfSizeNumber(x, pBuffer, maxLen, isSign);
     ChangeToFullSize(pBuffer);
 }
 
@@ -97,23 +100,26 @@ void RPSysStringUtility::GetStringFullSizeNumber(s32 x, wchar_t* pBuffer,
  * @param precision Value string precision
  * @param[out] pBuffer String buffer
  * @param maxLen Buffer length
- * @param plusSign Whether to include signage for positive values
+ * @param isSign Whether to include signage for positive values
  * @param fillType Decimal point fill type
  */
 void RPSysStringUtility::GetStringHalfSizeNumber(f32 x, s32 width,
                                                  s32 precision,
                                                  wchar_t* pBuffer, u32 maxLen,
-                                                 bool plusSign,
+                                                 bool isSign,
                                                  FillType fillType) {
+    RP_ASSERT(pBuffer != NULL);
+    RP_ASSERT(!isSign && 0 < maxLen || isSign && 1 < maxLen);
+
     wchar_t fmt[16];
     std::swprintf(fmt, ARRAY_SIZE(fmt), L"%%%d.%df", width, precision);
 
     s32 skip = 0;
 
-    if (plusSign && x == 0.0f) {
+    if (isSign && x == 0.0f) {
         skip = 1;
         *pBuffer = L'±';
-    } else if (plusSign && 0.0f < x) {
+    } else if (isSign && 0.0f < x) {
         skip = 1;
         *pBuffer = L'+';
     }
@@ -121,7 +127,7 @@ void RPSysStringUtility::GetStringHalfSizeNumber(f32 x, s32 width,
     std::swprintf(pBuffer + skip, maxLen - skip, fmt, x);
     ChangePoint(pBuffer);
 
-    if (fillType != FillType_HalfWidth) {
+    if (fillType != cFillType_HalfWidth) {
         ChangePointHalfFull(pBuffer);
     }
 }
@@ -152,14 +158,23 @@ void RPSysStringUtility::ChangeToFullSize(wchar_t* pStr) {
  * @param day Day
  * @param[out] pBuffer String buffer
  * @param maxLen Buffer length
- * @param yearSize Number of digits to use when expressing the year
+ * @param yearFigure Number of digits to use when expressing the year
  */
 void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
-                                               wchar_t* pBuffer,
-                                               u32 /* maxLen */, s32 yearSize) {
-    RPSysProjectLocal::EArea locale =
-        RP_GET_INSTANCE(RPSysProjectLocal)->getLocale();
+                                               wchar_t* pBuffer, u32 maxLen,
+                                               s32 yearFigure) {
+    RP_ASSERT(pBuffer != NULL);
+    RP_ASSERT(maxLen > 10);
+    RP_ASSERT(yearFigure == 2 || yearFigure == 4);
 
+#if !defined(RP_FEATURE_ASSERT)
+    (void)maxLen;
+#endif
+
+    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
+
+    RPSysProjectLocal::EArea locale = pProjectLocal->getLocale();
     s32 index = 0;
 
     // Date string indices
@@ -168,8 +183,8 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
     switch (locale) {
     // YY/MM/DD
     case RPSysProjectLocal::EArea_Japan: {
-        pBuffer[yearSize + SEP1 - SEP1] = L'/';
-        pBuffer[yearSize + SEP2 - SEP1] = L'/';
+        pBuffer[yearFigure + SEP1 - SEP1] = L'/';
+        pBuffer[yearFigure + SEP2 - SEP1] = L'/';
         break;
     }
 
@@ -202,7 +217,7 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
     }
     }
 
-    if (yearSize == 4) {
+    if (yearFigure == 4) {
         s32 yearIdx = index;
         pBuffer[yearIdx] = L'0' + year / 1000;
         pBuffer[++yearIdx] = L'0' + (year % 1000) / 100;
@@ -216,7 +231,7 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
     switch (locale) {
     // YY/MM/DD
     case RPSysProjectLocal::EArea_Japan: {
-        index = yearSize + 1;
+        index = yearFigure + 1;
         break;
     }
 
@@ -239,7 +254,7 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
     switch (locale) {
     // YY/MM/DD
     case RPSysProjectLocal::EArea_Japan: {
-        index = yearSize + T3 - SEP1;
+        index = yearFigure + T3 - SEP1;
         break;
     }
 
@@ -259,7 +274,7 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
     pBuffer[index] = L'0' + day / 10;
     pBuffer[++index] = L'0' + day % 10;
 
-    pBuffer[yearSize + T3 - T1] = L'\0';
+    pBuffer[yearFigure + T3 - T1] = L'\0';
 }
 
 /**
@@ -268,11 +283,21 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
  * @param hour Hour
  * @param min Minute
  * @param[out] pBuffer String buffer
+ * @param maxLen Buffer size
  */
 void RPSysStringUtility::GetStringHalfSizeTime(u32 hour, u32 min,
-                                               wchar_t* pBuffer) {
-    RPSysProjectLocal::EArea locale =
-        RP_GET_INSTANCE(RPSysProjectLocal)->getLocale();
+                                               wchar_t* pBuffer, u32 maxLen) {
+    RP_ASSERT(pBuffer != NULL);
+    RP_ASSERT(maxLen > 10);
+
+#if !defined(RP_FEATURE_ASSERT)
+    (void)maxLen;
+#endif
+
+    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
+
+    RPSysProjectLocal::EArea locale = pProjectLocal->getLocale();
 
     // Time string indices
     enum { HH = 0, HSEP = 2, MM = 3, MSEP = 5, PER = 6, END = 10 };
@@ -322,9 +347,12 @@ void RPSysStringUtility::GetStringHalfSizeTime(u32 hour, u32 min,
  * @param pStr Input string
  */
 f32 RPSysStringUtility::GetFloat(const wchar_t* pStr) {
-    char work[128];
-    u32 i;
+    RP_ASSERT(pStr != NULL);
 
+    char work[128];
+    RP_ASSERT(std::wcslen(pStr) < sizeof(work));
+
+    u32 i;
     for (i = 0; pStr[i] != L'\0'; i++) {
         if (pStr[i] == L',') {
             work[i] = '.';
@@ -343,8 +371,10 @@ f32 RPSysStringUtility::GetFloat(const wchar_t* pStr) {
  * @param pStr Input string
  */
 void RPSysStringUtility::ChangePoint(wchar_t* pStr) {
-    RPSysProjectLocal::EArea locale =
-        RP_GET_INSTANCE(RPSysProjectLocal)->getLocale();
+    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
+
+    RPSysProjectLocal::EArea locale = pProjectLocal->getLocale();
 
     if (locale == RPSysProjectLocal::EArea_Japan ||
         locale == RPSysProjectLocal::EArea_USA ||
@@ -372,6 +402,7 @@ void RPSysStringUtility::ChangePoint(wchar_t* pStr) {
  * @param pStr Input string
  */
 void RPSysStringUtility::ChangePointHalfFull(wchar_t* pStr) {
+    RP_ASSERT(pStr != NULL);
     u32 len = std::wcslen(pStr);
 
     for (u32 i = 0; i < len; i++) {

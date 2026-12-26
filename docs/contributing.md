@@ -27,12 +27,13 @@ Please use the following file extensions for code:
 | `*.c`          | C function definition(s)                             |
 | `*.cpp`        | C++ function/class definition(s)                     |
 | `*.h`          | C/C++ function/class declaration(s)                  |
+| `*.hpp`        | Large C++ template definitions that must be included |
 
 ## Style Guide
 
 This repository contains a `.clang-format` configuration file which handles most of the code formatting automatically.
 
-Even then, there are some important style elements to manually conform to:
+Even then, there are some style elements that require manual effort.
 
 ### Header Guards
 
@@ -48,8 +49,8 @@ This is done both for readability purposes and to provide context about the file
 Please use the following format:
 
 ```cpp
-#ifndef {library}_{module}_{filename}_H
-#define {library}_{module}_{filename}_H
+#ifndef {LIBRARY}_{MODULE}_{FILENAME}_H
+#define {LIBRARY}_{MODULE}_{FILENAME}_H
 
 // . . .
 
@@ -66,9 +67,9 @@ Identifier terms separated by case/underscores should be converted to underscore
 > [!IMPORTANT]
 > The only exception is for Pack Project (RP) files. The classes exist in the global namespace, and as such often include the module name in *both the directory and filename*:
 >
-> - `include/Pack/RPAudio/RPSndAudioMgr.h` -> `#ifndef RP_AUDIO_SND_AUDIO_MGR_H`
 > - `include/Pack/RPGraphics/RPGrpRenderer.h` -> `#ifndef RP_GRAPHICS_RENDERER_H`
 > - `include/Pack/RPUtility/RPUtlBaseFsm.h` -> `#ifndef RP_UTILITY_BASE_FSM_H`
+> - `include/Pack/RPAudio/RPSndAudioMgr.h` -> `#ifndef RP_AUDIO_SND_AUDIO_MGR_H`
 
 ### Include Directives
 
@@ -119,7 +120,7 @@ class Heap; // ❌ Don't do this!!! Heap is from the EGG library, not RP!
 
 class RPGrpRenderer {
 public:
-    static void SetEfbClearColor(const EGG::Color& rColor);
+    static void SetEfbClearColor(const EGG::Color& color);
     void AppendDrawObject(IRPGrpDrawObject* pDrawObject);
 ```
 
@@ -131,6 +132,8 @@ class IRPGrpDrawObject;
 class IRPGrpModelCallback;
 class IRPGrpHostIOSocket;
 ```
+
+Forward declarations should be sorted lexicographically (this includes the `class`/`struct` keywords).
 
 #### Public header files
 
@@ -182,7 +185,7 @@ Otherwise, it is very easy to form a circular dependency. Here's an example!
 
 #### Types headers
 
-All header files must at least include the types header file:
+All header files must at least include their corresponding types header file:
 
 | Library    | Types header                 |
 | ---------- | ---------------------------- |
@@ -198,63 +201,72 @@ All header files must at least include the types header file:
 >
 > This includes functions/data with known symbols, and any identifiers whose names are revealed by assertions and other strings in the binary.
 
-#### Function naming
+#### Unknown naming
 
-Please write function names in PascalCase:
+Identifiers often take placeholder names in decompilation. This may be due to a lack of understanding, or stubbed debugging features.
+
+Unknown function names should use the format `fn_<address>`:
 
 ```cpp
-void myFunction();  // ❌ Don't do this!!!
-void my_function(); // ❌ Don't do this!!!
-void MyFunction();  // ✅ Do this!!!
+void fn_801201DC();
 ```
+
+Unknown data names should use the format `unk<offset>`:
+
+```cpp
+u32 unk4C; // at 0x4C
+```
+
+#### Function naming
+
+When no relevant official names exist, please write function names in camelCase:
+
+```cpp
+void my_function(); // ❌ Don't do this!!!
+void MyFunction();  // ❌ Don't do this!!!
+void myFunction();  // ✅ Do this!!!
+```
+
+> [!IMPORTANT]
+> Pack Project modules are known to declare PascalCase functions even in classes where camelCase is the convention.
+>
+> These exceptions are usually engine lifecycle functions (`Configure`, `LoadResource`, `Reset`, `Calculate`, `Exit`, `UserDraw`, `DebugDraw`).
 
 #### Data naming
 
 Please use the following prefixes for data members/function parameters:
 
-| Prefix | Meaning                                 |
-| ------ | --------------------------------------- |
-| `m`    | C++ class private member                |
-| `s`    | C/C++ static, private member            |
-| `p`    | C/C++ pointer-typed member or variable  |
-| `r`    | C++ reference-typed member or variable |
+| Prefix | Meaning                                                     |
+| ------ | ----------------------------------------------------------- |
+| `m`    | Protected/private variables of a `class`/`struct`           |
+| `c`    | Variables with constant storage (`static` & non-`static`)   |
+| `s`    | Variables with static lifetime                              |
+| `p`    | Variables of a pointer type                                 |
+
+The order of this table is the priority of the prefixes. Excluding the pointer prefix (`p`), they are mutually exclusive.
+
+For multi-level pointers, express their depth by duplicating the prefix:
+
+```cpp
+s32*           pCount;
+DFSurfHeader** ppSurface;
+```
 
 If no prefix is required, write the name in camelCase.
 
-These can be combined/stacked in the same order as the table; however, **the member (`m`) and static (`s`) prefixes are mutually exclusive**:
+### Enum naming
+
+When no relevant official names exist, enum types should be prefixed with an `e`. Their values should be written in PascalCase, and be prefixed with a `c` followed by the enum's type name:
 
 ```cpp
-class X {
-public:
-    int var;  // ✅ Do this!!!
-    int mVar; // ❌ Don't do this!!! This is a public member!
-
-private:
-    int id;  // ❌ Don't do this!!! This is a private member!
-    int mID; // ✅ Do this!!!
-
-    int* mNum;    // ❌ Don't do this!!! This is a pointer!
-    int* mpNum;   // ✅ Do this!!!
-    int** mppNum; // ✅ Do this!!!
-
-    int& mHandle;  // ❌ Don't do this!!! This is a reference!
-    int& mrHandle; // ✅ Do this!!!
-
-    static void* mpBuffer;  // ❌ Don't do this!!! This is a static member!
-    static void* mspBuffer; // ❌ Don't do this!!! Don't combine 'm' and 's'!
-    static void* spBuffer;  // ✅ Do this!!!
-};
-
-int MemCopy(void* buffer, u32 size);  // ❌ Don't do this!!! 'buffer' is a pointer!
-int MemCopy(void* pBuffer, u32 size); // ✅ Do this!!!
-
-bool GetHandle(int& handle);  // ❌ Don't do this!!! 'handle' is a reference!
-bool GetHandle(int& rHandle); // ✅ Do this!!!
+enum eActorType {
+    cActorType_Scene,
+    cActorType_Static,
 ```
 
-#### Macro naming
+### Macro naming
 
-Please write macros in uppercase SNAKE_CASE.
+When no relevant official names exist, macros should be written in uppercase SNAKE_CASE. Their parameters should be written in camelCase.
 
 ### Declaration Order
 
@@ -266,85 +278,30 @@ Please use the following order when writing C++ classes:
 
 #### Order per section
 
-In each section (public/protected/private), use the following order of declarations:
+For each visibility (public/protected/private), use the following order of declarations:
 
-- Type aliases (`friend`, `typedef`, `using`)
-- Nested types
-- Literal constants
+**Re-declare the access modifier at this point!**
 
-**Re-declare the access specifier at this point!**
+1. Type aliases (`friend`, `typedef`, `using`)
+1. Nested types
+1. Literal constants
 
-- Constructor(s) and assignment operator(s)
-- Destructor
-- Virtual functions
-- All other functions
+**Re-declare the access modifier at this point!**
 
-**Re-declare the access specifier at this point!**
+1. Static "construct" or "create" function if the constructor is inaccessible
+1. Constructor(s) and assignment operator(s)
+1. Destructor
+1. Implicit conversion operators
+1. All other operators
+1. Virtual functions
+1. All other non-static functions
+1. All static functions
 
-- Constant, static members
-- Non-constant, static members
-- All other data members
+**Re-declare the access modifier at this point!**
 
-```cpp
-class FruitBasket : public IBasket {
-// 1. PUBLIC ACCESS
-public:
-    // 1. Type aliases (`friend`, `typedef`, `using`)
-    friend class BasketMgr;
-    
-    typedef TList<FruitBasket> FruitBasketList;
-    using IBasket::Foo;
-
-    // 2. Nested types
-    struct Fruit : public IObject {
-        String name;
-        Color color;
-    };
-
-    // 3. Literal constants
-    static const int FRUIT_MAX = 10;
-
-// Re-declare access specifier
-public:
-    // 4. Constructor(s) and assignment operator(s)
-    FruitBasket();
-    FruitBasket& operator=(const FruitBasket& rOther);
-    // 5. Destructor
-    virtual ~FruitBasket();
-
-    // 6. Virtual functions
-    virtual String GetName() {
-        return "FruitBasket";
-    }
-
-    // 7. All other functions
-    void AddFruit(const Fruit& rFruit) {
-        mFruits.PushBack(rFruit);
-    }
-    static void Initialize();
-
-// 2. PROTECTED ACCESS
-protected:
-    // 7. All other functions
-    const Fruit& GetFruit(int i) const {
-        return mFruits[i];
-    }
-
-// 3. PRIVATE ACCESS
-private:
-    // 7. All other functions
-    void Clear();
-
-    // 8. Constant, static members
-    static const IBasket::Profile PROFILE;
-
-    // 9. Non-constant, static members
-    static TList<FruitBasket> sInstances;
-
-    // 10. All other data members
-    TList<Fruit> mFruits;
-};
-```
+1. All non-static members
+1. All constant, static members
+1. All non-constant, static members
 
 ### Doxygen
 
@@ -383,9 +340,9 @@ namespace EGG {
 ```
 
 > [!NOTE]
-> Due to this repository being in the early stages, it is not important to include documentation in files outside of the Pack Project modules (the "game code").
+> Due to this repository being in its early stages, it is not important to include documentation in files outside of the Pack Project modules (the "game code").
 
-**To see a list of all Doxygen groups, please see `include/__doxygen.hpp`.**
+**To see a list of all Doxygen groups, please see `include/decomp/__doxygen.hpp`.**
 
 #### Comments
 
@@ -409,6 +366,23 @@ void Clear();
 void Clear();
 ```
 
+To refer to the object or class being described, use "this" instead of "the":
+
+```cpp
+class Puzzle {
+    // ❌ Refer to the object with "this", not "the"
+    /**
+    * @brief Resets the puzzle state
+    */
+    void Reset();
+
+    // ✅ Nice!
+    /**
+    * @brief Resets this puzzle's state
+    */
+    void Reset();
+```
+
 If the function is a simple check that returns a boolean result, start the description with "Tests whether":
 
 ```cpp
@@ -427,7 +401,7 @@ Functions should document all parameters with the `@param` command:
  * @param dir Seek direction
  * @param offset Seek offset
  */
-void Seek(ESeekDir dir, s32 offset);
+void Seek(eSeekDir dir, s32 offset);
 ```
 
 If the return value is not obvious, explain its purpose with the `@return` command:
@@ -448,20 +422,20 @@ If the return value is not obvious, explain its purpose with the `@return` comma
 s32 WriteImpl(const void* pSrc, u32 size);
 ```
 
-If a pointer/reference typed parameter is meant to be given an initial value through the function, mark it as an ***out*** parameter, like so:
+If a pointer/reference typed parameter is meant to be initialized through a function, mark it as an `out` parameter:
 
 ```cpp
 /**
  * @brief Gets the console's IP address
  *
- * @param rAddr[out] IPv4 address
+ * @param[out] addr IPv4 address
  */
-void GetHostAddr(SockAddr4& rAddr)
+void GetHostAddr(SockAddr4& addr)
 ```
 
 Doxygen also provides the `[in]` tag to mark input parameters.
 
-However, please only use this tag if the parameter is both an in **and** out parameter. This is common with "in-place" algorithms:
+To avoid redundancy, please only use this tag if the parameter is *both an in and out parameter*. This is common with "in-place" algorithms:
 
 ```cpp
 /**
@@ -486,15 +460,35 @@ class IBinary {
 public:
 ```
 
-##### Enumeration comments
+##### Enum comments
 
-Enumerations (`enum`) should at least provide a `@brief` description:
+Enumerations (`enum`) should at least provide a `@brief` description.
+
+To document individual values, write a single-line Doxygen comment either above (`//!`) or next to (`//!<`) the values:
 
 ```cpp
 /**
  * @brief Stream seek origin
  */
-enum ESeekDir { ESeekDir_Begin, ESeekDir_Current, ESeekDir_End };
+enum eSeekDir {
+    cSeekDir_Begin,   //!< Relative to the start position
+    cSeekDir_Current, //!< Relative to the current position
+    cSeekDir_End      //!< Relative to the end position
+};
+```
+
+```cpp
+/**
+ * @brief Stream seek origin
+ */
+enum eSeekDir {
+    //! Relative to the start position
+    cSeekDir_Begin,
+    //! Relative to the current position
+    cSeekDir_Current,
+    //! Relative to the end position
+    cSeekDir_End
+};
 ```
 
 ##### Macro comments
@@ -508,28 +502,22 @@ Macros can be documented like functions, but also a single-line comment will suf
  * @param major Major version number
  * @param minor Minor version number
  */
-#define K_VERSION(major, minor) ((major << 8) | minor)
+#define VERSION(major, minor) ((major << 8) | minor)
 
 //! Helper for creating version numbers
-#define K_VERSION(major, minor) ((major << 8) | minor)
+#define VERSION(major, minor) ((major << 8) | minor)
 ```
 
 ##### Data comments
 
-Data members should provide a single-line brief description. It does not matter whether this is a comment above or after the declaration:
+Data members should provide a brief description on a single-line.
 
 ```cpp
-//! Stream open flag
+//! Whether this stream is open
 bool mIsOpen; 
-//! Position in data 
+//! Current position in the data source
 u32 mPosition;
-
-bool mIsOpen;  //!< Stream open flag
-u32 mPosition; //!< Position in data
 ```
-
-> [!NOTE]
-> Please do not mix these types of comments in the same scope!
 
 ##### Constructor/Destructor comments
 
@@ -565,17 +553,17 @@ Optional(NullOpt);
  * @brief Constructor
  * @details Copy constructor
  *
- * @param rOther Optional value
+ * @param other Optional value
  */
-Optional(const Optional& rOther);
+Optional(const Optional& other);
 
 /**
  * @brief Constructor
  * @details Copy constructor
  *
- * @param rValue Value
+ * @param value Value
  */
-Optional(const T& rValue);
+Optional(const T& value);
 ```
 
 #### Statement comments
@@ -614,7 +602,7 @@ int Decomp::decodeSZS(u8* pSrc, u8* pDst) {
         srcIdx += 2;
 ```
 
-While the latter may traditionally be seen as a sign to refactor, we often do not have this freedom with matching decomp. In these cases, statement-level comments explaining *what* is happening is appreciated.
+While the latter may traditionally be seen as a sign to refactor, we often do not have this freedom with decompilation. In these cases, statement-level comments explaining *what* is happening is appreciated.
 
 For simple code statements, or statements where the functionality is obvious, please do not restate the logic in comment form:
 
@@ -635,13 +623,13 @@ void DvdFile::initiate() {
 In situations where you want to make a note of something for later, a "TODO" comment can be very useful.
 
 > [!TIP]
-> We often use these types of comments for:
+> We often use these types of comments to:
 >
-> - Highlighting a "fakematch", or code that is matching but is either likely not accurate or is written in a non-portable manner
-> - Making a note of an unknown concept
-> - Making a note of changes to make during a future refactor
+> - Highlight a "fakematch", or equivalent code that is likely not accurate or written in a non-portable manner
+> - Make a note of an unknown concept
+> - Make a note of changes to make during a future refactor
 
-Please make sure you include your Git username as part of any TODO comments, so others who may seek further clarification will know who to contact:
+Please include your online alias or Git username in TODO comments, so people seeking further clarification will know who to contact:
 
 ```cpp
 // ✅ Provides context, and includes an author name!
@@ -677,5 +665,18 @@ if (rSetting.mColorInput.mTevColor[1] ==
 if (chan < WPAD_CHAN0 || chan >= WPAD_MAX_CONTROLLERS) {
     // @bug Will be interpreted as TRUE
     return RFLErrcode_WrongParam;
+}
+```
+
+When fixing bugs, wrap the code in an `#if defined(BUG_FIX)`:
+
+```cpp
+if (chan < WPAD_CHAN0 || chan >= WPAD_MAX_CONTROLLERS) {
+    // @bug Will be interpreted as TRUE
+#if defined(BUG_FIX)
+    return FALSE;
+#else
+    return RFLErrcode_WrongParam;
+#endif
 }
 ```

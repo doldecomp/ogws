@@ -19,8 +19,7 @@ private:
     RFLDataSource mDataSource; // at 0x0
     //! The Mii's index in the database
     u16 mIndex; // at 0x4
-
-    //! Middle database where this Mii exists (only for RFLDataSource_Middle)
+    //! Middle database where this Mii exists
     RPSysMiddleDB* mpMiddleDB; // at 0x8
 
 public:
@@ -40,14 +39,13 @@ public:
     RFLDataSource GetDataSource() const {
         return mDataSource;
     }
-
     /**
      * @brief Sets the data source where this Mii exists
      *
-     * @param src New data source
+     * @param dataSrc New data source
      */
-    void SetDataSource(RFLDataSource src) {
-        mDataSource = src;
+    void SetDataSource(RFLDataSource dataSrc) {
+        mDataSource = dataSrc;
     }
 
     /**
@@ -56,7 +54,6 @@ public:
     u16 GetIndex() const {
         return mIndex;
     }
-
     /**
      * @brief Sets the index of this Mii in its database
      *
@@ -68,13 +65,10 @@ public:
 
     /**
      * @brief Accesses the middle database where this Mii exists
-     * @details If the data source is not `RFLDataSource_Middle`, this should be
-     * NULL.
      */
     RPSysMiddleDB* GetMiddleDB() const {
         return mpMiddleDB;
     }
-
     /**
      * @brief Sets the middle database where this Mii exists
      */

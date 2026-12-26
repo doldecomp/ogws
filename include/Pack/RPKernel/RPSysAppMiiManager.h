@@ -34,12 +34,12 @@ public:
     virtual ~RPSysAppMiiManager(); // at 0x8
 
     /**
-     * @brief Loads the Mii data resources
+     * @brief Loads the assets required by this manager
      */
     virtual void LoadResource() = 0; // at 0xC
 
     /**
-     * @brief Gets the capacity of the Mii buffer
+     * @brief Gets the capacity of this manager
      */
     u16 GetNumData() const {
         return mNumData;

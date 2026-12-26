@@ -5,8 +5,8 @@
 #include <nw4r/lyt/lyt_common.h>
 #include <nw4r/lyt/lyt_pane.h>
 #include <nw4r/lyt/lyt_types.h>
-
 #include <nw4r/ut.h>
+
 
 namespace nw4r {
 namespace lyt {
@@ -126,6 +126,10 @@ public:
     }
     void SetTagProcessor(ut::WideTagProcessor* pProcessor) {
         mpTagProcessor = pProcessor;
+    }
+
+    u16 GetStringLength() const {
+        return mTextLen;
     }
 
     u8 GetTextPositionH() const {
