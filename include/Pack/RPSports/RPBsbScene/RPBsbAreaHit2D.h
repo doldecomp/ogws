@@ -1,6 +1,6 @@
 #ifndef RP_BSB_AREA_HIT_2D_H
 #define RP_BSB_AREA_HIT_2D_H
-#include <Pack/RPSports/RPBsbScene/RPBsbObjectBase.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbLytAreaHit.h>
 
 class RPBsbAreaHit2D : public RPUtlObjBase {
 public:
@@ -14,11 +14,11 @@ public:
     virtual void Stop();
 
     void Show();
-    void VF_80283EAC();
-    void VF_80283EA4();
+    void HideBall(int index);
+    void PlayHit(int index, RPBsbLytAreaHit::HitScore score);
     void BeginFade();
 private:
-    void* mpLayout;
+    RPBsbLytAreaHit* mpLayout;
     int mState;
     f32 mAlpha;
     int mLayoutId;

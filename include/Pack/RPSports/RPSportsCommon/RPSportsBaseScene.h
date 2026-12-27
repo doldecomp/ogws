@@ -12,6 +12,7 @@ class RPSportsLytGameStart;
 class RPSportsLytPlayerIntro;
 class RPSportsSkipAButton;
 class RPSportsLytABPress;
+class RPSportsCpuData;
 
 /**
  * @brief Base class for Sports Pack scenes
@@ -49,6 +50,7 @@ public:
     RPSportsLytGameStart* GetGameStart() const { return mpGameStart; }
     int GetSport() const { return mSport; }
     RPSportsSkipAButton* GetSkipAButton() const { return mpSkipAButton; }
+    RPSportsCpuData* GetCpuData() const { return mpCpuData; }
     RPSportsLytABPress* GetABPress() const { return mpABPress; }
     RPSportsLytPlayerIntro* GetPlayerIntro() const { return mpPlayerIntro; }
 
@@ -63,7 +65,9 @@ private:
     RPSportsLytPlayerIntro* mpPlayerIntro;   // at 0x74
     char unk78[4];
     RPSportsSkipAButton* mpSkipAButton; // at 0x7C
-    char unk80[0x98 - 0x80];
+    char unk80[0x90 - 0x80];
+    RPSportsCpuData* mpCpuData; // at 0x90
+    char unk94[4];
     RPSportsLytABPress* mpABPress; // at 0x98
 
     static RPSportsBaseScene* spInstance;

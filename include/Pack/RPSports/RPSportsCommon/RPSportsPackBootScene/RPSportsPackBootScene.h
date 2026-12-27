@@ -7,6 +7,10 @@
 //! @addtogroup rp_sports
 //! @{
 
+class RPSysProjectLocal;
+class RPSysLayout;
+class RPSysLytAnmObj;
+
 /**
  * @brief Sports Pack bootup scene
  */
@@ -24,7 +28,15 @@ public:
     virtual void UserDraw() override; // at 0x5C
 
 private:
-    char unk44[0x58 - 0x44];
+    enum State { WaitForDisplay, Delay, WaitForInput, Leaving };
+
+    void CheckInput() DECOMP_DONT_INLINE;
+
+    RPSysProjectLocal* mpLocal; // at 0x44
+    RPSysLayout* mpLayout;      // at 0x48
+    RPSysLytAnmObj* mpAnimation; // at 0x4C
+    State mState;                // at 0x50
+    int mTimer;                  // at 0x54
 };
 
 //! @}

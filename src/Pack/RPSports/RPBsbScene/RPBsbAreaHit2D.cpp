@@ -1,10 +1,5 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbAreaHit2D.h>
 
-extern "C" void fn_80283AD8(void*);
-extern "C" void fn_80283ACC(void*);
-extern "C" void fn_802839F4(void*);
-extern "C" void fn_80283AA4(void*);
-
 static int sLayoutId = 10;
 static f32 sFadeStep = 0.1f;
 
@@ -30,12 +25,12 @@ void RPBsbAreaHit2D::Show() {
     }
 }
 
-void RPBsbAreaHit2D::VF_80283EAC() {
-    fn_80283AA4(mpLayout);
+void RPBsbAreaHit2D::HideBall(int index) {
+    mpLayout->HideBall(index);
 }
 
-void RPBsbAreaHit2D::VF_80283EA4() {
-    fn_802839F4(mpLayout);
+void RPBsbAreaHit2D::PlayHit(int index, RPBsbLytAreaHit::HitScore score) {
+    mpLayout->PlayHit(index, score);
 }
 
 void RPBsbAreaHit2D::BeginFade() {
@@ -45,11 +40,11 @@ void RPBsbAreaHit2D::BeginFade() {
 int RPBsbAreaHit2D::Update() {
     switch (mState) {
     case 0:
-        fn_80283AD8(mpLayout);
+        mpLayout->Show();
         ++mState;
         break;
     case 2:
-        fn_80283ACC(mpLayout);
+        mpLayout->Hide();
         mAlpha = 1.0f;
         ++mState;
         break;
