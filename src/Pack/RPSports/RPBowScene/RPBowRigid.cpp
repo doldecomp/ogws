@@ -1,5 +1,7 @@
 #include <Pack/RPSports/RPBowScene/RPBowPhysics.h>
 
+#include <math.h>
+
 static inline void accumulateComponent(f32& rMin, f32& rMax, f32 amount) {
     if (amount < rMin) {
         rMin = amount;
@@ -202,6 +204,67 @@ void PhysicsBody::applyDeltas() {
         state.minAngularDeltaZX.x + state.maxAngularDeltaZX.x;
     state.angularVelZX.y +=
         state.minAngularDeltaZX.y + state.maxAngularDeltaZX.y;
+}
+
+/**
+ * @brief Corrects drift in the local axes after a rotation step.
+ */
+void PhysicsBody::orthonormalize() {
+    f32 limit = 2.8f;
+    f32 sum;
+    do {
+        nw4r::math::VEC3Normalize(&state.basisX, &state.basisX);
+        nw4r::math::VEC3Normalize(&state.basisY, &state.basisY);
+        nw4r::math::VEC3Normalize(&state.basisZ, &state.basisZ);
+
+        nw4r::math::VEC3 crossX;
+        crossX.x =
+            state.basisY.y * state.basisZ.z - state.basisY.z * state.basisZ.y;
+        crossX.y =
+            state.basisY.z * state.basisZ.x - state.basisY.x * state.basisZ.z;
+        crossX.z =
+            state.basisY.x * state.basisZ.y - state.basisY.y * state.basisZ.x;
+
+        nw4r::math::VEC3 crossY;
+        crossY.x =
+            state.basisZ.y * state.basisX.z - state.basisZ.z * state.basisX.y;
+        crossY.y =
+            state.basisZ.z * state.basisX.x - state.basisZ.x * state.basisX.z;
+        crossY.z =
+            state.basisZ.x * state.basisX.y - state.basisZ.y * state.basisX.x;
+
+        nw4r::math::VEC3 crossZ;
+        crossZ.x =
+            state.basisX.y * state.basisY.z - state.basisX.z * state.basisY.y;
+        crossZ.y =
+            state.basisX.z * state.basisY.x - state.basisX.x * state.basisY.z;
+        crossZ.z =
+            state.basisX.x * state.basisY.y - state.basisX.y * state.basisY.x;
+
+        f32 lengthX = sqrtf(crossX.x * crossX.x + crossX.y * crossX.y +
+                            crossX.z * crossX.z);
+        f32 invX = 1.0f / lengthX;
+        state.basisX.x = 0.5f * (state.basisX.x + invX * crossX.x);
+        state.basisX.y = 0.5f * (state.basisX.y + invX * crossX.y);
+        state.basisX.z = 0.5f * (state.basisX.z + invX * crossX.z);
+        sum = lengthX;
+
+        f32 lengthY = sqrtf(crossY.x * crossY.x + crossY.y * crossY.y +
+                            crossY.z * crossY.z);
+        f32 invY = 1.0f / lengthY;
+        state.basisY.x = 0.5f * (state.basisY.x + invY * crossY.x);
+        state.basisY.y = 0.5f * (state.basisY.y + invY * crossY.y);
+        state.basisY.z = 0.5f * (state.basisY.z + invY * crossY.z);
+        sum += lengthY;
+
+        f32 lengthZ = sqrtf(crossZ.x * crossZ.x + crossZ.y * crossZ.y +
+                            crossZ.z * crossZ.z);
+        f32 invZ = 1.0f / lengthZ;
+        state.basisZ.x = 0.5f * (state.basisZ.x + invZ * crossZ.x);
+        state.basisZ.y = 0.5f * (state.basisZ.y + invZ * crossZ.y);
+        state.basisZ.z = 0.5f * (state.basisZ.z + invZ * crossZ.z);
+        sum += lengthZ;
+    } while (sum < limit);
 }
 
 /**

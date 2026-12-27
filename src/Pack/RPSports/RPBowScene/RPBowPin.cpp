@@ -84,6 +84,13 @@ inline void PinPhysicsBody::limitSpin(nw4r::math::VEC3& rSpin, f32 limitSq) {
 }
 
 /**
+ * @brief Keeps the pin's 3D sound sources at its current position.
+ */
+void PinPhysicsBody::updateSoundPosition() {
+    pSound->set3DPosition(state.position);
+}
+
+/**
  * @brief Updates the collision shape and limits the pin's angular velocity.
  *
  * @param blend Interpolation factor between the two sets of radii
@@ -195,4 +202,4 @@ void PinPhysicsBody::setGeometry(const nw4r::math::VEC3& rHome, f32 pinHeight,
     pAltRadii = pAlternate;
 }
 
-PinPhysicsBody::PinPhysicsBody() : unkPtr_0x298(NULL), unkPtr_0x2A0(NULL) {}
+PinPhysicsBody::PinPhysicsBody() : pSound(NULL), unkPtr_0x2A0(NULL) {}

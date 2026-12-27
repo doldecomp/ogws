@@ -37,6 +37,13 @@ void RPBowLane::triggerPinSetter(int spawnNewRack) {
     }
 }
 
+static inline void placeNewPin(PinPhysicsBody* pBody, nw4r::math::VEC3 pos) {
+    pBody->state.position = pos;
+    pBody->state.basisX = nw4r::math::VEC3(1.0f, 0.0f, 0.0f);
+    pBody->state.basisY = nw4r::math::VEC3(0.0f, 1.0f, 0.0f);
+    pBody->state.basisZ = nw4r::math::VEC3(0.0f, 0.0f, 1.0f);
+}
+
 /**
  * @brief Updates the pin setter state and animations
  *
@@ -57,10 +64,9 @@ int RPBowLane::updatePinSetter() {
             pPinManager->pPinBodies[i]->mode = PinPhysicsBody::MODE_FREE;
         }
 
-        float z = throwContext.ballMtx._23;
-        float y = throwContext.ballMtx._13;
-        float x = throwContext.ballMtx._03;
-        nw4r::math::VEC3 ballPos(x, y, z);
+        nw4r::math::VEC3 ballPos(throwContext.ballMtx._03,
+                                 throwContext.ballMtx._13,
+                                 throwContext.ballMtx._23);
 
         if (ballPos.z < SWEEPER_BALL_Z_TRIGGER) {
             pPinSetter->mSequencePhase = 1;
@@ -104,33 +110,11 @@ int RPBowLane::updatePinSetter() {
         for (int i = 0; i < pinCount; i++) {
             pPinManager->pPinBodies[i]->reset();
 
-            nw4r::math::VEC3 basisZ;
-            nw4r::math::VEC3 basisY;
-            nw4r::math::VEC3 basisX;
-
             pPinManager->pPinBodies[i]->isActive = 1;
 
             PinPhysicsBody* pBody = pPinManager->pPinBodies[i];
-            nw4r::math::VEC3 pos = pBody->homePosition;
-            pos.y = 8.0f;
-
-            pBody->state.position = pos;
-
-            basisX.x = 1.0f;
-            basisX.y = 0.0f;
-            basisX.z = 0.0f;
-            pBody->state.basisX = basisX;
-
-            basisY.x = 0.0f;
-            basisY.y = 1.0f;
-            basisY.z = 0.0f;
-            pBody->state.basisY = basisY;
-
-            basisZ.x = 0.0f;
-            basisZ.y = 0.0f;
-            basisZ.z = 1.0f;
-            pBody->state.basisZ = basisZ;
-
+            placeNewPin(pBody, nw4r::math::VEC3(pBody->homePosition.x, 8.0f,
+                                                pBody->homePosition.z));
             pPinManager->pPinBodies[i]->mode = PinPhysicsBody::MODE_LOWER;
         }
     }

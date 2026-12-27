@@ -2,6 +2,7 @@
 #define RP_SPORTS_BOW_PHYSICS_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAudio/RPSndObject.h>
 #include <Pack/RPKernel.h>
 
 //! @addtogroup rp_bow
@@ -139,7 +140,7 @@ struct PinPhysicsBody : public PhysicsBody {
     u8 flag_0x290;                 // offset 0x290, size 0x1
     u8 pad_0x291[0x3];             // offset 0x291, size 0x3
     f32 maxAngularSpeed;           // offset 0x294, size 0x4
-    void* unkPtr_0x298;            // offset 0x298, size 0x4
+    RPSndObject* pSound;           // offset 0x298, size 0x4
     u8 flag_0x29C;                 // offset 0x29C, size 0x1
     u8 pad_0x29D[0x3];             // offset 0x29D, size 0x3
     void* unkPtr_0x2A0;            // offset 0x2A0, size 0x4
@@ -157,6 +158,7 @@ struct PinPhysicsBody : public PhysicsBody {
     void updateTransform();
     void resetOrientation();
     void updateRestState();
+    void updateSoundPosition();
     void limitSpin(nw4r::math::VEC3& rSpin, f32 limitSq);
     void updateCollisionSpheres(f32 blend);
     void getCollisionSphere(int index, nw4r::math::VEC3* pCenter, f32* pRadius,
