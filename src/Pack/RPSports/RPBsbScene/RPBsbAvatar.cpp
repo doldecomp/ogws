@@ -25,7 +25,7 @@ struct RPBsbAvatarParams {
 extern "C" {
 RPGrpModel* fn_801C143C(RPSysKokeshi*);
 RPGrpModel* fn_801C1444(RPSysKokeshi*);
-void fn_801C141C(RPSysKokeshi*, bool);
+void fn_801C141C(RPSysKokeshi*, u8);
 f32 fn_801BEB1C(f32);
 void fn_801BEB18(EGG::Matrix34f*);
 nw4r::math::VEC3 fn_801BEC2C(const nw4r::math::MTX34*, int);

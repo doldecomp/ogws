@@ -69,6 +69,8 @@ public:
     void PreparePitch(bool alternate);
     void ResetCpu();
     void ReturnToReady();
+    bool HasReleased() const { return mReleased; }
+    void SetRecoveryTime(f32 time) { mRecoveryTime = time; }
 
 private:
     void PlayPair(u32 first, f32 power);

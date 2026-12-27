@@ -79,10 +79,10 @@ protected:
     nw4r::math::VEC3 mOffset;
     EGG::Matrix34f mTransform;
     EGG::Matrix34f mSecondary;
-    u8 unkDC[12];
+    nw4r::math::VEC3 mStartPosition;
     nw4r::math::VEC3 mRotation;
     bool mEnabled;
-    bool mLeftHanded;
+    u8 mLeftHanded;
     bool mCpu;
     u8 mViewNum;
     int mLeftWrist;

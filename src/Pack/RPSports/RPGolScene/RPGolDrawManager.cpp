@@ -22,7 +22,6 @@ extern "C" void fn_801AF454(RPGrpRenderer*);
 extern "C" bool fn_8029CB14();
 extern "C" void fn_80290BA4(GolfDemoContext*);
 extern "C" void fn_802917A0(GolfDemoContext*);
-extern "C" void fn_802A27E0(ClubContext*);
 extern "C" void fn_8029126C(GolfDemoContext*);
 extern "C" void fn_80291268(GolfDemoContext*);
 
@@ -165,7 +164,7 @@ void RPGolDrawManager::Draw() {
             break;
         case RPGrpRenderer::RENDERPASS_3DOPA:
             fn_802917A0(lbl_804BF868);
-            fn_802A27E0(lbl_804BF8D0);
+            lbl_804BF8D0->DrawGuide();
             break;
         }
         break;

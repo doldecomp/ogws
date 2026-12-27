@@ -29,6 +29,7 @@ public:
     void SetVisible(int index, bool visible);
     bool IsFinished(int index);
     Point GetClubPosition() const;
+    RPGolLayoutArg* GetArg() const { return mpArg; }
     Point GetShotPosition() const;
     int GetShotWidth() const;
     int GetShotHeight() const;

@@ -4,6 +4,7 @@
 
 class RPGolLayoutArg {
     friend class RPGolLayoutManager;
+    friend class RPGolPlayerManager;
 public:
     RPGolLayoutArg() : mUnkBC(false), mUnkC0(1), mUnkC4(true),
                        mUnkC5(false), mUnkC8(0), mUnkCC(true) {}
@@ -14,7 +15,9 @@ public:
     int SetDistance(f32 distance);
 
 private:
-    u8 mUnk0[0x40];
+    u8 mUnk0[0x38];
+    bool mUnk38;
+    int mClubIndex;
     u8 mClub;
     u8 mUnk41[0xB];
     f32 mWindSpeed;

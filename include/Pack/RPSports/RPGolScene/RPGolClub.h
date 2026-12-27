@@ -3,50 +3,7 @@
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <nw4r/math.h>
 
-struct ClubSettings {
-    u8 pad[0x37];
-    bool finished;
-    u8 pad38[4];
-    f32 heading;
-    nw4r::math::VEC2 aim;
-    u8 pad48[0xC];
-    Vec position;
-    u8 pad60[0xC];
-    u16 surface;
-    u8 pad6E[0xA];
-    int strokes;
-    int limit;
-    bool useModelA;
-    u8 pad81[3];
-    int controller;
-    u8 pad88[0x44];
-
-    bool AtLimit() const { return limit == strokes + 2; }
-};
-
-struct ClubContext {
-    u8 pad[4];
-    ClubSettings players[4];
-    ClubSettings* settings;
-    int playerCount;
-    bool mUnk33C;
-
-    int CurrentIndex() const { return settings - players; }
-    bool ShowBall(int i) const {
-        if (players[i].strokes <= 0) {
-            return false;
-        }
-        if (i == CurrentIndex() && !mUnk33C) {
-            return true;
-        }
-        if (players[i].finished || players[i].AtLimit()) {
-            return false;
-        }
-        return true;
-    }
-};
-
-extern ClubContext* lbl_804BF8D0;
+#include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
 
 struct RPGolModel;
 

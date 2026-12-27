@@ -46,14 +46,6 @@ extern "C" void fn_8029DC7C();
 extern "C" void fn_8029D994(RPGolConfig*);
 extern "C" const char* fn_8029D978();
 extern "C" void fn_8029CAA8(RPGolConfig*);
-extern "C" void fn_802A344C();
-extern "C" void fn_802A3408();
-extern "C" void fn_802A3254(ClubContext*);
-extern "C" void fn_802A3178(ClubContext*);
-extern "C" void fn_802A30F8(ClubContext*, int);
-extern "C" void fn_802A2F14(ClubContext*);
-extern "C" void fn_802A2CB4(ClubContext*);
-extern "C" void fn_802A28DC(ClubContext*);
 extern "C" void fn_802AA380();
 extern "C" void fn_802AA33C();
 extern "C" void fn_802AA044(RPGolClubManager*);
@@ -130,7 +122,7 @@ void RPGolMain::Configure() {
     fn_80294008();
     RPGolBallManager::CreateInstance();
     fn_802AA380();
-    fn_802A344C();
+    RPGolPlayerManager::CreateInstance();
     RPGolCameraManager::CreateInstance();
     RPGolDrawManager::CreateInstance();
     RPGrpModelResManager::GetCurrent()->CreateResourceList(256);
@@ -166,7 +158,7 @@ void RPGolMain::LoadResource() {
     fn_80293B90(lbl_804BF868);
     lbl_804BF890->LoadResource();
     fn_802AA044(lbl_804BF900);
-    fn_802A3254(lbl_804BF8D0);
+    lbl_804BF8D0->LoadResource();
     lbl_804BF860->LoadResource();
     fn_802AC2AC(lbl_804BF920);
     fn_8029CAA8(lbl_804BF8C4);
@@ -183,7 +175,7 @@ void RPGolMain::Reset() {
     fn_80293978(lbl_804BF868);
     lbl_804BF890->Reset();
     fn_802A9FE0(lbl_804BF900);
-    fn_802A3178(lbl_804BF8D0);
+    lbl_804BF8D0->Reset();
     lbl_804BF860->Reset();
 }
 
@@ -197,7 +189,7 @@ void RPGolMain::StartHole(int player) {
     if (config->IsFirstMode(value) || config->IsSecondMode(value)) {
         fn_802937C8(lbl_804BF868);
     }
-    fn_802A30F8(lbl_804BF8D0, player);
+    lbl_804BF8D0->StartHole(player);
     lbl_804BF890->StartHole();
     lbl_804BF860->StartHole(player);
     fn_802936A0(lbl_804BF868, player);
@@ -210,7 +202,7 @@ void RPGolMain::Update() {
     fn_80292FA4(lbl_804BF868);
     if (!mUnk10) {
         if (!lbl_804BF860->IsDemoPlaying()) {
-            fn_802A28DC(lbl_804BF8D0);
+            lbl_804BF8D0->Step();
         }
         fn_802AC238(lbl_804BF920);
         lbl_804BF860->CheckTransition();
@@ -230,13 +222,13 @@ void RPGolMain::Update() {
         }
         fn_80292F18(lbl_804BF868);
         fn_80292C7C(lbl_804BF868);
-        fn_802A2F14(lbl_804BF8D0);
+        lbl_804BF8D0->UpdateGuide();
     } else {
         fn_802AC238(lbl_804BF920);
     }
     fn_802922F8(lbl_804BF868);
     lbl_804BF890->UpdateModels();
-    fn_802A2CB4(lbl_804BF8D0);
+    lbl_804BF8D0->UpdateModels();
     lbl_804BF870->UpdateTreeOpacity();
 }
 
@@ -250,7 +242,7 @@ void RPGolMain::Exit() {
     fn_80293FC4();
     RPGolBallManager::DestroyInstance();
     fn_802AA33C();
-    fn_802A3408();
+    RPGolPlayerManager::DestroyInstance();
     RPGolCameraManager::DestroyInstance();
     RPGolDrawManager::DestroyInstance();
     RPGolLayoutManager::DestroyInstance();

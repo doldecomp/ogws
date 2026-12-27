@@ -1,55 +1,11 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceManager.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbSequenceRenzoku.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRemote.h>
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsStaticMem.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayerMgr.h>
 #include <Pack/RPSystem/RPSysSceneCreator.h>
-
-class RPBsbField {
-public:
-    RPBsbField();
-    virtual ~RPBsbField();
-    virtual void VF_0xC();
-    virtual void Init();
-    virtual void VF_0x14();
-    virtual void VF_0x18();
-    virtual void VF_0x1C();
-    virtual void Load();
-    virtual void Reset();
-    virtual void Update();
-    virtual void UpdateScene();
-    virtual void Draw();
-    u8 unk_0x4[0x80];
-};
-
-struct RPBsbSequenceArgs {
-    RPBsbField* field;
-    RPBsbRemote* remotes;
-    u8 unk_0x8[8];
-    int mode;
-};
-
-class RPBsbSequenceBase : public RPBsbStateMachine {
-public:
-    virtual void Create(RPBsbSequenceArgs*);
-    virtual void Load();
-    virtual void Reset();
-    virtual int Update(f32);
-    virtual void UpdateScene();
-    virtual void SysDraw();
-    virtual void DrawBefore();
-    virtual void DrawOpaque();
-    virtual void DrawTranslucent();
-    virtual void DrawShadow();
-    virtual void VF_0x40();
-    virtual void DrawExtra();
-    virtual void Stop();
-    virtual int GetScore();
-    virtual void Finish();
-    u8 unk_0x2C[0x140 - 0x2C];
-    void* context;
-};
 
 class RPBsbSequenceVs : public RPBsbSequenceBase {
 public:
@@ -60,11 +16,6 @@ class RPBsbSequenceHomerun : public RPBsbSequenceBase {
 public:
     RPBsbSequenceHomerun();
     u8 unk_0x144[0x238 - 0x144];
-};
-class RPBsbSequenceRenzoku : public RPBsbSequenceBase {
-public:
-    RPBsbSequenceRenzoku();
-    u8 unk_0x144[0x1E8 - 0x144];
 };
 class RPBsbSequenceUchiwake : public RPBsbSequenceBase {
 public:

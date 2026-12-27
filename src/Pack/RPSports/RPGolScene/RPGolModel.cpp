@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolUtlVec.h>
 #include <Pack/RPSports/RPGolScene/RPGolModel.h>
 #include <Pack/RPSports/RPGolScene/RPGolMath.h>
 #include <Pack/RPSports/RPGolScene/RPGolUtlMtx.h>
@@ -9,9 +10,6 @@ extern const u8 lbl_804C3F77;
 extern const u8 lbl_804C3F7B;
 static MTX34 sBillboard;
 
-struct RPGolUtlVec : public VEC3 {
-    ~RPGolUtlVec() {}
-};
 
 struct RPGolBillboard {
     RPGolUtlMtx rotation;
