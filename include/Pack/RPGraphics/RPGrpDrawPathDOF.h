@@ -18,8 +18,10 @@ public:
         mpDOF = static_cast<EGG::DrawPathDOF*>(
             pRenderer->getDrawPathBase(EGG::ScnRenderer::cDrawPath_DOF));
 
-        // TODO(kiwi) Need to figure out the EGG class layout
-        // mpDOF->unk80 = 0;
+#if defined(VERSION_RSPE01_01)
+        // The Rev 1 constructor clears this word in the opaque EGG block.
+        *reinterpret_cast<s32*>(reinterpret_cast<u8*>(mpDOF) + 0x80) = 0;
+#endif
     }
 
 private:
