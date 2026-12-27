@@ -44,11 +44,7 @@ public:
     static RPGrpHandle createModel(const char* pName, EArchive archive);
 
 private:
-    EGG::Archive** mppArchives; // at 0x4
-    void* unk8;
-    void* unkC;
-    void* unk10;
-    void* unk14;
+    EGG::Archive* mpArchives[EArchive_Max]; // at 0x4
 };
 
 //! @}
