@@ -1,26 +1,10 @@
 #ifndef RP_BSB_PITCHER_H
 #define RP_BSB_PITCHER_H
-#include <Pack/RPSports/RPBsbScene/RPBsbAvatar.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbFielder.h>
 
 class RPSysEffect;
 
-// Partial fielder layout between the avatar and pitcher-specific states.
-class RPBsbPitcherBase : public RPBsbAvatar {
-public:
-    RPBsbPitcherBase();
-    virtual ~RPBsbPitcherBase();
-
-protected:
-    u8 unk158[0x1B8 - 0x158];
-    nw4r::math::VEC3 mBasePos;
-    u8 unk1C4[0x25C - 0x1C4];
-    nw4r::math::MTX34 mJointMtx;
-    u8 unk28C[0x3FC - 0x28C];
-    bool mDirty;
-    u8 unk3FD[0x414 - 0x3FD];
-};
-
-class RPBsbPitcher : public RPBsbPitcherBase {
+class RPBsbPitcher : public RPBsbFielder {
 public:
     class State {
     public:

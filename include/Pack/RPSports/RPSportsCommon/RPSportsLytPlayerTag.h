@@ -12,6 +12,8 @@ public:
     virtual void Draw();
 
     void SetVisible(bool visible);
+    nw4r::lyt::Pane* GetModelPane() const { return mpModel; }
+    void SetPosition(f32 x, f32 y) { mPosition.x = x; mPosition.y = y; }
 
 private:
     enum State { Hidden, Visible, StateCount };

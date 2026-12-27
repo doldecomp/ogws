@@ -3,34 +3,7 @@
 #include <egg/math/eggMatrix.h>
 #include <egg/math/eggVector.h>
 
-struct RunnerState {
-    u8 pad[0x28];
-};
-
-class RPBsbFielder : public RunnerState {
-public:
-    virtual ~RPBsbFielder();
-    virtual void VF_0xC();
-    virtual void VF_0x10();
-    virtual void VF_0x14();
-    virtual void VF_0x18();
-    virtual void VF_0x1C();
-    virtual void VF_0x20();
-    virtual void VF_0x24();
-    virtual void VF_0x28();
-    virtual void Reset();
-
-    u8 pad2C[0x7C - 0x2C];
-    EGG::Matrix34f mTransform;
-    u8 padAC[0x10C - 0xAC];
-    int mNumber;
-    u8 pad110[0x170 - 0x110];
-    EGG::Vector3f mOffset;
-    u8 pad17C[0x3FF - 0x17C];
-    bool mFlag;
-    u8 pad400[0xC];
-    int mBase;
-};
+#include <Pack/RPSports/RPBsbScene/RPBsbFielder.h>
 
 extern "C" {
 void fn_802573EC(nw4r::math::VEC3*, RPBsbField*, int);
@@ -83,7 +56,7 @@ void RPBsbRunnerManager::ResetRunners() {
     for (int i = 0; i < NUM_RUNNERS; ++i) {
         RPBsbFielder* runner = mpRunners[i];
         runner->Reset();
-        runner->mOffset = zero;
+        runner->mRunnerOffset = zero;
     }
     mAdvancing = false;
 }

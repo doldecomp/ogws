@@ -4,6 +4,13 @@
 
 class RPGolLayoutArg {
     friend class RPGolLayoutManager;
+    friend class RPGolLytHoleDemo;
+    friend class RPGolLytHoleOut;
+    friend class RPGolLytTargetPoint;
+    friend class RPGolLytShotNumber;
+    friend class RPGolLytStartPoint;
+    friend class RPGolLytGiveUp;
+    friend class RPGolLytLiePin;
     friend class RPGolPlayerManager;
 public:
     RPGolLayoutArg() : mUnkBC(false), mUnkC0(1), mUnkC4(true),
@@ -15,7 +22,8 @@ public:
     int SetDistance(f32 distance);
 
 private:
-    u8 mUnk0[0x38];
+    u8 mUnk0[0x34];
+    int mMode;
     bool mUnk38;
     int mClubIndex;
     u8 mClub;
@@ -23,9 +31,19 @@ private:
     f32 mWindSpeed;
     f32 mHeight;
     f32 mDistance;
-    u8 mUnk58[0x10];
+    int mHoleResult;
+    int mHole;
+    int mPar;
+    int mTargetPoints;
     bool mUseShortDistance;
-    u8 mUnk69[0x53];
+    u8 mUnk69[3];
+    int mShotNumber;
+    int mStartPoint;
+    int mGiveUpScore;
+    bool mTryAgain;
+    int mLie;
+    bool mUnk80;
+    u8 mUnk81[0x3B];
     bool mUnkBC;
     int mUnkC0;
     bool mUnkC4;

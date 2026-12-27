@@ -3,6 +3,7 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytChallenge.h>
 #include <Pack/RPUtility/RPUtlLayoutSimpleBase.h>
 #include <Pack/RPKernel/IRPSysHostIOSocket.h>
+#include <Pack/RPSports/RPGolScene/RPGolLytParts.h>
 
 using nw4r::math::MTX34;
 
@@ -32,75 +33,6 @@ public:
     u8 pad[0x2ec];
 };
 
-class RPGolLytHoleOut : public RPSportsLytBase {
-public:
-    virtual void init(RPSysLytResAccessor*, RPSysMessage*);
-    virtual void reset();
-    virtual void calc(SceneContext*);
-    virtual void draw();
-    virtual bool isFinished() const;
-    u8 pad[0x5c];
-};
-
-class RPGolLytHoleDemo : public RPSportsLytBase {
-public:
-    virtual void init(RPSysLytResAccessor*, RPSysMessage*);
-    virtual void reset();
-    virtual void calc(SceneContext*);
-    virtual void draw();
-    virtual bool isFinished() const;
-    u8 pad[0x1c];
-};
-
-class RPGolLytTargetPoint : public RPSportsLytBase {
-public:
-    virtual void init(RPSysLytResAccessor*, RPSysMessage*);
-    virtual void reset();
-    virtual void calc(SceneContext*);
-    virtual void draw();
-    virtual bool isFinished() const;
-    u8 pad[0x18];
-};
-
-class RPGolLytShotNumber : public RPSportsLytBase {
-public:
-    virtual void init(RPSysLytResAccessor*, RPSysMessage*);
-    virtual void reset();
-    virtual void calc(SceneContext*);
-    virtual void draw();
-    virtual bool isFinished() const;
-    u8 pad[0x20];
-};
-
-class RPGolLytStartPoint : public RPSportsLytBase {
-public:
-    virtual void init(RPSysLytResAccessor*, RPSysMessage*);
-    virtual void reset();
-    virtual void calc(SceneContext*);
-    virtual void draw();
-    virtual bool isFinished() const;
-    u8 pad[0x1c];
-};
-
-class RPGolLytGiveUp : public RPSportsLytBase {
-public:
-    virtual void init(RPSysLytResAccessor*, RPSysMessage*);
-    virtual void reset();
-    virtual void calc(SceneContext*);
-    virtual void draw();
-    virtual bool isFinished() const;
-    u8 pad[0x28];
-};
-
-class RPGolLytLiePin : public RPSportsLytBase {
-public:
-    virtual void init(RPSysLytResAccessor*, RPSysMessage*);
-    virtual void reset();
-    virtual void calc(SceneContext*);
-    virtual void draw();
-    virtual bool isFinished() const;
-    u8 pad[0x2c];
-};
 
 class RPGolLytScorecard : public RPSportsLytBase {
 public:

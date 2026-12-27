@@ -3,16 +3,7 @@
 #include <Pack/RPSystem.h>
 #include <Pack/RPUtility/RPUtlLytFrameCursor.h>
 
-// Fields accessed by the manager while the layout itself is still external.
-class RPSportsLytPlayerNumSelect : public RPUtlLayoutSimpleBase {
-public:
-    void* state;
-    u8 unkC[0x1C - 0xC];
-    int selection;
-    u8 unk20[0x44 - 0x20];
-    nw4r::lyt::Pane* panes[2];
-    u8 unk4C[0x70 - 0x4C];
-};
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytPlayerNumSelect.h>
 
 class RPSportsLytABPress {
 public:
@@ -25,16 +16,6 @@ public:
 };
 
 extern "C" {
-nw4r::lyt::Pane* fn_801E7F5C(RPSportsLytPlayerNumSelect*, int);
-void fn_801E7F88(RPSportsLytPlayerNumSelect*);
-void fn_801E7FE8(RPSportsLytPlayerNumSelect*, int, u32);
-void fn_801E80F8(RPSportsLytPlayerNumSelect*);
-void fn_801E8190(RPSportsLytPlayerNumSelect*, int);
-void fn_801E7EB4(RPSportsLytPlayerNumSelect*, int);
-void fn_801E8320(RPSportsLytPlayerNumSelect*);
-int fn_801E8298(RPSportsLytPlayerNumSelect*, const EGG::Vector2f*);
-RPSportsLytPlayerNumSelect* fn_801E90E4(void*);
-bool fn_801E95E8(void*, int);
 bool fn_801D71E0(RPSportsLytMenuFrame*);
 void fn_801D7210(RPSportsLytMenuFrame*, u32);
 void fn_801D7220(RPSportsLytMenuFrame*, int, int);
@@ -162,11 +143,7 @@ RPSportsPlayerNumSelectMgr::RPSportsPlayerNumSelectMgr(int mode) {
     for (int i = 0; i < StateCount; ++i) {
         mpState->Bind(callbacks[i][0], callbacks[i][1], i);
     }
-    void* storage = ::operator new(0x70);
-    if (storage) {
-        storage = fn_801E90E4(storage);
-    }
-    mpSelect = static_cast<RPSportsLytPlayerNumSelect*>(storage);
+    mpSelect = new RPSportsLytPlayerNumSelect();
     mpAdvice = new RPSportsLytPlayAdvice();
     mpFrame = NULL;
     mpCursor = new RPUtlLytFrameCursor();
@@ -213,7 +190,7 @@ void RPSportsPlayerNumSelectMgr::Reset(RPSportsLytMenuFrame* frame) {
 void RPSportsPlayerNumSelectMgr::Calculate() {
     mPointer = RPSysCursorDrawMgr::GetInstance()->getActiveCursorPos();
     mPreviousHover = mHover;
-    mHover = fn_801E8298(mpSelect, &mPointer);
+    mHover = mpSelect->HitTest(mPointer);
     mpState->Calc();
     if (mpState->current == Hidden || (mpState->current == Done && mResult != 0)) {
         return;
@@ -230,14 +207,14 @@ void RPSportsPlayerNumSelectMgr::Calculate() {
 }
 
 void RPSportsPlayerNumSelectMgr::BeginEnter() {
-    fn_801E8320(mpSelect);
+    mpSelect->Show();
     int choice = mChoice;
     mUsingButtons = true;
     mHover = choice;
 }
 
 void RPSportsPlayerNumSelectMgr::CalcEnter() {
-    if (fn_801E95E8(mpSelect->state, 2)) {
+    if (mpSelect->IsCurrent(2)) {
         mpState->Change(Select);
     }
 }
@@ -253,13 +230,13 @@ void RPSportsPlayerNumSelectMgr::CalcSelect() {
         mUsingButtons = false;
         if (!fn_801D72EC(mpFrame, &mPointer) && (mHover != mPreviousHover || mOverBack)) {
             RPSysCoreController::getActiveController()->rumble(RPSysCoreController::cRumblePattern_Cursor);
-            fn_801E7EB4(mpSelect, mChoice);
+            mpSelect->PlayCursor(mChoice);
         }
     } else if (!mUsingButtons) {
         if (RPSysCoreController::getActiveController()->downTrigger(0xF000F)) {
             mUsingButtons = true;
             mChoice = mLastChoice;
-            fn_801E7EB4(mpSelect, mChoice);
+            mpSelect->PlayCursor(mChoice);
         } else {
             mChoice = -1;
         }
@@ -271,7 +248,7 @@ void RPSportsPlayerNumSelectMgr::CalcSelect() {
             mChoice = 1;
         }
         if (mChoice != previous) {
-            fn_801E7EB4(mpSelect, mChoice);
+            mpSelect->PlayCursor(mChoice);
         }
     }
 
@@ -285,9 +262,9 @@ void RPSportsPlayerNumSelectMgr::CalcSelect() {
         mOverBack = false;
     }
     if (mChoice != -1) {
-        fn_801E8190(mpSelect, mChoice);
+        mpSelect->Focus(mChoice);
     } else {
-        fn_801E80F8(mpSelect);
+        mpSelect->ClearFocus();
     }
     if (mChoice != -1 && RPSysCoreController::getActiveController()->downTrigger(WPAD_BUTTON_A)) {
         mpState->Change(Confirm);
@@ -301,14 +278,14 @@ void RPSportsPlayerNumSelectMgr::CalcSelect() {
     }
     if (mUsingButtons) {
         mpCursor->SetVisible(true);
-        mpCursor->SetPane(mpSelect->panes[mChoice]);
+        mpCursor->SetPane(mpSelect->GetChoicePane(mChoice));
     } else {
         mpCursor->SetVisible(false);
     }
 }
 
 void RPSportsPlayerNumSelectMgr::BeginConfirm() {
-    fn_801E7FE8(mpSelect, mChoice, RPSysPlayerMgr::GetInstance()->getSpeakerFlag(-1));
+    mpSelect->Press(mChoice, RPSysPlayerMgr::GetInstance()->getSpeakerFlag(-1));
     mUsingButtons = false;
     mpCursor->SetVisible(false);
     switch (mChoice) {
@@ -320,12 +297,12 @@ void RPSportsPlayerNumSelectMgr::BeginConfirm() {
 
 void RPSportsPlayerNumSelectMgr::CalcConfirm() {
     if (mChoice != -1) {
-        fn_801E8190(mpSelect, mChoice);
+        mpSelect->Focus(mChoice);
     } else {
-        fn_801E80F8(mpSelect);
+        mpSelect->ClearFocus();
     }
     bool confirmed = false;
-    if (mpSelect->selection != -1 && fn_801E95E8(mpSelect->state, 2)) {
+    if (mpSelect->GetSelection() != -1 && mpSelect->IsCurrent(2)) {
         confirmed = true;
     }
     if (confirmed) {
@@ -348,7 +325,7 @@ void RPSportsPlayerNumSelectMgr::BeginCancel() {
 }
 
 void RPSportsPlayerNumSelectMgr::CalcCancel() {
-    fn_801E80F8(mpSelect);
+    mpSelect->ClearFocus();
     if (fn_801D71E0(mpFrame)) {
         mpState->Change(Leave);
     }
@@ -391,11 +368,11 @@ void RPSportsPlayerNumSelectMgr::CalcButtons() {
 }
 
 void RPSportsPlayerNumSelectMgr::BeginLeave() {
-    fn_801E7F88(mpSelect);
+    mpSelect->Hide();
 }
 
 void RPSportsPlayerNumSelectMgr::CalcLeave() {
-    if (fn_801E95E8(mpSelect->state, 5)) {
+    if (mpSelect->IsCurrent(5)) {
         mpState->Change(Done);
     }
 }
@@ -434,5 +411,5 @@ void RPSportsPlayerNumSelectMgr::Start(const Players& players) {
 }
 
 nw4r::lyt::Pane* RPSportsPlayerNumSelectMgr::GetPlayerModelPane(int player) const {
-    return fn_801E7F5C(mpSelect, player);
+    return mpSelect->GetPlayerModelPane(player);
 }
