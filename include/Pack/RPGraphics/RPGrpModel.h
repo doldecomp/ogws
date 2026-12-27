@@ -339,6 +339,7 @@ public:
     }
 
 #if defined(VERSION_RSPE01_01)
+    void SetPriorityOpa(u8 priority) { unk3 = priority; }
     u8 GetPriorityOpa() const { return unk3; }
 #endif
 

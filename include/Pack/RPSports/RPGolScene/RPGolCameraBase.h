@@ -16,6 +16,8 @@ struct TiltContext {
     TiltSettings* view;
     u8 pad_0xC[8];
     TiltSettings* settings;
+    u8 pad_0x18[4];
+    int treeOpacity;
 };
 
 extern TiltContext* lbl_804BF870;
@@ -25,6 +27,7 @@ class RPGolCameraObject : public RP_DEBUG_STUB_1 {};
 class RPGolCameraBase : public RPGolCameraObject {
     friend class RPGolCameraManager;
     friend class RPGolBallManager;
+    friend class RPGolTree;
 public:
     RPGolCameraBase();
     virtual ~RPGolCameraBase() {}

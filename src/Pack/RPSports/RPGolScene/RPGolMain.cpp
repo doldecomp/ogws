@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolConfig.h>
 #include <Pack/RPSports/RPGolScene/RPGolLayoutManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
@@ -16,35 +17,12 @@
 #include <Pack/RPKernel/RPSysMessage.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
 
-class RPGolConfig {
-public:
-    u8 pad[0x94];
-    int mode;
-
-    bool IsFirstMode(int value) const {
-        bool result = true;
-        if (value != 4 && value != 7) {
-            result = false;
-        }
-        return result;
-    }
-
-    bool IsSecondMode(int value) const {
-        bool result = false;
-        if (value == 3 || mode == 6) {
-            result = true;
-        }
-        return result;
-    }
-};
-
 class RPGolClubManager;
 class RPGolSequenceManager;
 struct GolfDemoContext;
 
 RPGolMain* lbl_804BF850;
 extern GolfDemoContext* lbl_804BF868;
-extern RPGolConfig* lbl_804BF8C4;
 extern RPGolClubManager* lbl_804BF900;
 extern RPGolSequenceManager* lbl_804BF920;
 
