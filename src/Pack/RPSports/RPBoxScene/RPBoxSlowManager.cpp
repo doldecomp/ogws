@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxSlowManager.h>
 
 struct SlowPreset {
@@ -12,17 +13,6 @@ static const SlowPreset sPresets[] = {
     {0.05f, 6, 80, 6},  {0.1f, 0, 30, 1},  {0.1f, 6, 20, 6},
 };
 
-struct BoxState {
-    u8 pad[0x1C];
-    int mode;
-};
-
-struct BoxContext {
-    u8 pad[0xB0];
-    BoxState* state;
-};
-
-extern BoxContext* lbl_804BF958;
 extern int lbl_804BDC28;
 extern f32 lbl_804BDC2C;
 extern f32 lbl_804BDC30;
