@@ -38,9 +38,10 @@ RPGrpTexture::RPGrpTexture(const RPGrpCaptureTexture* pCapTexture) {
  * @param pName Texture name
  */
 RPGrpTexture::RPGrpTexture(RPGrpHandle handle, const char* pName) {
-    const nw4r::g3d::ResTex tex =
+    const nw4r::g3d::ResFile file =
         RPGrpModelResManager::GetCurrent()
-            ->GetData<RPGrpModelResManager::Type_ResTex>(handle, pName);
+            ->GetData<RPGrpModelResManager::Type_ResFile>(handle);
+    const nw4r::g3d::ResTex tex = file.GetResTex(pName);
 
     EGG::GXUtility::getTexObj(&mTexObj, tex, GX_CLAMP, GX_CLAMP, GX_LINEAR,
                               GX_LINEAR);
