@@ -8,6 +8,8 @@ u32 fn_801C389C(RPGrpModel* pModel, int arg1, int arg2);
 void fn_801C37EC(RPGrpModel* pModel, int arg1, int arg2, GXColor* pColor);
 }
 
+BallReturnRackConstants gBallReturnRackConstants;
+
 RPBowNPCBall::~RPBowNPCBall() {}
 
 /**
