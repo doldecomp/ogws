@@ -182,6 +182,7 @@ public:
                    s32 idx);
 
 private:
+    void resetRecords();
     bool matchesController(s32 player, s32 oldIndex);
 
     //! Number of active players

@@ -9,7 +9,7 @@ RP_SINGLETON_IMPL_EX(RPSysPlayerMgr);
 /**
  * @brief Resets the old data to a default state
  */
-void RPSysPlayerMgr::resetOldData() {
+inline void RPSysPlayerMgr::resetRecords() {
     for (int i = 0; i < OLD_DATA_LEN; i++) {
         mpOldData[i].dataSource = -1;
         mpOldData[i].index = -1;
@@ -20,6 +20,10 @@ void RPSysPlayerMgr::resetOldData() {
 
         mpOldData[i].address.reset();
     }
+}
+
+void RPSysPlayerMgr::resetOldData() {
+    resetRecords();
 }
 
 /**
