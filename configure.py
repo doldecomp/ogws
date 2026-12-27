@@ -1652,7 +1652,7 @@ config.libs = [
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPGolScene/RPGolUtlMtx2.cpp"),
             Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolUtlVec.cpp"),
             Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolTree.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolTreeWater.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPGolScene/RPGolTreeWater.cpp"),
             Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolTee.cpp"),
             Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolBall.cpp"),
             Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolBallManager.cpp"),
