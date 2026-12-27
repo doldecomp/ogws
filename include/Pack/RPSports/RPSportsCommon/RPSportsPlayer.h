@@ -55,8 +55,10 @@ public:
     bool WasPro() const;
     u16 GetOriginalBowBest() const;
     s8 GetOriginalGolBest(RPSportsPlayerData::ECourse course) const;
-    const wchar_t* GetProLabel(f32 skill) const;
+    static const wchar_t* GetProLabel(f32 skill);
     const wchar_t* GetProLabel() const;
+    void SetNewMedal(bool value) { mNewMedal = value; }
+    void SetNewBest(bool value) { mNewBest = value; }
     void SetTrainingMedal(u8 medal);
     void SetTrainingMedal(u8 medal, RPSportsPlayerData::ESport sport,
                           RPSportsPlayerData::EGame game);
@@ -106,8 +108,8 @@ private:
     RPSportsPlayerData* mpGuest;    // at 0x1C
     u32 mUnk20;
     u32 mUnk24;
-    bool mUnk28;
-    bool mUnk29;
+    bool mNewMedal;
+    bool mNewBest;
     bool mFlags[10];       // at 0x2A
     bool mNewAllMedals[5]; // at 0x34
     bool mNewChampion;     // at 0x39

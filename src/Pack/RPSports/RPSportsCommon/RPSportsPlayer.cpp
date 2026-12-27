@@ -62,8 +62,8 @@ RPSportsPlayer::RPSportsPlayer() {
     mUnk14 = 0;
     mpOriginal = NULL;
     mpGuest = NULL;
-    mUnk28 = false;
-    mUnk29 = false;
+    mNewMedal = false;
+    mNewBest = false;
     mNewChampion = false;
     mUnk3A = false;
     mUnk20 = 0;
@@ -404,7 +404,7 @@ RPSportsScore RPSportsPlayer::GetTrainingBest(RPSportsPlayerData* pData) const {
     return score;
 }
 
-const wchar_t* RPSportsPlayer::GetProLabel(f32 skill) const {
+const wchar_t* RPSportsPlayer::GetProLabel(f32 skill) {
     if (skill >= 1000.0f) {
         RPSysMessage* pMessage = RPSportsBaseScene::GetInstance()->GetMessage();
         if (pMessage != NULL) {

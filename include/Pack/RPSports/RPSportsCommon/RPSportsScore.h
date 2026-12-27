@@ -10,6 +10,7 @@ public:
     virtual ~RPSportsScore();
     int GetScore(int index) const;
     void SetScore(int index, int value);
+    bool SelectBest(const RPSportsScore& rScore, RPSportsScore* pBest) const;
     static f32 ConvertMeters(f32 meters);
     void SetSport(int sport) { mSport = sport; }
     void SetEvent(int event) { mEvent = event; }
