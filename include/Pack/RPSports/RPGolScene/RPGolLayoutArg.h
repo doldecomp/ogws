@@ -12,10 +12,12 @@ class RPGolLayoutArg {
     friend class RPGolLytGiveUp;
     friend class RPGolLytLiePin;
     friend class RPGolPlayerManager;
+    friend class RPGolSequenceOnepat;
 public:
     RPGolLayoutArg() : mUnkBC(false), mUnkC0(1), mUnkC4(true),
                        mUnkC5(false), mUnkC8(0), mUnkCC(true) {}
 
+    void SetStartPoint(int point) { mStartPoint = point; }
     void SetHintVisible(bool visible) { mHintVisible = visible; }
     f32 GetWindSpeed() const;
     f32 GetDistance() const;

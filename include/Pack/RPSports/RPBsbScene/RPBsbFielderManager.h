@@ -8,6 +8,8 @@ class RPBsbFielder;
 class RPBsbTrainingBall;
 
 class RPBsbFielderManager {
+    friend class RPBsbJudgeSequence;
+
 public:
     RPBsbFielderManager();
     virtual ~RPBsbFielderManager();

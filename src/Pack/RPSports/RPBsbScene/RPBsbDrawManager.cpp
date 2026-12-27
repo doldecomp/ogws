@@ -159,7 +159,7 @@ static inline void DisableEffects(RPGrpDrawPathManager* paths, RPGrpView* view) 
 }
 
 int RPBsbDrawManager::VF_0x1C() {
-    u8 number = RPGrpRenderer::sCurrentViewNo;
+    const u8 number = RPGrpRenderer::sCurrentViewNo;
     RPGrpView* view = RPGrpRenderer::GetCurrentView();
     RPGrpRenderer::RenderPassState pass = RPGrpRenderer::sRenderPass;
     RPGrpDrawPathManager* paths = RPGrpModelManager::GetCurrent()->GetDrawPathManager(0);

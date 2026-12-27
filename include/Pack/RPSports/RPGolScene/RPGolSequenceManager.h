@@ -25,6 +25,7 @@ public:
     static bool IsHintInactive();
     static void ResetFrame();
     static int GetFrame();
+    RPGolSequenceOnepat* GetOnepat() const { return mpOnepat; }
 
 private:
     enum HintState { Inactive, WaitPress, WaitRelease, Opening, Visible, Closing };
@@ -143,7 +144,15 @@ public:
     struct Phase10 : RPGolPhaseBase {
         virtual void Update();
     } mPhase10;
-    u8 mUnkE0[0x140 - 0xE0];
+    void ShowLives() DECOMP_DONT_INLINE;
+    void ShowResult() DECOMP_DONT_INLINE;
+
+    f32 mDistance;
+    int mPoint;
+    int mUnkE8;
+    int mLives;
+    int mCourses[10];
+    int mPoints[10];
 };
 
 class RPGolSequenceNearpin : public RPGolPhaseObject {

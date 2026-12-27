@@ -9,12 +9,12 @@ struct BoxCurveKeys {
 
 class RPBoxCurve : private BoxCurveKeys {
 public:
-    RPBoxCurve(f32 slope0, f32 slope1) {
+    RPBoxCurve(f32 slope0, f32 slope1, f32 endpoint = 1.0f) {
         start = 0.0f;
         value = 0.0f;
         slope = slope0;
         end = 1.0f;
-        endValue = 1.0f;
+        endValue = endpoint;
         endSlope = slope1;
     }
     virtual ~RPBoxCurve();
