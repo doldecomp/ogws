@@ -1,11 +1,6 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbSpeed2D.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbLytCommon.h>
 #include <Pack/RPSystem/RPSysProjectLocal.h>
-
-extern "C" void fn_8027B9C0(void*, int, int);
-extern "C" void fn_8027BA5C(void*, int, int);
-extern "C" void fn_8027BAF8(void*, int, int);
-extern "C" void fn_8027BC30(void*, int, bool);
-extern "C" void fn_8027BC08(void*);
 
 static f32 sSpeedScale = 1.6f;
 static int sDisplayTime = 120;
@@ -27,8 +22,8 @@ void RPBsbSpeed2D::Reset() {
     mSpeed = 0;
     mPitchType = 0;
     mFlag = false;
-    fn_8027B9C0(mpLayout, 0x5687, 0);
-    fn_8027BA5C(mpLayout, 0x5686, 0);
+    mpLayout->SetDistanceUnit(0x5687, 0);
+    mpLayout->SetSpeedUnit(0x5686, 0);
 }
 
 void RPBsbSpeed2D::Show(f32 speed, int pitchType) {
@@ -48,7 +43,7 @@ void RPBsbSpeed2D::Show(f32 speed, int pitchType) {
     const int messages[][2] = {
         {0x567C, 0}, {0x567C, 3}, {0x567C, 1}, {0x567C, 2}
     };
-    fn_8027BAF8(mpLayout, messages[pitchType][0], messages[pitchType][1]);
+    mpLayout->SetPitchName(messages[pitchType][0], messages[pitchType][1]);
     Start(0x4000, 0);
 }
 
@@ -57,14 +52,14 @@ int RPBsbSpeed2D::Update() {
     case 0:
         mAlpha += sFadeStep;
         if (mAlpha > 1.0f) {
-            fn_8027BC30(mpLayout, mSpeed, mFlag);
+            mpLayout->ShowSpeed(mSpeed, mFlag);
             ++mState;
             mAlpha = 1.0f;
         }
         break;
     case 1:
         if (mTimer >= 0 && --mTimer < 0) {
-            fn_8027BC08(mpLayout);
+            mpLayout->HideSpeed();
             ++mState;
         }
         break;

@@ -9,7 +9,7 @@ public:
     RPGolCameraDemo();
     virtual ~RPGolCameraDemo() {}
     virtual void VF_0x14();
-    virtual void VF_0x18();
+    virtual void VF_0x18(const RPGolCameraBase& other);
     virtual void Update();
 
     void SetAnimation(u16 handle, const char* name, int frameCount);

@@ -1,4 +1,5 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbFeet2D.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbLytCommon.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsScore.h>
 
 class RPBsbBall {
@@ -10,9 +11,6 @@ public:
 extern "C" void fn_80254AD0(EGG::Vector3f*, const nw4r::math::MTX34*);
 extern "C" void fn_801BF1CC(EGG::Vector3f*, const EGG::Vector3f*,
                             const EGG::Vector3f*);
-extern "C" void fn_8027B998(void*);
-extern "C" void fn_8027B970(void*);
-extern "C" void fn_8027BB94(void*, int);
 
 static f32 sFadeStep = 0.1f;
 
@@ -38,7 +36,7 @@ void RPBsbFeet2D::Reset() {
 void RPBsbFeet2D::Show() {
     Reset();
     if (!IsActive()) {
-        fn_8027B998(mpLayout);
+        mpLayout->ShowDistance();
         Start(0x4000, 0);
     }
 }
@@ -51,7 +49,7 @@ void RPBsbFeet2D::SetDistance(int distance) {
 void RPBsbFeet2D::BeginFade() {
     if (IsActive()) {
         if (mState != 2) {
-            fn_8027B970(mpLayout);
+            mpLayout->HideDistance();
         }
         mState = 2;
     }
@@ -88,7 +86,7 @@ int RPBsbFeet2D::Update() {
         break;
     }
 
-    fn_8027BB94(mpLayout, mDistance);
+    mpLayout->SetDistance(mDistance);
     return 0;
 }
 

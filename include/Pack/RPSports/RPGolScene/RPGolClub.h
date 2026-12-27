@@ -3,6 +3,20 @@
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <nw4r/math.h>
 
+struct ClubSettings {
+    u8 pad[0x6C];
+    u16 surface;
+    u8 pad6E[0x12];
+    bool useModelA;
+};
+
+struct ClubContext {
+    u8 pad[0x334];
+    ClubSettings* settings;
+};
+
+extern ClubContext* lbl_804BF8D0;
+
 struct RPGolModel;
 
 class RPGolClubBase : public RP_DEBUG_STUB_1 {};
@@ -11,13 +25,14 @@ class RPGolClub : public RPGolClubBase {
 public:
     explicit RPGolClub(int type);
     virtual ~RPGolClub() = 0;
-    virtual UNKTYPE VF_0xC(UNKTYPE) = 0;
-    virtual UNKTYPE VF_0x10(UNKTYPE) = 0;
-    virtual UNKTYPE VF_0x14(UNKTYPE) = 0;
-    virtual UNKTYPE VF_0x18(UNKTYPE) = 0;
-    virtual UNKTYPE VF_0x1C(UNKTYPE) = 0;
-    virtual f32 VF_0x20() = 0;
-    virtual f32 VF_0x24() = 0;
+    virtual void VF_0xC(const nw4r::math::VEC2* direction, f32 power, int,
+                        nw4r::math::VEC3* velocity, f32* spin) = 0;
+    virtual void VF_0x10(f32* result, f32 power) = 0;
+    virtual f32 VF_0x14(f32 start, f32 end) = 0;
+    virtual f32 VF_0x18(f32 power, u16 surface) = 0;
+    virtual f32 VF_0x1C(f32 power, u16 surface) = 0;
+    virtual f32 VF_0x20(f32 power, u16 surface) = 0;
+    virtual f32 VF_0x24(f32 power, u16 surface) = 0;
     virtual int VF_0x28() = 0;
     virtual int VF_0x2C() = 0;
     virtual f32 VF_0x30() = 0;

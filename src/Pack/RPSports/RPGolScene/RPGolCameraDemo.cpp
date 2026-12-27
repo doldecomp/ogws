@@ -2,9 +2,7 @@
 #include <Pack/RPGraphics/RPGrpCamera.h>
 #include <Pack/RPGraphics/RPGrpModelResManager.h>
 
-struct TiltContext;
 struct GolfDemoContext;
-extern TiltContext* lbl_804BF870;
 extern GolfDemoContext* lbl_804BF868;
 extern "C" void fn_80294584(TiltContext*);
 extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
@@ -31,7 +29,7 @@ void RPGolCameraDemo::SetAnimation(u16 handle, const char* name, int frameCount)
     mAnimation = file.GetResAnmScn(name);
 }
 
-void RPGolCameraDemo::VF_0x18() {
+void RPGolCameraDemo::VF_0x18(const RPGolCameraBase&) {
     VF_0x14();
 }
 

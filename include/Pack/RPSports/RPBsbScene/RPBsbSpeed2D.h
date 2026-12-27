@@ -2,6 +2,8 @@
 #define RP_BSB_SPEED_2D_H
 #include <Pack/RPSports/RPBsbScene/RPBsbObjectBase.h>
 
+class RPBsbLytCommon;
+
 class RPBsbSpeed2D : public RPUtlObjBase {
 public:
     RPBsbSpeed2D();
@@ -16,7 +18,7 @@ public:
     void Show(f32 speed, int pitchType);
 
 private:
-    void* mpLayout;
+    RPBsbLytCommon* mpLayout;
     int mState;
     int mTimer;
     f32 mAlpha;

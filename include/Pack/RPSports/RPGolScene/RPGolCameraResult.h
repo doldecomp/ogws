@@ -8,7 +8,7 @@ public:
     virtual ~RPGolCameraResult() {}
     virtual f32 VF_0xC(const RPGolCameraTarget& target);
     virtual void VF_0x14();
-    virtual void VF_0x18();
+    virtual void VF_0x18(const RPGolCameraBase& other);
     virtual void Update();
 };
 

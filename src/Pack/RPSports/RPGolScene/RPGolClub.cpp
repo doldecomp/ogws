@@ -1,17 +1,6 @@
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolModel.h>
 
-struct ClubSettings {
-    u8 pad[0x80];
-    bool useModelA;
-};
-
-struct ClubContext {
-    u8 pad[0x334];
-    ClubSettings* settings;
-};
-
-extern ClubContext* lbl_804BF8D0;
 extern const f32 lbl_804C4390 = 0.2f;
 extern "C" void fn_802A3758(const nw4r::math::VEC2*, nw4r::math::VEC3*, f32);
 

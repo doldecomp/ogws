@@ -195,6 +195,18 @@ public:
         mCameraType = type;
     }
 
+    nw4r::math::VEC3 GetForward() const {
+        return mForward;
+    }
+
+    void SetDirectWorldMatrix(const nw4r::math::MTX34& mtx) {
+        PSMTXCopy(mtx, mDirectWorldMtx);
+    }
+
+    void ClearFlags(u16 flags) {
+        mFlags &= ~flags;
+    }
+
     const nw4r::math::MTX34& GetWorldMatrix() const {
         return mWorldMtx;
     }

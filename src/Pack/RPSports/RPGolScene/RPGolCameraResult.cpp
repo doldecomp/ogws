@@ -17,7 +17,6 @@ extern "C" const char* fn_8029D978();
 extern "C" void fn_80290D50(GolfDemoContext*);
 extern "C" void fn_80290B4C(GolfDemoContext*, const VEC3&);
 extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
-extern "C" f32 fn_8029BD90(RPGolCameraBase*, const VEC3*);
 
 RPGolCameraResult::RPGolCameraResult() {
     mType = 3;
@@ -55,10 +54,10 @@ void RPGolCameraResult::Update() {
     fn_80292678(lbl_804BF868, this);
 }
 
-void RPGolCameraResult::VF_0x18() {
+void RPGolCameraResult::VF_0x18(const RPGolCameraBase&) {
     VF_0x14();
 }
 
 f32 RPGolCameraResult::VF_0xC(const RPGolCameraTarget& target) {
-    return fn_8029BD90(this, target.pPosition);
+    return ScaledDepth(*target.pPosition);
 }

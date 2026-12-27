@@ -1,16 +1,5 @@
 #include <Pack/RPSports/RPGolScene/RPGolCameraBase.h>
 
-struct TiltSettings {
-    u8 pad[0x24];
-    f32 angle;
-};
-
-struct TiltContext {
-    u8 pad[0x14];
-    TiltSettings* settings;
-};
-
-extern TiltContext* lbl_804BF870;
 extern "C" void fn_80295768(f32 (*)[3], f32);
 extern "C" void fn_8029484C(TiltContext*, RPGolCameraBase*);
 

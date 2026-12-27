@@ -5,6 +5,8 @@
 
 class RPBsbBall;
 
+class RPBsbLytCommon;
+
 class RPBsbFeet2D : public RPUtlObjBase {
 public:
     RPBsbFeet2D(RPBsbBall* pBall, const EGG::Vector3f& origin, f32 scale);
@@ -21,7 +23,7 @@ public:
     void BeginFade();
 
 private:
-    void* mpLayout;
+    RPBsbLytCommon* mpLayout;
     int mState;
     f32 mAlpha;
     f32 mScale;
