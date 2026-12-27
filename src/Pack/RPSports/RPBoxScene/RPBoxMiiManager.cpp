@@ -1,4 +1,5 @@
 #include <Pack/RPSports/RPBoxScene/RPBoxMiiManager.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxScene.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsAppMiiManager.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsCpuData.h>
@@ -7,8 +8,7 @@
 #include <Pack/RPUtility/RPUtlRandom.h>
 
 extern "C" f32 fn_801EFA00(void*, int);
-extern "C" bool fn_802CB9CC(BoxMatch*, int);
-extern "C" void* fn_802CA950(const char*);
+
 extern const u16 lbl_804C53D0;
 
 u16 lbl_804BE930 = 1500;
@@ -90,7 +90,7 @@ void RPBoxMiiManager::Create() {
                 mRank = 1;
             }
             if (mRank == 0 && GetSkill(0) >= lbl_804BE932 &&
-                fn_802CB9CC(lbl_804BF958->match, 0)) {
+                lbl_804BF958->match->IsDefeatChampion(0)) {
                 mRank = 39.0f * RPUtlRandom::getF32();
             }
             mSlots[i].cpuIndex = cpu->FindBoxingPlayer(s16(mRank))->GetIndex();
@@ -138,9 +138,9 @@ void RPBoxMiiManager::LoadResource() {
         mSlots[i].avatar->GetRightHandModel()->CreateBoundingInfo(1);
 
         RPGrpHandle poses = RPGrpModelResManager::GetCurrent()->CreateData(
-            RPGrpModelResManager::Type_ResFile, fn_802CA950("G3D/box_avatarC0.brres"));
+            RPGrpModelResManager::Type_ResFile, RPBoxScene::GetCommonFile("G3D/box_avatarC0.brres"));
         RPGrpHandle punches = RPGrpModelResManager::GetCurrent()->CreateData(
-            RPGrpModelResManager::Type_ResFile, fn_802CA950("G3D/box_punch.brres"));
+            RPGrpModelResManager::Type_ResFile, RPBoxScene::GetCommonFile("G3D/box_punch.brres"));
         body->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Chr, 30);
         for (int j = 0; j < 16; ++j) {
             body->GetModelAnm()->RegistFromResFile(

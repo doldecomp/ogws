@@ -5,7 +5,9 @@
 #include <nw4r/math.h>
 
 struct BoxState {
-    u8 pad[0x1C];
+    u8 pad[0xC];
+    f32 frameRate;
+    u8 pad10[0xC];
     int mode;
 };
 
@@ -68,6 +70,9 @@ struct BoxMatch {
     f32 frame;
     u8 padC[0x38 - 0xC];
     int result;
+    u8 pad3C[0xEC - 0x3C];
+    bool IsDefeatChampion(int player) const;
+    bool CheckStatus() const;
 };
 
 class RPSportsCpuData;

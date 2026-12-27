@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbLytVsGame.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRunner2D.h>
 
 using EGG::Vector3f;
@@ -7,8 +8,6 @@ void fn_801BFD20(RPUtlObjBase*);
 Vector3f fn_801BF1CC(const Vector3f&, const Vector3f&);
 Vector3f fn_801BF308(const Vector3f&, const Vector3f&);
 Vector3f fn_801BF32C(const Vector3f&, f32);
-void fn_8027C75C(RPBsbLytVsGame*, int);
-void fn_8027C6C8(RPBsbLytVsGame*, int);
 }
 
 namespace {
@@ -160,9 +159,9 @@ void RPBsbRunner2D::MoveRunners(f32 scale) {
             }
         }
         if (occupied) {
-            fn_8027C75C(mpLayout, i);
+            mpLayout->ShowRunner(i);
         } else {
-            fn_8027C6C8(mpLayout, i);
+            mpLayout->HideRunner(i);
         }
     }
 }

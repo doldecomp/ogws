@@ -21,17 +21,26 @@ struct BoxTarget : BoxTargetState {
 
 struct BoxTrainingObject : BoxManagedObject, BoxTarget {};
 
-class RPBoxObjManager {
+struct BoxObjectStorage {
+    BoxObjectStorage();
+    u8 pad[0x408];
+};
+
+class RPBoxObjManager : private BoxObjectStorage {
 public:
     virtual ~RPBoxObjManager();
-    void Create();
-    void RegisterObjects();
-    void Reset();
-    void BeginFrame();
-    void Simulate();
-    void Entry();
-    void Exit();
-    void Draw();
+    virtual void ConfigureObjects();
+    virtual void LoadResource();
+    virtual void Reset();
+    virtual void Calculate();
+    virtual void BeginFrame();
+    virtual void Simulate();
+    virtual void Entry();
+    virtual void Exit();
+    virtual void Create();
+    virtual void RegisterObjects();
+    virtual void Draw();
+    BoxManagedObject* GetField() const { return field; }
     BoxDirectorPlayer* Get(u8 i) const { return players[i]; }
     BoxTarget* GetTarget(int mode);
 
@@ -40,7 +49,6 @@ private:
     void SetTrainingStates() DECOMP_DONT_INLINE;
     void DrawPlayers() DECOMP_DONT_INLINE;
 
-    u8 pad[0x40C - 4];
     BoxManagedObject* field;
     void* audience;
     BoxDirectorPlayer* players[2];

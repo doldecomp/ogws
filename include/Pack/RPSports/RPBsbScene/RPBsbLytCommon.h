@@ -18,6 +18,9 @@ public:
         void PlayReverse();
         void Reset();
         void HoldFirstFrame();
+        void Play();
+        void SetRate(f32 rate);
+        void SetFrame(f32 frame);
         void Stop();
         void Resume();
         bool IsFinished() const;

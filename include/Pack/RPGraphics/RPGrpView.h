@@ -343,6 +343,10 @@ public:
         mDrawScene = scene;
     }
 
+    void EnableViewEffect() { mFlags |= 0x20; }
+    void DisableDraw() { mFlags &= ~EFlag_SysDraw; }
+    void DisableFlag9() { mFlags &= ~EFlag_9; }
+
     void EnableCalc() { mFlags |= EFlag_SysCalc; }
     void DisableCalc() { mFlags &= ~EFlag_SysCalc; }
     void EnableEffects() { mFlags |= 0x220; }

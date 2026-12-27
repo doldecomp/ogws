@@ -30,6 +30,8 @@ public:
      * @param idx Texture index
      * @param pTexture Shadow texture
      */
+    EGG::ShadowTextureManager* GetShadowManager() const { return mpShadowTextureManager; }
+
     void SetTexture(u16 idx, RPGrpShadowTexture* pTexture);
 
     /**

@@ -23,6 +23,7 @@ private:
     u16 mEnter;
     s16 mHold;
     u16 mExit;
+    u8 mUnk18[4]; // Scene allocation extends to 0x1C
 };
 
 #endif

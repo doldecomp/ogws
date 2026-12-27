@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbLytVsGame.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbVsScore2D.h>
 
 // Fields read from the game state by the versus scoreboard.
@@ -12,15 +13,6 @@ struct RPBsbVsScoreData {
 
 extern "C" {
 void fn_801BFD20(RPUtlObjBase*);
-void fn_8027C844(RPBsbLytVsGame*, int);
-void fn_8027C8E8(RPBsbLytVsGame*, int);
-void fn_8027C7A0(RPBsbLytVsGame*, int);
-void fn_8027CA88(RPBsbLytVsGame*, int);
-void fn_8027CB74(RPBsbLytVsGame*, int);
-int fn_8027CB6C(RPBsbLytVsGame*, int);
-void fn_8027C9F8(RPBsbLytVsGame*, int, int);
-void fn_8027CB9C(RPBsbLytVsGame*);
-void fn_8027CBA8(RPBsbLytVsGame*);
 }
 
 namespace {
@@ -68,14 +60,14 @@ void RPBsbVsScore2D::SetLayout(RPBsbLytVsGame* layout) {
 
 void RPBsbVsScore2D::Show() {
     if (mVisible == 0) {
-        fn_8027CBA8(mpLayout);
+        mpLayout->Show();
         mVisible = 1;
     }
 }
 
 void RPBsbVsScore2D::Hide() {
     if (mVisible == 1) {
-        fn_8027CB9C(mpLayout);
+        mpLayout->Hide();
         mVisible = 0;
     }
 }
@@ -85,12 +77,12 @@ int RPBsbVsScore2D::Update() {
     case 0:
         break;
     case 1:
-        fn_8027CB74(mpLayout, mTeam);
+        mpLayout->PlayScore(mTeam);
         ++mScoreState;
         break;
     case 2:
-        if (fn_8027CB6C(mpLayout, mTeam)) {
-            fn_8027C9F8(mpLayout, mTeam, mScore);
+        if (mpLayout->IsScoreReady(mTeam)) {
+            mpLayout->SetScore(mTeam, mScore);
             mScoreState = 0;
         }
         break;
@@ -111,7 +103,7 @@ void RPBsbVsScore2D::ChangeScore(int team, int score) {
 }
 
 void RPBsbVsScore2D::UpdateStatusText() {
-    fn_8027CA88(mpLayout, mpData->status);
+    mpLayout->SetInning(mpData->status);
 }
 
 int RPBsbVsScore2D::VF_0x1C() {
@@ -140,13 +132,13 @@ int RPBsbVsScore2D::Lamp::Update() {
         if (frame > delay) {
             switch (type) {
             case 0:
-                fn_8027C844(layout, count);
+                layout->SetStrikes(count);
                 break;
             case 1:
-                fn_8027C8E8(layout, count);
+                layout->SetBalls(count);
                 break;
             case 2:
-                fn_8027C7A0(layout, count);
+                layout->SetOuts(count);
                 break;
             }
             state = 0;
