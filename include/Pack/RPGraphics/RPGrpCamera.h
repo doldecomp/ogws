@@ -171,6 +171,17 @@ public:
         mTarget = target;
     }
 
+    void SetOrbit(f32 x, f32 y, f32 z, f32 pitch, f32 yaw, f32 roll,
+                  f32 distance) {
+        mTarget.x = x;
+        mTarget.y = y;
+        mTarget.z = z;
+        mRotation.x = pitch;
+        mRotation.y = yaw;
+        mRotation.z = roll;
+        mDistance = distance;
+    }
+
     void SetUp(const nw4r::math::VEC3& up) {
         mUp = up;
     }

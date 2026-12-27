@@ -11,6 +11,9 @@ public:
     int GetScore(int index) const;
     void SetScore(int index, int value);
     static f32 ConvertMeters(f32 meters);
+    void SetSport(int sport) { mSport = sport; }
+    void SetEvent(int event) { mEvent = event; }
+    void SetFormat(int format) { mFormat = format; }
 
 private:
     int mSport;

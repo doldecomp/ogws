@@ -6,6 +6,9 @@ class RPSportsStaticMem {
     RP_SINGLETON_DECL(RPSportsStaticMem);
 
 public:
+    s32 GetCurrentEvent() const { return mCurrentEvent; }
+    s32 GetMode() const { return mUnk8; }
+
     void SetValue(u32 value, int index, int player);
     u32 GetValue(int index, int player) const;
     void SetCurrentScore(u16 score);

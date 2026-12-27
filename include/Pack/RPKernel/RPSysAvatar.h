@@ -48,6 +48,8 @@ public:
      */
     GXColor GetFavoriteColor() const;
 
+    const wchar_t* GetName() const { return mAdditionalInfo.name; }
+
     /**
      * @brief Gets the skin color of this avatar
      */

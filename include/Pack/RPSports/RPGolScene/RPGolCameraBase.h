@@ -3,6 +3,7 @@
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 
 class RPGrpCamera;
+struct RPGolCameraTarget;
 
 class RPGolCameraObject : public RP_DEBUG_STUB_1 {};
 
@@ -10,7 +11,7 @@ class RPGolCameraBase : public RPGolCameraObject {
 public:
     RPGolCameraBase();
     virtual ~RPGolCameraBase() {}
-    virtual void VF_0xC();
+    virtual f32 VF_0xC(const RPGolCameraTarget& target);
     virtual void Init();
     virtual void VF_0x14();
     virtual void VF_0x18();

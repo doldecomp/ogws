@@ -29,6 +29,8 @@ public:
     virtual void UserDraw() override;
     virtual void DebugDraw() override;
 
+    static const wchar_t* GetEmptyMessage() { return sEmptyMessage; }
+
     static RPSportsBaseScene* GetInstance() {
         return spInstance;
     }
@@ -43,6 +45,7 @@ private:
     char unk64[0x9C - 0x64];
 
     static RPSportsBaseScene* spInstance;
+    static wchar_t sEmptyMessage[4];
 };
 
 //! @}
