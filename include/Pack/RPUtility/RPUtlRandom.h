@@ -60,7 +60,8 @@ private:
         return sRandom.calcRand();
     }
     u32 calcRand() {
-        return (mSeed = mSeed * MULT + 1);
+        mSeed = mSeed * MULT + 1;
+        return mSeed;
     }
 
 private:
