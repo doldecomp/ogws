@@ -33,14 +33,14 @@ void RPBowPinModel::initializeModels(RPGrpModel* pRealModel, RPGrpModel* pReflec
 /**
  * @brief Stub
  */
-void RPBowPinModel::fn_8034F440() {
+void RPBowPinModel::resetScene() {
     ;
 }
 
 /**
  * @brief Calculates bounding volume and shadow rendering matrices
  */
-void RPBowPinModel::calc() {
+void RPBowPinModel::draw(void* /* pCtx */) {
     nw4r::math::MTX34 mtx;
     nw4r::math::MTX34Identity(&mtx);
 
@@ -112,7 +112,7 @@ void RPBowPinModel::calc() {
 /**
  * @brief Stub
  */
-void RPBowPinModel::fn_8034F164() {
+void RPBowPinModel::update() {
     ;
 }
 
@@ -121,7 +121,7 @@ void RPBowPinModel::fn_8034F164() {
  *
  * @param pModel Target render model
  */
-void RPBowPinModel::copyMatricesToModel(RPGrpModel* pModel) {
+void RPBowPinModel::EditWorldMtx(RPGrpModel* pModel) {
     for (int j = 0; j < 2; j++) {
         if (pModel == mModels[j]) {
             for (u16 i = 0; i < 10; i++) {
