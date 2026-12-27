@@ -176,6 +176,10 @@ public:
         mCameraType = type;
     }
 
+    const nw4r::math::MTX34& GetWorldMatrix() const {
+        return mWorldMtx;
+    }
+
     /**
      * @brief Accesses the saved state of the view matrix
      */

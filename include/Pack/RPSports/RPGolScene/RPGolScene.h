@@ -7,6 +7,8 @@
 //! @addtogroup rp_gol
 //! @{
 
+class RPGolMain;
+
 /**
  * @brief Sports Pack Golf scene
  */
@@ -23,7 +25,7 @@ public:
     virtual void OnExit() override;         // at 0x74
 
 private:
-    char unk9C[0xA0 - 0x9C];
+    RPGolMain* mpMain; // at 0x9C
 };
 
 //! @}
