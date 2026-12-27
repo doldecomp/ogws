@@ -5,9 +5,16 @@
 class RPGrpModel;
 
 struct RPGolModel {
+    RPGolModel();
 
     u32 mUnk0;
     RPGrpModel* mpModel;
+    u32 mUnk8;
+    f32 mRotation[3][3];
+    f32 mPosition[3];
+    f32 mScale[3];
+    f32 (*mpRotation)[3];
+    f32* mpPosition;
 };
 
 extern "C" void fn_80290778(RPGolModel*, void*, void*, RPGrpHandle, const char*,

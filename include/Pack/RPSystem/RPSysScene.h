@@ -18,6 +18,7 @@ class RPSysCommonObject;
  */
 class RPSysScene : public EGG::Scene, public IRPGrpDrawObject {
     friend class RPSysSceneCreator;
+    friend class RPSysSystem;
 
 public:
     struct UnkStruct {

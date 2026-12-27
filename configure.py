@@ -1667,7 +1667,7 @@ config.libs = [
             Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolKCol.cpp"),
             Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolCameraZoom.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPGolScene/RPGolCameraChanger.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolClub.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPGolScene/RPGolClub.cpp"),
             Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolClubManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPGolScene/RPGolKColManager.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPGolScene/RPGolGlobal.cpp"),
