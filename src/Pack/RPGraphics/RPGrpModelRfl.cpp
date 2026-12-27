@@ -161,7 +161,8 @@ void RPGrpModelRfl::InternalCalc() {
 void RPGrpModelRfl::CalcBeforeDraw() {
     RPGrpModel::CalcBeforeDraw();
 
-    if (mFlagsRfl & 0x100) {
+    const u16& flags = mFlagsRfl;
+    if (flags & EFlag_8) {
         mpModelEx->setVisible(false);
         mFlagsRfl |= 0x200;
     } else {

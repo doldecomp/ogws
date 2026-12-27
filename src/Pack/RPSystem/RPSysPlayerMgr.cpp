@@ -164,16 +164,15 @@ bool RPSysPlayerMgr::isValidOldData() {
         s32 relIdx = mPlayerNum;
         s32 absIdx = rel2Abs[--relIdx];
 
-        for (int i = absIdx; i < absIdx + mPlayerNum; i++) {
+        for (s32 i = absIdx; i < absIdx + mPlayerNum; i++) {
             if (mpOldData[i].dataSource != RFLDataSource_Official) {
                 continue;
             }
 
-            s16 expected = RPSysKokeshiManager::GetOfficialDBIndexFromCreateID(
-                &mpOldData[i].createID);
-
             // Mii database has changed since last play
-            if (mpOldData[i].index != expected) {
+            if (mpOldData[i].index !=
+                RPSysKokeshiManager::GetOfficialDBIndexFromCreateID(
+                    &mpOldData[i].createID)) {
                 return false;
             }
         }
@@ -181,23 +180,25 @@ bool RPSysPlayerMgr::isValidOldData() {
         s32 player = 0;
         s32 found = 0;
 
-        for (int i = absIdx; i < absIdx + mPlayerNum; i++, player++) {
-            for (int j = absIdx; j < absIdx + mPlayerNum; j++) {
+        for (s32 i = absIdx; i < absIdx + mPlayerNum; i++, player++) {
+            const RPSysCoreAddress* addr;
+            for (s32 j = absIdx; j < absIdx + mPlayerNum; j++) {
                 if (!mpOldData[j].address.isValid()) {
                     continue;
                 }
 
-                if (RP_GET_CORE_CTRL(player)->getAddress().isSame(
-                        mpOldData[j].address)) {
-
+                addr = &mpOldData[j].address;
+                if (RP_GET_CORE_CTRL(player)->getAddress().isSame(*addr)) {
                     found++;
-                    mpOldData[i] = RPSysPlayerOldData(mpOldData[j]);
+                    RPSysPlayerOldData tmp = mpOldData[i];
+                    mpOldData[i] = mpOldData[j];
+                    mpOldData[j] = tmp;
                     break;
                 }
             }
         }
 
-        return found == mPlayerNum;
+        return mPlayerNum == found;
     }
 
     return false;
@@ -274,11 +275,11 @@ void RPSysPlayerMgr::calcOldData() {
         s32 relIdx = mPlayerNum;
         s32 absIdx = rel2Abs[--relIdx];
 
-        for (int i = 0; i < mPlayerNum; i++) {
-            mpOldData[i + absIdx].dataSource = mpPlayers[i].getDataSource();
-            mpOldData[i + absIdx].index = mpPlayers[i].getIndex();
-            mpOldData[i + absIdx].createID = mpPlayers[i].getCreateID();
-            mpOldData[i + absIdx].address = RP_GET_CORE_CTRL(i)->getAddress();
+        for (int i = 0; i < mPlayerNum; i++, absIdx++) {
+            mpOldData[absIdx].dataSource = mpPlayers[i].getDataSource();
+            mpOldData[absIdx].index = mpPlayers[i].getIndex();
+            mpOldData[absIdx].createID = mpPlayers[i].getCreateID();
+            mpOldData[absIdx].address = RP_GET_CORE_CTRL(i)->getAddress();
         }
     }
 }
@@ -363,18 +364,26 @@ void RPSysPlayerMgr::saveOldData() {
     for (int i = 0; i < RP_MAX_PLAYERS; i++) {
         s32 firstIdx = rel2Abs[i];
 
-        if (mpOldData[firstIdx].dataSource != RFLDataSource_Official ||
-            mpOldData[firstIdx].index >= RFL_DATABASE_SIZE ||
-            !mpOldData[firstIdx].address.isValid()) {
+        for (int j = 0; j < i + 1; j++) {
+            s32 currIdx = j + firstIdx;
 
-            valid[firstIdx] = false;
+            if (mpOldData[currIdx].dataSource != RFLDataSource_Official ||
+                mpOldData[currIdx].index >= RFL_DATABASE_SIZE ||
+                !mpOldData[currIdx].address.isValid()) {
+
+                valid[i] = false;
+            }
         }
     }
 
     for (int i = 0; i < RP_MAX_PLAYERS; i++) {
+        if (!valid[i]) {
+            continue;
+        }
+
         s32 firstIdx = rel2Abs[i];
 
-        for (int j = 0; i < i + 1; j++) {
+        for (int j = 0; j < i + 1; j++) {
             s32 currIdx = j + firstIdx;
 
             u8 addr[WPAD_ADDR_LEN];
@@ -390,7 +399,7 @@ void RPSysPlayerMgr::saveOldData() {
                 RP_GET_INSTANCE(RPSysSaveDataMgr)->getPartySystemData();
 #endif
 
-            systemData.setOldData(mpOldData[currIdx].index, addr, i, j);
+            systemData.setOldData(mpOldData[currIdx].index, addr, i + 1, j);
 
 #if defined(PACK_SPORTS)
             RP_GET_INSTANCE(RPSysSaveDataMgr)->setSportsSystemData(systemData);
