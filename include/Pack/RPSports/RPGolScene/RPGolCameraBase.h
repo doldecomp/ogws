@@ -28,6 +28,7 @@ class RPGolCameraBase : public RPGolCameraObject {
     friend class RPGolCameraManager;
     friend class RPGolBallManager;
     friend class RPGolTree;
+    friend class RPGolWind;
 public:
     RPGolCameraBase();
     virtual ~RPGolCameraBase() {}

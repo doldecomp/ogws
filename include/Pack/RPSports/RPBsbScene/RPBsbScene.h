@@ -7,6 +7,10 @@
 //! @addtogroup rp_bsb
 //! @{
 
+class RPUtlObjBase;
+class RPBsbMain;
+class RPBsbSound;
+
 /**
  * @brief Sports Pack Baseball scene
  */
@@ -21,7 +25,9 @@ public:
     virtual void OnExit() override;         // at 0x74
 
 private:
-    char unk9C[0xA8 - 0x9C];
+    RPUtlObjBase* mpRoot; // at 0x9C
+    RPBsbMain* mpMain;    // at 0xA0
+    RPBsbSound* mpSound;  // at 0xA4
 };
 
 //! @}

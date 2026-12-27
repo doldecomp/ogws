@@ -27,7 +27,9 @@ class RPSndAudioActorBase : public EGG::Disposer {
     friend class RPSndObjMgr;
 
 public:
-    RPSndAudioActorBase(UNKWORD arg0) : mIsSilenced(false), WORD_0x14(arg0) {
+    RPSndAudioActorBase(UNKWORD arg0) {
+        mIsSilenced = false;
+        WORD_0x14 = arg0;
         nw4r::ut::List_Append(&sActorList, this);
     }
 

@@ -6,7 +6,9 @@
 struct ClubSettings {
     u8 pad[0x37];
     bool finished;
-    u8 pad38[0x1C];
+    u8 pad38[4];
+    f32 heading;
+    u8 pad40[0x14];
     Vec position;
     u8 pad60[0xC];
     u16 surface;
@@ -14,7 +16,9 @@ struct ClubSettings {
     int strokes;
     int limit;
     bool useModelA;
-    u8 pad81[0x4B];
+    u8 pad81[3];
+    int controller;
+    u8 pad88[0x44];
 
     bool AtLimit() const { return limit == strokes + 2; }
 };

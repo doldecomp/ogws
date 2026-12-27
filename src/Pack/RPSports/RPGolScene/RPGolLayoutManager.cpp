@@ -1,4 +1,5 @@
 #include <Pack/RPSports/RPGolScene/RPGolLayoutManager.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytPlayerChange.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytChallenge.h>
 #include <Pack/RPUtility/RPUtlLayoutSimpleBase.h>
 #include <Pack/RPKernel/IRPSysHostIOSocket.h>
@@ -10,18 +11,6 @@ extern int lbl_804BF6E8;
 extern "C" MTX34 fn_802BDD70(RPSportsLytBase*);
 extern "C" MTX34 fn_802BDE24(RPSportsLytBase*, u8);
 extern "C" void fn_802BDEEC(RPSportsLytBase*);
-
-class RPSportsLytPlayerChange : public RPSportsLytBase {
-public:
-    virtual void init(RPSysLytResAccessor*, RPSysMessage*);
-    virtual void reset();
-    virtual void calc(SceneContext*);
-    virtual void draw();
-    virtual bool isFinished() const;
-    u8 pad[0xc];
-    int state;
-    u8 tail[0x5c];
-};
 
 class RPSportsLytPlayerRecord : public RPSportsLytBase {
 public:

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsSoundBase.h>
 #include <Pack/RPSports/RPGolScene/RPGolConfig.h>
 #include <Pack/RPSports/RPGolScene/RPGolLayoutManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
@@ -70,20 +71,6 @@ extern "C" void fn_802AD660();
 extern "C" void fn_802AC2B0(RPGolSequenceManager*);
 extern "C" void fn_802AC2AC(RPGolSequenceManager*);
 extern "C" void fn_802AC238(RPGolSequenceManager*);
-
-class RPGolSoundBase : public EGG::Disposer {
-public:
-    RPGolSoundBase() {
-        mpAudio = RPSndAudioMgr::GetInstance();
-        mMode = -1;
-    }
-    virtual ~RPGolSoundBase() {}
-    virtual void Setup(int mode);
-
-protected:
-    int mMode;
-    RPSndAudioMgr* mpAudio;
-};
 
 class RPGolSound : public RPGolSoundBase {
 public:
