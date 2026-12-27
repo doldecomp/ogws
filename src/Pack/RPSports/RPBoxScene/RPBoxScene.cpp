@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxSound.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxScene.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxDirector.h>
@@ -29,14 +30,7 @@ public:
     virtual void Draw();
 };
 
-struct BoxCameraChanger {
-    int mode;
-    u8 pad[0x70 - 4];
-};
 
-struct BoxSound {
-    u8 pad[0x78];
-};
 
 extern f32 lbl_804BDC30;
 extern "C" {
@@ -45,11 +39,8 @@ void fn_801AF58C(RPGrpRenderer*, int, RPGrpScreen*);
 void fn_801AF454(RPGrpRenderer*);
 RPBoxMain* fn_802CF864(void*);
 BoxCameraChanger* fn_802EC78C(void*);
-BoxSound* fn_802EE1DC(void*);
 BoxState* fn_802F7138(void*);
-void fn_802EC8D4(BoxSound*);
-void fn_802EDB50(BoxSound*);
-void fn_802EDAAC(BoxSound*);
+void fn_802EDB50(RPBoxSound*);
 void fn_802EC618(BoxCameraChanger*);
 void fn_802F70E8(BoxState*);
 void fn_802EBF18(BoxCameraChanger*);
@@ -57,7 +48,7 @@ void fn_802F6E80(BoxState*);
 bool fn_802CE2D0(RPBoxMain*);
 void fn_802F6D0C(BoxState*);
 void fn_802EBECC(BoxCameraChanger*);
-void fn_802ED8C8(BoxSound*);
+void fn_802ED8C8(RPBoxSound*);
 bool fn_802DFA40(BoxManagedObject*);
 void fn_802EBEC8(BoxCameraChanger*);
 }
@@ -86,8 +77,7 @@ void RPBoxScene::OnConfigure() {
     ptr = ::operator new(sizeof(BoxCameraChanger));
     mpCamera = ptr ? fn_802EC78C(ptr) : static_cast<BoxCameraChanger*>(ptr);
     mpSlow = new RPBoxSlowManager();
-    ptr = ::operator new(sizeof(BoxSound));
-    mpSound = ptr ? fn_802EE1DC(ptr) : static_cast<BoxSound*>(ptr);
+    mpSound = new RPBoxSound();
     ptr = ::operator new(0x3c);
     mpReplay = ptr ? fn_802F7138(ptr) : static_cast<BoxState*>(ptr);
     mpDirector = new RPBoxDirector();
@@ -99,7 +89,7 @@ void RPBoxScene::OnConfigure() {
 void RPBoxScene::OnExit() {
     mpObjects->Exit();
     mpMain->Exit();
-    fn_802EC8D4(mpSound);
+    mpSound->Exit();
     lbl_804BF958 = NULL;
 }
 
@@ -177,7 +167,7 @@ void RPBoxScene::OnReset() {
             break;
         }
     }
-    fn_802EDAAC(mpSound);
+    mpSound->Reset();
     mpSlow->Init();
     mpMain->Reset();
     mpObjects->Reset();

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxSound.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxLifeRing.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
 #include <Pack/RPGraphics/RPGrpView.h>
@@ -6,7 +7,6 @@
 #include <Pack/RPKernel/RPSysEffectBase.h>
 
 using namespace nw4r::math;
-extern "C" void fn_802ECAEC(void*, int);
 
 class RPBoxLifeSegment : public RP_DEBUG_STUB_1 {
 public:
@@ -231,19 +231,19 @@ void RPBoxLifeRing::RemoveSegment() {
         switch (mode) {
         case 0:
             if (color == 0) {
-                if (right) fn_802ECAEC(lbl_804BF958->fieldCamera, 1);
-                else fn_802ECAEC(lbl_804BF958->fieldCamera, 3);
+                if (right) lbl_804BF958->sound->PlayMeter(1);
+                else lbl_804BF958->sound->PlayMeter(3);
             } else {
-                if (right) fn_802ECAEC(lbl_804BF958->fieldCamera, 0);
-                else fn_802ECAEC(lbl_804BF958->fieldCamera, 4);
+                if (right) lbl_804BF958->sound->PlayMeter(0);
+                else lbl_804BF958->sound->PlayMeter(4);
             }
             break;
         case 1:
-            if (right) fn_802ECAEC(lbl_804BF958->fieldCamera, 2);
-            else fn_802ECAEC(lbl_804BF958->fieldCamera, 5);
+            if (right) lbl_804BF958->sound->PlayMeter(2);
+            else lbl_804BF958->sound->PlayMeter(5);
             break;
-        case 3: fn_802ECAEC(lbl_804BF958->fieldCamera, 0); break;
-        case 4: fn_802ECAEC(lbl_804BF958->fieldCamera, 1); break;
+        case 3: lbl_804BF958->sound->PlayMeter(0); break;
+        case 4: lbl_804BF958->sound->PlayMeter(1); break;
         }
     }
     segments[index]->Change(2);
@@ -261,12 +261,12 @@ void RPBoxLifeRing::AddSegment() {
     ++index;
     switch (mode) {
     case 0:
-        if (right) fn_802ECAEC(lbl_804BF958->fieldCamera, 6);
-        else fn_802ECAEC(lbl_804BF958->fieldCamera, 7);
+        if (right) lbl_804BF958->sound->PlayMeter(6);
+        else lbl_804BF958->sound->PlayMeter(7);
         break;
-    case 1: fn_802ECAEC(lbl_804BF958->fieldCamera, 8); break;
-    case 3: fn_802ECAEC(lbl_804BF958->fieldCamera, 6); break;
-    case 4: fn_802ECAEC(lbl_804BF958->fieldCamera, 7); break;
+    case 1: lbl_804BF958->sound->PlayMeter(8); break;
+    case 3: lbl_804BF958->sound->PlayMeter(6); break;
+    case 4: lbl_804BF958->sound->PlayMeter(7); break;
     }
     if (index > goal) {
         state = 1;

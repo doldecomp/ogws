@@ -48,7 +48,9 @@ struct RPBsbPitchView {
     u8 unk0[0xEC];
     void* camera;
     RPBsbSequenceBase* owner;
-    u8 unkF4[0x188 - 0xF4];
+    u8 unkF4[0x180 - 0xF4];
+    struct GameScore* score;
+    u32 unk184;
     u32 flags;
 };
 

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbSequenceVs.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceUchiwake.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceHomerun.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceManager.h>
@@ -9,11 +10,6 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayerMgr.h>
 #include <Pack/RPSystem/RPSysSceneCreator.h>
 
-class RPBsbSequenceVs : public RPBsbSequenceBase {
-public:
-    RPBsbSequenceVs();
-    u8 unk_0x144[0x2C0 - 0x144];
-};
 
 class RPBsbSequenceLight {
 public:

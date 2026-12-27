@@ -62,6 +62,7 @@ protected:
     friend class RPBsbCtrl;
     friend struct RPBsbTrainingPitch;
     friend class RPBsbField;
+    friend class RPBsbSequenceVs;
 
     int mUseOfficial;
     int mPlayerType;

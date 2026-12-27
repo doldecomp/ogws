@@ -4,6 +4,12 @@
 
 class RPBoxSoundActor : public TRPSndAudioActorBaseWithHandles<8, 8> {
 public:
+    virtual void setActorVolume(f32 volume, int frames);
+    virtual void update();
+    virtual void stopSound(u32 id, int frames);
+    virtual void stopSound(unsigned int id, int frames);
+    virtual void stopSound(const char* name, int frames);
+    virtual void stopAllSound(int frames);
     enum Pan { Center, Left, Right };
 
     void Play(u32 id);

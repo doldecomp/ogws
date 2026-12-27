@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbSequenceVs.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRunnerManager.h>
 
@@ -8,8 +9,6 @@
 
 extern "C" {
 void fn_801BEB18(EGG::Matrix34f*);
-void fn_8024F074(RPBsbSequenceVs*);
-void fn_8024F00C(RPBsbSequenceVs*);
 void fn_802629F0(RPBsbFielder*);
 void fn_80262D54(RPBsbFielder*, f32);
 }
@@ -69,7 +68,7 @@ void RPBsbRunnerManager::Update(f32 delta) {
     switch (mState) {
     case 0:
         if (moving) {
-            fn_8024F074(mpSequence);
+            mpSequence->SetRunnerCamera();
             ++mState;
         }
         break;
@@ -81,7 +80,7 @@ void RPBsbRunnerManager::Update(f32 delta) {
         break;
     case 2:
         if (mTimer > lbl_804BE798) {
-            fn_8024F00C(mpSequence);
+            mpSequence->BeginFielding();
             mAdvancing = false;
             mState = 0;
         }

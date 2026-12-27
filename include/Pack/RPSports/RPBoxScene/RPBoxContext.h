@@ -95,6 +95,13 @@ struct BoxMatch {
 
 class RPSportsCpuData;
 
+class RPBoxSound;
+struct BoxCameraChanger {
+    int mode;
+    int type;
+    u8 pad[0x70 - 8];
+};
+
 struct BoxContext {
     u8 pad[0x68];
     void* skill;
@@ -102,8 +109,8 @@ struct BoxContext {
     RPSportsCpuData* cpuData;
     u8 pad94[8];
     BoxDirectorRoster* roster;
-    u8 padA0[4];
-    void* fieldCamera;
+    BoxCameraChanger* cameraChanger;
+    RPBoxSound* sound;
     RPBoxSlowManager* slow;
     BoxMatch* match;
     BoxState* state;

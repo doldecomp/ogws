@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxSound.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxField.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxCollider.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
@@ -34,7 +35,6 @@ extern const u16 lbl_804C53D0;
 extern "C" {
 void fn_801C0FF4(RPBoxCollider*, RPBoxCollider*, f32);
 void fn_801C01C8(RPBoxCollider*, RPBoxCollider*, f32);
-void fn_802ECAC8(void*);
 }
 
 const char* lbl_803C90B8[] = {
@@ -120,7 +120,7 @@ void RPBoxField::VF_0x20() {
         i = 7;
         mpModels[i]->Calc();
         lbl_804BF6B8->Push(mpModels[i]);
-        fn_802ECAC8(lbl_804BF958->fieldCamera);
+        lbl_804BF958->sound->HoldTraining();
         break;
     }
 }

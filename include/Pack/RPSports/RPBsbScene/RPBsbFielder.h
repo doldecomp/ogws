@@ -51,13 +51,14 @@ public:
 protected:
     friend class RPBsbFielderManager;
     friend class RPBsbField;
+    friend class RPBsbFielderSequence;
     friend class RPBsbRunnerManager;
 
     u8 unk155[0x164 - 0x155];
     nw4r::math::VEC3 mVelocity;
     EGG::Vector3f mRunnerOffset;
     nw4r::math::VEC3 mPrevPosition;
-    u8 unk188[0x194 - 0x188];
+    nw4r::math::VEC3 mDestination;
     nw4r::math::VEC3 mTargetA;
     nw4r::math::VEC3 mTargetB;
     u8 unk1AC[0x1B8 - 0x1AC];
@@ -67,7 +68,7 @@ protected:
     f32 mSpeed;
     f32 mTimeA;
     f32 mTimeB;
-    struct RPBsbFielderMove* mpMove;
+    class RPBsbFielderSequence* mpMove;
     u8 unk234[4];
     class RPBsbFielderEffect* mpEffectA;
     RPBsbFielderEffect* mpEffectB;
@@ -78,13 +79,24 @@ protected:
     u8 unk254[4];
     class RPUtlModelSimpleBase* mpGlove;
     nw4r::math::MTX34 mJointMtx;
-    u8 unk28C[0x3FC - 0x28C];
+    u8 unk28C[0x3D8 - 0x28C];
+    f32 mUnk3D8;
+    f32 mUnk3DC;
+    u8 unk3E0[4];
+    f32 mUnk3E4;
+    f32 mUnk3E8;
+    int mUnk3EC;
+    int mUnk3F0;
+    u8 unk3F4[8];
     bool mDirty;
-    u8 unk3FD[2];
+    bool mFlag3FD;
+    bool mFlag3FE;
     bool mFlag;
     int mDistanceRank;
     int mAngleRank;
-    int mUnk408;
+    bool mFlag408;
+    bool mFlag409;
+    u8 unk40A[2];
     int mBase;
     int mUnk410;
 };

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbSequenceVs.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFielder.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbJudgeSequence.h>
@@ -92,7 +93,7 @@ struct RPBsbJudgeContext {
     RPBsbFielderManager* fielders;
     JudgeRunnerState* runners;
     u32 unk2B8;
-    void* gate;
+    RPBsbVsGate* gate;
 };
 
 class RPBsbJudgeTask : public RPUtlObjBase {
@@ -118,14 +119,11 @@ void fn_801C48F4(RPBsbStateMachine*, void*);
 int fn_801C4900(RPBsbStateMachine*, void*);
 void fn_801C4914(RPBsbStateMachine*);
 void fn_801BFD20(RPUtlObjBase*);
-int fn_8024E9C8(void*);
-void fn_8024E9DC(void*, int);
 void fn_80253DBC(RPBsbTrainingBall*, int);
 int fn_80271EE8(RPBsbJudgeContext*);
 void fn_80270F58(RPBsbJudgeContext*, int);
 void fn_8026884C(JudgeView*);
 void fn_80278AF4(JudgeCamera*, int);
-void fn_8024F460(RPBsbJudgeContext*);
 extern f32 lbl_804BE590;
 extern f32 lbl_804BE570;
 }
@@ -137,7 +135,7 @@ void RPBsbJudgeSequence::BeginDone(State*) {}
 
 void RPBsbJudgeSequence::UpdateFinish(State*) {
     RPBsbTrainingBall* ball = mpContext->ball;
-    if (fn_8024E9C8(mpContext->gate)) {
+    if (mpContext->gate->IsDone()) {
         fn_801C48F4(this, &mCleanup);
         fn_80253DBC(ball, 0);
     }
@@ -146,7 +144,7 @@ void RPBsbJudgeSequence::UpdateFinish(State*) {
 void RPBsbJudgeSequence::BeginFinish(State*) {
     mStage = 0;
     mTimer = 0.0f;
-    fn_8024E9DC(mpContext->gate, 1);
+    mpContext->gate->StartWait(1);
 }
 
 void RPBsbJudgeSequence::UpdateCleanup(State*) {
@@ -214,7 +212,7 @@ void RPBsbJudgeSequence::UpdateOutcome(State*) {
     case 1:
         if (!runners->advancing) {
             if ((flags & 0x40000) || (flags & 0x80000)) {
-                fn_8024F460(ctx);
+                reinterpret_cast<RPBsbSequenceVs*>(ctx)->UpdateScore();
                 score->Hide();
                 fn_801C48F4(this, &mDone);
             } else {
@@ -249,8 +247,6 @@ void fn_8025E2A8(JudgeBatter*, int);
 nw4r::math::VEC3 fn_80254AD0(RPBsbTrainingBallData*);
 void fn_80271994(RPBsbJudgeContext*, RPBsbSpeed2D*, RPBsbTrainingBall*, int);
 int fn_80271C58(RPBsbJudgeContext*);
-void fn_8024ED94(RPBsbJudgeContext*);
-void fn_8024ED8C(RPBsbJudgeContext*);
 void fn_802718EC(RPBsbJudgeContext*, RPBsbTrainingBall*);
 extern f32 lbl_804BE588;
 extern f32 lbl_804BE584;
@@ -327,7 +323,7 @@ void RPBsbJudgeSequence::UpdateTeams(State*) {
         other->ball = ball;
         current->ball = ball;
         if (mTimer > lbl_804BE594 && ctx->args->players[ctx->side].enabled) {
-            fn_8024ED94(ctx);
+            reinterpret_cast<RPBsbSequenceVs*>(ctx)->ShowNotice();
         }
         if (other->ready) {
             fn_802718EC(ctx, ball);
@@ -336,7 +332,7 @@ void RPBsbJudgeSequence::UpdateTeams(State*) {
         break;
     case 1:
         if (ctx->pitcher->ready) {
-            fn_8024ED8C(ctx);
+            reinterpret_cast<RPBsbSequenceVs*>(ctx)->HideNotice();
             if (other->flag3D) {
                 reinterpret_cast<RPBsbFielder*>(ctx->pitcher)->ScheduleCatch();
             }
@@ -386,13 +382,13 @@ void RPBsbJudgeSequence::BeginFielding(State*) {
 }
 
 void RPBsbJudgeSequence::UpdateStart(State*) {
-    if (fn_8024E9C8(mpContext->gate)) {
+    if (mpContext->gate->IsDone()) {
         fn_801C48F4(this, &mFielding);
     }
 }
 
 void RPBsbJudgeSequence::BeginStart(State*) {
-    fn_8024E9DC(mpContext->gate, 0);
+    mpContext->gate->StartWait(0);
 }
 
 void RPBsbJudgeSequence::Begin() {

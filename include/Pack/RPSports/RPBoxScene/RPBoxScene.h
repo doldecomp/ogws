@@ -18,7 +18,7 @@ class RPGrpScreen;
 class RPGrpView;
 struct BoxState;
 struct BoxCameraChanger;
-struct BoxSound;
+class RPBoxSound;
 
 class RPBoxScene : public RPSportsBaseScene {
 public:
@@ -41,7 +41,7 @@ private:
     void SetDrawPaths(int mode);
     RPBoxObjManager* mpObjects;
     BoxCameraChanger* mpCamera;
-    BoxSound* mpSound;
+    RPBoxSound* mpSound;
     RPBoxSlowManager* mpSlow;
     RPBoxMain* mpMain;
     BoxState* mpReplay;

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbFielderSequence.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFielder.h>
@@ -21,22 +22,7 @@ extern f32 lbl_804BE130;
 void fn_8026E8EC(RPBsbPitchMotion*, int, f32, f32);
 void fn_8026EA24(RPBsbPitchMotion*, int, f32, f32);
 void fn_8026EAC8(RPBsbPitchMotion*, int, f32);
-void fn_802859B8(RPBsbFielderMove*, const VEC3*, int);
 void fn_801BFD20(RPUtlObjBase*);
-bool fn_80288ACC(RPBsbFielderMove*);
-bool fn_80288AC4(RPBsbFielderMove*);
-bool fn_80288ABC(RPBsbFielderMove*);
-bool fn_80288DD8(RPBsbFielderMove*);
-bool fn_80288AD4(RPBsbFielderMove*);
-bool fn_80288ADC(RPBsbFielderMove*);
-bool fn_80288B4C(RPBsbFielderMove*);
-bool fn_80288BBC(RPBsbFielderMove*);
-bool fn_80288BC4(RPBsbFielderMove*);
-bool fn_80288BCC(RPBsbFielderMove*);
-void fn_80288C24(RPBsbFielderMove*);
-void fn_80288D1C(RPBsbFielderMove*);
-void fn_80288C2C(RPBsbFielderMove*);
-void fn_80288D88(RPBsbFielderMove*);
 }
 
 RPBsbFielder::~RPBsbFielder() {}
@@ -110,46 +96,46 @@ bool RPBsbFielder::IsGloveLow() const {
 }
 
 bool RPBsbFielder::IsRunning() const {
-    if (fn_80288ACC(mpMove) || fn_80288AC4(mpMove)) {
+    if (mpMove->IsRunning() || mpMove->IsAdvancing()) {
         return true;
     }
     return false;
 }
 
 bool RPBsbFielder::IsRunnerVisible() const {
-    if (fn_80288ACC(mpMove) || fn_80288AC4(mpMove) ||
-           fn_80288ABC(mpMove)) {
+    if (mpMove->IsRunning() || mpMove->IsAdvancing() ||
+           mpMove->IsArrived()) {
         return true;
     }
     return false;
 }
 
 bool RPBsbFielder::IsReady() {
-    return fn_80288DD8(mpMove);
+    return mpMove->IsReady();
 }
 
 bool RPBsbFielder::CheckMove() {
-    return fn_80288AD4(mpMove);
+    return mpMove->IsFinish();
 }
 
 bool RPBsbFielder::VF_0x60() {
-    return fn_80288ADC(mpMove);
+    return mpMove->CheckSlide();
 }
 
 bool RPBsbFielder::VF_0x5C() {
-    return fn_80288B4C(mpMove);
+    return mpMove->CheckThrow();
 }
 
 bool RPBsbFielder::VF_0x58() {
-    return fn_80288BBC(mpMove);
+    return mpMove->IsThrow();
 }
 
 bool RPBsbFielder::VF_0x54() {
-    return fn_80288BC4(mpMove);
+    return mpMove->IsCatch();
 }
 
 bool RPBsbFielder::VF_0x50() {
-    return fn_80288BCC(mpMove);
+    return mpMove->CheckFollow();
 }
 
 bool RPBsbFielder::IsInfielder() const {
@@ -165,23 +151,23 @@ void RPBsbFielder::AdvanceRunner(int bases) {
         SetPosition(&mStartPosition);
         mFlag = false;
     }
-    fn_80288C24(mpMove);
+    mpMove->Advance();
 }
 
 void RPBsbFielder::ResetMove() {
-    fn_80288D1C(mpMove);
+    mpMove->ResetMove();
 }
 
 void RPBsbFielder::StopMove() {
-    fn_80288C2C(mpMove);
+    mpMove->StopMove();
 }
 
 void RPBsbFielder::ResetTransform() {
-    fn_80288D88(mpMove);
+    mpMove->ResetTransform();
 }
 
 void RPBsbFielder::MoveTo(const VEC3* pos, int mode) {
-    fn_802859B8(mpMove, pos, mode);
+    mpMove->MoveTo(pos, mode);
 }
 
 void RPBsbFielder::SavePosition() {

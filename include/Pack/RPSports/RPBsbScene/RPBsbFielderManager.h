@@ -9,6 +9,7 @@ class RPBsbTrainingBall;
 
 class RPBsbFielderManager {
     friend class RPBsbJudgeSequence;
+    friend class RPBsbSequenceVs;
 
 public:
     RPBsbFielderManager();

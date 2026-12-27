@@ -23,10 +23,10 @@ private:
     void ApplyRemoteSend(Handle* handle, u32 id);
 
     // Partial TRPSndObject interface. Only the slots used here are identified.
-    virtual void VF_0x40();
-    virtual void VF_0x44();
-    virtual void VF_0x48();
-    virtual void VF_0x4C();
+    virtual ~RPBoxSound3DActor() {}
+    virtual const nw4r::math::VEC3* get3DPosition(int index);
+    virtual void set3DPosition(const nw4r::math::VEC3& pos);
+    virtual void update();
     virtual void VF_0x50();
     virtual void VF_0x54();
     virtual void VF_0x58();
@@ -49,12 +49,14 @@ private:
     virtual void VF_0x98();
     virtual void VF_0x9C();
     virtual void VF_0xA0();
-    virtual void VF_0xA4();
-    virtual void VF_0xA8();
-    virtual void VF_0xAC();
-    virtual void VF_0xB0();
-    virtual void VF_0xB4();
-    virtual void VF_0xB8();
+public:
+    virtual void stopSound(u32 id, int frames);
+    virtual void stopSound(unsigned int id, int frames);
+    virtual void stopSound(const char* name, int frames);
+    virtual void stopAllSound(int frames);
+private:
+    virtual void setActorVolume(f32 volume, int frames);
+    virtual f32 getOuterVolume();
     virtual void StartHandle(Handle*, u32, u32);
     virtual void HoldHandle(Handle*, u32, u32);
 
