@@ -1,14 +1,7 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbBatterManager.h>
 
-#include <egg/math/eggMatrix.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbAvatar.h>
 
-class RPBsbAvatar {
-public:
-    u8 unk_0x0[0x7C];
-    EGG::Matrix34f mTransform;
-};
-
-extern "C" void fn_802589C0(RPBsbAvatar*, int);
 extern "C" void fn_802573EC(nw4r::math::VEC3*, RPBsbField*, int);
 extern "C" void fn_801BEB18(EGG::Matrix34f*);
 
@@ -78,6 +71,6 @@ void RPBsbBatterManager::UpdateTransform() {
 
 void RPBsbBatterManager::SetBatterValue(int value) {
     for (int i = 0; i < NUM_BATTERS; ++i) {
-        fn_802589C0(mpBatters[i], value);
+        mpBatters[i]->SetBatterValue(value);
     }
 }

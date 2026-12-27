@@ -48,6 +48,7 @@ public:
     Player* FindBaseballPlayer(s32 rank);
     Player* FindBoxingPlayer(s32 rank);
     s32 GetCount() const;
+    RPSysMiddleDB* GetMiddleDB() const { return mpMiddleDB; }
 
 private:
     const Record* mpRecords;

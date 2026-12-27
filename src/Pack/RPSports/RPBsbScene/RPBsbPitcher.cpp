@@ -54,28 +54,18 @@ public:
 extern "C" {
 bool fn_80254B08(RPBsbPitchBall*, int);
 void fn_801BEB18(nw4r::math::MTX34*);
-nw4r::math::VEC3 fn_80258978(RPBsbPitcher*);
 nw4r::math::VEC3 fn_801BF308(const nw4r::math::VEC3*, const EGG::Vector3f*);
 void fn_80254AEC(RPBsbPitchBall*, const nw4r::math::VEC3*);
-void fn_802587FC(RPBsbPitcher*, RPSysKokeshiOverloadInfo*);
 void fn_801C14EC(RPSysKokeshi*, RPSysKokeshiOverloadInfo*);
 void fn_801C144C(RPSysKokeshi*);
 void fn_80263548(RPBsbPitcher*);
 int fn_8026EC18(RPBsbPitchMotion*, const char*);
-int fn_802597B0(RPBsbPitcher*);
-void fn_80259784(RPBsbPitcher*, int, const char*, u16);
-void fn_8025967C(RPBsbPitcher*);
-void fn_80258CF8(RPBsbPitcher*, f32);
-void fn_80259164(RPBsbPitcher*, const EGG::Vector3f*, nw4r::math::MTX34*);
-void fn_802590E0(RPBsbPitcher*, f32);
 void fn_80262EDC(RPBsbPitcher*, f32);
 void fn_801C48F4(RPBsbStateMachine*, RPBsbPitcher::State*);
 bool fn_801C4900(RPBsbStateMachine*, RPBsbPitcher::State*);
 void fn_801C4914(RPBsbStateMachine*);
 f32 fn_80254A5C(void*);
 nw4r::math::VEC3 fn_80254AD0(void*);
-void fn_802588A0(RPBsbPitcher*, nw4r::math::MTX34*, int);
-void fn_8025892C(RPBsbPitcher*, nw4r::math::MTX34*);
 void fn_802631E4(RPBsbPitcher*);
 void fn_8026EA24(RPBsbPitchMotion*, int, f32, f32);
 void fn_8026E8EC(RPBsbPitchMotion*, int, f32, f32);
@@ -115,7 +105,7 @@ RPBsbPitcher::~RPBsbPitcher() {}
 
 void RPBsbPitcher::Load() {
     RPSysKokeshiOverloadInfo info;
-    fn_802587FC(this, &info);
+    SetClothes(&info);
     fn_801C14EC(mpKokeshi, &info);
     fn_801C144C(mpKokeshi);
     fn_80263548(this);
@@ -123,10 +113,10 @@ void RPBsbPitcher::Load() {
     mLeftWrist = fn_8026EC18(mpMotion, "wrist_l");
     mRightWrist = fn_8026EC18(mpMotion, "wrist_r");
     mpKokeshi->GetBodyModel()->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Chr, 3);
-    int group = fn_802597B0(this);
-    fn_80259784(this, 0, sAnims[0], group);
-    fn_80259784(this, 1, sAnims[1], group);
-    fn_80259784(this, 2, sAnims[2], group);
+    u16 group = LoadMotions();
+    RegisterMotion(0, sAnims[0], group);
+    RegisterMotion(1, sAnims[1], group);
+    RegisterMotion(2, sAnims[2], group);
 }
 
 void RPBsbPitcher::Reset() {
@@ -147,7 +137,7 @@ void RPBsbPitcher::ReturnToReady() {
 }
 
 void RPBsbPitcher::ResetTransform() {
-    fn_8025892C(this, &mBaseMtx);
+    SetPosition(&mBasePos);
     mDirty = false;
 }
 
@@ -163,7 +153,7 @@ void RPBsbPitcher::PreparePitch(bool alternate) {
     int owner = mNumber;
     ball->held = true;
     ball->owner = owner;
-    nw4r::math::VEC3 pos = fn_80258978(this);
+    nw4r::math::VEC3 pos = GetPosition();
     static EGG::Vector3f offset(6.7f, 9.2f, 4.1f);
     nw4r::math::VEC3 start = fn_801BF308(&pos, &offset);
     fn_80254AEC(ball, &start);
@@ -175,14 +165,14 @@ void RPBsbPitcher::PreparePitch(bool alternate) {
 void RPBsbPitcher::Update(f32 step) {
     if (mActive) {
         mStep = step;
-        fn_8025967C(this);
+        RPBsbAvatar::Update(step);
         mStarted = false;
         mReleased = false;
         Tick();
-        fn_80258CF8(this, step);
+        UpdateBlend(step);
         static EGG::Vector3f scale(1.0f, 1.0f, 1.0f);
-        fn_80259164(this, &scale, &mTransform);
-        fn_802590E0(this, step);
+        SetModelTransform(&scale, &mTransform);
+        UpdateMotion(step);
         UpdateJoint(step);
         UpdatePose(1.0f);
     } else {
@@ -302,7 +292,7 @@ void RPBsbPitcher::UpdatePose(f32) {
     world._13 = offset.y;
     world._23 = offset.z;
     PSMTXConcat(wrist, world, world);
-    fn_802588A0(this, &world, 2);
+    Mirror(&world, 2);
     PSMTXConcat(world, ball->offset, world);
     ball->world._00 = world._00;
     ball->world._01 = world._01;
@@ -335,5 +325,5 @@ void RPBsbPitcher::UpdateBallPos() {
 
 void RPBsbPitcher::UpdateJoint(f32) {
     mpKokeshi->GetBodyModel()->GetWorldMtx(mLeftWrist, &mJointMtx);
-    fn_802588A0(this, &mJointMtx, 2);
+    Mirror(&mJointMtx, 2);
 }

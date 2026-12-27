@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolModel.h>
 #include <Pack/RPSports/RPGolScene/RPGolMath.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
@@ -39,10 +40,6 @@ private:
 
 RPGolCameraManager* lbl_804BF860;
 
-extern "C" void fn_80294A08(TiltContext*, RPGolCameraBase*);
-extern "C" void fn_802949EC(TiltContext*, RPGolCameraMap*);
-extern "C" void fn_802949D0(TiltContext*, RPGolCameraStatic*);
-extern "C" void fn_802949B4(TiltContext*, RPGolCameraTilt*);
 extern "C" void fn_802B51D0(RPGolCameraMap*, int);
 extern "C" void fn_802C441C(RPGolCameraPlace*, int);
 extern "C" int fn_802C5B18(RPGolCameraShot*);
@@ -87,7 +84,7 @@ inline void RPGolCameraManager::Select(RPGolCameraBase* next) {
     if (mpActive == mpPrimary) {
         mpPrimary = next;
         mpActive = next;
-        fn_80294A08(lbl_804BF870, next);
+        lbl_804BF870->AttachMainCamera(next);
     } else {
         mpPrimary = next;
     }
@@ -133,7 +130,6 @@ struct GolfDemoContext;
 extern GolfDemoContext* lbl_804BF868;
 extern "C" const Vec* fn_80292294(GolfDemoContext*);
 extern "C" bool fn_802970BC(RPGolBall*);
-extern "C" void fn_80294900(TiltContext*, RPGolCameraBase*);
 
 static inline bool Beyond(const Vec& a, const Vec& b, f32 radius) {
     return RPGolVector2(a.x - b.x, a.z - b.z).LengthSq() > radius * radius;
@@ -180,7 +176,7 @@ void RPGolCameraManager::Update() {
         mpPrimary->Update();
     }
     mpActive->Apply();
-    fn_80294900(lbl_804BF870, mpActive);
+    lbl_804BF870->SetMainFov(mpActive);
     RPGolModel::SetBillboardRotation(mpActive->mpRotation);
     mpMap->Update();
     mpMap->Apply();
@@ -194,10 +190,10 @@ void RPGolCameraManager::Reset() {
     mpPlace->Init();
     mpPursuit->Init();
     mpDemo->Init();
-    fn_802949EC(lbl_804BF870, mpMap);
-    fn_802949D0(lbl_804BF870, mpStatic);
+    lbl_804BF870->AttachMapCamera(mpMap);
+    lbl_804BF870->AttachStaticCamera(mpStatic);
     mpTilt->Init();
-    fn_802949B4(lbl_804BF870, mpTilt);
+    lbl_804BF870->AttachTiltCamera(mpTilt);
     mpPrimary = NULL;
     mpActive = NULL;
     Select(mpShot);

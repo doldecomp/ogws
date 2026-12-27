@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraShot.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolConfig.h>
@@ -15,7 +16,6 @@ extern GolfDemoContext* lbl_804BF868;
 extern RPGolKCol* lbl_804BF908;
 extern const f32 lbl_804C4110;
 
-extern "C" void fn_80294584(TiltContext*);
 extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
 extern "C" void fn_80290CFC(GolfDemoContext*);
 extern "C" const Vec* fn_80292294(GolfDemoContext*);
@@ -58,7 +58,7 @@ void RPGolCameraShot::VF_0x14() {
         mDirection = lbl_804BF8D0->settings->aim;
     }
     UpdateShot(true);
-    fn_80294584(lbl_804BF870);
+    lbl_804BF870->ResetTreeOpacity();
     fn_80292678(lbl_804BF868, this);
     fn_80290CFC(lbl_804BF868);
 }

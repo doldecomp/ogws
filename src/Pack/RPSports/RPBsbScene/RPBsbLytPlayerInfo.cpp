@@ -1,4 +1,5 @@
 #include <Pack/RPKernel.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbAvatar.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbLytPlayerInfo.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayerMgr.h>
@@ -51,12 +52,11 @@ inline bool LayoutAnm::IsFinished() const {
 extern "C" {
 int fn_801BFD0C(const RPUtlObjBase*);
 void fn_801BFD48(RPUtlObjBase*, u32, int);
-const wchar_t* fn_802593C8(RPBsbAvatar*);
 int fn_8025E298(RPBsbAvatar*, int);
 }
 
 namespace {
-// Player fields read by the HUD, pending a complete RPBsbAvatar definition.
+// Batting order lies in the derived batter, beyond the base avatar fields.
 struct PlayerInfo {
     u8 unk0[0xF6];
     bool isCpu;
@@ -226,7 +226,7 @@ void RPBsbLytPlayerInfo::SetPlayer(RPBsbAvatar* avatar) {
     RPSysStringUtility::GetStringHalfSizeNumber(info->battingOrder, buffer, 8, false);
     GetTextBox(9)->setText(buffer, 0);
     GetTextBox(10)->setText(buffer, 0);
-    GetTextBox(11)->setText(fn_802593C8(avatar), 0);
+    GetTextBox(11)->setText(avatar->GetName(), 0);
     mFirstBat = true;
     for (int i = 0; i < 3; ++i) {
         int result = fn_8025E298(avatar, i);

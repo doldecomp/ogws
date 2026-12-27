@@ -6,22 +6,6 @@
 class RPGrpCamera;
 struct RPGolCameraTarget;
 
-struct TiltSettings {
-    u8 pad[0x24];
-    f32 angle;
-};
-
-struct TiltContext {
-    u8 pad_0x0[8];
-    TiltSettings* view;
-    u8 pad_0xC[8];
-    TiltSettings* settings;
-    u8 pad_0x18[4];
-    int treeOpacity;
-};
-
-extern TiltContext* lbl_804BF870;
-
 class RPGolCameraObject : public RP_DEBUG_STUB_1 {};
 
 class RPGolCameraBase : public RPGolCameraObject {
@@ -29,6 +13,7 @@ class RPGolCameraBase : public RPGolCameraObject {
     friend class RPGolBallManager;
     friend class RPGolTree;
     friend class RPGolWind;
+    friend class RPGolDrawManager;
 public:
     RPGolCameraBase();
     virtual ~RPGolCameraBase() {}

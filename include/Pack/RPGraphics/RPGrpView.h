@@ -343,6 +343,9 @@ public:
         mDrawScene = scene;
     }
 
+    void SetProjType(EProjType type) { mProjType = type; }
+    void EnableFillBufferTexture() { mFlags |= EFlag_FillBufferTexture; }
+
     /**
      * @brief Tests whether this view should be updated
      */

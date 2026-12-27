@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolTree.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraBase.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>

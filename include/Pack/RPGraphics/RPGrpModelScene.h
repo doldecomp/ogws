@@ -43,6 +43,8 @@ private:
     ModelList* mpModelLists; // at 0xA0
 
 public:
+    RPGrpDrawPathManager* GetDrawPathManager() const { return mpDrawPathManager; }
+
     RPGrpModelScene(u32 paths, u8 mode, EGG::LightManager* lights,
                     EGG::FogManager* fog);
     virtual ~RPGrpModelScene();                      // at 0x8

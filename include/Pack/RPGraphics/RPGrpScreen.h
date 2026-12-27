@@ -49,6 +49,18 @@ public:
     /**
      * @brief Configures the GX rendering state to draw a quad
      */
+    void SetOffsetY(f32 y) { mOffset.y = y; }
+
+    void SetPositionX(s16 x) {
+        mFlags |= FLAG_DIRTY;
+        const_cast<nw4r::math::VEC2&>(GetPosition()).x = x;
+    }
+
+    void SetPositionY(s16 y) {
+        mFlags |= FLAG_DIRTY;
+        const_cast<nw4r::math::VEC2&>(GetPosition()).y = y;
+    }
+
     void BeginDrawQuad() const;
 
     /**

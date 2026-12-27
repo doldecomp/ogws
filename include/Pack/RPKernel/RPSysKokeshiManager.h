@@ -332,6 +332,8 @@ public:
     /**
      * @brief Gets the output alpha of Mii models
      */
+    void SetOutputAlpha(u8 alpha) { mOutputAlpha = alpha; }
+
     u8 GetOutputAlpha() const {
         return mOutputAlpha;
     }

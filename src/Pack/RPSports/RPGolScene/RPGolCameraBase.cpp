@@ -1,3 +1,5 @@
+#include <Pack/RPGraphics/RPGrpScreen.h>
+#include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraBase.h>
 #include <Pack/RPGraphics/RPGrpCamera.h>
 
@@ -5,7 +7,6 @@ using namespace nw4r::math;
 
 struct GolfDemoContext;
 extern GolfDemoContext* lbl_804BF868;
-extern "C" void fn_80294584(TiltContext*);
 extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
 extern "C" f32 fn_80297924();
 extern "C" VEC3 fn_80296E30(const VEC3&, const VEC3&);
@@ -52,7 +53,7 @@ void RPGolCameraBase::Init() {
 
 void RPGolCameraBase::VF_0x14() {
     ResetTransform();
-    fn_80294584(lbl_804BF870);
+    lbl_804BF870->ResetTreeOpacity();
     fn_80292678(lbl_804BF868, this);
 }
 
@@ -106,7 +107,7 @@ void RPGolCameraBase::Apply() {
     world[2][2] = mRotation[2][2];
     world[2][3] = mPosition[2];
     if (lbl_804BF870 != NULL && lbl_804BF870->view != NULL) {
-        lbl_804BF870->view->angle = 55.0f * sOffset;
+        lbl_804BF870->view->SetOffsetY(55.0f * sOffset);
     }
     mpCamera->SetDirectWorldMatrix(world);
     mpCamera->CalcMatrix();

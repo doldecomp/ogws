@@ -19,6 +19,8 @@ public:
             pRenderer->getDrawPathBase(EGG::ScnRenderer::cDrawPath_SV));
     }
 
+    EGG::DrawPathShadowVolume* GetShadowVolume() const { return mpSV; }
+
 private:
     EGG::DrawPathShadowVolume* mpSV; // at 0xC
 };

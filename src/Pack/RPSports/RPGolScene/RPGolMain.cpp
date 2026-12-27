@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsSoundBase.h>
 #include <Pack/RPSports/RPGolScene/RPGolConfig.h>
 #include <Pack/RPSports/RPGolScene/RPGolLayoutManager.h>
@@ -29,6 +30,7 @@ extern RPGolSequenceManager* lbl_804BF920;
 
 extern "C" void fn_801EE518(RPGolScene*, bool);
 extern "C" void fn_80294008();
+extern "C" void fn_80295038(RPGolDrawManager*);
 extern "C" void fn_80293FC4();
 extern "C" void fn_80293B90(GolfDemoContext*);
 extern "C" void fn_80293978(GolfDemoContext*);
@@ -39,13 +41,6 @@ extern "C" void fn_80292FA4(GolfDemoContext*);
 extern "C" void fn_80292F18(GolfDemoContext*);
 extern "C" void fn_80292C7C(GolfDemoContext*);
 extern "C" void fn_802922F8(GolfDemoContext*);
-extern "C" void fn_80295184();
-extern "C" void fn_80295140();
-extern "C" void fn_8029507C(TiltContext*);
-extern "C" void fn_80295038(TiltContext*);
-extern "C" void fn_80294A24(TiltContext*);
-extern "C" void fn_802946DC(TiltContext*);
-extern "C" void fn_80294564(TiltContext*);
 extern "C" void fn_8029DCC0();
 extern "C" void fn_8029DC7C();
 extern "C" void fn_8029D994(RPGolConfig*);
@@ -125,7 +120,7 @@ void RPGolMain::Configure() {
     mpSound = new RPGolSound();
     mpSound->Setup(0);
     RPGolLayoutManager::CreateInstance();
-    fn_80294564(lbl_804BF870);
+    lbl_804BF870->ConfigureLayout();
     RPGolGlobal::CreateInstance();
     fn_8029DCC0();
     fn_802AD6A4();
@@ -137,7 +132,7 @@ void RPGolMain::Configure() {
     fn_802AA380();
     fn_802A344C();
     RPGolCameraManager::CreateInstance();
-    fn_80295184();
+    RPGolDrawManager::CreateInstance();
     RPGrpModelResManager::GetCurrent()->CreateResourceList(256);
 }
 
@@ -166,7 +161,7 @@ void RPGolMain::LoadResource() {
     layout->LoadResource(local,
                 RPSysResourceManager::GetInstance()->GetStaticLocalArchive(),
                 mpMessage);
-    fn_8029507C(lbl_804BF870);
+    lbl_804BF870->InitShadows();
     RPGolGlobal::GetInstance()->Update();
     fn_80293B90(lbl_804BF868);
     lbl_804BF890->LoadResource();
@@ -242,7 +237,7 @@ void RPGolMain::Update() {
     fn_802922F8(lbl_804BF868);
     lbl_804BF890->UpdateModels();
     fn_802A2CB4(lbl_804BF8D0);
-    fn_80294A24(lbl_804BF870);
+    lbl_804BF870->UpdateTreeOpacity();
 }
 
 void RPGolMain::Exit() {
@@ -257,7 +252,7 @@ void RPGolMain::Exit() {
     fn_802AA33C();
     fn_802A3408();
     RPGolCameraManager::DestroyInstance();
-    fn_80295140();
+    RPGolDrawManager::DestroyInstance();
     RPGolLayoutManager::DestroyInstance();
     for (int channel = 0; channel < WPAD_MAX_CONTROLLERS; ++channel) {
         WPADControlMotor(channel, WPAD_MOTOR_STOP);
@@ -267,7 +262,7 @@ void RPGolMain::Exit() {
 void RPGolMain::Draw() {
     lbl_804BF948->Draw(RPGrpRenderer::sCurrentViewNo,
                 RPGrpRenderer::sRenderPass);
-    fn_802946DC(lbl_804BF870);
+    lbl_804BF870->Draw();
 }
 
 void RPGolMain::EnableScene() {
