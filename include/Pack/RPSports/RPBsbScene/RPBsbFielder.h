@@ -27,7 +27,8 @@ protected:
     EGG::Vector3f mRunnerOffset;
     u8 unk17C[0x1B8 - 0x17C];
     nw4r::math::VEC3 mBasePos;
-    u8 unk1C4[0x25C - 0x1C4];
+    u8 unk1C4[0x258 - 0x1C4];
+    class RPUtlModelSimpleBase* mpGlove;
     nw4r::math::MTX34 mJointMtx;
     u8 unk28C[0x3FC - 0x28C];
     bool mDirty;

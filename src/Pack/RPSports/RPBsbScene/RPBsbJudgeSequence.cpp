@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbJudgeSequence.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFielderManager.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbGameText2D.h>
@@ -124,7 +125,6 @@ void fn_80270F58(RPBsbJudgeContext*, int);
 void fn_8026884C(JudgeView*);
 void fn_80278AF4(JudgeCamera*, int);
 void fn_8024F460(RPBsbJudgeContext*);
-void fn_80257568(JudgeField*, JudgeBatter*);
 extern f32 lbl_804BE590;
 extern f32 lbl_804BE570;
 }
@@ -218,7 +218,8 @@ void RPBsbJudgeSequence::UpdateOutcome(State*) {
                 fn_801C48F4(this, &mDone);
             } else {
                 ctx->batter->flagF4 = true;
-                fn_80257568(field, ctx->batter);
+                reinterpret_cast<RPBsbField*>(field)->SetBatterShadow(
+                    reinterpret_cast<RPBsbTrainingBatter*>(ctx->batter));
                 fn_801C48F4(this, &mCleanup);
             }
         }

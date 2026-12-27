@@ -1,3 +1,6 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbPitcher.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbTraining.h>
+#include <Pack/RPGraphics/RPGrpShadowTexture.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsCpuData.h>
@@ -360,4 +363,37 @@ void RPBsbField::Reset() {
         }
         SetDigit(true, team, 4, 0);
     }
+}
+
+extern "C" RPGrpModel* fn_801C143C(RPSysKokeshi*);
+extern "C" RPGrpModel* fn_801C1444(RPSysKokeshi*);
+
+void RPBsbField::ResetShadow(int player) {
+    mpShadows[player]->ResetList();
+}
+
+// EGG::ShadowTexture currently exposes the field at 0x74 as opaque storage.
+static inline void PrepareShadow(RPGrpShadowTexture* shadow) {
+    shadow->ResetList();
+    *reinterpret_cast<f32*>(&shadow->UNK_0x72[2]) = 1.5f;
+}
+
+void RPBsbField::SetBatterShadow(RPBsbTrainingBatter* batter) {
+    RPSysKokeshi* avatar = batter->mpKokeshi;
+    RPGrpShadowTexture* shadow = mpShadows[0];
+    PrepareShadow(shadow);
+    shadow->AddModel(avatar->GetBodyModel(), 1.0f);
+    shadow->AddModel(avatar->GetHeadModel(), 1.0f);
+    shadow->AddModel(fn_801C1444(avatar), 1.0f);
+    shadow->AddModel(static_cast<RPUtlModelSimpleBase*>(batter->bat)->model, 1.0f);
+}
+
+void RPBsbField::SetPitcherShadow(RPBsbPitcher* pitcher) {
+    RPSysKokeshi* avatar = pitcher->mpKokeshi;
+    RPGrpShadowTexture* shadow = mpShadows[1];
+    PrepareShadow(shadow);
+    shadow->AddModel(avatar->GetBodyModel(), 1.0f);
+    shadow->AddModel(avatar->GetHeadModel(), 1.0f);
+    shadow->AddModel(fn_801C143C(avatar), 1.0f);
+    shadow->AddModel(pitcher->mpGlove->model, 1.0f);
 }

@@ -59,6 +59,7 @@ public:
 
 protected:
     friend class RPBsbBatterManager;
+    friend class RPBsbField;
 
     int mUseOfficial;
     int mPlayerType;

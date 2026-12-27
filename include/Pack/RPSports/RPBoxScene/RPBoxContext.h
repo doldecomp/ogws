@@ -36,6 +36,11 @@ struct BoxMovement {
     f32 turn;
 };
 
+struct BoxPostureInput {
+    u8 pad[0x1C];
+    f32 weight;
+};
+
 struct BoxDirectorPlayer {
     u8 pad[0xC];
     u16 flags;
@@ -53,7 +58,9 @@ struct BoxDirectorPlayer {
     void* model;
     u8 padBC[0xCC - 0xBC];
     BoxMovement* movement;
-    u8 padD0[0xE0 - 0xD0];
+    u8 padD0[8];
+    BoxPostureInput* postureInput;
+    u8 padDC[4];
     BoxDirectorAction* head;
     BoxDirectorAction* body;
     BoxDirectorAction* actions[2];
@@ -64,7 +71,8 @@ struct BoxDirectorPlayer {
     u8 pad108[0x10];
     f32 motionWeight;
     nw4r::math::MTX34 matrix;
-    u8 pad14C[0x3C4 - 0x14C];
+    nw4r::math::MTX34 localMatrix;
+    u8 pad17C[0x3C4 - 0x17C];
     f32 movementSpeed;
     u8 pad3C8[0xC];
     int index;

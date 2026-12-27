@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxBallPhysics.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxBallManager.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxCollider.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxField.h>
@@ -5,17 +6,6 @@
 
 using namespace nw4r::math;
 class RPSysEffect;
-
-struct BoxBallPhysics {
-    f32 Mass() const { return mass; }
-    void Gravity(f32 g) { vertical -= g * Mass(); }
-    f32 mass;
-    u8 pad[0x90 - 4];
-    f32 vertical;
-    u8 pad94[0xE4 - 0x94];
-    virtual ~BoxBallPhysics();
-    virtual void Reset();
-};
 
 struct BoxBallState : BoxBallStateData {
     BoxBallState() { Init(); }

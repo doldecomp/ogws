@@ -8,6 +8,8 @@ class RPGrpCaptureTexture;
 class RPGrpShadowTexture;
 class RPBsbSoundActor;
 class RPBsbFielder;
+class RPBsbPitcher;
+class RPBsbTrainingBatter;
 class RPBsbFielderManager;
 class RPBsbTrainingBall;
 class RPSysKokeshiIcon;
@@ -59,6 +61,9 @@ public:
     void CreateIcons();
     void SetDigit(bool visible, int team, int column, int value);
     void SetScreenTexture();
+    void ResetShadow(int player);
+    void SetPitcherShadow(RPBsbPitcher* pitcher);
+    void SetBatterShadow(RPBsbTrainingBatter* batter);
     nw4r::math::VEC3 GetTeamPosition(int team) const;
     nw4r::math::VEC3 GetFielderPosition(int index) const;
     nw4r::math::VEC3 GetPositionA(int index) const;

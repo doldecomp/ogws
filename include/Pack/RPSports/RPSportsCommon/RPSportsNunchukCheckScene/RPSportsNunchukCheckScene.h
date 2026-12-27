@@ -4,6 +4,13 @@
 
 #include <Pack/RPSystem/RPSysScene.h>
 
+class RPSportsLytBackButton;
+class RPSysKokeshiIcon;
+class RPSysLayout;
+class RPSysMessage;
+class RPGrpScreen;
+class NunchukPanel;
+namespace nw4r { namespace lyt { class Pane; } }
 //! @addtogroup rp_sports
 //! @{
 
@@ -23,7 +30,30 @@ public:
     virtual void UserDraw() override; // at 0x70
 
 private:
-    char unk48[0x98 - 0x48];
+    void Initialize();
+    void Advance();
+    void AllReady() DECOMP_DONT_INLINE;
+    void CheckControllers();
+    void GoBack();
+    void UpdateBackButton();
+    bool IsBoxing() const;
+    int GetSport(int scene) const;
+
+    RPGrpScreen* screen;
+    RPSysMessage* message;
+    int state;
+    u8 current;
+    u8 stableFrames[4];
+    s16 playerCount;
+    u32 timer;
+    bool boxing;
+    bool hidden;
+    RPSportsLytBackButton* back;
+    bool focused;
+    RPSysLayout* layout;
+    NunchukPanel* panels[4];
+    nw4r::lyt::Pane* groups[2];
+    RPSysKokeshiIcon* icons[4];
 };
 
 //! @}

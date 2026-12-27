@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceUchiwake.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbGameText2D.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbPitcher.h>
@@ -75,8 +76,6 @@ void fn_802729E4(RPBsbSequenceBase*);
 void fn_80253470(RPBsbTrainingBall*);
 void fn_80253DBC(RPBsbTrainingBall*, int);
 nw4r::math::VEC3 fn_80254AD0(RPBsbTrainingBallData*);
-void fn_802574C0(RPBsbField*, RPBsbPitcher*);
-void fn_80257568(RPBsbField*, RPBsbTrainingBatter*);
 void fn_8025F390(void*, int);
 void fn_80268750(RPBsbPitchView*);
 void fn_8026884C(RPBsbPitchView*);
@@ -276,8 +275,8 @@ void RPBsbSequenceUchiwake::SetupTraining() {
     fn_80253DBC(mpBall, 0);
     fn_8025F390(mpBatter->bat, 1);
     RPBsbField* field = mpArgs->field;
-    fn_80257568(field, mpBatter);
-    fn_802574C0(field, mpPitcher);
+    field->SetBatterShadow(mpBatter);
+    field->SetPitcherShadow(mpPitcher);
     mPitches = 0;
     mScore = 0;
     mError = 0;
