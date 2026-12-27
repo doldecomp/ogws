@@ -64,3 +64,18 @@ void RPGrpModelScene::clearProjection(RPGrpProjectionObject* pObject) {
 }
 
 void RPGrpModelScene::BeforeCalcBackground() {}
+
+#if defined(VERSION_RSPE01_01)
+void RPGrpModelScene::PreCalculate() {
+    for (int i = 0; i < mModelListCount; ++i) {
+        ModelList& list = mpModelLists[i];
+        for (RPGrpModel* model = list.head; model != NULL;
+             model = model->mpEntryNext) {
+            model->mFlags &= ~RPGrpModel::EFlag_Entered;
+        }
+        list.head = list.tail = NULL;
+    }
+    mpScnRoot->Clear();
+    mSceneFlags |= 0x10;
+}
+#endif

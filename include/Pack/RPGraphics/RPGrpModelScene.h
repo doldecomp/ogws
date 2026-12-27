@@ -24,9 +24,10 @@ class RPGrpModelScene {
     void PreCalculate();
     static void BeforeCalcBackground();
 private:
-    char unk00[0x2];
+    u8 mModelListCount;
+    u8 unk01;
     u8 mIdx; // at 0x2
-    char unk03;
+    u8 mSceneFlags;
     u8* mpPriorityOpa; // at 0x4
     u8* mpPriorityXlu; // at 0x8
     EGG::LightManager* mpLightManager; // at 0xC
