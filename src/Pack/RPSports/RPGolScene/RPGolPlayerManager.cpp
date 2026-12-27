@@ -28,13 +28,11 @@ void fn_802B23BC();
 bool fn_8029256C(RPGolFieldManager*);
 void fn_8029F484(RPGolPlayer*);
 bool fn_802A3DE4(RPGolKCol*, const VEC2&, VEC3*, void*, void*, void*);
-f32 fn_8029792C();
 void fn_8029ED2C(RPGolPlayer*, bool, bool);
 void fn_802912AC(RPGolFieldManager*);
 void fn_802A9BC8(RPGolClubManager*, int);
 void fn_802A8850(RPGolClubManager*);
 bool fn_8029EC30(RPGolPlayer*);
-void fn_80297868(RPGolBall*, RPGolShotData*);
 void fn_802A8FE4(RPGolClubManager*, u16, f32, int, int);
 }
 
@@ -164,7 +162,7 @@ void RPGolPlayerManager::UpdateGuide() {
             VEC3 ground;
             fn_802A39E0(&xz.x, &guide[i].x);
             if (fn_802A3DE4(col, xz, &ground, NULL, NULL, NULL)) {
-                guide[i].y = ground.y + fn_8029792C();
+                guide[i].y = ground.y + RPGolBall::GetRadius();
             } else {
                 guide[i].y = guide[i - 1].y;
             }
@@ -182,14 +180,14 @@ void RPGolPlayerManager::UpdateModels() {
         f32 scale = sGuideScale[i];
         *reinterpret_cast<VEC3*>(helpBalls[i].mScale) = VEC3(scale, scale, scale);
         VEC3 point = guide[(i + 1) * 8];
-        point.y += (sGuideScale[i] - 1.0f) * fn_8029792C();
+        point.y += (sGuideScale[i] - 1.0f) * RPGolBall::GetRadius();
         *reinterpret_cast<VEC3*>(helpBalls[i].mpPosition) = point;
         helpBalls[i].ApplyTransform();
         helpBalls[i].CalcAndEntry();
     }
     *reinterpret_cast<VEC3*>(helpSquare->mScale) = VEC3(3.5f, 3.5f, 3.5f);
     VEC3 point = guide[32];
-    point.y += 6.0f * fn_8029792C();
+    point.y += 6.0f * RPGolBall::GetRadius();
     *reinterpret_cast<VEC3*>(helpSquare->mpPosition) = point;
     helpSquare->ApplyTransform();
     helpSquare->CalcAndEntry();
@@ -262,8 +260,8 @@ void RPGolPlayerManager::Step() {
     if (fn_8029EC30(settings) && shotEnabled) {
         if (holdFrames > 20) {
             RPGolPlayer* current = settings;
-            current->StartShot();
-            fn_80297868(ball, current->shot);
+            f32 shotPower = current->StartShot();
+            ball->Hit(shotPower, current->shot);
             mUnk33C = false;
             shotEnabled = false;
             f32 power = settings->shot->power;

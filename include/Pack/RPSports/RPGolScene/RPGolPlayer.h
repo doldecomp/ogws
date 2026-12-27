@@ -32,7 +32,7 @@ struct RPGolPlayer : public RP_DEBUG_STUB_1 {
     void PlayDelayedReactions();
     void UpdateModels();
     void UpdateSwingPose();
-    void StartShot();
+    f32 StartShot();
     bool CanAim() const;
     void UpdateSwing();
     f32 GetDistance() const;

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingResult.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
@@ -38,10 +39,6 @@ void fn_801F8B34(RPSportsLytGameStart*);
 void fn_801F8C2C(RPSportsLytGameStart*);
 void fn_801F8C68(RPSportsLytGameStart*, EGG::Archive*, RPSysMessage*);
 RPSportsLytGameStart* fn_801F8D6C(void*);
-void fn_80202C08(RPSportsLytTrainingResult*);
-void fn_80202D34(RPSportsLytTrainingResult*);
-void fn_80202E20(RPSportsLytTrainingResult*);
-void fn_80202F04(RPSportsLytTrainingResult*, EGG::Archive*, RPSysMessage*);
 RPSportsLytTrainingResult* fn_802030CC(void*);
 void fn_801FFEE0(RPSportsLytTrainingRanking*);
 void fn_80200600(RPSportsLytTrainingRanking*);
@@ -214,7 +211,7 @@ void RPSportsBaseScene::LoadCommon() {
     }
     mpSkipAButton->LoadResource(arc);
     if (mpTrainingResult) {
-        fn_80202F04(mpTrainingResult, arc, mpMessage);
+        mpTrainingResult->LoadResource(arc, mpMessage);
     }
     if (mpTrainingRanking) {
         fn_80200D38(mpTrainingRanking, arc, mpMessage);
@@ -250,7 +247,7 @@ void RPSportsBaseScene::ResetCommon() {
     }
     mpSkipAButton->Reset();
     if (mpTrainingResult) {
-        fn_80202E20(mpTrainingResult);
+        mpTrainingResult->Reset();
     }
     if (mpTrainingRanking) {
         fn_80200A88(mpTrainingRanking);
@@ -274,7 +271,7 @@ void RPSportsBaseScene::CalculateCommon() {
         fn_801F062C(mpSkillGraph);
     }
     if (mpTrainingResult) {
-        fn_80202D34(mpTrainingResult);
+        mpTrainingResult->Calculate();
     }
     if (mpTrainingRanking) {
         fn_80200600(mpTrainingRanking);
@@ -313,7 +310,7 @@ void RPSportsBaseScene::DrawCommon() {
             }
             mpSkipAButton->Draw();
             if (mpTrainingResult) {
-                fn_80202C08(mpTrainingResult);
+                mpTrainingResult->Draw();
             }
             if (mpTrainingRanking) {
                 fn_801FFEE0(mpTrainingRanking);

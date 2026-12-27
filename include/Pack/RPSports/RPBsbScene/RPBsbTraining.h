@@ -1,5 +1,6 @@
 #ifndef RP_BSB_TRAINING_H
 #define RP_BSB_TRAINING_H
+#include <Pack/RPSports/RPBsbScene/RPBsbCtrl.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbAvatar.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceBase.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayerMgr.h>
@@ -49,23 +50,6 @@ struct RPBsbPitchView {
     RPBsbSequenceBase* owner;
     u8 unkF4[0x188 - 0xF4];
     u32 flags;
-};
-
-struct RPBsbTrainingPitch {
-    RPBsbTrainingPitch();
-    u8 unk0[4];
-    RPBsbSequenceArgs* args;
-    u8 unk8[0x14 - 8];
-    RPBsbTrainingBall* ball;
-    u8 unk18[0x88 - 0x18];
-};
-
-class RPBsbTrainingInput {
-public:
-    explicit RPBsbTrainingInput(RPBsbRemote*);
-    u8 unk0[4];
-    RPBsbSequenceArgs* args;
-    u8 unk8[0x50 - 8];
 };
 
 #endif

@@ -12,11 +12,8 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayer.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayerMgr.h>
 extern "C" {
-bool fn_80297088(RPGolBall*);
-bool fn_80297124(RPGolBall*);
 void fn_802B51B0(RPGolCameraMap*);
 void fn_801F5014(RPSportsWipeText3D*, int, int, int, f32, f32);
-void fn_802977C8(RPGolBall*);
 void fn_802937C8(RPGolFieldManager*);
 void fn_802A0674(RPGolPlayer*, bool, bool);
 void fn_8029F0A0(RPGolPlayer*, bool, bool);
@@ -27,7 +24,7 @@ static inline RPGolSequenceOnepat* GetSequence() {
 static inline void StartPoint(RPGolSequenceOnepat* sequence, bool retry) {
     RPGolBall* ball = lbl_804BF890->mpCurrentBall;
     if (ball->mMoving)
-        fn_802977C8(ball);
+        ball->Stop();
     lbl_804BF8C4->FindPoint(sequence->mCourses[sequence->mPoint],
                             sequence->mPoints[sequence->mPoint]);
     fn_802937C8(lbl_804BF868);
@@ -158,8 +155,7 @@ void RPGolSequenceOnepat::Phase4::Update() {
 
 static inline bool IsMoving() {
     RPGolBall* ball = lbl_804BF890->mpCurrentBall;
-    const int* state = reinterpret_cast<const int*>(ball->mUnk92 + 6);
-    if (state[0] != 0 && state[1] / 4 > 60)
+    if (ball->mLieOverride != 0 && ball->mUnk9C / 4 > 60)
         return false;
     return ball->mMoving;
 }
@@ -200,7 +196,7 @@ void RPGolSequenceOnepat::Phase6::Update() {
     RPGolSequenceManager::SetNextPhase(&GetSequence()->mPhase7);
 }
 static inline void RecordShot(RPGolSequenceOnepat* sequence) {
-    if (fn_80297124(lbl_804BF890->mpCurrentBall))
+    if (lbl_804BF890->mpCurrentBall->IsInCup())
         sequence->mDistance = 0.0f;
     else {
         const Vec* const position = lbl_804BF890->mpCurrentBall->GetPosition();
@@ -350,7 +346,7 @@ void RPGolSequenceOnepat::ShowResult() {
             PlaySound(0x87);
         } else
             arg->mTryAgain = false;
-        bool near = fn_80297088(lbl_804BF890->mpCurrentBall);
+        bool near = lbl_804BF890->mpCurrentBall->IsOnGreen();
         arg->SetDistance(mDistance);
         arg->mUseShortDistance = near;
         int lie = 7;

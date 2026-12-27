@@ -46,7 +46,6 @@ public:
 
 extern "C" {
 void fn_8025307C(RPBsbTrainingBall*);
-void fn_8026C4DC(RPBsbTrainingPitch*);
 void fn_801BEB00(nw4r::math::MTX34*, f32, f32, f32);
 extern void* lbl_804BF698;
 EGG::Archive* fn_801C15C4(void*, int);
@@ -359,7 +358,7 @@ void RPBsbSequenceUchiwake::BeginBatting(State*) {
     ball->Reset();
     RPBsbTrainingPitch* pitch = mpPitch;
     pitch->ball = ball;
-    fn_8026C4DC(pitch);
+    pitch->PitchToTarget();
     fn_8026884C(mpView);
     fn_802718EC(this, ball);
 }

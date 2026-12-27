@@ -36,6 +36,8 @@ struct RPBsbSequenceArgs {
     RPBsbRemote* remotes;
     u8 unk_0x8[8];
     int mode;
+    int unk14;
+    f32 level;
 };
 
 class RPBsbSequenceBase : public RPBsbStateMachine {

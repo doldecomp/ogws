@@ -58,7 +58,9 @@ public:
     static const wchar_t* GetProLabel(f32 skill);
     const wchar_t* GetProLabel() const;
     void SetNewMedal(bool value) { mNewMedal = value; }
+    bool HasNewMedal() const { return mNewMedal; }
     void SetNewBest(bool value) { mNewBest = value; }
+    bool HasNewBest() const { return mNewBest; }
     void SetTrainingMedal(u8 medal);
     void SetTrainingMedal(u8 medal, RPSportsPlayerData::ESport sport,
                           RPSportsPlayerData::EGame game);

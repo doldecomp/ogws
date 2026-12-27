@@ -127,7 +127,6 @@ void RPGolCameraBase::Update() {}
 
 RPGolVector2::~RPGolVector2() {}
 
-extern "C" bool fn_802970BC(RPGolBall*);
 
 static inline bool Beyond(const Vec& a, const Vec& b, f32 radius) {
     return RPGolVector2(a.x - b.x, a.z - b.z).LengthSq() > radius * radius;
@@ -158,7 +157,7 @@ void RPGolCameraManager::Update() {
         }
     }
 
-    if (ball->IsActive() && fn_802970BC(ball) && position->y < cup->y &&
+    if (ball->IsActive() && ball->WasInCup() && position->y < cup->y &&
         IsInsideCup(*position, *cup) && IsTracking()) {
         RPGolCameraBase::StartOffset(0.18f, 0.2f, 0.4f, 4.712389f);
     } else if (ball->mState == 10) {

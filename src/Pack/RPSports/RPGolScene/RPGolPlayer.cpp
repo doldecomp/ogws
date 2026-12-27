@@ -13,7 +13,7 @@
 extern "C" {
 void fn_802B1A34(RPGolShotData*);
 void fn_802B2644(RPGolShotData*);
-void fn_802B2A40(RPGolShotData*, int);
+f32 fn_802B2A40(RPGolShotData*, int);
 void fn_802B4988(RPGolShotData*);
 void fn_802B1648(RPGolAvatar*);
 void fn_802B0950(RPGolAvatar*, f32, f32, f32);
@@ -121,8 +121,8 @@ void RPGolPlayer::UpdateSwingPose() {
         fn_802B0950(avatar, 0.0f, weight, 1.0f - weight);
 }
 
-void RPGolPlayer::StartShot() {
-    fn_802B2A40(shot, 1);
+f32 RPGolPlayer::StartShot() {
+    return fn_802B2A40(shot, 1);
 }
 
 bool RPGolPlayer::CanAim() const {

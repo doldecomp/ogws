@@ -16,21 +16,13 @@ private:
 };
 
 RPGolBallManager* lbl_804BF890;
-extern "C" void fn_80296FD8(RPGolBall*);
-extern "C" bool fn_80297088(RPGolBall*);
 extern "C" void fn_802972E0(RPGolBall*);
-extern "C" void fn_802973DC(RPGolBall*);
-extern "C" void fn_802973F4(RPGolBall*);
-extern "C" void fn_80297934(RPGolBall*);
 extern "C" void fn_80299890(RPGolBall*, bool);
 extern "C" void fn_80299ACC(RPGolBall*);
-extern "C" void fn_80299BE4(RPGolBall*);
-extern "C" void fn_8029A038();
 extern "C" void fn_8029A2D0(RPGolBall*, bool);
 extern "C" void fn_8029A724(RPGolBall*);
 extern "C" void fn_8029A898(RPGolBall*);
 extern "C" void fn_8029AA00(RPGolBall*, int);
-extern "C" void fn_8029ADBC();
 extern "C" void fn_802B020C(RPGolBalloon*);
 extern "C" void fn_802B02A8(RPGolBalloon*, bool);
 extern "C" void fn_802B02F8(RPGolBalloon*);
@@ -48,8 +40,8 @@ void RPGolBallManager::DestroyInstance() {
 }
 
 inline RPGolBallManager::RPGolBallManager() {
-    fn_8029ADBC();
-    fn_8029A038();
+    RPGolBall::InitSurfaceTables();
+    RPGolBall::CreateSimulation();
     mpBalloons = new RPGolBalloon[4];
 }
 
@@ -73,7 +65,7 @@ void RPGolBallManager::Reset() {
 
 void RPGolBallManager::StartHole() {
     for (int i = 0; i < 4; ++i) {
-        fn_80296FD8(&mBalls[i]);
+        mBalls[i].KillStartEffect();
     }
     mpCurrentBall = &mBalls[lbl_804BF8D0->CurrentIndex()];
     fn_8029A724(mpCurrentBall);
@@ -114,7 +106,7 @@ void RPGolBallManager::UpdateModels() {
     }
     for (int i = 0; i < count; ++i) {
         if (lbl_804BF8D0->ShowBall(i)) {
-            bool hidden = i != lbl_804BF8D0->CurrentIndex() && fn_80297088(&mBalls[i]);
+            bool hidden = i != lbl_804BF8D0->CurrentIndex() && mBalls[i].IsOnGreen();
             fn_8029A2D0(&mBalls[i], hidden);
             if (i != lbl_804BF8D0->CurrentIndex()) {
                 fn_802B0394(&mpBalloons[i], order[i]);
@@ -136,18 +128,18 @@ void RPGolBallManager::Update() {
         if (ball->mUnk138 != 0) {
             fn_80299ACC(ball);
         } else {
-            fn_80299BE4(ball);
+            ball->UpdateSimulation();
         }
     } else if (!ball->mUnk5D && ball->mUnkB8) {
-        fn_802973DC(ball);
+        ball->UpdateTarget();
     }
     fn_802972E0(mpCurrentBall);
-    fn_802973F4(mpCurrentBall);
+    mpCurrentBall->UpdateEffects();
     if (!RPGolCameraManager::IsTracking()) {
         const Vec* cup = lbl_804BF868->GetCup();
         int near = PSVECSquareDistance(mpCurrentBall->GetPosition(), cup) < 10000.0f;
         for (int i = 0; i < 4; ++i) {
-            fn_802B02A8(&mpBalloons[i], fn_80297088(&mBalls[i]) && near);
+            fn_802B02A8(&mpBalloons[i], mBalls[i].IsOnGreen() && near);
         }
     }
 }
@@ -156,9 +148,9 @@ void RPGolBallManager::Draw() {
     int count = lbl_804BF8D0->playerCount;
     for (int i = 0; i < count; ++i) {
         if (lbl_804BF8D0->ShowBall(i)) {
-            bool hidden = i != lbl_804BF8D0->CurrentIndex() && fn_80297088(&mBalls[i]);
+            bool hidden = i != lbl_804BF8D0->CurrentIndex() && mBalls[i].IsOnGreen();
             if (!hidden) {
-                fn_80297934(&mBalls[i]);
+                mBalls[i].DrawMarker();
             }
         }
     }

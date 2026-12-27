@@ -14,8 +14,6 @@
 #include <Pack/RPSystem/RPSysSceneCreator.h>
 
 extern "C" {
-bool fn_80297088(RPGolBall*);
-void fn_802977C8(RPGolBall*);
 void fn_802937C8(RPGolFieldManager*);
 f32 fn_801EFA00(RPSportsLytSkillGraph*, int);
 void fn_801EF944(RPSportsLytSkillGraph*, int, f32);
@@ -26,7 +24,7 @@ static inline RPGolSequenceStroke* GetSequence() {
 }
 
 int RPGolSequenceStroke::GetLie(RPGolBall* ball) {
-    if (fn_80297088(ball))
+    if (ball->IsOnGreen())
         return 0;
     if (ball->mLieOverride == 2)
         return 5;
@@ -130,7 +128,7 @@ void RPGolSequenceStroke::Phase7::Update() {
     if (CheckStep() && NextStep()) {
         RPGolBall* ball = lbl_804BF890->mpCurrentBall;
         if (ball->mMoving)
-            fn_802977C8(ball);
+            ball->Stop();
         lbl_804BF850->StartHole(0);
         if (lbl_804BF8D0->playerCount != 1)
             RPGolCameraManager::SelectShotAlternate();

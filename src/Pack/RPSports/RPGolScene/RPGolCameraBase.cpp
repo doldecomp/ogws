@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPGraphics/RPGrpScreen.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
@@ -6,7 +7,6 @@
 
 using namespace nw4r::math;
 
-extern "C" f32 fn_80297924();
 extern "C" VEC3 fn_80296E30(const VEC3&, const VEC3&);
 extern "C" void fn_802A37C8(VEC2*, const VEC3*);
 
@@ -138,7 +138,7 @@ void RPGolCameraBase::GetAngles(VEC2& angles) const {
 }
 
 f32 RPGolCameraBase::VF_0xC(const RPGolCameraTarget&) {
-    return fn_80297924();
+    return RPGolBall::GetCameraRange();
 }
 
 void RPGolCameraBase::ResetOffset() {

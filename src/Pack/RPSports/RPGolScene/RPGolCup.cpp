@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolUtlMtx.h>
 #include <Pack/RPSports/RPGolScene/RPGolCup.h>
 
@@ -10,7 +11,6 @@ extern "C" void fn_802A5324(RPGolKCol*, const f32*, f32);
 extern "C" bool fn_802A431C(RPGolKCol*);
 extern "C" void fn_802A4194(RPGolKCol*);
 extern "C" u16 fn_802A3F78(RPGolKCol*);
-extern "C" f32 fn_8029792C();
 extern "C" bool fn_802A4068(RPGolKCol*, f32);
 extern "C" void fn_802A402C(Vec*, RPGolKCol*);
 extern "C" const Vec* fn_802A3F94(RPGolKCol*);
@@ -63,7 +63,7 @@ void RPGolCup::UpdatePosition() {
         if (fn_802A3F78(col) != 6) {
             continue;
         }
-        if (!fn_802A4068(col, 1.5f + fn_8029792C())) {
+        if (!fn_802A4068(col, 1.5f + RPGolBall::GetRadius())) {
             continue;
         }
         fn_802A402C(&hit, col);

@@ -20,6 +20,7 @@ public:
     void Rumble(int frames);
 
 private:
+    friend class RPBsbTrainingInput;
     int mChannel;                  // at 0x4
     RPBsbAccAnalyzer* mpAnalyzer;  // at 0x8
     s32 mReadLength;               // at 0xC

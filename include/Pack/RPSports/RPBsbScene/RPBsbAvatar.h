@@ -59,6 +59,8 @@ public:
 
 protected:
     friend class RPBsbBatterManager;
+    friend class RPBsbCtrl;
+    friend struct RPBsbTrainingPitch;
     friend class RPBsbField;
 
     int mUseOfficial;

@@ -23,7 +23,6 @@ struct RPBsbSequenceCamera {
 extern "C" {
 nw4r::math::VEC3 fn_801BF1CC(const nw4r::math::VEC3*, const nw4r::math::VEC3*);
 nw4r::math::VEC3 fn_802685A4(RPBsbPitchView*);
-void fn_8026C834(RPBsbTrainingPitch*, u8, int);
 void fn_80271994(RPBsbSequenceBase*, RPBsbSpeed2D*, RPBsbTrainingBall*, int);
 bool fn_80271C58(RPBsbSequenceBase*);
 void fn_80278AF4(RPBsbSequenceCamera*, int);
@@ -250,7 +249,7 @@ void RPBsbSequenceHomerun::BeginPitch(State*) {
     ball->Reset();
     pitch->ball = ball;
     if (mMode == 0) {
-        fn_8026C834(pitch, mpBatter->GetHand(), 0);
+        pitch->PitchHomeRun(mpBatter->GetHand(), 0);
     } else {
         int level = 0;
         if (mHomeruns >= 1 && mHomeruns <= 5) {
@@ -261,7 +260,7 @@ void RPBsbSequenceHomerun::BeginPitch(State*) {
         if (level > 5) {
             level = 5;
         }
-        fn_8026C834(pitch, mpBatter->GetHand(), level);
+        pitch->PitchHomeRun(mpBatter->GetHand(), level);
     }
     fn_8026884C(mpView);
     fn_802718EC(this, ball);
