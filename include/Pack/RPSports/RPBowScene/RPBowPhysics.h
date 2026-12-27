@@ -92,7 +92,6 @@ struct PhysicsBody {
 
     PhysicsBodyState state; // offset 0x4, size 0xF4
     u8 flags;               // offset 0xF8, size 0x1
-    u8 pad_F9[0x3];         // offset 0xF9, size 0x3
 };
 
 struct PinSubVecs {

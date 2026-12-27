@@ -1,6 +1,35 @@
 #include <Pack/RPSports/RPBowScene/RPBowChallengeDataManager.h>
 #include <Pack/RPSports/RPBowScene/RPBowPinStatus.h>
 
+void RPBowChallengeDataManager::initialize(ObstacleDataHeader* pData) {
+    header = pData;
+    unkPtr_0xC = reinterpret_cast<void*>(pData->offset_28 + reinterpret_cast<u32>(pData));
+    dataPtr = reinterpret_cast<ObstacleSet*>(pData->setsOffset +
+                                           reinterpret_cast<u32>(pData));
+    unk_14 = 0;
+    obstacles = new ObstacleInstance[48];
+    for (int i = 0; i < 48; ++i) {
+        obstacles[i].active = 0;
+    }
+    savedObstacles = new ObstacleInstance[48];
+}
+
+void RPBowChallengeDataManager::saveObstacles() {
+    for (int i = 0; i < 48; ++i) {
+        savedObstacles[i] = obstacles[i];
+    }
+}
+
+void RPBowChallengeDataManager::restoreObstacles() {
+    for (int i = 0; i < 48; ++i) {
+        obstacles[i] = savedObstacles[i];
+    }
+}
+
+u32 RPBowChallengeDataManager::getDataSize() {
+    return sizeof(ObstacleDataHeader) + sizeof(ObstacleSet) * header->setCount;
+}
+
 /**
  * @brief Resets pin hit states based on obstacle data and mapping
  *
