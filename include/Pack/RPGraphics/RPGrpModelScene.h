@@ -19,6 +19,10 @@ class RPGrpDrawPathManager;
  * @brief Model rendering scene
  */
 class RPGrpModelScene {
+    friend class RPGrpModelManager;
+    static MEMAllocator* spPathAllocator;
+    void PreCalculate();
+    static void BeforeCalcBackground();
 private:
     char unk00[0x2];
     u8 mIdx; // at 0x2

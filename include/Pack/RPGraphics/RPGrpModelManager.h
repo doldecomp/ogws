@@ -7,6 +7,11 @@
 
 // Forward declarations
 class RPGrpDrawPathManager;
+class RPGrpModelResManager;
+namespace EGG {
+class LightManager;
+class FogManager;
+}
 class RPGrpModelScene;
 
 /**
@@ -25,9 +30,14 @@ public:
         return spCurrent;
     }
 
+    EGG::LightManager* GetLightManager(u8 scene) const;
+    EGG::FogManager* GetFogManager(u8 scene) const;
+    static void SetCurrentNull();
     void BecomeCurrent();
     void Destruct();
     void PreCalculate();
+    void DrawFinish();
+    void CalcBackground();
     void PostCalculate();
     void CalculateInPause();
 
@@ -45,7 +55,8 @@ private:
 
     //! Model scenes
     RPGrpModelScene* mpModelScenes[MAX_SCENE]; // at 0x0
-    char unk20[0xC];
+    RPGrpModelResManager* mpResManager; // at 0x20
+    char unk24[8];
     bool mSkipCalculation; // at 0x2C
 };
 

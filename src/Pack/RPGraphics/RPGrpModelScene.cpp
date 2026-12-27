@@ -1,5 +1,7 @@
 #include <Pack/RPGraphics.h>
 
+MEMAllocator* RPGrpModelScene::spPathAllocator;
+
 RPGrpModelScene::~RPGrpModelScene() {
     delete mpScnRootEx;
 }
@@ -60,3 +62,5 @@ void RPGrpModelScene::setProjection(RPGrpProjectionObject* pObject) {
 void RPGrpModelScene::clearProjection(RPGrpProjectionObject* pObject) {
     mpProjections[pObject->GetViewNo()] = NULL;
 }
+
+void RPGrpModelScene::BeforeCalcBackground() {}
