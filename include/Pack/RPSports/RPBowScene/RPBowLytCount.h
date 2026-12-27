@@ -12,8 +12,7 @@ struct SceneContext;
 
 struct TrainingLifePane {
     // total size: 0x28
-    RPSysLytAnmObj* bigBallObj;    // offset 0x0, size 0x4
-    RPSysLytAnmObj* smallBallObj;  // offset 0x4, size 0x4
+    RPSysLytAnmObj* sizes[2];      // offset 0x0, size 0x8
     s32 activeIdx1;                // offset 0x8, size 0x4
     RPSysLytAnmObj* colors[5];     // offset 0xC, size 0x14
     s32 activeIdx2;                // offset 0x20, size 0x4
@@ -34,6 +33,9 @@ public:
     void update(SceneContext* pContext);
     void draw();
     bool isFinished() const;
+
+private:
+    void updateTransition(SceneContext* pContext);
 };
 
 //! @}
