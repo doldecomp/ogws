@@ -4,7 +4,7 @@ extern void* lbl_804BF740;
 extern "C" int fn_801F93C4(void*, int);
 extern "C" void* fn_801F9390(void*, int);
 extern "C" bool fn_801F841C(void*);
-extern "C" void fn_801F8360(void*, int);
+extern "C" f32 fn_801F8360(void*, int);
 
 static inline EGG::CoreController* Get(int channel) {
     return EGG::CoreControllerMgr::instance()->getNthController(channel);
@@ -80,8 +80,8 @@ bool RPBowRemote::ActivePressedA() const {
     return RPSysCoreController::getActiveController()->downTrigger(WPAD_BUTTON_A);
 }
 
-void RPBowRemote::ClearPlayerFlag() {
-    fn_801F8360(fn_801F9390(lbl_804BF740, mPlayer), 0);
+f32 RPBowRemote::GetSkillLevel() {
+    return fn_801F8360(fn_801F9390(lbl_804BF740, mPlayer), 0);
 }
 
 bool RPBowRemote::Confirm() const {

@@ -11,7 +11,7 @@ public:
     u32 ChannelMask() const;
     bool PressedA() const;
     bool ActivePressedA() const;
-    void ClearPlayerFlag();
+    f32 GetSkillLevel();
     bool Confirm() const;
     void WaitForBRelease();
     bool HeldB();
