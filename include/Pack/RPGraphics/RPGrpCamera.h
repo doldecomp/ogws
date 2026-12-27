@@ -179,8 +179,20 @@ public:
         PSMTXCopy(mtx, mAnmViewMtx);
     }
 
+    void SetPosition(f32 x, f32 y, f32 z) {
+        mPosition.x = x;
+        mPosition.y = y;
+        mPosition.z = z;
+    }
+
     void SetPosition(const nw4r::math::VEC3& newPos) {
         mPosition = newPos;
+    }
+
+    void SetTarget(f32 x, f32 y, f32 z) {
+        mTarget.x = x;
+        mTarget.y = y;
+        mTarget.z = z;
     }
 
     void SetTarget(const nw4r::math::VEC3& target) {

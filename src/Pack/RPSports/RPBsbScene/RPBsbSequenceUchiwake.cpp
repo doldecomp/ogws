@@ -21,13 +21,6 @@ public:
     u8 unk8[0x24 - 8];
 };
 
-// Provisional base interface supplied by the utility object.
-class RPUtlModelSimpleBase {
-public:
-    RPUtlModelSimpleBase();
-    virtual ~RPUtlModelSimpleBase();
-    RPGrpModel* model;
-};
 
 extern "C" void fn_801BEB18(nw4r::math::MTX34*);
 
@@ -52,14 +45,12 @@ public:
 
 extern "C" {
 void fn_8025307C(RPBsbTrainingBall*);
-bool fn_802571A0(RPBsbField*, const nw4r::math::VEC3*);
 void fn_8026C4DC(RPBsbTrainingPitch*);
 void fn_801BEB00(nw4r::math::MTX34*, f32, f32, f32);
 extern void* lbl_804BF698;
 EGG::Archive* fn_801C15C4(void*, int);
 void fn_80278AF4(RPBsbSequenceCamera*, int);
 void fn_80272A5C(RPBsbSequenceBase*, RPBsbSequenceArgs*);
-EGG::Vector3f fn_8025749C(RPBsbField*);
 void fn_80268894(RPBsbPitchView*, const nw4r::math::VEC3*);
 void fn_80271B7C(RPBsbSequenceBase*);
 void fn_801C48F4(RPBsbStateMachine*, void*);
@@ -129,7 +120,7 @@ RPBsbSequenceUchiwake::~RPBsbSequenceUchiwake() {}
 void RPBsbSequenceUchiwake::Create(RPBsbSequenceArgs* args) {
     RPSportsPlayerMgr* mgr = RPSportsPlayerMgr::GetInstance();
     fn_80272A5C(this, args);
-    EGG::Vector3f start = fn_8025749C(args->field);
+    EGG::Vector3f start = args->field->GetHome();
     mpView = new RPBsbPitchView();
     fn_80268894(mpView, &start);
     mpView->owner = this;
@@ -404,7 +395,7 @@ void RPBsbSequenceUchiwake::UpdateFlight(State*) {
             mMiss = true;
         }
         fn_801C48F4(this, &mOutcome);
-    } else if (fn_802571A0(field, &pos)) {
+    } else if (field->BehindPlate(pos)) {
         fn_80253DBC(ball, 0);
         fn_80253470(ball);
         mTimer = sMissTime;
@@ -668,7 +659,7 @@ static inline f32 TargetAngle(int target) {
 void RPBsbSequenceUchiwake::ScoreHit(const VEC3& position, int target) {
     RPBsbTrainingBallData* data = mpBall->data;
     f32 angle = TargetAngle(target);
-    EGG::Vector3f start = fn_8025749C(mpArgs->field);
+    EGG::Vector3f start = mpArgs->field->GetHome();
     VEC3 delta = fn_801BF1CC(&position, &start);
     delta.y = 0.0f;
     bool zero = delta.LenSq() <= 1.1920929e-7f;
@@ -708,7 +699,7 @@ void RPBsbSequenceUchiwake::UpdateMarker(const VEC3& ball, const VEC3& position)
     const f32 height = 0.1f;
     MTX34 tip;
     MTX34 shaft;
-    EGG::Vector3f start = fn_8025749C(mpArgs->field);
+    EGG::Vector3f start = mpArgs->field->GetHome();
     start.y = height;
     VEC3 current(ball.x, 0.0f, ball.z);
     VEC3 landing(position.x, 0.0f, position.z);

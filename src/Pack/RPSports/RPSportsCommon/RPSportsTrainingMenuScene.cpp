@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingMenu.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingExplain.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsTrainingMenuScene/RPSportsTrainingMenuScene.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsStaticMem.h>
@@ -34,22 +35,6 @@ public:
     u8 data[0x28];
 };
 
-class RPSportsLytTrainingMenu {
-public:
-    virtual void Configure();
-    virtual void Load(EGG::Archive*, EGG::Archive*);
-    virtual void Reset();
-    virtual void Calculate();
-    virtual void Draw();
-    u8 data[0x88 - 4];
-    int selection;
-    u8 unk8C[0xc0 - 0x8c];
-    RPSportsLytMenuFrame* frame;
-    u32 unkC4;
-    RPUtlLytFrameCursor cursor;
-    u8 tail[0x348 - 0xc8 - sizeof(RPUtlLytFrameCursor)];
-};
-
 extern "C" {
 void fn_801AF58C(RPGrpRenderer*, int, RPGrpScreen*);
 void fn_801AF454(RPGrpRenderer*);
@@ -58,15 +43,6 @@ void fn_801EA7CC(RPSportsLogoModel*, const VEC2*);
 void fn_801EA7EC(RPSportsLogoModel*);
 void fn_801EA890(RPSportsLogoModel*);
 void fn_801EA90C(RPSportsLogoModel*, EGG::Archive*);
-void fn_801FF6F0(RPSportsLytTrainingMenu*, EGG::Archive*, EGG::Archive*, EGG::Archive*);
-int fn_801FF36C(RPSportsLytTrainingMenu*);
-void fn_801FEFC0(RPSportsLytTrainingMenu*);
-void fn_801FE454(RPSportsLytTrainingMenu*);
-int fn_801FEEA0(RPSportsLytTrainingMenu*);
-int fn_801FEEB4(RPSportsLytTrainingMenu*);
-void fn_801FEF64(RPSportsLytTrainingMenu*);
-void fn_801FEEC8(RPSportsLytTrainingMenu*);
-void fn_801FEE6C(RPSportsLytTrainingMenu*, VEC2);
 }
 
 struct TrainingEvent {
@@ -158,7 +134,7 @@ void RPSportsTrainingMenuScene::LoadResource() {
     EGG::Archive* local = RPSysResourceManager::LoadGameLocalArchive();
     EGG::Archive* shared = RPSysResourceManager::GetInstance()->GetStaticLocalArchive();
     mpExplain->Load(local, shared);
-    fn_801FF6F0(mpMenu, local, shared, common);
+    mpMenu->LoadResources(local, shared, common);
     mpMenu->frame = mpFrame;
     mpExplain->frame = mpFrame;
     mpFrame->Load(local);
@@ -221,7 +197,7 @@ inline void RPSportsTrainingMenuScene::SlideToExplanation(int timer) {
     int frame = 16 - timer;
     int step = mWidth / 16;
     VEC2 from(step * -frame, 0);
-    fn_801FEE6C(mpMenu, from);
+    mpMenu->SetPosition(from);
     VEC2 to(step * 16 - step * frame, 0);
     if (timer <= 0) {
         to.x = 0.0f;
@@ -238,7 +214,7 @@ inline void RPSportsTrainingMenuScene::SlideToMenu(int timer) {
     if (timer <= 0) {
         to.x = 0.0f;
     }
-    fn_801FEE6C(mpMenu, to);
+    mpMenu->SetPosition(to);
 }
 
 void RPSportsTrainingMenuScene::UpdateMenu() {
@@ -253,12 +229,12 @@ void RPSportsTrainingMenuScene::UpdateMenu() {
         }
         break;
     case 1:
-        if (fn_801FF36C(mpMenu)) {
+        if (mpMenu->UpdateUnlocks()) {
             mState = 2;
         }
         break;
     case 2:
-        fn_801FEFC0(mpMenu);
+        mpMenu->Start();
         mState = 4;
         mTimer = 30;
         break;
@@ -268,12 +244,12 @@ void RPSportsTrainingMenuScene::UpdateMenu() {
         break;
     case 4:
         if (mTimer < 0) {
-            fn_801FE454(mpMenu);
-            if (fn_801FEEA0(mpMenu)) {
+            mpMenu->UpdateSelection();
+            if (mpMenu->IsConfirmed()) {
                 mState = 5;
                 mTimer = 16;
                 mpExplain->Show(mpMenu->selection);
-            } else if (fn_801FEEB4(mpMenu)) {
+            } else if (mpMenu->IsCancelled()) {
                 mState = 3;
             }
         } else {
@@ -283,7 +259,7 @@ void RPSportsTrainingMenuScene::UpdateMenu() {
     case 5:
         if (mTimer < 0) {
             mState = 7;
-            fn_801FEF64(mpMenu);
+            mpMenu->Hide();
         } else {
             SlideToExplanation(--mTimer);
         }
@@ -303,7 +279,7 @@ void RPSportsTrainingMenuScene::UpdateMenu() {
         } else if (mpExplain->IsCancelled()) {
             mState = 6;
             mTimer = 16;
-            fn_801FEEC8(mpMenu);
+            mpMenu->Resume();
         }
         break;
     case 8: {

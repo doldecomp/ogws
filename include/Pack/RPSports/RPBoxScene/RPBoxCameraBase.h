@@ -2,6 +2,33 @@
 #define RP_BOX_CAMERA_BASE_H
 #include <Pack/RPGraphics/RPGrpCamera.h>
 
+struct BoxCurveKeys {
+    f32 start, value, slope;
+    f32 end, endValue, endSlope;
+};
+
+class RPBoxCurve : private BoxCurveKeys {
+public:
+    RPBoxCurve(f32 slope0, f32 slope1) {
+        start = 0.0f;
+        value = 0.0f;
+        slope = slope0;
+        end = 1.0f;
+        endValue = 1.0f;
+        endSlope = slope1;
+    }
+    virtual ~RPBoxCurve();
+
+    f32 Eval(f32 t) const {
+        f32 elapsed = t - start;
+        f32 x = elapsed / (end - start);
+        f32 x2 = x * x;
+        f32 d = x2 - x;
+        return value + ((x + x) * d - x2) * (value - endValue) -
+               elapsed * (x * slope - (slope + slope * d + endSlope * d));
+    }
+};
+
 class RPBoxCameraBase : public RPGrpCamera {
 public:
     struct LookAt {
@@ -19,9 +46,12 @@ public:
     };
 
     RPBoxCameraBase();
-    virtual ~RPBoxCameraBase();
+    virtual ~RPBoxCameraBase() {}
     virtual void Reset();
     virtual void Update();
+    bool IsTransitioning() const { return mState == 1; }
+    bool IsPaused() const { return mPaused; }
+    void SetFov(f32 fov) { mFov = fov; }
 
     void Start(u16 duration, int curve);
     void CaptureStart();

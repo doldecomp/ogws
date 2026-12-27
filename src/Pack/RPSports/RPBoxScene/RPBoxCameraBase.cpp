@@ -6,38 +6,9 @@ using namespace nw4r::math;
 extern f32 lbl_804BDC30;
 extern "C" void fn_802E4270(void* model, MTX34& out);
 
-struct BoxCurveKeys {
-    f32 start, value, slope;
-    f32 end, endValue, endSlope;
-};
-
-class RPBoxCurve : private BoxCurveKeys {
-public:
-    RPBoxCurve(f32 slope0, f32 slope1) {
-        start = 0.0f;
-        value = 0.0f;
-        slope = slope0;
-        end = 1.0f;
-        endValue = 1.0f;
-        endSlope = slope1;
-    }
-    virtual ~RPBoxCurve();
-
-    f32 Eval(f32 t) const {
-        f32 elapsed = t - start;
-        f32 x = elapsed / (end - start);
-        f32 x2 = x * x;
-        f32 d = x2 - x;
-        return value + ((x + x) * d - x2) * (value - endValue) -
-               elapsed * (x * slope - (slope + slope * d + endSlope * d));
-    }
-};
-
 static RPBoxCurve sSmooth(0.0f, 0.0f);
 static RPBoxCurve sEaseOut(1.0f, 0.0f);
 static RPBoxCurve sEaseIn(0.0f, 1.0f);
-
-RPBoxCameraBase::~RPBoxCameraBase() {}
 
 RPBoxCameraBase::RPBoxCameraBase() : mpScreen(NULL), mFov(45.0f) {}
 

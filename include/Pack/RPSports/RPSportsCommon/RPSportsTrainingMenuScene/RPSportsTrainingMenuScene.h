@@ -21,6 +21,7 @@ class RPSysLayout;
  */
 class RPSportsTrainingMenuScene : public RPSysScene {
 public:
+    static RPSportsTrainingMenuScene* GetInstance() { return spInstance; }
     virtual ~RPSportsTrainingMenuScene() override; // at 0x8
 
     virtual void Configure() override;    // at 0x44

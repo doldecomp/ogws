@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxCameraManager.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxMiiManager.h>
@@ -18,7 +19,6 @@ void* fn_802E87F4(void*);
 BoxManagedObject* fn_802E0C58(void*);
 void* fn_802F55F4(void*);
 BoxDirectorPlayer* fn_802DDF2C(void*, int);
-void* fn_802F4180(void*);
 BoxTrainingObject* fn_802FC584(void*);
 BoxTrainingObject* fn_802F9CF4(void*);
 void fn_801C29F0(void*);
@@ -65,8 +65,7 @@ void RPBoxObjManager::Create() {
         p = ::operator new(0x43C);
         pool[i] = p ? fn_802DDF2C(p, i) : static_cast<BoxDirectorPlayer*>(p);
     }
-    p = ::operator new(0x24);
-    camera = p ? fn_802F4180(p) : static_cast<void*>(p);
+    camera = new RPBoxCameraManager();
     p = ::operator new(0x344);
     balls = p ? fn_802FC584(p) : static_cast<BoxTrainingObject*>(p);
     p = ::operator new(0xA8);

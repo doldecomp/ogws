@@ -13,7 +13,6 @@
 
 extern "C" {
 void fn_80272A5C(RPBsbSequenceBase*, RPBsbSequenceArgs*);
-nw4r::math::VEC3 fn_8025749C(RPBsbField*);
 void fn_80268894(RPBsbPitchView*, const nw4r::math::VEC3*);
 void fn_80271B7C(RPBsbSequenceBase*);
 void fn_801C48F4(RPBsbStateMachine*, void*);
@@ -42,8 +41,6 @@ void fn_8025307C(RPBsbTrainingBall*);
 void fn_80253470(RPBsbTrainingBall*);
 void fn_80253DBC(RPBsbTrainingBall*, int);
 nw4r::math::VEC3 fn_80254AD0(RPBsbTrainingBallData*);
-bool fn_80256EDC(RPBsbField*, RPBsbTrainingBall*, f32);
-bool fn_802571A0(RPBsbField*, const nw4r::math::VEC3*);
 void fn_802574C0(RPBsbField*, RPBsbPitcher*);
 void fn_80257568(RPBsbField*, RPBsbTrainingBatter*);
 void fn_8025E4CC(RPBsbTrainingBatter*, f32, int, f32);
@@ -92,7 +89,7 @@ RPBsbSequenceRenzoku::~RPBsbSequenceRenzoku() {}
 void RPBsbSequenceRenzoku::Create(RPBsbSequenceArgs* args) {
     RPSportsPlayerMgr* mgr = RPSportsPlayerMgr::GetInstance();
     fn_80272A5C(this, args);
-    nw4r::math::VEC3 start = fn_8025749C(args->field);
+    EGG::Vector3f start = args->field->GetHome();
     mpView = new RPBsbPitchView();
     fn_80268894(mpView, &start);
     mpView->owner = this;
@@ -416,7 +413,7 @@ void RPBsbSequenceRenzoku::UpdateBatting(State*) {
     mTimer += mStep;
     if (data->hit) {
         ball->lifetime = 480.0f;
-        if (mpBatter->hit && fn_80256EDC(field, ball, sHitRange)) {
+        if (mpBatter->hit && field->InRange(ball, sHitRange)) {
             mpHud->AnimateHits(++mHits);
             if (mCombo == 0) {
                 mpHud->ShowHits();
@@ -437,7 +434,7 @@ void RPBsbSequenceRenzoku::UpdateBatting(State*) {
             missed = true;
         }
         fn_801C48F4(this, &mWait);
-    } else if (fn_802571A0(field, &position)) {
+    } else if (field->BehindPlate(position)) {
         fn_80253DBC(ball, 0);
         fn_80253470(ball);
         PlayCombo(-1);

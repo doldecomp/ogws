@@ -1,8 +1,8 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbBatterManager.h>
 
 #include <Pack/RPSports/RPBsbScene/RPBsbAvatar.h>
 
-extern "C" void fn_802573EC(nw4r::math::VEC3*, RPBsbField*, int);
 extern "C" void fn_801BEB18(EGG::Matrix34f*);
 
 // The original translation unit registers an empty startup callback.
@@ -57,8 +57,7 @@ RPBsbAvatar* RPBsbBatterManager::GetFirst() const {
 }
 
 void RPBsbBatterManager::UpdateTransform() {
-    nw4r::math::VEC3 pos;
-    fn_802573EC(&pos, mpField, mTeam);
+    nw4r::math::VEC3 pos = mpField->GetTeamPosition(mTeam);
     EGG::Matrix34f mtx;
     fn_801BEB18(&mtx);
     mtx._03 = pos.x;

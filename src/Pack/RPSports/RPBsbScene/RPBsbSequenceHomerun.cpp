@@ -32,7 +32,6 @@ void fn_80271994(RPBsbSequenceBase*, RPBsbSpeed2D*, RPBsbTrainingBall*, int);
 bool fn_80271C58(RPBsbSequenceBase*);
 void fn_80278AF4(RPBsbSequenceCamera*, int);
 void fn_80272A5C(RPBsbSequenceBase*, RPBsbSequenceArgs*);
-EGG::Vector3f fn_8025749C(RPBsbField*);
 void fn_80268894(RPBsbPitchView*, const nw4r::math::VEC3*);
 void fn_80271B7C(RPBsbSequenceBase*);
 void fn_801C48F4(RPBsbStateMachine*, void*);
@@ -97,7 +96,7 @@ RPBsbSequenceHomerun::~RPBsbSequenceHomerun() {}
 void RPBsbSequenceHomerun::Create(RPBsbSequenceArgs* args) {
     RPSportsPlayerMgr* mgr = RPSportsPlayerMgr::GetInstance();
     fn_80272A5C(this, args);
-    EGG::Vector3f start = fn_8025749C(args->field);
+    EGG::Vector3f start = args->field->GetHome();
     mpView = new RPBsbPitchView();
     fn_80268894(mpView, &start);
     mpView->owner = this;
@@ -443,7 +442,7 @@ void RPBsbSequenceHomerun::UpdateResult(void*) {
 
 void RPBsbSequenceHomerun::RecordDistance(const nw4r::math::VEC3& position,
                                            bool homerun) {
-    EGG::Vector3f start = fn_8025749C(mpArgs->field);
+    EGG::Vector3f start = mpArgs->field->GetHome();
     nw4r::math::VEC3 delta = fn_801BF1CC(&position, &start);
     delta.y = 0.0f;
     f32 distance = PSVECMag(delta);

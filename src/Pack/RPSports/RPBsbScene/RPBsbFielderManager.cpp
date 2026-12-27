@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFielderManager.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFielder.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbTrainingBall.h>
@@ -5,14 +6,6 @@
 
 using nw4r::math::VEC3;
 
-struct RPBsbFieldTest {
-    RPBsbFieldTest() : mask(13), enabled(true), flag(false) {}
-    ~RPBsbFieldTest();
-    u8 unk0[0x10];
-    int mask;
-    bool enabled;
-    bool flag;
-};
 
 extern "C" {
 void fn_801BEB18(EGG::Matrix34f*);
@@ -22,8 +15,6 @@ VEC3 fn_801BF32C(const VEC3*, f32);
 void fn_802539B8(RPBsbTrainingBall*, RPBsbTrainingBall*);
 VEC3 fn_80254AD0(RPBsbTrainingBallData*);
 bool fn_80256B7C(RPBsbField*, RPBsbFieldTest*, RPBsbTrainingBall*);
-VEC3 fn_802573EC(RPBsbField*, int);
-VEC3 fn_80257418(RPBsbField*, int);
 bool fn_802629CC(RPBsbFielder*);
 void fn_80263138(RPBsbFielder*);
 void fn_80263140(RPBsbFielder*);
@@ -92,7 +83,7 @@ void RPBsbFielderManager::ResetFielders() {
 }
 
 void RPBsbFielderManager::SetTeamTransform() {
-    VEC3 pos = fn_802573EC(mpField, mTeam);
+    VEC3 pos = mpField->GetTeamPosition(mTeam);
     EGG::Matrix34f mtx;
     fn_801BEB18(&mtx);
     mtx._03 = pos.x;
@@ -114,7 +105,7 @@ static inline void CopyPosition(VEC3& dst, const VEC3& src) {
 void RPBsbFielderManager::SetBasePositions() {
     for (int i = 0; i < Count; ++i) {
         RPBsbFielder* fielder = mpFielders[i];
-        CopyPosition(fielder->mBasePos, fn_80257418(mpField, fielder->mUnk114));
+        CopyPosition(fielder->mBasePos, mpField->GetFielderPosition(fielder->mUnk114));
     }
 }
 
@@ -294,6 +285,10 @@ static inline bool IsNearZero(const VEC3& v) {
     return v.x * v.x + v.y * v.y + v.z * v.z <= FLT_EPSILON;
 }
 
+static inline VEC3 Difference(const VEC3& target, const VEC3& pos) {
+    return fn_801BF1CC(&target, &pos);
+}
+
 void RPBsbFielderManager::SelectNearest() {
     RPBsbTrainingBallData* data = mpLanding->data;
     VEC3 target;
@@ -301,14 +296,16 @@ void RPBsbFielderManager::SelectNearest() {
     if (mNearest < 0 && data->landed && !IsNearZero(target)) {
         f32 distance[Count];
         for (int i = 0; i < Count; ++i) {
-            VEC3 pos = mpFielders[i]->GetPosition();
-            VEC3 delta = fn_801BF1CC(&target, &pos);
+            VEC3 delta = Difference(target, mpFielders[i]->GetPosition());
             distance[i] = PSVECMag(delta);
         }
         f32 best = 9999.9f;
-        int nearest = -1;
-        for (int i = 0; i < Count; ++i) {
-            RPBsbFielder* fielder = mpFielders[i];
+        RPBsbFielder* fielder;
+        int nearest;
+        int i;
+        nearest = -1;
+        for (i = 0; i < Count; ++i) {
+            fielder = mpFielders[i];
             if (distance[i] < best) {
                 nearest = fielder->mNumber;
                 best = distance[i];
@@ -324,20 +321,22 @@ void RPBsbFielderManager::SelectNearest() {
 void RPBsbFielderManager::RankByDistance(const VEC3& target) {
     f32 distance[Count];
     for (int i = 0; i < Count; ++i) {
-        VEC3 pos = mpFielders[i]->GetPosition();
-        VEC3 delta = fn_801BF1CC(&target, &pos);
+        VEC3 delta = Difference(target, mpFielders[i]->GetPosition());
         distance[i] = PSVECMag(delta);
         mDistanceOrder[i] = 0;
     }
-    for (int i = 0; i < Count; ++i) {
+    RPBsbFielder* fielder;
+    int i;
+    int rank;
+    for (i = 0; i < Count; ++i) {
         f32 value = distance[i];
-        int rank = 0;
+        rank = 0;
         for (int j = 0; j < Count; ++j) {
             if (distance[j] < value) {
                 ++rank;
             }
         }
-        RPBsbFielder* fielder = mpFielders[i];
+        fielder = mpFielders[i];
         for (int j = 0; j < Count; ++j, ++rank) {
             if (mDistanceOrder[rank] == 0) {
                 mDistanceOrder[rank] = fielder->mUnk114;
@@ -355,8 +354,8 @@ static inline void NormalizeDirection(VEC3& v) {
 
 static inline f32 AngleCost(VEC3& pos, const VEC3& target) {
     VEC3 dir;
-    CopyPosition(dir, target);
     pos.y = 0.0f;
+    CopyPosition(dir, target);
     dir.y = 0.0f;
     NormalizeDirection(pos);
     NormalizeDirection(dir);
@@ -376,16 +375,19 @@ void RPBsbFielderManager::RankInfield(const VEC3& target) {
         cost[i] = AngleCost(pos, target);
         mInfieldOrder[i] = 0;
     }
-    for (int i = 2; i <= 5; ++i) {
+    RPBsbFielder* fielder;
+    int i;
+    int rank;
+    for (i = 2; i <= 5; ++i) {
         f32 value = cost[i];
-        int rank = 0;
+        int closer = 0;
         for (int j = 2; j <= 5; ++j) {
             if (cost[j] < value) {
-                ++rank;
+                ++closer;
             }
         }
-        rank += 2;
-        RPBsbFielder* fielder = mpFielders[i];
+        rank = closer + 2;
+        fielder = mpFielders[i];
         for (int j = 2; j <= 5; ++j, ++rank) {
             if (mInfieldOrder[rank] == 0) {
                 mInfieldOrder[rank] = fielder->mUnk114;
@@ -402,16 +404,19 @@ void RPBsbFielderManager::RankOutfield(const VEC3& target) {
         cost[i] = AngleCost(pos, target);
         mOutfieldOrder[i] = 0;
     }
-    for (int i = 6; i <= 8; ++i) {
+    RPBsbFielder* fielder;
+    int i;
+    int rank;
+    for (i = 6; i <= 8; ++i) {
         f32 value = cost[i];
-        int rank = 0;
+        int closer = 0;
         for (int j = 6; j <= 8; ++j) {
             if (cost[j] < value) {
-                ++rank;
+                ++closer;
             }
         }
-        rank += 6;
-        RPBsbFielder* fielder = mpFielders[i];
+        rank = closer + 6;
+        fielder = mpFielders[i];
         for (int j = 6; j <= 8; ++j, ++rank) {
             if (mOutfieldOrder[rank] == 0) {
                 mOutfieldOrder[rank] = fielder->mUnk114;

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRunnerManager.h>
 
 #include <egg/math/eggMatrix.h>
@@ -6,7 +7,6 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbFielder.h>
 
 extern "C" {
-void fn_802573EC(nw4r::math::VEC3*, RPBsbField*, int);
 void fn_801BEB18(EGG::Matrix34f*);
 void fn_8024F074(RPBsbSequenceVs*);
 void fn_8024F00C(RPBsbSequenceVs*);
@@ -104,8 +104,7 @@ void RPBsbRunnerManager::Draw() {
 }
 
 void RPBsbRunnerManager::UpdateTransform() {
-    nw4r::math::VEC3 pos;
-    fn_802573EC(&pos, mpField, mTeam);
+    nw4r::math::VEC3 pos = mpField->GetTeamPosition(mTeam);
     EGG::Matrix34f mtx;
     fn_801BEB18(&mtx);
     mtx._03 = pos.x;

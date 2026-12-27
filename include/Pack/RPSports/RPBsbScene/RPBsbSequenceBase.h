@@ -1,6 +1,7 @@
 #ifndef RP_BSB_SEQUENCE_BASE_H
 #define RP_BSB_SEQUENCE_BASE_H
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceManager.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 
 class RPBsbGameText2D;
 struct RPBsbSequenceCamera;
@@ -11,25 +12,6 @@ class RPBsbTrainingBall;
 struct RPBsbPitchView;
 struct RPBsbTrainingPitch;
 
-class RPBsbField {
-public:
-    RPBsbField();
-    virtual ~RPBsbField();
-    virtual void VF_0xC();
-    virtual void Init();
-    virtual void VF_0x14();
-    virtual void VF_0x18();
-    virtual void VF_0x1C();
-    virtual void Load();
-    virtual void Reset();
-    virtual void Update();
-    virtual void UpdateScene();
-    virtual void Draw();
-    u8 unk_0x4[0x58 - 4];
-    f32 mRate;
-    bool mActive;
-    u8 unk_0x5D[0x84 - 0x5D];
-};
 
 struct RPBsbSequenceArgs {
     RPBsbField* field;

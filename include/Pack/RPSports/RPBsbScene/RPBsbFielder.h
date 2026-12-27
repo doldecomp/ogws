@@ -15,12 +15,15 @@ public:
     virtual bool VF_0x5C();
     virtual bool VF_0x60();
     nw4r::math::VEC3 GetBasePosition() const DECOMP_DONT_INLINE;
+    nw4r::math::VEC3 GetVelocity() const DECOMP_DONT_INLINE;
 
 protected:
     friend class RPBsbFielderManager;
+    friend class RPBsbField;
     friend class RPBsbRunnerManager;
 
-    u8 unk155[0x170 - 0x155];
+    u8 unk155[0x164 - 0x155];
+    nw4r::math::VEC3 mVelocity;
     EGG::Vector3f mRunnerOffset;
     u8 unk17C[0x1B8 - 0x17C];
     nw4r::math::VEC3 mBasePos;
