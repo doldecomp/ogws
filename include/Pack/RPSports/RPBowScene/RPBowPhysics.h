@@ -47,9 +47,21 @@ struct PhysicsBodyState {
 struct PhysicsBody {
     // total size: 0xFC
 
+    void setLinearDamping(f32 value) DECOMP_DONT_INLINE;
+    void setAngularDamping(f32 value) DECOMP_DONT_INLINE;
+    void setInteractionRadius(f32 value) DECOMP_DONT_INLINE;
+    void setAngularResponseScale(f32 value) DECOMP_DONT_INLINE;
     void initialize(f32 radius, f32 response, f32 linearDamping,
                     f32 angularDamping);
-    void accumulateVelocity(const nw4r::math::VEC3& rDelta);
+    void buildContactRotation(nw4r::math::VEC3& rX, nw4r::math::VEC3& rY,
+                              nw4r::math::VEC3& rZ, const nw4r::math::VEC3& rArm,
+                              const nw4r::math::VEC3& rDelta);
+    void applyImpulse(const nw4r::math::VEC3& rPoint,
+                      const nw4r::math::VEC3& rImpulse, bool linear,
+                      bool angular, f32 response);
+    void accumulateRotation(const nw4r::math::VEC3& rArm,
+                            const nw4r::math::VEC3& rDelta);
+    void accumulateVelocity(const nw4r::math::VEC3& rDelta) DECOMP_DONT_INLINE;
     void accumulatePosition(const nw4r::math::VEC3& rDelta);
     void orthonormalize();
     void applyDeltas();
@@ -176,7 +188,7 @@ struct BowlingPhysicsData {
     f32 field_08;        // offset 0x8, size 0x4
     f32 field_0C;        // offset 0xC, size 0x4
     f32 field_10;        // offset 0x10, size 0x4
-    f32 field_14;        // offset 0x14, size 0x4
+    f32 laneWidth;       // offset 0x14, size 0x4
     f32 field_18;        // offset 0x18, size 0x4
     f32 field_1C;        // offset 0x1C, size 0x4
     f32 field_20;        // offset 0x20, size 0x4
@@ -199,15 +211,15 @@ struct BowlingPhysicsData {
     f32 field_64;        // offset 0x64, size 0x4
     f32 field_68;        // offset 0x68, size 0x4
     f32 field_6C;        // offset 0x6C, size 0x4
-    f32 pinGravity;        // offset 0x70, size 0x4
-    f32 field_74;        // offset 0x74, size 0x4
-    f32 field_78;        // offset 0x78, size 0x4
-    f32 field_7C;        // offset 0x7C, size 0x4
-    f32 field_80;        // offset 0x80, size 0x4
+    f32 pinGravity;      // offset 0x70, size 0x4
+    f32 pinLinearDamping; // offset 0x74, size 0x4
+    f32 pinAngularDamping; // offset 0x78, size 0x4
+    f32 pinInteractionRadius; // offset 0x7C, size 0x4
+    f32 pinAngularResponseScale; // offset 0x80, size 0x4
     f32 field_84;        // offset 0x84, size 0x4
     f32 field_88;        // offset 0x88, size 0x4
     f32 field_8C;        // offset 0x8C, size 0x4
-    f32 pinCenterHeight;        // offset 0x90, size 0x4
+    f32 pinCenterHeight; // offset 0x90, size 0x4
     f32 field_94;        // offset 0x94, size 0x4
     f32 field_98;        // offset 0x98, size 0x4
     f32 field_9C;        // offset 0x9C, size 0x4
@@ -236,10 +248,10 @@ struct BowlingPhysicsData {
     f32 field_F8;        // offset 0xF8, size 0x4
     f32 field_FC;        // offset 0xFC, size 0x4
     f32 field_100;       // offset 0x100, size 0x4
-    f32 field_104;       // offset 0x104, size 0x4
+    f32 overlapResponse; // offset 0x104, size 0x4
     f32 field_108;       // offset 0x108, size 0x4
     f32 field_10C;       // offset 0x10C, size 0x4
-    f32 field_110;       // offset 0x110, size 0x4
+    f32 ballRadius;      // offset 0x110, size 0x4
     f32 field_114;       // offset 0x114, size 0x4
     f32 field_118;       // offset 0x118, size 0x4
     f32 field_11C;       // offset 0x11C, size 0x4

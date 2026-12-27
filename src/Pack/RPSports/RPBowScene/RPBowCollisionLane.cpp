@@ -2,6 +2,62 @@
 #include <Pack/RPSports/RPBowScene/RPBowPhysics.h>
 
 /**
+ * @brief Pushes overlapping pin spheres away from the ball.
+ * @details The throw and matrix arguments are unused in this lane
+ * implementation.
+ *
+ * @param pPin Pin being tested
+ * @param pData Lane physics settings
+ */
+void RPBowLane::resolveBallOverlap(PinPhysicsBody* pPin,
+                                   BowlingPhysicsData* pData, ThrowContext*,
+                                   const nw4r::math::MTX34*,
+                                   const nw4r::math::MTX34*,
+                                   const nw4r::math::MTX34*) {
+    for (int i = 0; i < 8; i++) {
+        nw4r::math::VEC3 center;
+        nw4r::math::VEC3 displacement;
+        f32 radius;
+        pPin->getCollisionSphere(i, &center, &radius, &displacement);
+        nw4r::math::VEC3 delta = center - *unkPtr_0x18->vfunc_0x34();
+        f32 distance = nw4r::math::VEC3Len(&delta);
+        f32 ballRadius = gBowlingPhysicsData.ballRadius;
+        if (distance < radius + ballRadius) {
+            f32 overlap = radius + ballRadius - distance;
+            nw4r::math::VEC3 normal = delta * (1.0f / distance);
+            pPin->applyImpulse(center - normal * radius,
+                               normal * overlap * pData->overlapResponse, true,
+                               true, -1.0f);
+        }
+    }
+}
+
+/**
+ * @brief Tests whether a pin has tipped, left the lane or dropped below the
+ * deck.
+ *
+ * @param pPin Pin being tested
+ * @param pData Lane physics settings
+ * @param rTransform Current world transform of the pin
+ * @return Whether to count the pin as down
+ */
+bool RPBowLane::isPinDown(PinPhysicsBody* pPin, const BowlingPhysicsData* pData,
+                          const nw4r::math::MTX34& rTransform) {
+    // The original computes this horizontal offset but leaves it unused.
+    nw4r::math::VEC3 delta = pPin->state.position - pPin->homePosition;
+    delta.y = 0.0f;
+
+    if (rTransform._11 < 0.5f ||
+        std::fabs(pPin->state.position.x - laneXOffset) >
+            0.5f * pData->laneWidth) {
+        return true;
+    }
+    return pPin->state.position.y -
+               (pData->pinCenterHeight + pPin->homePosition.y) <
+           -0.5f;
+}
+
+/**
  * @brief Stands a pin upright at the given position.
  *
  * @param pPin Pin held by the pinsetter

@@ -1,5 +1,13 @@
 #include <Pack/RPSports/RPBowScene/RPBowPhysics.h>
 
+static inline void accumulateComponent(f32& rMin, f32& rMax, f32 amount) {
+    if (amount < rMin) {
+        rMin = amount;
+    } else if (amount > rMax) {
+        rMax = amount;
+    }
+}
+
 /**
  * @brief Retains the largest correction in each direction on each axis.
  *
@@ -10,21 +18,147 @@
 static inline void accumulateDelta(nw4r::math::VEC3& rMin,
                                    nw4r::math::VEC3& rMax,
                                    const nw4r::math::VEC3& rDelta) {
-    if (rDelta.x < rMin.x) {
-        rMin.x = rDelta.x;
-    } else if (rDelta.x > rMax.x) {
-        rMax.x = rDelta.x;
+    accumulateComponent(rMin.x, rMax.x, rDelta.x);
+    accumulateComponent(rMin.y, rMax.y, rDelta.y);
+    accumulateComponent(rMin.z, rMax.z, rDelta.z);
+}
+
+/**
+ * @brief Splits a contact impulse into translation and rotation.
+ *
+ * @param rPoint World position of the contact
+ * @param rImpulse Applied impulse
+ * @param linear Whether to apply the translational component
+ * @param angular Whether to apply the rotational component
+ * @param response Angular response override, or a negative value for the body's
+ * setting
+ */
+void PhysicsBody::applyImpulse(const nw4r::math::VEC3& rPoint,
+                               const nw4r::math::VEC3& rImpulse, bool linear,
+                               bool angular, f32 response) {
+    f32 invRadius = 1.0f / state.interactionRadius;
+    f32 scale = state.angularResponseScale;
+    f32 angularFactor = 3.17f;
+    nw4r::math::VEC3 arm;
+    nw4r::math::VEC3 delta;
+    nw4r::math::VEC3 position = state.position;
+    if (response >= 0.0f) {
+        scale = response;
     }
-    if (rDelta.y < rMin.y) {
-        rMin.y = rDelta.y;
-    } else if (rDelta.y > rMax.y) {
-        rMax.y = rDelta.y;
+
+    f32 magnitude = sqrt(nw4r::math::VEC3Dot(&rImpulse, &rImpulse));
+    if (magnitude <= 0.00001f) {
+        return;
     }
-    if (rDelta.z < rMin.z) {
-        rMin.z = rDelta.z;
-    } else if (rDelta.z > rMax.z) {
-        rMax.z = rDelta.z;
+
+    f32 invLength = 1.0f / magnitude;
+    delta = rImpulse * invLength;
+    arm = rPoint - position;
+    f32 armSq = nw4r::math::VEC3Dot(&arm, &arm);
+    f32 projection = nw4r::math::VEC3Dot(&delta, &arm);
+    // Squared distance from the center to the line of the impulse.
+    f32 distanceSq = armSq - projection * projection;
+    f32 distance;
+    if (distanceSq < 0.000001f) {
+        distance = 0.0f;
+    } else {
+        distance = sqrt(distanceSq);
     }
+
+    if (distance == 0.0f) {
+        if (linear) {
+            accumulateVelocity(rImpulse);
+        }
+        return;
+    }
+
+    // Contacts beyond the interaction radius contribute only to rotation.
+    f32 share = 1.0f - distance * invRadius;
+    if (share > 0.0f) {
+        if (share > 1.0f) {
+            share = 1.0f;
+        }
+        delta = rImpulse * share;
+        if (linear) {
+            accumulateVelocity(delta);
+        }
+    }
+
+    if (angular) {
+        f32 length = sqrt(armSq);
+        arm *= 1.0f / length;
+        f32 radial = nw4r::math::VEC3Dot(&arm, &rImpulse);
+        invRadius *= scale;
+        delta = (rImpulse - arm * radial) * invRadius * angularFactor;
+        accumulateRotation(arm, delta);
+    }
+}
+
+static inline void rotationDelta(nw4r::math::VEC3& rDelta,
+                                 const nw4r::math::VEC3& rAxis,
+                                 const nw4r::math::VEC3& rX,
+                                 const nw4r::math::VEC3& rY,
+                                 const nw4r::math::VEC3& rZ) {
+    rDelta.x = rX.x * rAxis.x + rY.x * rAxis.y + rZ.x * rAxis.z - rAxis.x;
+    rDelta.y = rX.y * rAxis.x + rY.y * rAxis.y + rZ.y * rAxis.z - rAxis.y;
+    rDelta.z = rX.z * rAxis.x + rY.z * rAxis.y + rZ.z * rAxis.z - rAxis.z;
+}
+
+static inline f32 dot(const nw4r::math::VEC3& a, const nw4r::math::VEC3& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+/**
+ * @brief Projects the turn at a contact onto the body's local axes.
+ *
+ * @param rArm Unit vector from the center to the contact
+ * @param rDelta Tangential displacement
+ */
+void PhysicsBody::accumulateRotation(const nw4r::math::VEC3& rArm,
+                                     const nw4r::math::VEC3& rDelta) {
+    PhysicsBodyState& body = state;
+    nw4r::math::VEC3& x = body.basisX;
+    nw4r::math::VEC3& y = body.basisY;
+    nw4r::math::VEC3& z = body.basisZ;
+
+    nw4r::math::VEC3 colX(1.0f, 0.0f, 0.0f);
+    nw4r::math::VEC3 colY(0.0f, 1.0f, 0.0f);
+    nw4r::math::VEC3 colZ(0.0f, 0.0f, 1.0f);
+    buildContactRotation(colX, colY, colZ, rArm, rDelta);
+
+    nw4r::math::VEC3 delta;
+    f32 inv;
+    f32 amount;
+
+    rotationDelta(delta, x, colX, colY, colZ);
+    inv = 1.0f / (1.0f + delta.x * state.basisX.x + delta.y * state.basisX.y +
+                  delta.z * state.basisX.z);
+    amount = inv * dot(delta, y);
+    accumulateComponent(state.minAngularDeltaXY.x, state.maxAngularDeltaXY.x,
+                        amount);
+    amount = inv * dot(delta, z);
+    accumulateComponent(state.minAngularDeltaXY.y, state.maxAngularDeltaXY.y,
+                        amount);
+
+    rotationDelta(delta, y, colX, colY, colZ);
+    inv = 1.0f / (1.0f + delta.x * state.basisY.x + delta.y * state.basisY.y +
+                  delta.z * state.basisY.z);
+    amount = inv * dot(delta, z);
+    accumulateComponent(state.minAngularDeltaYZ.x, state.maxAngularDeltaYZ.x,
+                        amount);
+    amount = inv * dot(delta, x);
+    accumulateComponent(state.minAngularDeltaYZ.y, state.maxAngularDeltaYZ.y,
+                        amount);
+
+    rotationDelta(delta, z, colX, colY, colZ);
+    inv = 1.0f / (1.0f + delta.x * state.basisZ.x + delta.y * state.basisZ.y +
+                  delta.z * state.basisZ.z);
+    amount = inv * dot(delta, x);
+    accumulateComponent(state.minAngularDeltaZX.x, state.maxAngularDeltaZX.x,
+                        amount);
+    amount = inv * dot(delta, y);
+    accumulateComponent(state.minAngularDeltaZX.y, state.maxAngularDeltaZX.y,
+                        amount);
 }
 
 /**
@@ -74,16 +208,17 @@ void PhysicsBody::applyDeltas() {
  * @brief Advances the body one step and clears the contact accumulators.
  */
 void PhysicsBody::integrate() {
-    state.previousPosition = state.position;
-    state.position += state.linearVelocity;
+    PhysicsBodyState& body = state;
+    body.previousPosition = body.position;
+    body.position += body.linearVelocity;
 
     // Each axis uses the axes already updated in this step.
-    state.basisX += state.basisY * state.angularVelXY.x +
-                    state.basisZ * state.angularVelXY.y;
-    state.basisY += state.basisZ * state.angularVelYZ.x +
-                    state.basisX * state.angularVelYZ.y;
-    state.basisZ += state.basisX * state.angularVelZX.x +
-                    state.basisY * state.angularVelZX.y;
+    body.basisX +=
+        body.basisY * body.angularVelXY.x + body.basisZ * body.angularVelXY.y;
+    body.basisY +=
+        body.basisZ * body.angularVelYZ.x + body.basisX * body.angularVelYZ.y;
+    body.basisZ +=
+        body.basisX * body.angularVelZX.x + body.basisY * body.angularVelZX.y;
     orthonormalize();
 
     state.minPositionDelta = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
