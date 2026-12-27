@@ -1,7 +1,7 @@
 #include <Pack/RPSports/RPBowScene/RPBowPinsetter.h>
 
-extern bool gGameStateFlag1_804BF9E8;
-extern bool gGameStateFlag2_804BF9E9;
+bool gGameStateFlag1_804BF9E8;
+bool gGameStateFlag2_804BF9E9;
 
 /**
  * @brief Min and max frame boundaries for pinsetter animation stages
@@ -9,13 +9,6 @@ extern bool gGameStateFlag2_804BF9E9;
 struct StageRange {
     f32 min;
     f32 max;
-};
-
-const StageRange scStageRanges[4] = {
-    {   0.0f,   0.0f },
-    {   0.0f,  51.0f },
-    {  75.0f, 250.0f },
-    { 250.0f, 505.0f },
 };
 
 /**
@@ -68,29 +61,24 @@ void RPBowPinsetter::setOffsetXZ(f32 x, f32 z) {
  * @brief Calculates animation progression and updates the model transformation matrices
  */
 void RPBowPinsetter::draw(void* /* pCtx */) {
-    struct StageRangeArray {
-        float data[8];
+    const StageRange stageRanges[4] = {
+        {   0.0f,   0.0f },
+        {   0.0f,  51.0f },
+        {  75.0f, 250.0f },
+        { 250.0f, 505.0f },
     };
 
-    StageRangeArray stageRanges;
-
-    float* pMax = &stageRanges.data[1];
-
-    stageRanges = *(StageRangeArray*)scStageRanges;
-
-    float maxVal = pMax[mPrimaryState * 2];
-
     bool reachedTarget = false;
-    if (!(mFrameTimer < maxVal)) {
-        mFrameTimer = maxVal;
-        reachedTarget = true;
-    } else {
+    if (mFrameTimer < stageRanges[mPrimaryState].max) {
         mFrameTimer += 1.0f;
+    } else {
+        mFrameTimer = stageRanges[mPrimaryState].max;
+        reachedTarget = true;
     }
 
     if (mPrimaryState != mSequencePhase && reachedTarget) {
         mPrimaryState = mSequencePhase;
-        mFrameTimer = stageRanges.data[mSequencePhase * 2];
+        mFrameTimer = stageRanges[mSequencePhase].min;
     }
 
     if (!gGameStateFlag1_804BF9E8) {
