@@ -346,6 +346,10 @@ public:
         return unk4;
     }
 
+    void SetDrawGroup(u8 group) {
+        mDrawGroup = group;
+    }
+
     u8 GetDrawGroup() const {
         return mDrawGroup;
     }

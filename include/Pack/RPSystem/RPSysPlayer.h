@@ -114,6 +114,10 @@ public:
         return mCreateID;
     }
 
+    RPSportsPlayerData* getSportsPlayerData() const {
+        return mpSportsPlayerData;
+    }
+
 private:
     //! Controller channel
     u8 mChannel; // at 0x0
