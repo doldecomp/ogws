@@ -1812,7 +1812,7 @@ config.libs = [
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowPinsetter.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowCameraData.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowSequenceEditor.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowIdleAnm.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowIdleAnm.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowGate.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowNPCBall.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowAudience.cpp"),
