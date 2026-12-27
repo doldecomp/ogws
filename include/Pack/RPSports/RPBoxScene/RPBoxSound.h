@@ -33,6 +33,7 @@ public:
     void HoldCrowd(u8 index, f32 volume);
     void PlayFootstep(int player, int surface, f32 strength);
     void FadeCrowd();
+    void SetMode(int mode) { mMode = mode; }
     void StopWave(int frames);
     void StopStream(int frames);
 };

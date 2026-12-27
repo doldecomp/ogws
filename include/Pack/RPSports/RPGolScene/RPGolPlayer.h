@@ -1,5 +1,6 @@
 #ifndef RP_GOL_PLAYER_H
 #define RP_GOL_PLAYER_H
+#include <Pack/RPSports/RPGolScene/RPGolSwing.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <nw4r/math.h>
 
@@ -7,14 +8,6 @@ namespace EGG { class CoreController; struct ResTIMG; }
 class RPGolAvatar;
 class RPGolSoundActor;
 
-struct RPGolShotData {
-    u8 pad[0xC];
-    f32 power;
-    u8 pad10[0x194];
-    int state;
-    u8 pad1A8[0x18];
-    RPGolShotData();
-};
 
 struct RPGolPlayer : public RP_DEBUG_STUB_1 {
     RPGolPlayer();

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxMain.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxSound.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxScene.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
@@ -17,27 +18,11 @@
 #include <Pack/RPKernel/RPSysEffectCreator.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
 
-class RPBoxMain : public BoxMatch {
-public:
-    virtual ~RPBoxMain();
-    virtual void Configure();
-    virtual void LoadResource();
-    virtual void Reset();
-    virtual void BeginFrame();
-    virtual void Calculate();
-    virtual void EndFrame();
-    virtual void Exit();
-    virtual void Draw();
-};
-
-
-
 extern f32 lbl_804BDC30;
 extern "C" {
 void fn_801C2E04(BoxObjectStorage*);
 void fn_801AF58C(RPGrpRenderer*, int, RPGrpScreen*);
 void fn_801AF454(RPGrpRenderer*);
-RPBoxMain* fn_802CF864(void*);
 BoxCameraChanger* fn_802EC78C(void*);
 BoxState* fn_802F7138(void*);
 void fn_802EDB50(RPBoxSound*);
@@ -45,7 +30,6 @@ void fn_802EC618(BoxCameraChanger*);
 void fn_802F70E8(BoxState*);
 void fn_802EBF18(BoxCameraChanger*);
 void fn_802F6E80(BoxState*);
-bool fn_802CE2D0(RPBoxMain*);
 void fn_802F6D0C(BoxState*);
 void fn_802EBECC(BoxCameraChanger*);
 void fn_802ED8C8(RPBoxSound*);
@@ -69,8 +53,8 @@ void RPBoxScene::OnConfigure() {
     CreateViews();
     RPGrpModelManager::GetCurrent()->GetDrawPathManager(0);
 
-    void* ptr = ::operator new(sizeof(RPBoxMain));
-    mpMain = ptr ? fn_802CF864(ptr) : static_cast<RPBoxMain*>(ptr);
+    void* ptr;
+    mpMain = new RPBoxMain();
     mpMain->Configure();
     mpObjects = new RPBoxObjManager();
     mpObjects->ConfigureObjects();
@@ -221,7 +205,7 @@ void RPBoxScene::Notify() {}
 bool RPBoxScene::IsEvenFrame() const { return (mFrame & 1) != 1; }
 
 f32 RPBoxScene::GetFrameRate() const {
-    return fn_802CE2D0(mpMain) ? mpReplay->frameRate : lbl_804BDC30;
+    return mpMain->UsesReplayRate() ? mpReplay->frameRate : lbl_804BDC30;
 }
 
 void RPBoxScene::OnUserDraw() {

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxAudience.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxSandbag.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxField.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxBallManager.h>
@@ -15,7 +16,6 @@ extern "C" {
 void BeginDrawQuad__Q23EGG13ShadowTextureFQ33EGG13ShadowTexture5Blend(int);
 void fn_802DBEE8(BoxDirectorPlayer*, BoxDirectorPlayer*, int);
 void fn_802DBE4C(BoxDirectorPlayer*, BoxManagedObject*);
-void* fn_802F55F4(void*);
 BoxDirectorPlayer* fn_802DDF2C(void*, int);
 void fn_801C29F0(void*);
 void fn_801C2B04(void*);
@@ -34,7 +34,6 @@ void fn_802DF8D8(void*);
 void fn_802E02E8(void*);
 void fn_802E436C(void*);
 void fn_802F438C(void*);
-void fn_802F4758(void*);
 void fn_802FB958(void*);
 }
 
@@ -45,8 +44,7 @@ void RPBoxObjManager::Create() {
     position = new RPBoxPosition();
     miis = new RPBoxMiiManager();
     field = reinterpret_cast<BoxManagedObject*>(new RPBoxField());
-    p = ::operator new(0x2EC);
-    audience = p ? fn_802F55F4(p) : static_cast<void*>(p);
+    audience = new RPBoxAudience();
     for (int i = 0; i < 3; ++i) {
         p = ::operator new(0x43C);
         pool[i] = p ? fn_802DDF2C(p, i) : static_cast<BoxDirectorPlayer*>(p);
@@ -300,7 +298,7 @@ void RPBoxObjManager::SetTrainingStates() {
 }
 
 void RPBoxObjManager::Draw() {
-    fn_802F4758(audience);
+    audience->UpdateVisibility();
     switch (lbl_804BF958->match->mode) {
     case 5: fn_802F438C(audience); break;
     case 0: case 1: case 2: case 3: case 4: case 6: case 7:

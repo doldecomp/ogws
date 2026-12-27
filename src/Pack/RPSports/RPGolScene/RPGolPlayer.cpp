@@ -11,16 +11,10 @@
 #include <egg/core/eggController.h>
 
 extern "C" {
-void fn_802B1A34(RPGolShotData*);
-void fn_802B2644(RPGolShotData*);
-f32 fn_802B2A40(RPGolShotData*, int);
-void fn_802B4988(RPGolShotData*);
 void fn_802B1648(RPGolAvatar*);
 void fn_802B0950(RPGolAvatar*, f32, f32, f32);
 void fn_802B0F94(RPGolAvatar*, RPGolModel*, bool);
-void fn_802B23C8(RPGolShotData*);
 void fn_802B1F78(RPGolShotData*);
-void fn_802B2350(RPGolShotData*);
 void fn_802B7E8C(RPGolSoundActor*, int);
 }
 
@@ -35,7 +29,7 @@ void RPGolPlayer::ResetAvatar() {
 }
 
 void RPGolPlayer::EndShot() {
-    fn_802B4988(shot);
+    shot->ForceShot();
 }
 
 void RPGolPlayer::QueueReaction(int index) {
@@ -101,10 +95,10 @@ void RPGolPlayer::PlayDelayedReactions() {
 void RPGolPlayer::UpdateModels() {
     fn_802B0F94(avatar, RPGolClubManager::GetModel(false), useModelA);
     if (!RPGolPlayerManager::HideGuide()) {
-        fn_802B23C8(shot);
+        shot->StartEffects();
         fn_802B1F78(shot);
     } else {
-        fn_802B2350(shot);
+        shot->StopEffects();
     }
 }
 
@@ -122,7 +116,7 @@ void RPGolPlayer::UpdateSwingPose() {
 }
 
 f32 RPGolPlayer::StartShot() {
-    return fn_802B2A40(shot, 1);
+    return shot->GetPower(1);
 }
 
 bool RPGolPlayer::CanAim() const {
@@ -130,7 +124,7 @@ bool RPGolPlayer::CanAim() const {
 }
 
 void RPGolPlayer::UpdateSwing() {
-    fn_802B2644(shot);
+    shot->Reset();
 }
 
 f32 RPGolPlayer::GetDistance() const {
@@ -157,7 +151,7 @@ void RPGolPlayer::GiveUp() {
 }
 
 void RPGolPlayer::CancelSwing() {
-    fn_802B1A34(shot);
+    shot->Finish();
 }
 
 void RPGolPlayer::ResetInput(bool enabled) {

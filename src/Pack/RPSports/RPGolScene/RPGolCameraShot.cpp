@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolKCol.h>
 #include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraShot.h>
@@ -11,12 +12,10 @@
 using nw4r::math::VEC2;
 using nw4r::math::VEC3;
 
-class RPGolKCol;
 extern RPGolKCol* lbl_804BF908;
 extern const f32 lbl_804C4110;
 
 extern "C" VEC3 fn_80296E30(const VEC3&, const VEC3&);
-extern "C" void fn_802A3DE4(RPGolKCol*, const VEC2*, VEC3*, void*, void*, void*);
 
 f32 lbl_804BF8B8 = lbl_804C4110;
 f32 lbl_804BF8BC = lbl_804C4110;
@@ -205,7 +204,7 @@ void RPGolCameraShot::UpdateAlternate() {
     f32 base = mpPosition[1];
     for (int i = 0; i < 5; ++i) {
         VEC3 ground;
-        fn_802A3DE4(lbl_804BF908, &samples[i], &ground, NULL, NULL, NULL);
+        lbl_804BF908->GetGround(samples[i], &ground, NULL, NULL, NULL);
         f32 minHeight = ground.y + height;
         if (minHeight > mpPosition[1]) {
             mpPosition[1] = minHeight;

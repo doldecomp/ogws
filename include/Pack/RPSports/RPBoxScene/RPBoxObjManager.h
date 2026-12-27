@@ -3,6 +3,8 @@
 #include <Pack/types_pack.h>
 
 struct BoxDirectorPlayer;
+class RPBoxAudience;
+class RPBoxMiiManager;
 class RPBoxPosition;
 class RPBoxBallManager;
 class RPBoxSandbag;
@@ -48,6 +50,7 @@ public:
     virtual void Draw();
     BoxManagedObject* GetField() const { return field; }
     BoxDirectorPlayer* Get(u8 i) const { return players[i]; }
+    RPBoxMiiManager* GetMiis() const { return miis; }
     BoxTarget* GetTarget(int mode);
 
 private:
@@ -56,13 +59,13 @@ private:
     void DrawPlayers() DECOMP_DONT_INLINE;
 
     BoxManagedObject* field;
-    void* audience;
+    RPBoxAudience* audience;
     BoxDirectorPlayer* players[2];
     BoxDirectorPlayer* pool[3];
     void* camera;
     RPBoxBallManager* balls;
     RPBoxSandbag* bag;
     RPBoxPosition* position;
-    void* miis;
+    RPBoxMiiManager* miis;
 };
 #endif

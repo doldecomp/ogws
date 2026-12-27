@@ -24,6 +24,7 @@ public:
     virtual void Finish();
     void Dispatch(RPBoxLayoutArg arg);
     void SetTime(int frames);
+    void SetScale(f32 scale) { mScale = scale; }
     void SetTestValue(f32 value);
     bool IsExplaining() const;
     int GetJudgeState() const;

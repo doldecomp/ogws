@@ -12,7 +12,9 @@ struct BoxState {
 };
 
 struct BoxRules {
-    u8 pad[0x4A];
+    u8 pad[0x44];
+    u32 audienceFlags;
+    u8 pad48[2];
     u16 flags;
 };
 
@@ -83,12 +85,36 @@ typedef RPBoxObjManager BoxDirectorRoster;
 struct BoxMatch {
     int mode;
     u8 phase;
-    u8 pad5[2];
+    u8 next;
+    u8 last;
     u8 previous;
     f32 frame;
-    u8 padC[0x38 - 0xC];
+    f32 priorFrame;
+    int counter;
+    const void* phaseTable;
+    u8 subphase;
+    u8 subnext;
+    u8 sublast;
+    u8 subprevious;
+    f32 subframe;
+    f32 subpriorFrame;
+    int subcounter;
+    const void* subphaseTable;
+    f32 timerA;
+    f32 timerB;
+    u8 pad34[2];
+    u16 flags;
     int result;
-    u8 pad3C[0xEC - 0x3C];
+    int roundResult[12];
+    f32 scores[2][12];
+    u8 round;
+    s8 lastRound;
+    f32 roundTime;
+    u8 decidingRound;
+    u8 padD5[5];
+    u16 countA, countB;
+    u8 padDE[2];
+    int unkE0, unkE4, unkE8;
     bool IsDefeatChampion(int player) const;
     bool CheckStatus() const;
 };

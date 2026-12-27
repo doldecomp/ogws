@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolKCol.h>
 #include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolClubManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
@@ -15,19 +16,15 @@
 using namespace nw4r::math;
 using EGG::DrawGX;
 
-class RPGolKCol;
 
 extern RPGolKCol* lbl_804BF908;
 extern const f32 lbl_804C44A8;
 extern "C" {
 void fn_802A08A0(RPGolPlayer*, int);
 void fn_802A0320(RPGolPlayer*, int);
-void fn_802B25D0();
 void fn_802B240C();
-void fn_802B23BC();
 bool fn_8029256C(RPGolFieldManager*);
 void fn_8029F484(RPGolPlayer*);
-bool fn_802A3DE4(RPGolKCol*, const VEC2&, VEC3*, void*, void*, void*);
 void fn_8029ED2C(RPGolPlayer*, bool, bool);
 void fn_802912AC(RPGolFieldManager*);
 void fn_802A9BC8(RPGolClubManager*, int);
@@ -69,7 +66,7 @@ inline RPGolPlayerManager::RPGolPlayerManager() {
     for (int i = 0; i < 4; ++i) {
         players[i].LoadAvatar(i);
     }
-    fn_802B25D0();
+    RPGolShotData::CreateEffects();
     helpBalls = new RPGolModel[3];
     helpSquare = new RPGolModel;
     playerCount = RPSportsPlayerMgr::GetInstance()->GetPlayerNum();
@@ -161,7 +158,7 @@ void RPGolPlayerManager::UpdateGuide() {
             VEC2 xz;
             VEC3 ground;
             fn_802A39E0(&xz.x, &guide[i].x);
-            if (fn_802A3DE4(col, xz, &ground, NULL, NULL, NULL)) {
+            if (col->GetGround(xz, &ground, NULL, NULL, NULL)) {
                 guide[i].y = ground.y + RPGolBall::GetRadius();
             } else {
                 guide[i].y = guide[i - 1].y;
@@ -192,7 +189,7 @@ void RPGolPlayerManager::UpdateModels() {
     helpSquare->ApplyTransform();
     helpSquare->CalcAndEntry();
     if (0.0f == helpSquare->mpModel->GetModelAnm()->GetFrame(RPGrpModelAnm::Anm_Clr, 0)) {
-        fn_802B23BC();
+        RPGolShotData::EnableEffects();
         lbl_804BF868->RequestUpdate();
     }
 }

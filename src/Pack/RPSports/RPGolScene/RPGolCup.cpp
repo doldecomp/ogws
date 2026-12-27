@@ -1,22 +1,13 @@
+#include <Pack/RPSports/RPGolScene/RPGolKCol.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolUtlMtx.h>
 #include <Pack/RPSports/RPGolScene/RPGolCup.h>
 
-class RPGolKCol;
 extern RPGolKCol* lbl_804BF908;
 extern const f32 lbl_804C44B0;
 
 extern "C" void fn_802A39E0(f32*, const f32*);
-extern "C" void fn_802A5324(RPGolKCol*, const f32*, f32);
-extern "C" bool fn_802A431C(RPGolKCol*);
-extern "C" void fn_802A4194(RPGolKCol*);
-extern "C" u16 fn_802A3F78(RPGolKCol*);
-extern "C" bool fn_802A4068(RPGolKCol*, f32);
-extern "C" void fn_802A402C(Vec*, RPGolKCol*);
-extern "C" const Vec* fn_802A3F94(RPGolKCol*);
 struct CupAxis { f32 data[3]; };
-extern "C" void fn_802A5E38(RPGolKCol*, const f32*, f32, f32);
-extern "C" void fn_802A5E2C(RPGolKCol*);
 
 static const char* sPath = "G3D/glf_cup.brres";
 static const char* sCupName = "glf_cup";
@@ -54,25 +45,24 @@ void RPGolCup::UpdatePosition() {
     mPlaced = false;
     RPGolKCol* col = lbl_804BF908;
     CupAxis axes[3];
-    Vec hit;
-    f32 xz[2];
-    fn_802A39E0(xz, mpPosition);
-    fn_802A5324(col, xz, lbl_804C44B0);
-    while (fn_802A431C(col)) {
-        fn_802A4194(col);
-        if (fn_802A3F78(col) != 6) {
+    nw4r::math::VEC2 xz;
+    fn_802A39E0(&xz.x, mpPosition);
+    col->BeginColumn(xz, lbl_804C44B0);
+    while (col->Next()) {
+        col->CalcVertices();
+        if (col->GetAttribute() != 6) {
             continue;
         }
-        if (!fn_802A4068(col, 1.5f + RPGolBall::GetRadius())) {
+        if (!col->CheckEdges(1.5f + RPGolBall::GetRadius())) {
             continue;
         }
-        fn_802A402C(&hit, col);
+        nw4r::math::VEC3 hit = col->GetPoint();
         mpPosition[1] = hit.y;
         const CupAxis* rotation = reinterpret_cast<const CupAxis*>(mSide.mpRotation);
         axes[0] = rotation[0];
         axes[1] = rotation[1];
         axes[2] = rotation[2];
-        const Vec* normal = fn_802A3F94(col);
+        const nw4r::math::VEC3* normal = col->GetNormal();
         axes[1].data[0] = normal->x;
         axes[1].data[1] = normal->y;
         axes[1].data[2] = normal->z;
@@ -85,10 +75,10 @@ void RPGolCup::UpdatePosition() {
         CopyVector(dst[1], axes[1].data);
         CopyVector(dst[2], axes[2].data);
         mPlaced = true;
-        fn_802A5E38(col, mpPosition, 1.5f, 3.0f);
+        col->SetCup(*reinterpret_cast<const nw4r::math::VEC3*>(mpPosition), 1.5f, 3.0f);
     }
     if (!mPlaced) {
-        fn_802A5E2C(col);
+        col->ClearCup();
     }
     const f32* position = mpPosition;
     f32* side = mSide.mpPosition;
