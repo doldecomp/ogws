@@ -3,6 +3,7 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel.h>
+#include <Pack/RPSports/RPBowScene/RPBowObjBase.h>
 #include <Pack/RPSports/RPBowScene/RPBowModelPair.h>
 
 //! @addtogroup rp_bow
@@ -20,26 +21,27 @@ struct BallReturnBall {
     char pad_0x26[0x2];           // offset 0x26, size 0x2
 };
 
-class RPBowNPCBall {
+class RPBowNPCBall : public RPBowObjBase, public IRPSysHostIOSocket {
 public:
     // total size: 0xDC
-    RPGrpModelPair mModels[4];    // offset 0x0, size 0x20
-    void* unkPtr_0x20;            // offset 0x20, size 0x4
-    void* unkPtr_0x24;            // offset 0x24, size 0x4
+    virtual ~RPBowNPCBall();
+    virtual void resetScene();
+    virtual void draw(void* pCtx);
+    virtual void update();
+
+    RPGrpModelPair mModels[4];    // offset 0x8, size 0x20
     s32 mSlotIndices[4];          // offset 0x28, size 0x10
     int mRackIndex;               // offset 0x38, size 0x4
     BallReturnBall mBalls[4];     // offset 0x3C, size 0xA0 (Order: Blue, Red, Green, Yellow)
 
     void initBallReturnRack(s32 index);
     void initBallSlotResources(s32 index, RPGrpModel* realModel, RPGrpModel* reflectionModel, s32 slotIndex);
-    void resetRackBallStates();
     int selectBallForNPC();
     void removeBallFromRack(s32 index);
     u8 isBallOnRack(s32 index);
     void spawnBallOnRack(s32 index);
     void releaseBallFromNPC(s32 index);
     s32 getBallSlotIndex(s32 index);
-    void updateBallReturnRack(s32 index);
 };
 
 struct BallReturnRackConstants {
