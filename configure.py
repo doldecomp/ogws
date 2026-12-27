@@ -1823,11 +1823,11 @@ config.libs = [
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytPinNagitaoshi.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytText.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytCount.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytCountNagitaoshi.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowLytCountNagitaoshi.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytMoveExplain.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowThrowLine.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowDebugRecord.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytPerfect.cpp")
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowLytPerfect.cpp")
         ],
     },
 ]

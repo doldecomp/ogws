@@ -1,15 +1,6 @@
 #include <Pack/RPSports/RPBowScene/RPBowDebugRecord.h>
 
 /**
- * @brief Tests whether the active entry is null
- *
- * @return true if there is no active entry, false otherwise
- */
-bool RPBowDebugRecord::isActiveEntryNull() {
-    return pActiveEntry == NULL;
-}
-
-/**
  * @brief Constructor
  */
 RPBowBallHistoryEntry::RPBowBallHistoryEntry() {
