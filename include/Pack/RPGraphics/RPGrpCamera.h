@@ -163,8 +163,16 @@ public:
         return mPosition;
     }
 
-    void SetPosition(nw4r::math::VEC3 newPos) {
+    void SetPosition(const nw4r::math::VEC3& newPos) {
         mPosition = newPos;
+    }
+
+    void SetTarget(const nw4r::math::VEC3& target) {
+        mTarget = target;
+    }
+
+    void SetUp(const nw4r::math::VEC3& up) {
+        mUp = up;
     }
 
     /**
