@@ -107,11 +107,11 @@ void RPBowEventTextLayout::update(SceneContext* pContext) {
             mpLayout->bindAnmObjToPane(mpAnm1, mpPane1, true);
             mpLayout->bindAnmObjToPane(mpAnm2, mpPane2, true);
 
-            const u8 isC55 = pContext->mUnkC55;
+            const bool noPinsRemaining = pContext->mNoPinsRemaining;
             mpAnm1->play();
             mpAnm2->play();
 
-            if (isC55) {
+            if (noPinsRemaining) {
                 mpLayout->bindAnmObjToPane(mpAnm3, mpPane3, true);
                 mpAnm3->play();
                 mpPane3->SetVisible(true);
