@@ -9,6 +9,7 @@ class RPSportsLytHandSelect {
 public:
     static void Create();
     static void Destroy();
+    static RPSportsLytHandSelect* GetInstance() { return spInstance; }
     virtual ~RPSportsLytHandSelect();
     virtual void Configure();
     void Load(EGG::Archive* local, EGG::Archive* common);
@@ -20,9 +21,10 @@ public:
     void Start();
     bool IsDone() const;
     bool IsCancelled() const;
-    void SetLeftHand(int sport, bool left);
-    u8 IsLeftHand(int sport) const;
+    void SetLeftHand(int sport, int left);
+    int IsLeftHand(int sport) const;
     void SetPlayer(int remote, int playerNo);
+    void SetSport(int value) { sport = value; }
 
 private:
     void StartPress(int choice);

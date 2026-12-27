@@ -1,6 +1,6 @@
 #include <Pack/RPSports/RPGolScene/RPGolClubManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolAvatar.h>
-#include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPSports/RPGolScene/RPGolAudio.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPSports/RPGolScene/RPGolModel.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
@@ -41,13 +41,13 @@ void RPGolAvatar::SetJointTransform(const nw4r::math::MTX34& transform) {
 }
 
 void RPGolAvatar::PlayRemotePairA() {
-    RPSndAudioMgr::GetInstance()->startSystemSeWithRemote(0x1D, 1 << lbl_804BF8D0->settings->controller);
-    RPSndAudioMgr::GetInstance()->startSystemSeWithRemote(0x1E, 1 << lbl_804BF8D0->settings->controller);
+    RPGolAudio::PlayRemote(0x1D, 1 << lbl_804BF8D0->settings->controller);
+    RPGolAudio::PlayRemote(0x1E, 1 << lbl_804BF8D0->settings->controller);
 }
 
 void RPGolAvatar::PlayRemotePairB() {
-    RPSndAudioMgr::GetInstance()->startSystemSeWithRemote(0x1B, 1 << lbl_804BF8D0->settings->controller);
-    RPSndAudioMgr::GetInstance()->startSystemSeWithRemote(0x1C, 1 << lbl_804BF8D0->settings->controller);
+    RPGolAudio::PlayRemote(0x1B, 1 << lbl_804BF8D0->settings->controller);
+    RPGolAudio::PlayRemote(0x1C, 1 << lbl_804BF8D0->settings->controller);
 }
 
 RPGolAvatar::RPGolAvatar(const RPSysKokeshiGenInfo* info) : RPSysKokeshi(info) {

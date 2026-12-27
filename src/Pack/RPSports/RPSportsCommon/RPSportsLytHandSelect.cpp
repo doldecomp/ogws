@@ -683,8 +683,8 @@ void RPSportsLytHandSelect::Start() {
     state = 0;
 }
 
-void RPSportsLytHandSelect::SetLeftHand(int row, bool left) {
-    if (left == 1) {
+void RPSportsLytHandSelect::SetLeftHand(int row, int left) {
+    if (left == 1U) {
         hands[row * 2] = true;
         hands[row * 2 + 1] = false;
     } else {
@@ -693,7 +693,7 @@ void RPSportsLytHandSelect::SetLeftHand(int row, bool left) {
     }
 }
 
-u8 RPSportsLytHandSelect::IsLeftHand(int row) const {
+int RPSportsLytHandSelect::IsLeftHand(int row) const {
     return hands[row * 2];
 }
 

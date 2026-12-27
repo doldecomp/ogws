@@ -4,6 +4,12 @@
 
 #include <Pack/RPSystem/RPSysScene.h>
 
+class RPSysMessage;
+class RPSysLayout;
+class RPSportsLytMenuFrame;
+class RPSportsKokeshiMgr;
+class PlayerRemoteEntry;
+class PlayerSelection;
 //! @addtogroup rp_sports
 //! @{
 
@@ -22,7 +28,32 @@ public:
     virtual void UserDraw() override;     // at 0x5C
 
 private:
-    char unk44[0x8C - 0x44];
+    void UpdateRemotes();
+    void BeginPlayer();
+    void BeginHands();
+    void UpdateHands();
+    void LeaveScene();
+    void UpdateConnection();
+    bool RestorePlayers() DECOMP_DONT_INLINE;
+    void SetTitle(int message) DECOMP_DONT_INLINE;
+    void PlayRemote(int player, bool check, bool active) DECOMP_DONT_INLINE;
+    void SaveSelection(int next, bool save) DECOMP_DONT_INLINE;
+
+    int state, previous;
+    bool disconnected;
+    bool restore[5];
+    bool restored;
+    int player, mode;
+    u32 frameCount;
+    u8 unk60[4];
+    RPSysMessage* message;
+    u8 unk68[8];
+    RPSysLayout* background;
+    RPSportsLytMenuFrame* frame;
+    u8 unk78[8];
+    PlayerRemoteEntry* remotes;
+    PlayerSelection* selection;
+    RPSportsKokeshiMgr* avatars;
 };
 
 //! @}

@@ -11,7 +11,7 @@ public:
     virtual ~RPBoxFieldCollider();
     virtual void Init();
     virtual void ResetMotion();
-    virtual void VF_0x1C();
+    virtual void VF_0x1C(RPBoxCollider*, BoxCollisionContact*, f32);
 
 private:
     RPBoxField* mpOwner;
@@ -73,7 +73,7 @@ RPBoxRope::Point::Point() {
     velocity.x = velocity.y = velocity.z = 0.0f;
 }
 
-void RPBoxFieldCollider::VF_0x1C() {}
+void RPBoxFieldCollider::VF_0x1C(RPBoxCollider*, BoxCollisionContact*, f32) {}
 
 void RPBoxFieldCollider::ResetMotion() {
     mUnk20 = 0;

@@ -11,6 +11,11 @@ struct BoxCollisionInfo {
     void* owner;
 };
 
+struct BoxCollisionContact {
+    u8 unk0[0x1C];
+    const nw4r::math::VEC3* offset;
+};
+
 class RPBoxCollider {
 protected:
     u8 mFlags;
@@ -22,7 +27,10 @@ protected:
     Vec mVelocity;
     Vec mAcceleration;
     u32 mUnk3C;
-    BoxCollisionInfo* mpInfo;
+    union {
+        BoxCollisionInfo* mpInfo;
+        int mInitialIndex;
+    };
     f32 mRadius;
     u8 mUnk48[0x14];
 
@@ -46,7 +54,7 @@ public:
     virtual void ResetMotion();
     virtual void VF_0x14();
     virtual bool VF_0x18();
-    virtual void VF_0x1C();
+    virtual void VF_0x1C(RPBoxCollider*, BoxCollisionContact*, f32);
 
     void SetSphere(f32 radius) {
         mShape = 1;

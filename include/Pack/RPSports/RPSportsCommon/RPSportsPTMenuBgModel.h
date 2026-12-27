@@ -38,6 +38,7 @@ class RPSportsPTMenuBgModel : public RPUtlModelObjBase {
 public:
     static RPSportsPTMenuBgModel* Create(u8 view, u8 scene, bool showTV);
     static void Destroy();
+    static RPSportsPTMenuBgModel* GetInstance() { return spInstance; }
     void LoadResource();
     void Reset(int index);
     void Calculate();

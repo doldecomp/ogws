@@ -27,7 +27,7 @@ public:
     explicit RPBoxBallCollider(RPBoxBall* ball);
     virtual ~RPBoxBallCollider();
     virtual void Init();
-    virtual void VF_0x1C();
+    virtual void VF_0x1C(RPBoxCollider*, BoxCollisionContact*, f32);
 
     bool Moving() const { return int(mUnk20) == 1; }
     void Sum(VEC3& out) const {

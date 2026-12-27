@@ -4,7 +4,7 @@
 #include <Pack/RPSports/RPGolScene/RPGolConfig.h>
 #include <Pack/RPSports/RPGolScene/RPGolMath.h>
 #include <Pack/RPSports/RPGolScene/RPGolUtlMtx.h>
-#include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPSports/RPGolScene/RPGolAudio.h>
 #include <Pack/RPAudio/archive/rp_Gol_sound.h>
 
 using nw4r::math::VEC2;
@@ -225,14 +225,14 @@ void RPGolCameraShot::UpdateAlternate() {
 // wrapper currently dispatches to the u32 overload.
 void RPGolCameraShot::ToggleZoom() {
     if (mFlag) {
-        RPSndAudioMgr::GetInstance()->startSystemSeWithRemote(
+        RPGolAudio::PlayRemote(
             SE_TR_CameraHiku, 1 << lbl_804BF8D0->settings->controller);
-        RPSndAudioMgr::GetInstance()->startSystemSeWithRemote(
+        RPGolAudio::PlayRemote(
             SE_TR_CameraHiku_TVSP, 1 << lbl_804BF8D0->settings->controller);
     } else {
-        RPSndAudioMgr::GetInstance()->startSystemSeWithRemote(
+        RPGolAudio::PlayRemote(
             SE_TR_CameraYoru, 1 << lbl_804BF8D0->settings->controller);
-        RPSndAudioMgr::GetInstance()->startSystemSeWithRemote(
+        RPGolAudio::PlayRemote(
             SE_TR_CameraYoru_TVSP, 1 << lbl_804BF8D0->settings->controller);
     }
     mFlag = !mFlag;

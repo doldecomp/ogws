@@ -16,7 +16,7 @@ public:
         mpInfo = info;
     }
     virtual ~RPBoxAvoidCollider() {}
-    virtual void VF_0x1C();
+    virtual void VF_0x1C(RPBoxCollider*, BoxCollisionContact*, f32);
 
 private:
     RPBoxAvoid* mpOwner;
@@ -107,4 +107,4 @@ void RPBoxAvoid::Update(const Vec& position, const Mtx world, const Mtx local,
     mpCollider->SetCenter(center);
 }
 
-void RPBoxAvoidCollider::VF_0x1C() {}
+void RPBoxAvoidCollider::VF_0x1C(RPBoxCollider*, BoxCollisionContact*, f32) {}
