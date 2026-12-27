@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbCamera.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbDrawManager.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFielderManager.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbPitcher.h>
@@ -6,10 +7,6 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 
-struct GameScore {
-    u8 unk0[0x60];
-    int inning;
-};
 struct VsCameraArgs {
     RPBsbPitcher* pitcher;
     RPBsbTrainingBatter* batter;
@@ -46,11 +43,7 @@ void fn_801C48F4(RPBsbStateMachine*, void*);
 void fn_80271580(RPBsbSequenceBase*, f32);
 void fn_801C4914(RPBsbStateMachine*);
 void fn_80267584(RPBsbPitchView*);
-int fn_802656A4(GameScore*, int, int);
 int fn_80271EE8(RPBsbSequenceBase*);
-void fn_80278C80(RPBsbSequenceCamera*, int, int);
-void fn_80278C6C(RPBsbSequenceCamera*, int, int);
-void fn_80278AF4(RPBsbSequenceCamera*, int);
 void fn_80253DBC(RPBsbTrainingBall*, int);
 bool fn_80271D74(RPBsbSequenceBase*);
 void fn_8025307C(RPBsbTrainingBall*);
@@ -135,7 +128,7 @@ void RPBsbSequenceVs::VF_0x88() {}
 void RPBsbSequenceVs::UpdateScore() {
     GameScore* score = mpView->score;
     int inning = score->inning;
-    int digit = fn_802656A4(score, team, inning);
+    int digit = score->GetRuns(team, inning);
     mpArgs->field->SetDigit(true, team, inning, digit);
 }
 void RPBsbSequenceVs::ReturnToBase() {
@@ -143,15 +136,15 @@ void RPBsbSequenceVs::ReturnToBase() {
 }
 void RPBsbSequenceVs::SetCameras() {
     if (fn_80271EE8(this)) {
-        fn_80278C80(mpCamera, 1, 1);
-        fn_80278C6C(*reinterpret_cast<RPBsbSequenceCamera**>(unk10C), 2, 1);
-        fn_80278AF4(*reinterpret_cast<RPBsbSequenceCamera**>(unk10C), 3);
+        reinterpret_cast<RPBsbCamera*>(mpCamera)->SelectPrimary(1, 1);
+        (*reinterpret_cast<RPBsbCamera**>(unk10C))->SelectSecondary(2, 1);
+        fn_80278AF4(*reinterpret_cast<RPBsbCamera**>(unk10C), 3);
     } else {
         if ((reinterpret_cast<u8*>(mpArgs) + 8 * side)[0x22])
-            fn_80278C6C(mpCamera, 3, 1);
+            reinterpret_cast<RPBsbCamera*>(mpCamera)->SelectSecondary(3, 1);
         else
-            fn_80278C80(mpCamera, 0, 1);
-        fn_80278C6C(*reinterpret_cast<RPBsbSequenceCamera**>(unk10C), 2, 1);
+            reinterpret_cast<RPBsbCamera*>(mpCamera)->SelectPrimary(0, 1);
+        (*reinterpret_cast<RPBsbCamera**>(unk10C))->SelectSecondary(2, 1);
     }
 }
 void RPBsbSequenceVs::ShowPitcher() {
@@ -169,7 +162,7 @@ void RPBsbSequenceVs::RestorePitcher() {
     f->mEnabled = false;
 }
 void RPBsbSequenceVs::SetRunnerCamera() {
-    fn_80278AF4(mpCamera, 11);
+    fn_80278AF4(reinterpret_cast<RPBsbCamera*>(mpCamera), 11);
 }
 void RPBsbSequenceVs::BeginFielding() {
     fn_80253DBC(mpBall, 1);

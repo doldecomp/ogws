@@ -281,34 +281,20 @@ int RPBsbTrainingInput::SelectType() {
     return selection;
 }
 
-struct RPBsbPitchResult {
-    RPBsbPitchResult() : time(-1.0f) {
-        a.x = a.y = a.z = 0.0f;
-        b.x = b.y = b.z = 0.0f;
-        c.x = c.y = c.z = 0.0f;
-        d.x = d.y = d.z = 0.0f;
-        e.x = e.y = e.z = 0.0f;
-    }
-    EGG::Vector3f a, b, c, d, e;
-    f32 time;
-    int type;
-};
+
 
 extern "C" {
 RPBsbPitchResult fn_8026A19C(RPBsbTrainingPitch*, f32*);
 RPBsbPitchResult fn_8026A7CC(RPBsbTrainingPitch*, f32*);
-void fn_80253EB4(RPBsbTrainingBall*);
-void fn_80253BBC(RPBsbTrainingBall*);
-void fn_80253D34(RPBsbTrainingBall*, RPBsbPitchResult*);
 }
 
 void RPBsbTrainingPitch::PitchToTarget() {
     RPBsbPitchResult result;
     result = fn_8026A19C(this, &power);
     RPBsbTrainingBall* target = ball;
-    fn_80253EB4(target);
-    fn_80253BBC(target);
-    fn_80253D34(target, &result);
+    target->Activate();
+    target->RandomizeRotation();
+    target->ApplyPitch(result);
     RPBsbPitcher* player = static_cast<RPBsbPitcher*>(pitcher);
     player->mpLink = reinterpret_cast<RPBsbPitchLink*>(target);
     player->PreparePitch(style);
@@ -320,9 +306,9 @@ void RPBsbTrainingPitch::PitchHomeRun(u8 hand, int level) {
     power = level;
     result = fn_8026A7CC(this, &power);
     RPBsbTrainingBall* target = ball;
-    fn_80253EB4(target);
-    fn_80253BBC(target);
-    fn_80253D34(target, &result);
+    target->Activate();
+    target->RandomizeRotation();
+    target->ApplyPitch(result);
     RPBsbPitcher* player = static_cast<RPBsbPitcher*>(pitcher);
     player->mpLink = reinterpret_cast<RPBsbPitchLink*>(target);
     player->PreparePitch(style);

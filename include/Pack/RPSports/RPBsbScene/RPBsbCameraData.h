@@ -4,6 +4,7 @@
 #include <Pack/RPGraphics/RPGrpScreen.h>
 
 class RPBsbCameraData {
+    friend class RPBsbCamera;
 public:
     RPBsbCameraData();
     RPBsbCameraData(int id, const nw4r::math::VEC3& position,

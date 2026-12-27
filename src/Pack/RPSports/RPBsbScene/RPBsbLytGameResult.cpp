@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbTraining.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbLytGameResult.h>
@@ -60,10 +61,6 @@ void fn_801C413C(LayoutAnm*);
 extern u8 lbl_804A4830[0x18];
 }
 
-struct GameScore {
-    u8 unk0[0x60];
-    int inning;
-};
 
 // Partial sequence view used by the result layout.
 class RPBsbSequenceVs {
@@ -75,9 +72,6 @@ public:
 };
 
 extern "C" {
-int fn_802656BC(GameScore*, int);
-int fn_802656A4(GameScore*, int, int);
-int fn_80265828(GameScore*);
 }
 
 namespace {
@@ -251,10 +245,10 @@ void RPBsbLytGameResult::Show(RPBsbSequenceVs* sequence) {
         mTime = 0.0f;
         GameScore* score = sequence->score;
         int end[2], start[2];
-        start[0] = fn_802656BC(score, 0);
-        start[1] = fn_802656BC(score, 1);
-        end[0] = fn_802656BC(score, 0);
-        end[1] = fn_802656BC(score, 1);
+        start[0] = score->Total(0);
+        start[1] = score->Total(1);
+        end[0] = score->Total(0);
+        end[1] = score->Total(1);
         RPSportsBaseScene::GetInstance()->GetWipeText()->ShowScore(4, end, start,
                     -1, 0.0f, sDuration);
         SetScores(sequence);
@@ -271,28 +265,28 @@ void RPBsbLytGameResult::SetScores(RPBsbSequenceVs* sequence) {
     GameScore* score = sequence->score;
     u32 flags = sequence->flags;
     int inning = score->inning;
-    int last = fn_80265828(score);
+    int last = score->GetInnings();
 
-    SetScore(0, 0, fn_802656A4(score, 0, 1), true);
-    SetScore(1, 0, fn_802656A4(score, 1, 1), true);
+    SetScore(0, 0, score->GetRuns(0, 1), true);
+    SetScore(1, 0, score->GetRuns(1, 1), true);
     if (inning >= 2) {
-        SetScore(0, 1, fn_802656A4(score, 0, 2), true);
-        SetScore(1, 1, fn_802656A4(score, 1, 2), true);
+        SetScore(0, 1, score->GetRuns(0, 2), true);
+        SetScore(1, 1, score->GetRuns(1, 2), true);
     }
     if (inning >= 3) {
-        SetScore(0, 2, fn_802656A4(score, 0, 3), true);
+        SetScore(0, 2, score->GetRuns(0, 3), true);
         if (!(flags & 0x100000)) {
-            SetScore(1, 2, fn_802656A4(score, 1, 3), true);
+            SetScore(1, 2, score->GetRuns(1, 3), true);
         }
     }
-    SetScore(0, last, fn_802656BC(score, 0), true);
-    SetScore(1, last, fn_802656BC(score, 1), true);
+    SetScore(0, last, score->Total(0), true);
+    SetScore(1, last, score->Total(1), true);
     if (inning >= 3) {
         if (flags & 0x100000) {
             GetTextBox(3)->SetVisible(true);
         } else if (flags & 0x80000) {
             GetTextBox(4)->SetVisible(true);
-            if (fn_802656A4(score, 1, last) > 9) {
+            if (score->GetRuns(1, last) > 9) {
                 fn_801C40D4(GetAnimation(1));
             } else {
                 fn_801C413C(GetAnimation(1));

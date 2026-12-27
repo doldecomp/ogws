@@ -26,7 +26,6 @@ void fn_801C178C(RPUtlModelSimpleBase&);
 void fn_801C177C(RPUtlModelSimpleBase&);
 VEC3 fn_801BF308(const VEC3*, const VEC3*);
 VEC3 fn_801BF1CC(const VEC3*, const VEC3*);
-VEC3 fn_80253060(RPBsbTrainingBallData*);
 extern EGG::Vector3f lbl_804A6644;
 extern EGG::Vector3f lbl_804A6674;
 extern EGG::Vector3f lbl_804A668C;
@@ -217,7 +216,7 @@ bool RPBsbField::IsLongHit(const VEC3& pos) const {
 }
 
 bool RPBsbField::InRange(RPBsbTrainingBall* ball, f32 degrees) const {
-    VEC3 dir = fn_80253060(ball->data);
+    VEC3 dir = ball->data->GetVelocity();
     VEC3 center(1.0f, 0.0f, 1.0f);
     PSVECNormalize(center, center);
     dir.y = 0.0f;

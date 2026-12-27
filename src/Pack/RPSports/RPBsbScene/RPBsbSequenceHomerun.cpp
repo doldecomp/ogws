@@ -22,7 +22,6 @@ struct RPBsbSequenceCamera {
 
 extern "C" {
 nw4r::math::VEC3 fn_801BF1CC(const nw4r::math::VEC3*, const nw4r::math::VEC3*);
-nw4r::math::VEC3 fn_802685A4(RPBsbPitchView*);
 void fn_80271994(RPBsbSequenceBase*, RPBsbSpeed2D*, RPBsbTrainingBall*, int);
 bool fn_80271C58(RPBsbSequenceBase*);
 void fn_80278AF4(RPBsbSequenceCamera*, int);
@@ -49,8 +48,6 @@ void fn_80253470(RPBsbTrainingBall*);
 void fn_80253DBC(RPBsbTrainingBall*, int);
 nw4r::math::VEC3 fn_80254AD0(RPBsbTrainingBallData*);
 void fn_8025F390(void*, int);
-void fn_80268750(RPBsbPitchView*);
-void fn_8026884C(RPBsbPitchView*);
 }
 
 static int sShortGame = 3;
@@ -165,7 +162,7 @@ void RPBsbSequenceHomerun::UpdateScene() {
     RPBsbSequenceBase::UpdateScene();
     mpPitcher->Draw();
     mpBatter->Draw();
-    fn_80268750(mpView);
+    mpView->EndPitch();
     mpBall->Draw();
 }
 
@@ -262,7 +259,7 @@ void RPBsbSequenceHomerun::BeginPitch(State*) {
         }
         pitch->PitchHomeRun(mpBatter->GetHand(), level);
     }
-    fn_8026884C(mpView);
+    mpView->StartPitch();
     fn_802718EC(this, ball);
 }
 
@@ -351,7 +348,7 @@ void RPBsbSequenceHomerun::BeginOutcome(State*) {
         field->mRate = 1.0f;
         mpCamera->celebrate = true;
         ++mHomeruns;
-        RecordDistance(fn_802685A4(mpView), true);
+        RecordDistance(mpView->GetBallPosition(), true);
         mTimer = 80.0f;
     } else if (flags & 0x2000) {
         RecordDistance(pos, false);

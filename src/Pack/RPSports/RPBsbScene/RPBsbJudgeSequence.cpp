@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbTraining.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceVs.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFielder.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
@@ -14,10 +15,6 @@ struct JudgeCamera {
     int mode;
 };
 
-struct JudgeView {
-    u8 unk0[0x188];
-    u32 flags;
-};
 
 struct JudgeBatter {
     u8 unk0[0xF4];
@@ -78,7 +75,7 @@ struct RPBsbJudgeContext {
     JudgeCamera* camera;
     JudgeCamera* secondCamera;
     u8 unk110[8];
-    JudgeView* view;
+    RPBsbPitchView* view;
     JudgePitcher* pitcher;
     JudgeBatter* batter;
     u32 unk124;
@@ -122,7 +119,6 @@ void fn_801BFD20(RPUtlObjBase*);
 void fn_80253DBC(RPBsbTrainingBall*, int);
 int fn_80271EE8(RPBsbJudgeContext*);
 void fn_80270F58(RPBsbJudgeContext*, int);
-void fn_8026884C(JudgeView*);
 void fn_80278AF4(JudgeCamera*, int);
 extern f32 lbl_804BE590;
 extern f32 lbl_804BE570;
@@ -374,7 +370,7 @@ void RPBsbJudgeSequence::BeginFielding(State*) {
     fielders = ctx->fielders;
     ctx->ball->Reset();
     fielders->Reset();
-    fn_8026884C(ctx->view);
+    ctx->view->StartPitch();
     mTimer = 0.0f;
     if (!fn_80271EE8(ctx) && ctx->side == 0) {
         mTimer = lbl_804BE590;

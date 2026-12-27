@@ -73,8 +73,6 @@ void fn_80253470(RPBsbTrainingBall*);
 void fn_80253DBC(RPBsbTrainingBall*, int);
 nw4r::math::VEC3 fn_80254AD0(RPBsbTrainingBallData*);
 void fn_8025F390(void*, int);
-void fn_80268750(RPBsbPitchView*);
-void fn_8026884C(RPBsbPitchView*);
 }
 
 
@@ -226,7 +224,7 @@ void RPBsbSequenceUchiwake::UpdateScene() {
     RPBsbSequenceBase::UpdateScene();
     mpPitcher->Draw();
     mpBatter->Draw();
-    fn_80268750(mpView);
+    mpView->EndPitch();
     mpBall->Draw();
     for (int i = 0; i < 5; ++i) {
         mpModels[i]->Draw();
@@ -359,7 +357,7 @@ void RPBsbSequenceUchiwake::BeginBatting(State*) {
     RPBsbTrainingPitch* pitch = mpPitch;
     pitch->ball = ball;
     pitch->PitchToTarget();
-    fn_8026884C(mpView);
+    mpView->StartPitch();
     fn_802718EC(this, ball);
 }
 
