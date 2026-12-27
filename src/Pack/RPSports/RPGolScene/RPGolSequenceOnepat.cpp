@@ -14,7 +14,6 @@
 extern "C" {
 void fn_802B51B0(RPGolCameraMap*);
 void fn_802937C8(RPGolFieldManager*);
-void fn_802A0674(RPGolPlayer*, bool, bool);
 void fn_8029F0A0(RPGolPlayer*, bool, bool);
 }
 static inline RPGolSequenceOnepat* GetSequence() {
@@ -27,7 +26,7 @@ static inline void StartPoint(RPGolSequenceOnepat* sequence, bool retry) {
     lbl_804BF8C4->FindPoint(sequence->mCourses[sequence->mPoint],
                             sequence->mPoints[sequence->mPoint]);
     fn_802937C8(lbl_804BF868);
-    fn_802A0674(lbl_804BF8D0->settings, retry, true);
+    lbl_804BF8D0->settings->ResetPutt(retry, true);
     lbl_804BF850->StartHole(0);
 }
 // Provisional offsets follow RPSndAudioMgr::mIsDisableFanfare and

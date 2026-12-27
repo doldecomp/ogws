@@ -145,7 +145,7 @@ void RPBsbTrainingPitch::Reset() {
     }
 }
 
-void RPBsbTrainingPitch::Update() {
+void RPBsbTrainingPitch::Update(f32) {
     if (mode == 0) {
         fn_8026AD3C(this);
     } else {

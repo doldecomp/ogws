@@ -5,7 +5,10 @@
 
 class RPBsbFeet2D;
 class RPBsbGameText2D;
-struct RPBsbSequenceCamera;
+class RPBsbCamera;
+class RPBsbCtrl;
+class RPBsbNotice;
+class RPBsbMessage;
 class RPBsbPitcher;
 class RPBsbSoundActor;
 class RPBsbTrainingBatter;
@@ -25,10 +28,13 @@ public:
 private:
     int mState;
     f32 mTimer;
-    u8 unk1C[4];
+    RPBsbPitchView* mpView;
     void* mpBatter;
     RPBsbTrainingBall* mpBall;
     void* mpPitch;
+    RPBsbField* mpField;
+    RPBsbGameText2D* mpText;
+    friend class RPBsbSequenceBase;
 };
 
 struct RPBsbSequenceArgs {
@@ -76,6 +82,15 @@ public:
     virtual void UpdateActors(f32);
     virtual void UpdateCamera(void*);
 
+    void ResetCameras();
+    void ShowWipe(int channel, int side, int sound);
+    void ShowWipe5();
+    void ShowWipe4();
+    void ShowWipe7();
+    void ShowWipe6();
+    bool CheckFoul(RPBsbTrainingBall*, int);
+    void UpdateBall(RPBsbTrainingBall*, f32);
+    f32 GetDamping() const;
     void UpdateClock(f32 step);
     f32 GetDistanceScale();
     bool IsBelowField(const nw4r::math::VEC3*);
@@ -96,8 +111,8 @@ public:
     int mStage;
     RPBsbSequenceArgs* mpArgs;
     RPBsbGameText2D* mpText;
-    RPBsbSequenceCamera* mpCamera;
-    u8 unk10C[4];
+    RPBsbCamera* mpCamera;
+    RPBsbCamera* mpSecondCamera;
     RPBsbRemote* mpRemote;
     u8 unk114[4];
     RPBsbPitchView* mpView;
@@ -105,10 +120,10 @@ public:
     RPBsbTrainingBatter* mpBatter;
     RPBsbTrainingBatter* mpBatters;
     RPBsbTrainingBall* mpBall;
-    void* mpInput;
-    RPBsbTrainingPitch* mpPitch;
+    RPBsbCtrl* mControls[2];
     RPBsbSoundActor* mpSound;
-    u8 unk138[8];
+    RPBsbMessage* mpMessage;
+    RPBsbNotice* mpNotice;
     void* context;
 };
 

@@ -235,6 +235,7 @@ public:
     void CreateBoundingInfo(u32 flags);
     void CreateRecord(u16 frames);
     void SetRecord(RPGrpModelRecord* record) { mpRecord = record; }
+    RPGrpModelRecord* GetRecord() const { return mpRecord; }
     void UpdateFrame();
     void Calc();
     void Entry();

@@ -6,6 +6,7 @@
 
 namespace EGG { class CoreController; struct ResTIMG; }
 class RPGolAvatar;
+class RPGolBall;
 class RPGolSoundActor;
 
 
@@ -35,12 +36,23 @@ struct RPGolPlayer : public RP_DEBUG_STUB_1 {
     void GiveUp();
     void CancelSwing();
     void ResetInput(bool enabled);
+    void StartHole(int player);
+    void ResetPutt(bool retry, bool straight);
+    void PrepareShot(bool resume) DECOMP_DONT_INLINE;
+    void UpdateStance(bool reset) DECOMP_DONT_INLINE;
+    void UpdateAvatar();
+    void AdjustAim(bool left, bool right);
+    bool CheckSwing();
+    void PlayAmbient() DECOMP_DONT_INLINE;
+    void AimAtCup(bool straight);
+    void UpdateRight();
+    bool IsGreen() const;
 
     int reactions[8];
-    u8 pad24[4];
+    int result;
     RPGolAvatar* avatar;
     EGG::ResTIMG* icon;
-    u8 pad30[4];
+    f32 blend;
     bool unk34;
     bool unk35;
     u8 unk36;
@@ -49,22 +61,24 @@ struct RPGolPlayer : public RP_DEBUG_STUB_1 {
     u8 pad39[3];
     f32 heading;
     nw4r::math::VEC2 aim;
-    u8 pad48[0xC];
+    nw4r::math::VEC2 rightAxis;
+    f32 aimSpeed;
     Vec position;
     Vec lastPosition;
     u16 surface;
     u16 lastSurface;
-    u8 pad70[4];
+    int trees;
     f32 mUnk74;
     int strokes;
     int limit;
     bool useModelA;
     u8 pad81[3];
     int controller;
-    u8 pad88[4];
+    RPGolBall* ball;
     RPGolShotData* shot;
     f32 swingFrame;
-    u8 pad94[0x2C];
+    nw4r::math::VEC3 translation;
+    Quaternion rotation, jointRotation;
     f32 tilt;
     RPGolSoundActor* sound;
     bool unkC8;

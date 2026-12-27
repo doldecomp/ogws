@@ -12,6 +12,7 @@ class RPGolLayoutArg {
     friend class RPGolLytGiveUp;
     friend class RPGolLytLiePin;
     friend class RPGolPlayerManager;
+    friend struct RPGolPlayer;
     friend class RPGolClubManager;
     friend class RPGolSequenceOnepat;
 public:

@@ -45,6 +45,7 @@ public:
         mStartPosition.y = pos.y;
         mStartPosition.z = pos.z;
     }
+    void ClearLink() { mpLink = NULL; }
     void SetHand(u8 left) { mLeftHanded = left; }
 
     u8 unk155[0x168 - 0x155];
@@ -69,7 +70,8 @@ public:
     f32 rate;
     u8 unk2A0[8];
     void* bat;
-    u8 unk2AC[12];
+    u8 unk2AC[8];
+    RPBsbPitcher* pitcher;
     nw4r::math::VEC3 contact;
     u8 unk2C4[0x400 - 0x2C4];
     nw4r::math::MTX34 swing;

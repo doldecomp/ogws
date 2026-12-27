@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsMailMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingResult.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
@@ -11,11 +12,6 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsStaticMem.h>
 
 extern "C" {
-void fn_802143E8();
-void fn_8021442C();
-extern void* lbl_804BF760;
-void fn_80214320(void*, RPSysMessage*, int);
-void fn_80214318(void*);
 bool fn_8018CF28(RPSysPauseMgr*, int);
 void fn_801AF58C(RPGrpRenderer*, int, RPGrpScreen*);
 void fn_801FAC10(RPSportsResultSequence*);
@@ -99,7 +95,7 @@ void RPSportsBaseScene::OnExit() {}
 void RPSportsBaseScene::Exit() {
     OnExit();
     RPSportsPlayerMgr::DestroyInstance();
-    fn_802143E8();
+    RPSportsMailMgr::DestroyInstance();
     spInstance = NULL;
 }
 
@@ -188,8 +184,8 @@ void RPSportsBaseScene::ConfigureCommon() {
         mpTrainingRanking = static_cast<RPSportsLytTrainingRanking*>(storage);
         break;
     }
-    fn_8021442C();
-    fn_80214320(lbl_804BF760, mpMessage, 0);
+    RPSportsMailMgr::CreateInstance();
+    RPSportsMailMgr::GetInstance()->Configure(mpMessage, NULL);
     mpABPress = static_cast<RPSportsLytABPress*>(::operator new(0x160));
     fn_801D24DC(mpABPress, true);
 }
@@ -286,7 +282,7 @@ void RPSportsBaseScene::CalculateCommon() {
         mBlurAlpha = 0.0f;
     }
     RPGrpRenderer::GetCurrent()->GetView(28)->GetScreenEffect()->SetBlurAlpha(255.0f * mBlurAlpha);
-    fn_80214318(lbl_804BF760);
+    RPSportsMailMgr::GetInstance()->Begin();
     fn_801D1AC0(mpABPress);
     mDrawFade = 0;
 }

@@ -36,11 +36,8 @@ private:
 extern "C" {
 void fn_8027162C(RPBsbSequenceBase*, f32);
 int fn_801C4900(RPBsbStateMachine*, void*);
-void fn_80272884(RPBsbSequenceBase*);
-void fn_80271ADC(RPBsbSequenceBase*);
 void fn_801BFD48(RPUtlObjBase*, u32, int);
 void fn_801C48F4(RPBsbStateMachine*, void*);
-void fn_80271580(RPBsbSequenceBase*, f32);
 void fn_801C4914(RPBsbStateMachine*);
 void fn_80267584(RPBsbPitchView*);
 int fn_80271EE8(RPBsbSequenceBase*);
@@ -69,7 +66,7 @@ int RPBsbSequenceVs::Update(f32 step) {
     return fn_801C4900(this, &done);
 }
 void RPBsbSequenceVs::Stop() {
-    fn_80272884(this);
+    RPBsbSequenceBase::Stop();
     hud[1]->Stop();
     hud[2]->Stop();
     hud[0]->Stop();
@@ -80,7 +77,7 @@ void RPBsbSequenceVs::Stop() {
     gate->Stop();
 }
 void RPBsbSequenceVs::Begin() {
-    fn_80271ADC(this);
+    ResetCameras();
     side = 0;
     hud[3]->Reset();
     fn_801BFD48(hud[3], 0x3ffe, 0);
@@ -101,7 +98,7 @@ void RPBsbSequenceVs::VF_0x6C() {
 void RPBsbSequenceVs::VF_0x70() {
     f32 step = mStep;
     RPSportsWipeText3D* wipe = RPSportsBaseScene::GetInstance()->GetWipeText();
-    fn_80271580(this, step);
+    RPBsbSequenceBase::UpdateActors(step);
     mTimer += step;
     switch (mStage) {
     case 0:
@@ -136,15 +133,15 @@ void RPBsbSequenceVs::ReturnToBase() {
 }
 void RPBsbSequenceVs::SetCameras() {
     if (fn_80271EE8(this)) {
-        reinterpret_cast<RPBsbCamera*>(mpCamera)->SelectPrimary(1, 1);
-        (*reinterpret_cast<RPBsbCamera**>(unk10C))->SelectSecondary(2, 1);
-        fn_80278AF4(*reinterpret_cast<RPBsbCamera**>(unk10C), 3);
+        mpCamera->SelectPrimary(1, 1);
+        mpSecondCamera->SelectSecondary(2, 1);
+        fn_80278AF4(mpSecondCamera, 3);
     } else {
         if ((reinterpret_cast<u8*>(mpArgs) + 8 * side)[0x22])
-            reinterpret_cast<RPBsbCamera*>(mpCamera)->SelectSecondary(3, 1);
+            mpCamera->SelectSecondary(3, 1);
         else
-            reinterpret_cast<RPBsbCamera*>(mpCamera)->SelectPrimary(0, 1);
-        (*reinterpret_cast<RPBsbCamera**>(unk10C))->SelectSecondary(2, 1);
+            mpCamera->SelectPrimary(0, 1);
+        mpSecondCamera->SelectSecondary(2, 1);
     }
 }
 void RPBsbSequenceVs::ShowPitcher() {
@@ -162,7 +159,7 @@ void RPBsbSequenceVs::RestorePitcher() {
     f->mEnabled = false;
 }
 void RPBsbSequenceVs::SetRunnerCamera() {
-    fn_80278AF4(reinterpret_cast<RPBsbCamera*>(mpCamera), 11);
+    fn_80278AF4(mpCamera, 11);
 }
 void RPBsbSequenceVs::BeginFielding() {
     fn_80253DBC(mpBall, 1);
@@ -199,10 +196,10 @@ void RPBsbSequenceVs::UpdateCamera(void* data) {
 }
 void RPBsbSequenceVs::ShowNotice() {
     if (fn_80271D74(this))
-        (*reinterpret_cast<RPBsbNotice**>(unk138 + 4))->Show();
+        mpNotice->Show();
 }
 void RPBsbSequenceVs::HideNotice() {
-    (*reinterpret_cast<RPBsbNotice**>(unk138 + 4))->Hide();
+    mpNotice->Hide();
 }
 void RPBsbSequenceVs::DrawBefore() {
     RPBsbFielder* teamA = fielders[0];

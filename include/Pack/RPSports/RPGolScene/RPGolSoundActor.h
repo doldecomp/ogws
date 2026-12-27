@@ -18,6 +18,8 @@ public:
     virtual void VF_0x44();
     virtual void VF_0x48();
     virtual void Play(u32 id);
+    virtual void VF_0x50();
+    virtual void HoldRemote(u32 id, u32 flags);
 
     void SetRemote(int channel) { remoteFlag = 1 << channel; }
     u32 remoteFlag;

@@ -16,6 +16,7 @@ public:
     void SetReverseCulling(int reverse);
     void ClearBlends();
     void SetFrame(f32 frame);
+    void SetBlend(f32 blend) { mUnkCC = blend; }
     void SetJointTransform(const nw4r::math::MTX34& transform);
     void PlayRemotePairA();
     void PlayRemotePairB();
@@ -25,7 +26,7 @@ private:
     RPGolModel* mpHead;
     RPGolModel* mpHand;
     RPSportsFaceChanger* mpFace;
-    u32 mUnkCC;
+    f32 mUnkCC;
     nw4r::math::MTX34 mJoint; // at 0xD0
 };
 

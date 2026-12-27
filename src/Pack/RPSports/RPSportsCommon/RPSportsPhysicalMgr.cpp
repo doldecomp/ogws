@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsMailMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPhysicalMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsStaticMem.h>
 #include <Pack/RPSystem/RPSportsPlayerData.h>
@@ -361,16 +362,6 @@ void RPSportsPhysicalMgr::Begin(s32* sports, s32* games, bool async) {
         save->savePackFileSync();
 }
 
-struct FitnessResult {
-    int age, previousAge;
-    u16 firstDate, date;
-    u32 count;
-    int result;
-};
-extern "C" {
-extern void* lbl_804BF760;
-void fn_80211CB4(void*, FitnessResult*);
-}
 
 void RPSportsPhysicalMgr::Finish(int result, bool async) {
     RPSysPlayerMgr* mgr = RPSysPlayerMgr::GetInstance();
@@ -437,10 +428,10 @@ void RPSportsPhysicalMgr::Finish(int result, bool async) {
     info.firstDate = data->getPhysicalEndFirstDate();
     info.date = date;
     info.count = data->getPhysicalEndCount();
-    info.result = result;
+    info.icon = reinterpret_cast<RPSysKokeshiIcon*>(result);
     data->setPhysicalEndLastDate(date);
     data->setPhysicalBeginLastDate(0);
-    fn_80211CB4(lbl_804BF760, &info);
+    RPSportsMailMgr::GetInstance()->RecordFitness(&info);
     mgr->saveAllData();
     RPSysSaveDataMgr* save = RPSysSaveDataMgr::GetInstance();
     if (async)

@@ -16,7 +16,7 @@ public:
           flag3C(false), flag3D(false), timer(0.0f) {}
     virtual ~RPBsbCtrl();
     virtual void Reset();
-    virtual void Update() = 0;
+    virtual void Update(f32 step) = 0;
     virtual void Finish() = 0;
     virtual void VF_0x18();
     virtual bool IsCpu() = 0;
@@ -66,7 +66,7 @@ struct RPBsbTrainingPitch : public RPBsbCtrl {
     void PitchHomeRun(u8 hand, int level);
     virtual ~RPBsbTrainingPitch();
     virtual void Reset();
-    virtual void Update();
+    virtual void Update(f32 step);
     virtual void Finish();
     virtual void VF_0x18();
     virtual bool IsCpu();
@@ -100,7 +100,7 @@ class RPBsbTrainingInput : public RPBsbCtrl {
 public:
     explicit RPBsbTrainingInput(RPBsbRemote*);
     virtual ~RPBsbTrainingInput();
-    virtual void Update();
+    virtual void Update(f32 step);
     virtual void Finish();
     virtual bool IsCpu();
     virtual void BeginPitch();

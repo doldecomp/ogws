@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxGlove.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxAudience.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxSandbag.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxField.h>
@@ -32,7 +33,6 @@ void fn_802DC458(void*);
 void fn_802DD1B8(void*);
 void fn_802DF8D8(void*);
 void fn_802E02E8(void*);
-void fn_802E436C(void*);
 void fn_802F438C(void*);
 void fn_802FB958(void*);
 }
@@ -315,7 +315,7 @@ void RPBoxObjManager::DrawPlayers() {
         case RPGrpRenderer::RENDERPASS_3DXLU:
             BeginDrawQuad__Q23EGG13ShadowTextureFQ33EGG13ShadowTexture5Blend(0);
             for (int i = 0; i < 2; ++i) {
-                if (players[i]->flags & 1) fn_802E436C(players[i]->model);
+                if (players[i]->flags & 1) players[i]->model->DrawShadow();
             }
             if (bag->flags & 1) bag->DrawShadows();
             break;

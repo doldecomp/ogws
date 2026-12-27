@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbCamera.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceHomerun.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFeet2D.h>
@@ -13,18 +14,10 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbTrainingBall.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbTraining.h>
 
-struct RPBsbSequenceCamera {
-    u8 unk0[0x20D];
-    bool celebrate;
-    u8 unk20E[0x270 - 0x20E];
-    RPBsbTrainingBall* ball;
-};
-
 extern "C" {
 nw4r::math::VEC3 fn_801BF1CC(const nw4r::math::VEC3*, const nw4r::math::VEC3*);
 void fn_80271994(RPBsbSequenceBase*, RPBsbSpeed2D*, RPBsbTrainingBall*, int);
 bool fn_80271C58(RPBsbSequenceBase*);
-void fn_80278AF4(RPBsbSequenceCamera*, int);
 void fn_80272A5C(RPBsbSequenceBase*, RPBsbSequenceArgs*);
 void fn_80268894(RPBsbPitchView*, const nw4r::math::VEC3*);
 void fn_80271B7C(RPBsbSequenceBase*);
@@ -40,10 +33,6 @@ void fn_8027169C(RPBsbSequenceBase*, RPBsbTrainingBatter*);
 void fn_802717CC(RPBsbSequenceBase*, RPBsbPitcher*);
 void fn_802718EC(RPBsbSequenceBase*, RPBsbTrainingBall*);
 void fn_80271A50(RPBsbSequenceBase*, s32);
-void fn_80271ADC(RPBsbSequenceBase*);
-void fn_80272884(RPBsbSequenceBase*);
-void fn_80272908(RPBsbSequenceBase*);
-void fn_802729E4(RPBsbSequenceBase*);
 void fn_80253470(RPBsbTrainingBall*);
 void fn_80253DBC(RPBsbTrainingBall*, int);
 nw4r::math::VEC3 fn_80254AD0(RPBsbTrainingBallData*);
@@ -88,15 +77,15 @@ void RPBsbSequenceHomerun::Create(RPBsbSequenceArgs* args) {
     fn_80268894(mpView, &start);
     mpView->owner = this;
     RPBsbTrainingInput* input = new RPBsbTrainingInput(mpRemote);
-    mpInput = input;
+    mControls[0] = input;
     input->args = args;
-    mpPitch = new RPBsbTrainingPitch();
-    mpPitch->args = args;
+    mControls[1] = new RPBsbTrainingPitch();
+    mControls[1]->args = args;
     mpBatters = new RPBsbTrainingBatter[BatterCount];
     for (int i = 0; i < BatterCount; ++i) {
         RPBsbTrainingBatter* batter = &mpBatters[i];
         batter->InitPlayer(i);
-        batter->SetInput(reinterpret_cast<RPBsbPitchInput*>(mpInput));
+        batter->SetInput(reinterpret_cast<RPBsbPitchInput*>(mControls[0]));
         batter->SetStart(start);
         batter->SetHand(mgr->GetPlayer(i)->GetHandSecondary());
         batter->flag286 = true;
@@ -125,7 +114,7 @@ void RPBsbSequenceHomerun::Create(RPBsbSequenceArgs* args) {
 }
 
 void RPBsbSequenceHomerun::Load() {
-    fn_802729E4(this);
+    RPBsbSequenceBase::Load();
     mpBall->Load();
     for (int i = 0; i < BatterCount; ++i) {
         mpBatters[i].Load();
@@ -138,7 +127,7 @@ void RPBsbSequenceHomerun::Load() {
 }
 
 void RPBsbSequenceHomerun::Reset() {
-    fn_80272908(this);
+    RPBsbSequenceBase::Reset();
     mpBall->Reset();
     s32 player = RPSportsPlayerMgr::GetInstance()->GetCurrentPlayer();
     fn_80271A50(this, player);
@@ -167,7 +156,7 @@ void RPBsbSequenceHomerun::UpdateScene() {
 }
 
 void RPBsbSequenceHomerun::Stop() {
-    fn_80272884(this);
+    RPBsbSequenceBase::Stop();
     mpHud->Stop();
     mpSpeed->Stop();
     mpFeet->Stop();
@@ -194,7 +183,7 @@ void RPBsbSequenceHomerun::Begin() {
 void RPBsbSequenceHomerun::BeginSetup(State*) {}
 
 void RPBsbSequenceHomerun::UpdateSetup(State*) {
-    fn_80271ADC(this);
+    ResetCameras();
     mpCommon->Reset();
     fn_801BFD48(mpCommon, 0x3FFE, 0);
     mpLayout->Reset();
@@ -242,7 +231,7 @@ void RPBsbSequenceHomerun::UpdatePlay(void*) {
 void RPBsbSequenceHomerun::BeginPitch(State*) {
     RPBsbTrainingPitch* pitch;
     RPBsbTrainingBall* ball = mpBall;
-    pitch = mpPitch;
+    pitch = static_cast<RPBsbTrainingPitch*>(mControls[1]);
     ball->Reset();
     pitch->ball = ball;
     if (mMode == 0) {
@@ -274,7 +263,7 @@ void RPBsbSequenceHomerun::BeginBatting(State*) {
     ++mPitches;
     mpHud->VF_80274A58(mMode == 0 ? sShortGame - mPitches : sFullGame - mPitches);
     if (fn_80271C58(this)) {
-        mpReplay->Begin(mpBatter, mpBall, mpPitch);
+        mpReplay->Begin(mpBatter, mpBall, mControls[1]);
     }
 }
 
@@ -304,7 +293,7 @@ void RPBsbSequenceHomerun::BeginFlight(State*) {
     RPBsbTrainingBall* ball = mpBall;
     mTimer = 0.0f;
     field->mRate = 0.75f;
-    mpCamera->ball = ball;
+    mpCamera->SetBall(ball);
     fn_80278AF4(mpCamera, 5);
 }
 
@@ -346,7 +335,7 @@ void RPBsbSequenceHomerun::BeginOutcome(State*) {
             RPBsbSequenceBase::PlaySound(51);
         }
         field->mRate = 1.0f;
-        mpCamera->celebrate = true;
+        mpCamera->SetCelebrate();
         ++mHomeruns;
         RecordDistance(mpView->GetBallPosition(), true);
         mTimer = 80.0f;

@@ -1,10 +1,10 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxGlove.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxCameraBase.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
 #include <egg/gfxe/eggScreen.h>
 
 using namespace nw4r::math;
 extern f32 lbl_804BDC30;
-extern "C" void fn_802E4270(void* model, MTX34& out);
 
 static RPBoxCurve sSmooth(0.0f, 0.0f);
 static RPBoxCurve sEaseOut(1.0f, 0.0f);
@@ -159,7 +159,7 @@ void RPBoxCameraBase::GetAnchor(u8 player, int type, VEC3& out) const {
     }
     case 2: {
         MTX34 matrix;
-        fn_802E4270(boxer->model, matrix);
+        boxer->model->GetHeadMatrix(matrix);
         VEC3 axis;
         OffsetAnchor(out, matrix, axis, -2.0f);
         break;

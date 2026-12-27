@@ -44,6 +44,7 @@ public:
     f32 mSpin;
     f32 mSideSpin;
     u16 mState;
+    u16 mInitialState;
     int mUnk94;
     int mLieOverride;
     int mUnk9C;
@@ -57,7 +58,7 @@ public:
     int mFrame;
     u8 mUnk10C[8];
     int mUnk114;
-    u8 mUnk118[8];
+    int mUnk118, mEndFrame;
     u16 mLastState;
     u8 mUnk122[7];
     bool mUnk129;

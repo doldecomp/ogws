@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbCamera.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceUchiwake.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbGameText2D.h>
@@ -49,7 +50,6 @@ void fn_8025307C(RPBsbTrainingBall*);
 void fn_801BEB00(nw4r::math::MTX34*, f32, f32, f32);
 extern void* lbl_804BF698;
 EGG::Archive* fn_801C15C4(void*, int);
-void fn_80278AF4(RPBsbSequenceCamera*, int);
 void fn_80272A5C(RPBsbSequenceBase*, RPBsbSequenceArgs*);
 void fn_80268894(RPBsbPitchView*, const nw4r::math::VEC3*);
 void fn_80271B7C(RPBsbSequenceBase*);
@@ -65,10 +65,6 @@ void fn_8027169C(RPBsbSequenceBase*, RPBsbTrainingBatter*);
 void fn_802717CC(RPBsbSequenceBase*, RPBsbPitcher*);
 void fn_802718EC(RPBsbSequenceBase*, RPBsbTrainingBall*);
 void fn_80271A50(RPBsbSequenceBase*, s32);
-void fn_80271ADC(RPBsbSequenceBase*);
-void fn_80272884(RPBsbSequenceBase*);
-void fn_80272908(RPBsbSequenceBase*);
-void fn_802729E4(RPBsbSequenceBase*);
 void fn_80253470(RPBsbTrainingBall*);
 void fn_80253DBC(RPBsbTrainingBall*, int);
 nw4r::math::VEC3 fn_80254AD0(RPBsbTrainingBallData*);
@@ -118,15 +114,15 @@ void RPBsbSequenceUchiwake::Create(RPBsbSequenceArgs* args) {
     fn_80268894(mpView, &start);
     mpView->owner = this;
     RPBsbTrainingInput* input = new RPBsbTrainingInput(mpRemote);
-    mpInput = input;
+    mControls[0] = input;
     input->args = args;
-    mpPitch = new RPBsbTrainingPitch();
-    mpPitch->args = args;
+    mControls[1] = new RPBsbTrainingPitch();
+    mControls[1]->args = args;
     mpBatters = new RPBsbTrainingBatter[BatterCount];
     for (int i = 0; i < BatterCount; ++i) {
         RPBsbTrainingBatter* batter = &mpBatters[i];
         batter->InitPlayer(i);
-        batter->SetInput(reinterpret_cast<RPBsbPitchInput*>(mpInput));
+        batter->SetInput(reinterpret_cast<RPBsbPitchInput*>(mControls[0]));
         batter->SetStart(start);
         batter->SetHand(mgr->GetPlayer(i)->GetHandSecondary());
     }
@@ -162,7 +158,7 @@ static const char* sModel2 = "bbl_RangeBoard_A";
 static const char* sModel3 = "bbl_RangeBoard_B";
 static const char* sModel4 = "bbl_RangeBoard_C";
 void RPBsbSequenceUchiwake::Load() {
-    fn_802729E4(this);
+    RPBsbSequenceBase::Load();
     mpResult->VF_0x10();
     mpHud->VF_0x10();
     mpBall->Load();
@@ -180,7 +176,7 @@ void RPBsbSequenceUchiwake::Load() {
 }
 
 void RPBsbSequenceUchiwake::Reset() {
-    fn_80272908(this);
+    RPBsbSequenceBase::Reset();
     mpBall->Reset();
     s32 player = RPSportsPlayerMgr::GetInstance()->GetCurrentPlayer();
     fn_80271A50(this, player);
@@ -232,7 +228,7 @@ void RPBsbSequenceUchiwake::UpdateScene() {
 }
 
 void RPBsbSequenceUchiwake::Stop() {
-    fn_80272884(this);
+    RPBsbSequenceBase::Stop();
     mpHud->Stop();
     mpResult->Stop();
     mpLayout->Stop();
@@ -261,7 +257,7 @@ void RPBsbSequenceUchiwake::Begin() {
 void RPBsbSequenceUchiwake::BeginSetup(State*) {}
 
 void RPBsbSequenceUchiwake::SetupTraining() {
-    fn_80271ADC(this);
+    ResetCameras();
     mpLayout->Reset();
     fn_801BFD48(mpLayout, 0x3FFE, 0);
     fn_802717CC(this, mpPitcher);
@@ -354,7 +350,7 @@ void RPBsbSequenceUchiwake::UpdatePitch(State*) {
 void RPBsbSequenceUchiwake::BeginBatting(State*) {
     RPBsbTrainingBall* ball = mpBall;
     ball->Reset();
-    RPBsbTrainingPitch* pitch = mpPitch;
+    RPBsbTrainingPitch* pitch = static_cast<RPBsbTrainingPitch*>(mControls[1]);
     pitch->ball = ball;
     pitch->PitchToTarget();
     mpView->StartPitch();

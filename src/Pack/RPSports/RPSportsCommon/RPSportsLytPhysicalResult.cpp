@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsMailMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPhysicalGraph.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsAlphaCtrl.h>
@@ -12,11 +13,7 @@ int fn_801CE28C(RPSportsLayoutButtonMgr*, VEC2, RPSysLayout*);
 void fn_8020D6E0(RPSportsPhysicalGraph*, u8);
 void fn_8020D0EC(RPSportsPhysicalGraph*, u8);
 void fn_8020BC40(RPSportsPhysicalGraph*, u8);
-void fn_8021431C(void*);
-void fn_802143E8();
-extern void* lbl_804BF760;
 RPSportsPhysicalGraph* fn_8020F530(RPSportsPhysicalGraph*, int);
-void fn_8021442C();
 }
 
 void RPSportsLytPhysicalResult::Configure() {
@@ -37,7 +34,7 @@ void RPSportsLytPhysicalResult::Configure() {
         info.SetHeight(96);
         icon = new RPSysKokeshiIcon(&info);
     }
-    fn_8021442C();
+    RPSportsMailMgr::CreateInstance();
 }
 
 extern "C" {
@@ -177,8 +174,8 @@ void RPSportsLytPhysicalResult::DrawDetails() {
 }
 
 void RPSportsLytPhysicalResult::Exit() {
-    fn_8021431C(lbl_804BF760);
-    fn_802143E8();
+    RPSportsMailMgr::GetInstance()->End();
+    RPSportsMailMgr::DestroyInstance();
 }
 
 void RPSportsLytPhysicalResult::PlayCursor(VEC2 pos) {

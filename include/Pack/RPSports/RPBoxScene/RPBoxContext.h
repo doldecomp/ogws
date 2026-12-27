@@ -29,8 +29,12 @@ struct BoxDirectorAction {
     nw4r::math::MTX34 matrix;
     u8 pad138[8];
     BoxCameraAnchor* anchor;
-    u8 pad144[0x3E4 - 0x144];
+    u8 pad144[4];
+    nw4r::math::MTX34 local;
+    u8 pad178[0x3E4 - 0x178];
     int type;
+    u8 pad3E8[0x498 - 0x3E8];
+    nw4r::math::VEC3 handAxis;
 };
 
 struct BoxMovement {
@@ -43,6 +47,8 @@ struct BoxPostureInput {
     f32 weight;
 };
 
+class RPBoxGlove;
+class RPBoxPosture;
 struct BoxDirectorPlayer {
     u8 pad[0xC];
     u16 flags;
@@ -57,8 +63,10 @@ struct BoxDirectorPlayer {
     int next;
     u8 pad58[0xB4 - 0x58];
     BoxTarget* target;
-    void* model;
-    u8 padBC[0xCC - 0xBC];
+    RPBoxGlove* model;
+    u8 padBC[8];
+    RPBoxPosture* posture;
+    u8 padC8[4];
     BoxMovement* movement;
     u8 padD0[8];
     BoxPostureInput* postureInput;

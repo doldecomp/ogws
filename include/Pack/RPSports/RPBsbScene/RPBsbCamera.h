@@ -4,6 +4,8 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbCameraData.h>
 
 class RPBsbCamera;
+class RPBsbTrainingBall;
+class RPBsbTrainingBatter;
 extern "C" void fn_80278AF4(RPBsbCamera*, int);
 
 class RPBsbCameraState {
@@ -58,6 +60,9 @@ public:
     virtual void State5C80(RPBsbCameraState*);
     virtual void OrbitTarget(RPBsbCameraState*);
 
+    void SetBall(RPBsbTrainingBall* ball) { mpBall = ball; }
+    void SetBatter(RPBsbTrainingBatter* batter) { mpBatter = batter; }
+    void SetCelebrate() { flag20D = true; }
     static RPBsbCameraData* FindPreset(int id);
     void SelectPrimary(int, int);
     void SelectSecondary(int, int);
@@ -72,7 +77,8 @@ private:
     nw4r::math::VEC3 pivot, unk224, target;
     u8 pad23C[0x26c - 0x23c];
     RPBsbCameraData* data;
-    u8 pad270[8];
+    class RPBsbTrainingBall* mpBall;
+    class RPBsbTrainingBatter* mpBatter;
     int unk278;
     u8 pad27C[8];
     nw4r::math::VEC3 offset;

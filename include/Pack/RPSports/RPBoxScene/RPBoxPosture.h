@@ -51,6 +51,7 @@ public:
 };
 
 class RPBoxPosture {
+    friend class RPBoxGlove;
     BoxDirectorPlayer* mpPlayer;
     nw4r::math::MTX34 mGround;
     nw4r::math::MTX34 mWorld;

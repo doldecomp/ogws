@@ -1,3 +1,9 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbSpeed2D.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbCamera.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbTraining.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsStaticMem.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceBase.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFeet2D.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbTrainingBall.h>
@@ -268,4 +274,176 @@ int RPBsbNotice::Update() {
         break;
     }
     return 0;
+}
+
+extern "C" {
+extern f32 lbl_804BF80C, lbl_804BF804, lbl_804BF800, lbl_804BE318, lbl_804BE314;
+extern f32 lbl_804BF808;
+void fn_801C4914(RPBsbStateMachine*);
+nw4r::math::VEC3 fn_80254AD0(RPBsbTrainingBallData*);
+void fn_802713E0(RPBsbSequenceBase*, RPBsbTrainingBall*, f32);
+void fn_80271294(RPBsbSequenceBase*, RPBsbTrainingBall*, f32);
+void fn_8025E4CC(RPBsbTrainingBatter*, f32, int, f32);
+}
+
+void RPBsbSequenceBase::ShowWipe(int channel, int side, int sound) {
+    RPSportsWipeText3D* wipe = RPSportsBaseScene::GetInstance()->GetWipeText();
+    if (wipe) {
+        switch (side) {
+        case -1: wipe->ShowText(u8(channel), 1, sound, 0.0f, lbl_804BF80C); break;
+        case 0: wipe->ShowText(u8(channel), 2, sound, 0.0f, lbl_804BF80C); break;
+        case 1: wipe->ShowText(u8(channel), 0, sound, 0.0f, lbl_804BF80C); break;
+        }
+    }
+}
+
+void RPBsbSequenceBase::ShowWipe5() {
+    RPSportsWipeText3D* wipe = RPSportsBaseScene::GetInstance()->GetWipeText();
+    if (wipe) {
+        wipe->ShowText(4, 5, 0, 0.0f, lbl_804BF804);
+    }
+}
+
+void RPBsbSequenceBase::ShowWipe4() {
+    RPSportsWipeText3D* wipe = RPSportsBaseScene::GetInstance()->GetWipeText();
+    if (wipe) {
+        wipe->ShowText(4, 4, 0, 0.0f, lbl_804BF800);
+    }
+}
+
+void RPBsbSequenceBase::ShowWipe7() {
+    RPSportsWipeText3D* wipe = RPSportsBaseScene::GetInstance()->GetWipeText();
+    if (wipe) {
+        wipe->ShowText(4, 7, 0, 0.0f, lbl_804BE318);
+    }
+}
+
+void RPBsbSequenceBase::ShowWipe6() {
+    RPSportsWipeText3D* wipe = RPSportsBaseScene::GetInstance()->GetWipeText();
+    if (wipe) {
+        wipe->ShowText(4, 6, 0, 0.0f, lbl_804BE314);
+    }
+}
+
+bool RPBsbSequenceBase::CheckFoul(RPBsbTrainingBall* ball, int force) {
+    RPBsbTrainingBallData* data = ball->data;
+    nw4r::math::VEC3 pos = fn_80254AD0(data);
+    if (mpArgs->field) {
+        if (data->landed || force) {
+            return mpArgs->field->IsFoul(pos);
+        }
+        return mpArgs->field->Outside20(pos);
+    }
+    return false;
+}
+
+void RPBsbSequenceBase::UpdateBall(RPBsbTrainingBall* ball, f32 step) {
+    if (!ball->data->inPlay) {
+        fn_802713E0(this, ball, step);
+    } else {
+        fn_80271294(this, ball, step);
+        fn_8025E4CC(mpBatter, step, 0, 0.0f);
+    }
+}
+
+extern "C" void fn_80271564(RPBsbSequenceBase* sequence, f32 step) {
+    sequence->mpBatter->ClearLink();
+    fn_8025E4CC(sequence->mpBatter, step, 0, 0.0f);
+}
+
+void RPBsbSequenceBase::UpdateActors(f32 step) {
+    UpdateBall(mpBall, step);
+    mpPitcher->Update(step);
+    UpdateCamera(mpView->camera);
+    mpView->UpdatePitchView();
+}
+
+extern "C" void fn_8027162C(RPBsbSequenceBase* sequence, f32 step) {
+    for (int i = 0; i < 2; ++i) {
+        if (sequence->mControls[i]) {
+            sequence->mControls[i]->Update(step);
+        }
+    }
+}
+
+extern "C" void fn_802718EC(RPBsbSequenceBase* sequence, RPBsbTrainingBall* ball) {
+    sequence->mClock = 0.0f;
+    ball->data->distance = 0.0f;
+}
+
+extern "C" int fn_80271EE8(RPBsbSequenceBase* sequence) {
+    return sequence->mpArgs->unk14 == 0;
+}
+
+void RPBsbSequenceBase::VF_0x5C() {
+    if (RPSportsStaticMem::GetInstance()->GetMode() != 1) {
+        mpCamera->SetBatter(mpBatter);
+        fn_80278AF4(mpCamera, 13);
+    }
+    mStage = 0;
+    mTimer = 0.0f;
+}
+
+f32 RPBsbSequenceBase::GetDamping() const { return lbl_804BF808; }
+
+void RPBsbSequenceBase::Stop() {
+    mpCamera->Stop();
+    mpSecondCamera->Stop();
+    mpMessage->Stop();
+    mpNotice->Stop();
+}
+
+void RPBsbSequenceBase::Reset() {
+    fn_801C4914(this);
+    mStage = 0;
+    mpView->ResetGame();
+    mpCamera->Reset();
+    mpSecondCamera->Reset();
+    for (int i = 0; i < 2; ++i) {
+        mControls[i]->Reset();
+    }
+    mpMessage->Reset();
+    mpNotice->Reset();
+    mpReplay->Reset();
+}
+
+void RPBsbSequenceBase::Load() {
+    mpCamera->VF_0x10();
+    mpSecondCamera->VF_0x10();
+    mpMessage->VF_0x10();
+    mpNotice->VF_0x10();
+}
+
+extern "C" nw4r::math::VEC3 fn_80271908(RPBsbSequenceBase*);
+extern "C" void fn_80271994(RPBsbSequenceBase* sequence, RPBsbSpeed2D* speed,
+                            RPBsbTrainingBall* ball, int pitchType) {
+    if (speed && !fn_801BFD0C(speed)) {
+        nw4r::math::VEC3 limit = fn_80271908(sequence);
+        nw4r::math::VEC3 pos = fn_80254AD0(ball->data);
+        if (pos.x < limit.x && pos.z < limit.z) {
+            nw4r::math::VEC3 velocity = ball->data->GetVelocity();
+            speed->Show(PSVECMag(reinterpret_cast<const Vec*>(&velocity)), pitchType);
+        }
+    }
+}
+
+extern "C" void fn_80271A50(RPBsbSequenceBase* sequence, s32 player) {
+    for (int i = 0; i < 4; ++i) {
+        sequence->mpBatters[i].Reset();
+    }
+    sequence->mpBatter = &sequence->mpBatters[player];
+    sequence->mpBatter->pitcher = sequence->mpPitcher;
+}
+
+void RPBsbSequenceBase::ResetCameras() {
+    fn_801BFD48(&static_cast<RPUtlObjBase&>(*mpCamera), 0x4000, 0);
+    mpCamera->SetBatter(mpBatter);
+    fn_80278AF4(mpCamera, 3);
+    fn_801BFD48(&static_cast<RPUtlObjBase&>(*mpSecondCamera), 0x4000, 0);
+    mpView->ResetGame();
+    RPBsbField* field = mpArgs->field;
+    field->mActive = true;
+    mpReplay->mpView = mpView;
+    mpReplay->mpText = mpText;
+    mpReplay->mpField = field;
 }

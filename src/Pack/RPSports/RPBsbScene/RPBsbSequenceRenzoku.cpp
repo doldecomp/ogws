@@ -30,10 +30,6 @@ void fn_8027169C(RPBsbSequenceBase*, RPBsbTrainingBatter*);
 void fn_802717CC(RPBsbSequenceBase*, RPBsbPitcher*);
 void fn_802718EC(RPBsbSequenceBase*, RPBsbTrainingBall*);
 void fn_80271A50(RPBsbSequenceBase*, s32);
-void fn_80271ADC(RPBsbSequenceBase*);
-void fn_80272884(RPBsbSequenceBase*);
-void fn_80272908(RPBsbSequenceBase*);
-void fn_802729E4(RPBsbSequenceBase*);
 void fn_80252E7C(RPBsbTrainingBall*, RPBsbTrainingBall*);
 void fn_8025307C(RPBsbTrainingBall*);
 void fn_80253470(RPBsbTrainingBall*);
@@ -87,15 +83,15 @@ void RPBsbSequenceRenzoku::Create(RPBsbSequenceArgs* args) {
     fn_80268894(mpView, &start);
     mpView->owner = this;
     RPBsbTrainingInput* input = new RPBsbTrainingInput(mpRemote);
-    mpInput = input;
+    mControls[0] = input;
     input->args = args;
-    mpPitch = new RPBsbTrainingPitch();
-    mpPitch->args = args;
+    mControls[1] = new RPBsbTrainingPitch();
+    mControls[1]->args = args;
     mpBatters = new RPBsbTrainingBatter[BatterCount];
     for (int i = 0; i < BatterCount; ++i) {
         RPBsbTrainingBatter* batter = &mpBatters[i];
         batter->InitPlayer(i);
-        batter->SetInput(reinterpret_cast<RPBsbPitchInput*>(mpInput));
+        batter->SetInput(reinterpret_cast<RPBsbPitchInput*>(mControls[0]));
         batter->SetStart(start);
         batter->SetHand(mgr->GetPlayer(i)->GetHandSecondary());
     }
@@ -114,7 +110,7 @@ void RPBsbSequenceRenzoku::Create(RPBsbSequenceArgs* args) {
 }
 
 void RPBsbSequenceRenzoku::Load() {
-    fn_802729E4(this);
+    RPBsbSequenceBase::Load();
     mpHud->VF_0x10();
     RPBsbTrainingBall* ball = mpBalls;
     for (int i = 0; i < BallCount; ++i, ++ball) {
@@ -127,7 +123,7 @@ void RPBsbSequenceRenzoku::Load() {
 }
 
 void RPBsbSequenceRenzoku::Reset() {
-    fn_80272908(this);
+    RPBsbSequenceBase::Reset();
     RPBsbTrainingBall* ball = mpBalls;
     for (int i = 0; i < BallCount; ++i, ++ball) {
         ball->Reset();
@@ -169,7 +165,7 @@ void RPBsbSequenceRenzoku::DrawShadow() {
 }
 
 void RPBsbSequenceRenzoku::Stop() {
-    fn_80272884(this);
+    RPBsbSequenceBase::Stop();
     mpHud->Stop();
 }
 
@@ -242,7 +238,7 @@ void RPBsbSequenceRenzoku::BeginPitch(State*) {
     }
     ball = mpBall;
     ball->Reset();
-    RPBsbTrainingPitch* pitch = mpPitch;
+    RPBsbTrainingPitch* pitch = static_cast<RPBsbTrainingPitch*>(mControls[1]);
     pitch->ball = ball;
     fn_8026C63C(pitch, mHits / sMaxHits);
     mpView->StartPitch();
@@ -313,7 +309,7 @@ void RPBsbSequenceRenzoku::UpdateResult(void*) {
 }
 
 void RPBsbSequenceRenzoku::SetupTraining() {
-    fn_80271ADC(this);
+    ResetCameras();
     mpHud->Reset();
     fn_801BFD48(mpHud, 0x3FFE, 0);
     fn_802717CC(this, mpPitcher);

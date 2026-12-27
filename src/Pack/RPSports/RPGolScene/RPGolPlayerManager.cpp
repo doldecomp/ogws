@@ -20,16 +20,12 @@ using EGG::DrawGX;
 extern RPGolKCol* lbl_804BF908;
 extern const f32 lbl_804C44A8;
 extern "C" {
-void fn_802A08A0(RPGolPlayer*, int);
 void fn_802A0320(RPGolPlayer*, int);
 void fn_802B240C();
 bool fn_8029256C(RPGolFieldManager*);
-void fn_8029F484(RPGolPlayer*);
-void fn_8029ED2C(RPGolPlayer*, bool, bool);
 void fn_802912AC(RPGolFieldManager*);
 void fn_802A9BC8(RPGolClubManager*, int);
 void fn_802A8850(RPGolClubManager*);
-bool fn_8029EC30(RPGolPlayer*);
 void fn_802A8FE4(RPGolClubManager*, u16, f32, int, int);
 }
 
@@ -112,7 +108,7 @@ void RPGolPlayerManager::Reset() {
     shotEnabled = false;
     practiceCount = 0;
     for (int i = 0; i < 4; ++i) {
-        fn_802A08A0(&players[i], i);
+        players[i].StartHole(i);
     }
     firstShot = false;
 }
@@ -131,7 +127,7 @@ void RPGolPlayerManager::StartHole(int player) {
 }
 
 void RPGolPlayerManager::UpdateGuide() {
-    fn_8029F484(settings);
+    settings->UpdateAvatar();
     if (!mUnk33C) return;
     bool show = false;
     bool putting = false;
@@ -222,7 +218,7 @@ void RPGolPlayerManager::Step() {
         if (shotEnabled) {
             if (settings->CanAim()) {
                 if (!HasPower(settings)) {
-                    fn_8029ED2C(settings, left, right);
+                    settings->AdjustAim(left, right);
                     if (controller->downTrigger(0x200) && !LockedMode(lbl_804BF8C4->mode)) {
                         fn_802912AC(lbl_804BF868);
                     }
@@ -245,7 +241,7 @@ void RPGolPlayerManager::Step() {
                 holdFrames = 0;
             }
         } else if (firstShot && settings->CanAim()) {
-            fn_8029ED2C(settings, left, right);
+            settings->AdjustAim(left, right);
             SelectClub(controller);
         }
     }
@@ -254,7 +250,7 @@ void RPGolPlayerManager::Step() {
         holdFrames = 0;
     }
     if (holdFrames > 0 && holdFrames < 8) settings->CancelSwing();
-    if (fn_8029EC30(settings) && shotEnabled) {
+    if (settings->CheckSwing() && shotEnabled) {
         if (holdFrames > 20) {
             RPGolPlayer* current = settings;
             f32 shotPower = current->StartShot();

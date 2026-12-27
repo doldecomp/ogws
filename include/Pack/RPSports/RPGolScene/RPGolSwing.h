@@ -12,7 +12,7 @@ struct RPGolSwingHistory {
 struct RPGolShotData : public RPGolSwingBase {
     RPGolShotData();
     virtual ~RPGolShotData();
-    static void ConfigureControllers();
+    void ConfigureControllers();
     void ResetPlayer(u8 id);
     void Reset();
     bool IsSteady() const;
