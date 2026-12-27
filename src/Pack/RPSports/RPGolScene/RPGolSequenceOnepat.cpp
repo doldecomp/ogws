@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 #include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
@@ -14,13 +15,11 @@ extern "C" {
 bool fn_80297088(RPGolBall*);
 bool fn_80297124(RPGolBall*);
 void fn_802B51B0(RPGolCameraMap*);
-void fn_8029E62C(ClubSettings*, int);
-bool fn_801F4FA8(RPSportsWipeText3D*, int);
 void fn_801F5014(RPSportsWipeText3D*, int, int, int, f32, f32);
 void fn_802977C8(RPGolBall*);
 void fn_802937C8(RPGolFieldManager*);
-void fn_802A0674(ClubSettings*, bool, bool);
-void fn_8029F0A0(ClubSettings*, bool, bool);
+void fn_802A0674(RPGolPlayer*, bool, bool);
+void fn_8029F0A0(RPGolPlayer*, bool, bool);
 }
 static inline RPGolSequenceOnepat* GetSequence() {
     return lbl_804BF920->GetOnepat();
@@ -175,10 +174,10 @@ void RPGolSequenceOnepat::Phase6::Update() {
         lbl_804BF868->unk6C = true;
         lbl_804BF868->unk88 = true;
         fn_802B51B0(RPGolCameraManager::GetMap());
-        lbl_804BF8D0->settings->pad[0x36] = true;
+        lbl_804BF8D0->settings->unk36 = true;
         lbl_804BF8D0->guideVisible = true;
         RPGolPlayerManager* players = lbl_804BF8D0;
-        fn_8029E62C(players->settings, 0);
+        players->settings->ResetInput(false);
         players->shotEnabled = true;
     }
     if (IsCurrent()) {
@@ -237,8 +236,7 @@ void RPGolSequenceOnepat::Phase7::Update() {
     if (CheckStep() && NextStep())
         lbl_804BF948->SetVisible(9, false);
     if (WaitWhile(!lbl_804BF948->IsFinished(9) ||
-                      !fn_801F4FA8(
-                          RPSportsBaseScene::GetInstance()->GetWipeText(), 10),
+                      !RPSportsBaseScene::GetInstance()->GetWipeText()->IsTextDone(10),
                   false))
         return;
     if (CheckStep() && NextStep()) {

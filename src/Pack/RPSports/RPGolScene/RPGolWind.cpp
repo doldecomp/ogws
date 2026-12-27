@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolSoundActor.h>
 #include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolWind.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
@@ -13,27 +14,6 @@
 
 using nw4r::math::VEC2;
 using nw4r::math::VEC3;
-
-class RPGolSoundActor : public TRPSndAudioActorBaseWithHandles<5, 5> {
-public:
-    RPGolSoundActor() : TRPSndAudioActorBaseWithHandles<5, 5>(1) {}
-    virtual ~RPGolSoundActor();
-    virtual void stopSound(u32, int);
-    virtual void stopSound(unsigned int, int);
-    virtual void stopSound(const char*, int);
-    virtual void stopAllSound(int);
-    virtual void setActorVolume(f32, int);
-    virtual void update();
-    virtual void VF_0x38();
-    virtual void VF_0x3C();
-    virtual void VF_0x40();
-    virtual void VF_0x44();
-    virtual void VF_0x48();
-    virtual void Play(u32 id);
-
-    void SetRemote(int channel) { remoteFlag = 1 << channel; }
-    u32 remoteFlag;
-};
 
 extern "C" f32 fn_8029683C(f32, f32, f32);
 extern "C" void fn_802B7DF8(RPGolSoundActor*, s8, int);

@@ -44,12 +44,7 @@ public:
 };
 
 extern "C" {
-void fn_802D87F4(RPBoxLegBase*, int, int, f32);
-void fn_802D8820(RPBoxLegBase*, int, f32);
-void fn_802D8BFC(RPBoxLegBase*, u32);
-void fn_802D8C18(RPBoxLegBase*);
 void fn_802D8C24(RPBoxLegBase*);
-void fn_802D8E0C(RPBoxLegBase*);
 void fn_802D8E28(RPBoxLegBase*);
 void fn_801C1084(RPBoxLegBody*);
 void fn_801C1220(RPBoxLegBody*, u8, const VEC3*, f32);
@@ -78,10 +73,10 @@ void RPBoxLegCollider::Init() {
 void RPBoxLeg::EnableBlend(int enabled) {
     if (enabled) {
         mLegFlags |= 0x20;
-        fn_802D87F4(this, 1, 1, 0.1f);
+        RPBoxLegBase::ReleaseImpact(1, 1, 0.1f);
     } else {
         mLegFlags &= ~0x20;
-        fn_802D8820(this, 1, 1.0f);
+        RPBoxLegBase::RequestImpact(1, 1.0f);
     }
 }
 
@@ -110,7 +105,7 @@ bool RPBoxLeg::IsBlending() const {
 }
 
 void RPBoxLeg::SetEvents(u32 events) {
-    fn_802D8BFC(this, events);
+    RPBoxLegBase::SetEvents(events);
 }
 
 void RPBoxLeg::UpdateImpact() {
@@ -140,7 +135,7 @@ void RPBoxLeg::UpdateImpact() {
 }
 
 void RPBoxLeg::FinishFrame() {
-    fn_802D8C18(this);
+    RPBoxLegBase::FinishFrame();
     fn_801C1084(mpLegBody);
 }
 
@@ -149,7 +144,7 @@ void RPBoxLeg::ApplyForce(f32 force) {
 }
 
 void RPBoxLeg::ClearImpact() {
-    fn_802D8E0C(this);
+    RPBoxLegBase::ClearImpact();
     mImpact = 0.0f;
 }
 

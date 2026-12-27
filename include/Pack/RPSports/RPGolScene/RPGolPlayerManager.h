@@ -3,40 +3,9 @@
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <Pack/RPSports/RPGolScene/RPGolUtlVec.h>
 
+#include <Pack/RPSports/RPGolScene/RPGolPlayer.h>
+
 struct RPGolModel;
-struct RPGolShotData {
-    u8 pad[0xc];
-    f32 power;
-};
-
-struct ClubSettings {
-    ClubSettings();
-    ~ClubSettings();
-    u8 pad[0x37];
-    bool finished;
-    bool mUnk38;
-    u8 pad39[3];
-    f32 heading;
-    nw4r::math::VEC2 aim;
-    u8 pad48[0xC];
-    Vec position;
-    Vec lastPosition;
-    u16 surface;
-    u16 lastSurface;
-    u8 pad70[4];
-    f32 mUnk74;
-    int strokes;
-    int limit;
-    bool useModelA;
-    u8 pad81[3];
-    int controller;
-    u8 pad88[4];
-    RPGolShotData* shot;
-    u8 pad90[0x3C];
-
-    bool AtLimit() const { return limit == strokes + 2; }
-};
-
 class RPGolPlayerManagerBase : public RP_DEBUG_STUB_1 {};
 
 class RPGolPlayerManager : public RPGolPlayerManagerBase {
@@ -63,8 +32,8 @@ public:
     void DelayShot();
 
 
-    ClubSettings players[4];
-    ClubSettings* settings;
+    RPGolPlayer players[4];
+    RPGolPlayer* settings;
     int playerCount;
     bool mUnk33C;
     bool shotEnabled;

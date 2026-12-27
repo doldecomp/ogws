@@ -20,36 +20,22 @@ class RPGolKCol;
 extern RPGolKCol* lbl_804BF908;
 extern const f32 lbl_804C44A8;
 extern "C" {
-void fn_802A0B9C(ClubSettings*, int);
-void fn_802A0B94(ClubSettings*);
-void fn_802A08A0(ClubSettings*, int);
-void fn_802A0320(ClubSettings*, int);
+void fn_802A08A0(RPGolPlayer*, int);
+void fn_802A0320(RPGolPlayer*, int);
 void fn_802B25D0();
 void fn_802B240C();
 void fn_802B23BC();
-void fn_8029E684(ClubSettings*);
-void fn_8029E62C(ClubSettings*, int);
-void fn_8029EA94(ClubSettings*);
-f32 fn_8029E6D8(ClubSettings*);
 bool fn_8029256C(RPGolFieldManager*);
-void fn_8029F484(ClubSettings*);
+void fn_8029F484(RPGolPlayer*);
 bool fn_802A3DE4(RPGolKCol*, const VEC2&, VEC3*, void*, void*, void*);
 f32 fn_8029792C();
-void fn_8029F41C(ClubSettings*);
-EGG::CoreController* fn_802A0CA8(ClubSettings*);
-bool fn_8029EA9C(ClubSettings*);
-void fn_8029ED2C(ClubSettings*, bool, bool);
+void fn_8029ED2C(RPGolPlayer*, bool, bool);
 void fn_802912AC(RPGolFieldManager*);
 void fn_802A9BC8(RPGolClubManager*, int);
 void fn_802A8850(RPGolClubManager*);
-bool fn_8029EB80(ClubSettings*, bool);
-void fn_8029E63C(ClubSettings*);
-bool fn_8029EC30(ClubSettings*);
-void fn_8029EAC0(ClubSettings*);
+bool fn_8029EC30(RPGolPlayer*);
 void fn_80297868(RPGolBall*, RPGolShotData*);
 void fn_802A8FE4(RPGolClubManager*, u16, f32, int, int);
-void fn_802A0318(ClubSettings*);
-void fn_8029EACC(ClubSettings*);
 }
 
 RPGolPlayerManager* lbl_804BF8D0;
@@ -65,7 +51,7 @@ static inline bool IsGreen(u16 surface) {
     return green;
 }
 
-static inline bool HasPower(const ClubSettings* settings) {
+static inline bool HasPower(const RPGolPlayer* settings) {
     return 0.0f != settings->mUnk74;
 }
 
@@ -83,7 +69,7 @@ inline bool RPGolPlayerManager::ShowGuide() const {
 
 inline RPGolPlayerManager::RPGolPlayerManager() {
     for (int i = 0; i < 4; ++i) {
-        fn_802A0B9C(&players[i], i);
+        players[i].LoadAvatar(i);
     }
     fn_802B25D0();
     helpBalls = new RPGolModel[3];
@@ -104,7 +90,7 @@ RPGolPlayerManager::~RPGolPlayerManager() {}
 
 void RPGolPlayerManager::LoadResource() {
     for (int i = 0; i < 4; ++i) {
-        fn_802A0B94(&players[i]);
+        players[i].ResetAvatar();
     }
     RPGrpHandle handle = RPGolResourceManager::createModel(
         "G3D/glf_Help.brres", RPGolResourceManager::EArchive_GameCommon);
@@ -155,7 +141,7 @@ void RPGolPlayerManager::UpdateGuide() {
     bool show = false;
     bool putting = false;
     bool green = false;
-    ClubSettings* current = settings;
+    RPGolPlayer* current = settings;
     int offset = current->surface + static_cast<u16>(-6);
     if (static_cast<u16>(offset) <= 5 && ((1u << offset) & 0x31)) green = true;
     if (green && !HasPower(current)) putting = true;
@@ -187,7 +173,7 @@ void RPGolPlayerManager::UpdateGuide() {
 }
 
 void RPGolPlayerManager::UpdateModels() {
-    fn_8029F41C(settings);
+    settings->UpdateModels();
     helpSquare->UpdateFrame();
     if (!ShowGuide()) {
         return;
@@ -233,13 +219,13 @@ static inline bool CanPractice(u16 surface) {
 }
 
 void RPGolPlayerManager::Step() {
-    EGG::CoreController* controller = fn_802A0CA8(settings);
+    EGG::CoreController* controller = settings->GetController();
     RPGolBall* ball = lbl_804BF890->mpCurrentBall;
     if (mUnk33C) {
         bool left = controller->down(1);
         bool right = controller->down(2);
         if (shotEnabled) {
-            if (fn_8029EA9C(settings)) {
+            if (settings->CanAim()) {
                 if (!HasPower(settings)) {
                     fn_8029ED2C(settings, left, right);
                     if (controller->downTrigger(0x200) && !LockedMode(lbl_804BF8C4->mode)) {
@@ -253,36 +239,36 @@ void RPGolPlayerManager::Step() {
                 fn_802A8850(lbl_804BF900);
             }
             if (delay > 0) --delay;
-            if (delay == 0 && controller->down(0x800) && fn_8029EB80(settings, true)) {
+            if (delay == 0 && controller->down(0x800) && settings->SetReady(true)) {
                 lbl_804BF850->DisableScene();
                 lbl_804BF868->HideIndicator();
                 RPGolCameraManager::ClearShotFlag();
                 ++holdFrames;
             } else {
                 lbl_804BF850->EnableScene();
-                fn_8029EB80(settings, false);
+                settings->SetReady(false);
                 holdFrames = 0;
             }
-        } else if (firstShot && fn_8029EA9C(settings)) {
+        } else if (firstShot && settings->CanAim()) {
             fn_8029ED2C(settings, left, right);
             SelectClub(controller);
         }
     }
     if (mUnk33C && !shotEnabled) {
-        fn_8029EB80(settings, false);
+        settings->SetReady(false);
         holdFrames = 0;
     }
-    if (holdFrames > 0 && holdFrames < 8) fn_8029E63C(settings);
+    if (holdFrames > 0 && holdFrames < 8) settings->CancelSwing();
     if (fn_8029EC30(settings) && shotEnabled) {
         if (holdFrames > 20) {
-            ClubSettings* current = settings;
-            fn_8029EAC0(current);
+            RPGolPlayer* current = settings;
+            current->StartShot();
             fn_80297868(ball, current->shot);
             mUnk33C = false;
             shotEnabled = false;
             f32 power = settings->shot->power;
             fn_802A8FE4(lbl_804BF900, settings->surface, power, 0, 0);
-            fn_802A0318(settings);
+            settings->EndShot();
         } else {
             if (CanPractice(settings->surface) && lbl_804BF900->index == 3) {
                 fn_802A8FE4(lbl_804BF900, settings->surface, settings->shot->power, 1, 0);
@@ -290,7 +276,7 @@ void RPGolPlayerManager::Step() {
             ++practiceCount;
         }
     }
-    fn_8029EACC(settings);
+    settings->UpdateSwingPose();
 }
 
 void RPGolPlayerManager::DrawGuide() {
@@ -301,8 +287,8 @@ void RPGolPlayerManager::DrawGuide() {
 }
 
 void RPGolPlayerManager::EndShot() {
-    if (shotEnabled) fn_8029E62C(settings, 0);
-    fn_8029EA94(settings);
+    if (shotEnabled) settings->ResetInput(false);
+    settings->UpdateSwing();
 }
 
 bool RPGolPlayerManager::HideGuide() {
@@ -317,7 +303,7 @@ void RPGolPlayerManager::UpdateLayout() {
     RPGolLayoutArg* arg = lbl_804BF948->GetArg();
     arg->mUnk38 = 0.0f != settings->mUnk74;
     arg->mUseShortDistance = IsGreen(settings->surface);
-    arg->SetDistance(fn_8029E6D8(settings));
+    arg->SetDistance(settings->GetHorizontalDistance());
     arg->mWindSpeed = lbl_804BF868->GetWindStrength();
     arg->mClubIndex = lbl_804BF900->index;
     arg->mUnkCC = !fn_8029256C(lbl_804BF868);
@@ -337,7 +323,7 @@ void RPGolPlayerManager::SelectPlayer() {
     f32 farthest = 1.17549435e-38f;
     bool allOnGreen = true;
     for (int i = 0; i < playerCount; ++i) {
-        ClubSettings* p = &players[order[i]];
+        RPGolPlayer* p = &players[order[i]];
         if (p->finished) continue;
         if (p->strokes == 0) {
             settings = p;
@@ -382,7 +368,7 @@ void RPGolPlayerManager::SetOrder(int hole) {
 }
 
 void RPGolPlayerManager::FinishCurrent() {
-    fn_8029E684(lbl_804BF8D0->settings);
+    lbl_804BF8D0->settings->Finish();
 }
 
 void RPGolPlayerManager::CheckFirstShot() {

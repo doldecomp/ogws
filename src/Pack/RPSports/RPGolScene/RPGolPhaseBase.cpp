@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 #include <Pack/RPSports/RPGolScene/RPGolPhaseBase.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolMain.h>
@@ -12,14 +13,11 @@
 #include <egg/core/eggController.h>
 #include <climits>
 
-extern "C" void fn_801F5634(RPSportsWipeText3D*, int, int, const GXColor&);
-extern "C" bool fn_801F560C(RPSportsWipeText3D*);
 extern "C" void fn_801FBEB4(RPSportsLytPlayerIntro*);
 extern "C" bool fn_801FBE84(RPSportsLytPlayerIntro*);
 extern "C" void fn_801F8890(RPSportsLytGameStart*, int);
 extern "C" int fn_801F8748(RPSportsLytGameStart*);
 extern "C" void fn_801F8750(RPSportsLytGameStart*);
-extern "C" EGG::CoreController* fn_802A0CA8(ClubSettings*);
 extern "C" void fn_801EE838(RPSportsBaseScene*);
 
 RPGolPhaseBase::~RPGolPhaseBase() {}
@@ -76,11 +74,11 @@ bool RPGolPhaseBase::WaitWhile(bool active, bool skip) {
 void RPGolPhaseBase::StartWipe() {
     RPSportsWipeText3D* wipe = RPSportsBaseScene::GetInstance()->GetWipeText();
     GXColor white = {255, 255, 255, 255};
-    fn_801F5634(wipe, 2, 0, white);
+    wipe->StartCapture(2, 0, white);
 }
 
 bool RPGolPhaseBase::IsWipeDone() const {
-    return fn_801F560C(RPSportsBaseScene::GetInstance()->GetWipeText());
+    return RPSportsBaseScene::GetInstance()->GetWipeText()->IsCaptureDone();
 }
 
 void RPGolPhaseBase::StartPlayerIntro() {
@@ -108,7 +106,7 @@ bool RPGolPhaseBase::IsFinishDone() const {
 }
 
 bool RPGolPhaseBase::IsATriggered() const {
-    return fn_802A0CA8(lbl_804BF8D0->settings)->downTrigger(WPAD_BUTTON_A);
+    return lbl_804BF8D0->settings->GetController()->downTrigger(WPAD_BUTTON_A);
 }
 
 void RPGolPhaseBase::FinishTraining(int score, int first, int second) {

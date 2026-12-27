@@ -15,13 +15,6 @@ VEC3 fn_801BF32C(const VEC3*, f32);
 void fn_802539B8(RPBsbTrainingBall*, RPBsbTrainingBall*);
 VEC3 fn_80254AD0(RPBsbTrainingBallData*);
 bool fn_80256B7C(RPBsbField*, RPBsbFieldTest*, RPBsbTrainingBall*);
-bool fn_802629CC(RPBsbFielder*);
-void fn_80263138(RPBsbFielder*);
-void fn_80263140(RPBsbFielder*);
-void fn_80263150(RPBsbFielder*, const VEC3*, int);
-void fn_80263158(RPBsbFielder*);
-void fn_802631B0(RPBsbFielder*);
-void fn_802631C8(RPBsbFielder*, f32, f32);
 }
 
 static f32 sRefreshTime = 3.0f;
@@ -78,7 +71,7 @@ void RPBsbFielderManager::ResetFielders() {
     for (int i = 0; i < Count; ++i) {
         RPBsbFielder* fielder = mpFielders[i];
         fielder->Reset();
-        fn_802631B0(fielder);
+        fielder->ResetOffset();
     }
 }
 
@@ -92,7 +85,7 @@ void RPBsbFielderManager::SetTeamTransform() {
     for (int i = 0; i < Count; ++i) {
         RPBsbFielder* fielder = mpFielders[i];
         fielder->mTransform = mtx;
-        fn_80263158(fielder);
+        fielder->SavePosition();
     }
 }
 
@@ -111,7 +104,7 @@ void RPBsbFielderManager::SetBasePositions() {
 
 void RPBsbFielderManager::BeginFielding() {
     for (int i = 0; i < Count; ++i) {
-        fn_80263138(mpFielders[i]);
+        mpFielders[i]->ResetMove();
     }
 }
 
@@ -125,11 +118,11 @@ void RPBsbFielderManager::ReturnToBase() {
     for (int i = 0; i < Count; ++i) {
         RPBsbFielder* fielder = mpFielders[i];
         VEC3 pos = fielder->GetBasePosition();
-        fn_80263150(fielder, &pos, 1);
-        if (fn_802629CC(fielder)) {
-            fn_802631C8(fielder, 2.0f, 1.0f);
+        fielder->MoveTo(&pos, 1);
+        if (fielder->IsInfielder()) {
+            fielder->SetSpeed(2.0f, 1.0f);
         } else {
-            fn_802631C8(fielder, 3.0f, 1.0f);
+            fielder->SetSpeed(3.0f, 1.0f);
         }
     }
 }
@@ -144,7 +137,7 @@ void RPBsbFielderManager::StopOthers(int position) {
     for (int i = 0; i < Count; ++i) {
         RPBsbFielder* fielder = mpFielders[i];
         if (position != fielder->mUnk114) {
-            fn_80263140(fielder);
+            fielder->StopMove();
         }
     }
 }

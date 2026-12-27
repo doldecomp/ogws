@@ -13,8 +13,6 @@
 extern "C" {
 bool fn_802B9624(RPGolSequenceTarget*);
 void fn_802B9648(RPGolSequenceTarget*, int, int, int);
-EGG::CoreController* fn_802A0CA8(ClubSettings*);
-void fn_8029E62C(ClubSettings*, int);
 }
 
 RPGolSequenceManager* lbl_804BF920;
@@ -173,18 +171,18 @@ void RPGolSequenceManager::UpdateHint() {
                 lbl_804BF948->GetArg()->SetHintVisible(true);
                 manager->mHint = WaitPress;
             }
-            if (fn_802A0CA8(lbl_804BF8D0->settings)->down(0x70f)) {
+            if (lbl_804BF8D0->settings->GetController()->down(0x70f)) {
                 manager->mIdleFrames = 0;
             }
         }
         break;
     case WaitPress:
-        if (fn_802A0CA8(lbl_804BF8D0->settings)->upTrigger(0x800)) {
+        if (lbl_804BF8D0->settings->GetController()->upTrigger(0x800)) {
             manager->mHint = WaitRelease;
         }
         break;
     case WaitRelease:
-        if (fn_802A0CA8(lbl_804BF8D0->settings)->upTrigger(0x800)) {
+        if (lbl_804BF8D0->settings->GetController()->upTrigger(0x800)) {
             lbl_804BF8D0->shotEnabled = false;
             manager->mHint = Opening;
         }
@@ -202,12 +200,12 @@ void RPGolSequenceManager::UpdateHint() {
     }
     case Visible:
         lbl_804BF8D0->DelayShot();
-        if (fn_802A0CA8(lbl_804BF8D0->settings)->downTrigger(0xf0f)) {
+        if (lbl_804BF8D0->settings->GetController()->downTrigger(0xf0f)) {
             RPSysMessageWinMgr::GetInstance()->startFadeOut();
             PlayHintSound(0xbf);
             lbl_804BF948->GetArg()->SetHintVisible(false);
             RPGolPlayerManager* players = lbl_804BF8D0;
-            fn_8029E62C(players->settings, 0);
+            players->settings->ResetInput(false);
             players->shotEnabled = true;
             manager->mHint = Closing;
             manager->mResetBalloons = false;

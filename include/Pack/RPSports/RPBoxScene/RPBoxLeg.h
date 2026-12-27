@@ -9,7 +9,13 @@ class RPBoxLegBody;
 class RPBoxLegBase {
 protected:
     RPBoxBoxer* mpBoxer;
-    u8 mUnk4[0x60 - 4];
+    u8 mUnk4[0x28 - 4];
+    int mImpactActive;
+    u8 mUnk2C[0x44 - 0x2C];
+    u32 mImpactFlags;
+    f32 mImpactWeight;
+    u8 mUnk4C[0x5C - 0x4C];
+    int mImpactPriority;
     int mStep;
     u8 mUnk64[0xC4 - 0x64];
     f32 mWeight;
@@ -18,6 +24,8 @@ protected:
     u32 mFlags, mEventFlags;
     RPBoxLegBody* mpBody;
 public:
+    void ReleaseImpact(int priority, int force, f32 weight);
+    void RequestImpact(int priority, f32 weight);
     explicit RPBoxLegBase(RPBoxBoxer*);
     virtual ~RPBoxLegBase() {}
     virtual void Create();
@@ -33,7 +41,7 @@ public:
     virtual void UpdateMotion();
     virtual void SetEvents(u32);
     virtual bool IsBlending() const;
-    virtual void VF_0x40();
+    virtual bool CheckImpact(int kind) const;
     virtual int GetType() const;
     virtual void SetWeight(f32);
     virtual void VF_0x4C();

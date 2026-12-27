@@ -99,7 +99,6 @@ static inline void PlaySound(unsigned int id) {
                       id);
 }
 
-extern "C" void fn_8029E644(ClubSettings*);
 
 static inline void ShowGiveUp(RPGolLayoutManager* layout) {
     layout->SetVisible(8, true);
@@ -112,7 +111,7 @@ void RPGolSequenceStroke::Phase6::Update() {
     if (CheckStep() && NextStep()) {
         ShowGiveUp(lbl_804BF948);
         PlaySound(0x3D);
-        fn_8029E644(lbl_804BF8D0->settings);
+        lbl_804BF8D0->settings->GiveUp();
     }
     bool finished = lbl_804BF948->IsFinished(8);
     if (WaitWhile(!finished, false))

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbFielder.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbJudgeSequence.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFielderManager.h>
@@ -251,7 +252,6 @@ int fn_80271C58(RPBsbJudgeContext*);
 void fn_8024ED94(RPBsbJudgeContext*);
 void fn_8024ED8C(RPBsbJudgeContext*);
 void fn_802718EC(RPBsbJudgeContext*, RPBsbTrainingBall*);
-void fn_80260314(JudgePitcher*);
 extern f32 lbl_804BE588;
 extern f32 lbl_804BE584;
 extern f32 lbl_804BE594;
@@ -338,7 +338,7 @@ void RPBsbJudgeSequence::UpdateTeams(State*) {
         if (ctx->pitcher->ready) {
             fn_8024ED8C(ctx);
             if (other->flag3D) {
-                fn_80260314(ctx->pitcher);
+                reinterpret_cast<RPBsbFielder*>(ctx->pitcher)->ScheduleCatch();
             }
             fn_801C48F4(this, &mContact);
         }

@@ -32,9 +32,7 @@ extern "C" {
 void fn_802C7660(RPGolClubRumble*, EGG::CoreController*);
 void fn_802C7678(RPGolClubRumble*, const char*, int, RPGolClubRumbleSource*,
                  const char*, int);
-EGG::CoreController* fn_802A0CA8(ClubSettings*);
 void fn_802B7770(RPGolSound3DActor*, int, f32);
-f32 fn_8029E760(ClubSettings*);
 }
 RPGolClubManager* lbl_804BF900;
 RPGolClubRumbleSource::~RPGolClubRumbleSource() {}
@@ -122,14 +120,14 @@ static inline bool NearPin(RPGolConfig* config) {
     return result;
 }
 void RPGolClubManager::StartHole() {
-    ClubSettings* settings = lbl_804BF8D0->settings;
+    RPGolPlayer* settings = lbl_804BF8D0->settings;
     u16 surface = settings->surface;
     if (CanPractice(surface))
         index = 3;
     else if (NearPin(lbl_804BF8C4))
         index = 2;
     else {
-        f32 distance = fn_8029E760(settings);
+        f32 distance = settings->GetDistance();
         index = 4;
         f32 bestDistance = -distance;
         for (int i = 0; i < 4; i++) {
@@ -246,6 +244,6 @@ f32 RPGolClubManager::GetClubScale() {
     return lbl_804BF900->Current()->VF_0x3C();
 }
 void RPGolClubManager::StartOverRumble() {
-    fn_802A0CA8(lbl_804BF8D0->settings)->stopRumbleMgr();
-    fn_802C7660(&rumble[8], fn_802A0CA8(lbl_804BF8D0->settings));
+    lbl_804BF8D0->settings->GetController()->stopRumbleMgr();
+    fn_802C7660(&rumble[8], lbl_804BF8D0->settings->GetController());
 }

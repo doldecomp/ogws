@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbLytGameResult.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
@@ -56,8 +57,6 @@ void fn_801C4188(LayoutAnm*);
 void fn_801C4308(LayoutAnm*, const char*);
 void fn_801C40D4(LayoutAnm*);
 void fn_801C413C(LayoutAnm*);
-void fn_801F4D34(RPSportsWipeText3D*);
-void fn_801F4D44(RPSportsWipeText3D*, int, int*, int*, int, f32, f32);
 extern u8 lbl_804A4830[0x18];
 }
 
@@ -200,7 +199,7 @@ int RPBsbLytGameResult::Update() {
         if (mTime > sDelay &&
             RPSportsBaseScene::GetInstance()->GetSkipAButton()->IsFinished()) {
             fn_801C4188(GetAnimation(0));
-            fn_801F4D34(RPSportsBaseScene::GetInstance()->GetWipeText());
+            RPSportsBaseScene::GetInstance()->GetWipeText()->ClearScore();
             ++mState;
         }
         break;
@@ -256,7 +255,7 @@ void RPBsbLytGameResult::Show(RPBsbSequenceVs* sequence) {
         start[1] = fn_802656BC(score, 1);
         end[0] = fn_802656BC(score, 0);
         end[1] = fn_802656BC(score, 1);
-        fn_801F4D44(RPSportsBaseScene::GetInstance()->GetWipeText(), 4, end, start,
+        RPSportsBaseScene::GetInstance()->GetWipeText()->ShowScore(4, end, start,
                     -1, 0.0f, sDuration);
         SetScores(sequence);
         GetAnimation(0)->PlayForward();

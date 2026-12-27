@@ -146,7 +146,7 @@ void RPGolCameraManager::Update() {
     RPGolBall* ball = lbl_804BF890->mpCurrentBall;
     const Vec* position = ball->GetPosition();
     const Vec* cup = lbl_804BF868->GetCup();
-    ClubSettings* settings = lbl_804BF8D0->settings;
+    RPGolPlayer* settings = lbl_804BF8D0->settings;
 
     if (IsTracking()) {
         f32 radius = RPGolCup::GetRadius();

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsCpuData.h>
@@ -27,8 +28,6 @@ void fn_801F5C00(RPSportsWipeText3D*);
 void fn_801F60F4(RPSportsWipeText3D*);
 void fn_801F63CC(RPSportsWipeText3D*);
 void fn_801F6680(RPSportsWipeText3D*, int, int, int);
-void fn_801F67C8(RPSportsWipeText3D*);
-RPSportsWipeText3D* fn_801F67CC(void*, u8);
 void fn_801EFB68(RPSportsLytSkillGraph*);
 void fn_801F062C(RPSportsLytSkillGraph*);
 void fn_801F0B24(RPSportsLytSkillGraph*);
@@ -152,12 +151,8 @@ void RPSportsBaseScene::ConfigureCommon() {
     mpCommonMessage = new RPSysMessage(common, NULL);
     mpCpuData = new RPSportsCpuData();
     mpCpuData->LoadResource(RPSysResourceManager::GetInstance()->GetStaticCommonArchive());
-    storage = ::operator new(0xB8);
-    if (storage) {
-        storage = fn_801F67CC(storage, mSport);
-    }
-    mpWipeText = static_cast<RPSportsWipeText3D*>(storage);
-    fn_801F67C8(mpWipeText);
+    mpWipeText = new RPSportsWipeText3D(mSport);
+    mpWipeText->Configure();
     u16 width = EGG::Screen::GetSizeXMax();
     u16 height = EGG::Screen::GetSizeYMax();
     RPGrpScreen* screen = new RPGrpScreen(0.0f, 0.0f, width, height);

@@ -66,7 +66,7 @@ void RPGolCameraShot::Update() {
     UpdateShot(false);
 }
 
-static inline bool IsNearGreen(const ClubSettings* player) {
+static inline bool IsNearGreen(const RPGolPlayer* player) {
     bool nearGreen = false;
     u32 offset = player->surface + static_cast<u16>(-6);
     if (static_cast<u16>(offset) <= 5 && ((1u << offset) & 0x31)) {
@@ -84,7 +84,7 @@ static inline f32 Remap(f32 value, f32 start, f32 end, f32 low, f32 high) {
 }
 
 static inline void AdjustAim(VEC2& direction, f32 limit) {
-    ClubSettings* player = lbl_804BF8D0->settings;
+    RPGolPlayer* player = lbl_804BF8D0->settings;
     const VEC2& aim = player->aim;
 
     AimAtCup(direction, player->position);
@@ -103,7 +103,7 @@ static inline f32 Lerp(f32 low, f32 high, f32 t) {
 }
 
 void RPGolCameraShot::UpdateShot(bool initial) {
-    ClubSettings* player = lbl_804BF8D0->settings;
+    RPGolPlayer* player = lbl_804BF8D0->settings;
     if (mAlternate) {
         UpdateAlternate();
         return;
@@ -153,7 +153,7 @@ static inline void SetSamples(VEC2* samples, const VEC2& pos, const VEC2& axis,
 }
 
 void RPGolCameraShot::UpdateAlternate() {
-    ClubSettings* player = lbl_804BF8D0->settings;
+    RPGolPlayer* player = lbl_804BF8D0->settings;
     mDirection = player->aim;
     VEC2 back;
     back = mDirection;

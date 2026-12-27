@@ -10,12 +10,8 @@ extern "C" {
 void fn_801BEB18(EGG::Matrix34f*);
 void fn_8024F074(RPBsbSequenceVs*);
 void fn_8024F00C(RPBsbSequenceVs*);
-bool fn_802628DC(RPBsbFielder*);
-bool fn_80262930(RPBsbFielder*);
 void fn_802629F0(RPBsbFielder*);
 void fn_80262D54(RPBsbFielder*, f32);
-void fn_802630E8(RPBsbFielder*, int);
-void fn_80263158(RPBsbFielder*);
 }
 
 f32 lbl_804BE798 = 50.0f;
@@ -66,7 +62,7 @@ void RPBsbRunnerManager::Update(f32 delta) {
     for (int i = 0; i < NUM_RUNNERS; ++i) {
         RPBsbFielder* runner = mpRunners[i];
         fn_80262D54(runner, delta);
-        if (fn_802628DC(runner)) {
+        if (runner->IsRunning()) {
             moving = true;
         }
     }
@@ -97,7 +93,7 @@ void RPBsbRunnerManager::Update(f32 delta) {
 void RPBsbRunnerManager::Draw() {
     for (int i = 0; i < NUM_RUNNERS; ++i) {
         RPBsbFielder* runner = mpRunners[i];
-        if (runner && fn_80262930(runner)) {
+        if (runner && runner->IsRunnerVisible()) {
             fn_802629F0(runner);
         }
     }
@@ -113,7 +109,7 @@ void RPBsbRunnerManager::UpdateTransform() {
     for (int i = 0; i < NUM_RUNNERS; ++i) {
         RPBsbFielder* runner = mpRunners[i];
         runner->mTransform = mtx;
-        fn_80263158(runner);
+        runner->SavePosition();
     }
 }
 
@@ -126,7 +122,7 @@ void RPBsbRunnerManager::Advance(int batter, int bases, bool forced) {
             break;
         }
     }
-    fn_802630E8(runner, bases);
+    runner->AdvanceRunner(bases);
 
     if (forced) {
         for (int base = 1; base <= 3; ++base) {
@@ -134,7 +130,7 @@ void RPBsbRunnerManager::Advance(int batter, int bases, bool forced) {
             for (int i = 0; i < NUM_RUNNERS; ++i) {
                 RPBsbFielder* other = mpRunners[i];
                 if (base == other->mBase) {
-                    fn_802630E8(other, bases);
+                    other->AdvanceRunner(bases);
                     found = true;
                     break;
                 }
@@ -146,8 +142,8 @@ void RPBsbRunnerManager::Advance(int batter, int bases, bool forced) {
     } else {
         for (int i = 0; i < NUM_RUNNERS; ++i) {
             RPBsbFielder* other = mpRunners[i];
-            if (fn_80262930(other)) {
-                fn_802630E8(other, bases);
+            if (other->IsRunnerVisible()) {
+                other->AdvanceRunner(bases);
             }
         }
     }
@@ -157,7 +153,7 @@ bool RPBsbRunnerManager::HasFlaggedRunner() const {
     RPBsbFielder* runner;
     for (int i = 0; i < NUM_RUNNERS; ++i) {
         runner = mpRunners[i];
-        if (fn_802628DC(runner) && runner->mFlag) {
+        if (runner->IsRunning() && runner->mFlag) {
             return true;
         }
     }

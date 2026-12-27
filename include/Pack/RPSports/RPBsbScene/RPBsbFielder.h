@@ -6,6 +6,7 @@ class RPBsbFielder : public RPBsbAvatar {
 public:
     RPBsbFielder();
     virtual ~RPBsbFielder();
+    virtual void Configure();
     virtual void ResetTransform();
     virtual void VF_0x48();
     virtual bool IsReady();
@@ -17,6 +18,36 @@ public:
     nw4r::math::VEC3 GetBasePosition() const DECOMP_DONT_INLINE;
     nw4r::math::VEC3 GetVelocity() const DECOMP_DONT_INLINE;
 
+    nw4r::math::VEC3 GetFieldPosition(int index) const;
+    void PlayCatchSound();
+    void ScheduleCatch();
+    void StopEffects();
+    void StartEffects(int force);
+    void UpdateGlove();
+    nw4r::math::VEC3 GetHandOffset() const;
+    f32 GetPositionScale() const;
+    void StartMotion5();
+    void BlendMotion3();
+    void BlendMotion2();
+    void BlendMotion0();
+    void StartMotion0();
+    void StartMotion1();
+    void ResetMotion();
+    void SetTargetB(const nw4r::math::VEC3* pos, f32 time);
+    void SetTargetA(const nw4r::math::VEC3* pos, f32 time);
+    bool IsGloveLow() const;
+    bool IsRunning() const;
+    bool IsRunnerVisible() const;
+    bool CheckMove();
+    bool IsInfielder() const;
+    void AdvanceRunner(int bases);
+    void ResetMove();
+    void StopMove();
+    void MoveTo(const nw4r::math::VEC3* pos, int mode);
+    void SavePosition();
+    void ResetOffset();
+    void SetSpeed(f32 speed, f32 scale);
+
 protected:
     friend class RPBsbFielderManager;
     friend class RPBsbField;
@@ -25,9 +56,26 @@ protected:
     u8 unk155[0x164 - 0x155];
     nw4r::math::VEC3 mVelocity;
     EGG::Vector3f mRunnerOffset;
-    u8 unk17C[0x1B8 - 0x17C];
+    nw4r::math::VEC3 mPrevPosition;
+    u8 unk188[0x194 - 0x188];
+    nw4r::math::VEC3 mTargetA;
+    nw4r::math::VEC3 mTargetB;
+    u8 unk1AC[0x1B8 - 0x1AC];
     nw4r::math::VEC3 mBasePos;
-    u8 unk1C4[0x258 - 0x1C4];
+    nw4r::math::VEC3 mLastPosition;
+    u8 unk1D0[0x224 - 0x1D0];
+    f32 mSpeed;
+    f32 mTimeA;
+    f32 mTimeB;
+    struct RPBsbFielderMove* mpMove;
+    u8 unk234[4];
+    class RPBsbFielderEffect* mpEffectA;
+    RPBsbFielderEffect* mpEffectB;
+    u8 unk240[8];
+    bool mEffectsActive;
+    int mEffectType;
+    class RPBsbCatchTimer* mpCatchTimer;
+    u8 unk254[4];
     class RPUtlModelSimpleBase* mpGlove;
     nw4r::math::MTX34 mJointMtx;
     u8 unk28C[0x3FC - 0x28C];
