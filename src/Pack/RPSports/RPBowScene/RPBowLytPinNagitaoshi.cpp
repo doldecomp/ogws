@@ -1,7 +1,10 @@
 #include <Pack/RPSports/RPBowScene/RPBowLytPinNagitaoshi.h>
 #include <Pack/RPSports/RPBowScene/RPBowSceneContext.h>
 
-extern nw4r::math::VEC2 lbl_803CABF0[2][4];
+static f32 sPosition[2][4] = {
+    {230.0f, 165.0f, -230.0f, 165.0f},
+    {320.0f, 164.0f, -320.0f, 164.0f},
+};
 
 /**
  * @brief Destructor
@@ -13,7 +16,7 @@ RPBowLytPinNagitaoshi::~RPBowLytPinNagitaoshi() {}
  *
  * @param pAcc Layout resource accessor
  */
-void RPBowLytPinNagitaoshi::init(RPSysLytResAccessor* pAcc) {
+void RPBowLytPinNagitaoshi::init(RPSysLytResAccessor* pAcc, RPSysMessage*) {
     mpLayout = RPSysLayout::create(NULL, pAcc, "pin_01.brlyt");
     mpRootPane = mpLayout->findPane("RootPane");
 
@@ -58,25 +61,21 @@ void RPBowLytPinNagitaoshi::reset() {
  *
  * @param pContext Bowling scene context
  */
-void RPBowLytPinNagitaoshi::update(SceneContext* pContext) {
+void RPBowLytPinNagitaoshi::calc(SceneContext* pContext) {
     if (mAnimationState == 0 || mAnimationState == 3) {
-        if (mUnk4) {
+        if (mIsVisible) {
             mpLayout->startDynAnmIn(0);
             mAnimationState = 1;
             mpLayout->unbindAllAnmObj();
 
             mpLayout->bindAnmObj(mStages[pContext->field_0xC38].stageAnm);
 
-            RPSysLytAnmObj* pTempAnm = mStages[pContext->field_0xC38].stageAnm;
-            s16 startFrame = pTempAnm->getStartFrame();
-            pTempAnm->setFrame((float)startFrame);
-            // pTempAnm->setFlags(0);
-            // pTempAnm->setEnabled(1);
+            mStages[pContext->field_0xC38].stageAnm->play();
         }
     }
 
     if (mAnimationState == 1 || mAnimationState == 2) {
-        if (!mUnk4) {
+        if (!mIsVisible) {
             mpLayout->startDynAnmOut(0);
             mAnimationState = 3;
         }
@@ -96,15 +95,15 @@ void RPBowLytPinNagitaoshi::update(SceneContext* pContext) {
 
     for (int i = 0; i < 10; i++) {
         if (mStages[i].lineBG != NULL) {
-            mStages[i].lineBG->SetVisible(i < pContext->field_0xC38);
+            mStages[i].lineBG->SetVisible(i <= pContext->field_0xC38);
         }
         if (mStages[i].line != NULL) {
-            mStages[i].line->SetVisible(i < pContext->field_0xC38);
+            mStages[i].line->SetVisible(i <= pContext->field_0xC38);
         }
     }
 
     for (int i = 0; i < 91; i++) {
-        if (pContext->pinStatus.pinBits[i / 30] & (1 << (i % 30))) {
+        if (pContext->pinStatus.getPinBits()[i / 30] & (1 << (i % 30))) {
             mpPins[i]->SetVisible(true);
         } else {
             mpPins[i]->SetVisible(false);
@@ -114,9 +113,10 @@ void RPBowLytPinNagitaoshi::update(SceneContext* pContext) {
     int tvIdx = (EGG::Screen::GetTVMode() != EGG::Screen::TV_MODE_STD);
     int typeIdx = pContext->mUnkC1C;
 
-    f32* pFloats = (f32*)lbl_803CABF0[tvIdx];
-    volatile f32 dummyX = pFloats[typeIdx * 2];
-    volatile f32 dummyY = pFloats[typeIdx * 2 + 1];
+    const f32* pFloats = sPosition[tvIdx];
+    nw4r::math::VEC2 pos;
+    pos.x = pFloats[typeIdx * 2];
+    pos.y = pFloats[typeIdx * 2 + 1];
 
     mpLayout->calc();
 }

@@ -5,6 +5,7 @@
 #include <Pack/RPKernel.h>
 
 struct CameraProjection;
+class RPBowObjBase;
 class RPBowAudience;
 class RPBowBallModel;
 class RPBowCamera;
@@ -74,9 +75,14 @@ struct SceneEntities {
 
 class RPBowObjManager {
 public:
+    enum { OBJECT_COUNT = 120 };
+
     // total size: 0x218
-    void* vtable;                     // offset 0x0, size 0x4
-    SceneEntities entities;           // offset 0x4, size 0x1E0
+    void* vtable; // offset 0x0, size 0x4
+    union {
+        SceneEntities entities;              // offset 0x4, size 0x1E0
+        RPBowObjBase* objects[OBJECT_COUNT]; // offset 0x4, size 0x1E0
+    };
     u8 bDrawLane;                     // offset 0x1E4, size 0x1
     u8 pad_0x1E5;                     // offset 0x1E5, size 0x1
     u8 bDrawNpcs;                     // offset 0x1E6, size 0x1
@@ -103,15 +109,10 @@ public:
 
     void setAlternateMode(bool flag);
     void setLaneGroupVisibility(int laneIdx, u8 isVisible);
-    void fn_80316B04();
     void resetAllEntities();
     nw4r::math::MTX34* processCamera(CameraProjection* proj, RPBowCamera* transform);
-    void fn_80316A44();
     void renderEntities(CameraProjection* proj, RPBowCamera* transform);
-    void fn_80316638();
     void updateAllEntities();
-    void fn_803165D4();
-    void fn_803165D0();
     void updateRenderModeAlpha(u32 mode, float fVal);
 };
 

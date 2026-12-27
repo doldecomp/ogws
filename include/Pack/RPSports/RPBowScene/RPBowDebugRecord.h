@@ -77,7 +77,6 @@ public:
     u32 index20B;                         // offset 0x24, size 0x4
     ThrowPosState_B* pArray20B;           // offset 0x28, size 0x4
 
-    bool isActiveEntryNull();
     void allocate(u32 count);
     void reset();
     void recordState(BallPhysicsState* pSrc);

@@ -8,24 +8,23 @@
  * @param pMsg System message configuration
  */
 void RPBowLytCountNagitaoshi::init(RPSysLytResAccessor* pAcc,
-                                        RPSysMessage* pMsg) {
+                                   RPSysMessage* pMsg) {
     mpMessage = pMsg;
     mpLayout = RPSysLayout::create(NULL, pAcc, "bwgCount_01.brlyt");
     mpRootPane = mpLayout->findPane("RootPane");
 
     char buf[64];
-    PowerThrowsRoundPane* pPane = mAnmPanes;
-    for (int i = 0; i < 10; i++, pPane++) {
+    for (int i = 0; i < 10; i++) {
+        PowerThrowsRoundPane* pPane = &mAnmPanes[i];
         sprintf(buf, "N_ball_%02d", i);
         pPane->pane1 = mpLayout->findPane(buf);
 
         sprintf(buf, "P_check_%02d", i);
         pPane->pane2 = mpLayout->findPane(buf);
 
-        RPSysLytAnmObj** ppAnm = pPane->anmObjs;
-        for (int j = 0; j < 4; j++, ppAnm++) {
+        for (int j = 0; j < 4; j++) {
             sprintf(buf, "bwgCount_01_ballColor_%02d.brlan", j);
-            *ppAnm = mpLayout->createAnmObj(NULL, pAcc, buf);
+            pPane->anmObjs[j] = mpLayout->createAnmObj(NULL, pAcc, buf);
         }
     }
 
@@ -50,16 +49,28 @@ void RPBowLytCountNagitaoshi::reset() {
     }
 }
 
-/**
- * @brief Updates the scoring text boxes and active animations for current frame
- *
- * @param pContext Bowling scene context
- */
-void RPBowLytCountNagitaoshi::update(SceneContext* pContext) {
+inline void RPBowLytCountNagitaoshi::updateScore(SceneContext* pContext) {
+    s32 score = pContext->unkC50;
+    u32 msgIdx = !RPSysStringUtility::IsSingular(score);
+
+    wchar_t buffer[32];
+    RPSysStringUtility::GetStringHalfSizeNumber(score, buffer, 32, false);
+
+    mpTextBoxes[msgIdx][0]->setMessage(mpMessage, 0x6720, msgIdx, 1, buffer);
+    mpTextBoxes[msgIdx][1]->setMessage(mpMessage, 0x6720, msgIdx, 1, buffer);
+
+    u32 otherIdx = 1 - msgIdx;
+    mpTextBoxes[msgIdx][0]->SetVisible(true);
+    mpTextBoxes[msgIdx][1]->SetVisible(true);
+    mpTextBoxes[otherIdx][0]->SetVisible(false);
+    mpTextBoxes[otherIdx][1]->SetVisible(false);
+}
+
+inline void RPBowLytCountNagitaoshi::updateTransition(SceneContext* pContext) {
     int playerIdx = -pContext->mUnkC34;
 
     if (mAnimationState == 0 || mAnimationState == 3) {
-        if (unk04) {
+        if (mIsVisible) {
             mpLayout->startDynAnmIn(playerIdx);
             mAnimationState = 1;
             mpLayout->unbindAllAnmObj();
@@ -77,7 +88,7 @@ void RPBowLytCountNagitaoshi::update(SceneContext* pContext) {
     }
 
     if (mAnimationState == 1 || mAnimationState == 2) {
-        if (!unk04) {
+        if (!mIsVisible) {
             mpLayout->startDynAnmOut(playerIdx);
             mAnimationState = 3;
         }
@@ -94,9 +105,18 @@ void RPBowLytCountNagitaoshi::update(SceneContext* pContext) {
             mAnimationState = 0;
         }
     }
+}
 
-    PowerThrowsRoundPane* pPane = mAnmPanes;
-    for (int i = 0; i < 10; i++, pPane++) {
+/**
+ * @brief Updates the scoring text boxes and active animations for current frame
+ *
+ * @param pContext Bowling scene context
+ */
+void RPBowLytCountNagitaoshi::calc(SceneContext* pContext) {
+    updateTransition(pContext);
+
+    for (int i = 0; i < 10; i++) {
+        PowerThrowsRoundPane* pPane = &mAnmPanes[i];
         s32 anmVal = pContext->unkC60 % 4;
 
         if (pPane->activeIdx != anmVal) {
@@ -108,10 +128,7 @@ void RPBowLytCountNagitaoshi::update(SceneContext* pContext) {
             RPSysLayout::bindAnmObjToPane(pPane->anmObjs[anmVal], pPane->pane1,
                                           true);
 
-            RPSysLytAnmObj* pAnm = pPane->anmObjs[anmVal];
-            pAnm->setFrame(pAnm->getStartFrame());
-            // pAnm->setFlags(0);
-            // pAnm->setEnabled(1);
+            pPane->anmObjs[anmVal]->play();
 
             pPane->activeIdx = anmVal;
         }
@@ -135,20 +152,7 @@ void RPBowLytCountNagitaoshi::update(SceneContext* pContext) {
         }
     }
 
-    s32 score = pContext->unkC50;
-    u32 msgIdx = !RPSysStringUtility::IsSingular(score);
-
-    wchar_t buffer[32];
-    RPSysStringUtility::GetStringHalfSizeNumber(score, buffer, 32, false);
-
-    mpTextBoxes[msgIdx][0]->setMessage(mpMessage, 0x6720, msgIdx, 1, buffer);
-    mpTextBoxes[msgIdx][1]->setMessage(mpMessage, 0x6720, msgIdx, 1, buffer);
-
-    u32 otherIdx = 1 - msgIdx;
-    mpTextBoxes[msgIdx][0]->SetVisible(true);
-    mpTextBoxes[msgIdx][1]->SetVisible(true);
-    mpTextBoxes[otherIdx][0]->SetVisible(false);
-    mpTextBoxes[otherIdx][1]->SetVisible(false);
+    updateScore(pContext);
 
     mpLayout->calc();
 }

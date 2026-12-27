@@ -5899,12 +5899,12 @@ Pack/RPSports/RPBowScene/RPBowLytMoveExplain.cpp:
 	.sdata2     start:0x804C6988 end:0x804C6998
 
 Pack/RPSports/RPBowScene/RPBowThrowLine.cpp:
-	.text       start:0x803543A4 end:0x80354768
+	.text       start:0x803543A4 end:0x803547A4
 	.data       start:0x803CAEA8 end:0x803CAED0
 	.sdata2     start:0x804C6998 end:0x804C69C0
 
 Pack/RPSports/RPBowScene/RPBowDebugRecord.cpp:
-	.text       start:0x80354768 end:0x80354C94
+	.text       start:0x803547A4 end:0x80354C94
 	.sdata2     start:0x804C69C0 end:0x804C69C8
 
 Pack/RPSports/RPBowScene/RPBowLytPerfect.cpp:

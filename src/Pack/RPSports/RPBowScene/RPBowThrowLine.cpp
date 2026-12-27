@@ -1,15 +1,20 @@
 #include <Pack/RPSports/RPBowScene/RPBowThrowLine.h>
 
 /**
- * @brief Updates the controller state bitmask
+ * @brief Checks for a 2 button press while the throw guide is active
  *
  * @param pObj Unknown object data array
  */
 void UpdateControllerState(u32* pObj) {
-    if (pObj[3] != 0) {
-        EGG::CoreController* pCtrl = EGG::CoreControllerMgr::instance()->getNthController(0);
+    if (pObj[3] == 0) {
+        return;
+    }
 
-        pObj[3] &= 0x100;
+    // The retail build tests the trigger but takes no further action.
+    EGG::CoreController* pCtrl =
+        EGG::CoreControllerMgr::instance()->getNthController(0);
+    if (pCtrl->downTrigger(WPAD_BUTTON_2)) {
+        return;
     }
 }
 
@@ -42,7 +47,7 @@ void RPBowThrowLine::setDotModel(u32 index, RPGrpModel* pDotModel) {
 /**
  * @brief Initializes the trajectory guide state upon scene startup
  */
-void RPBowThrowLine::initialize() {
+void RPBowThrowLine::resetScene() {
     mActiveModelIndex = 0;
     mIsVisible = 0;
     mStartX = 0.0f;
@@ -70,7 +75,7 @@ void RPBowThrowLine::reset() {
  * @details Computes transforms and pushes both the main indicator (arrow) and
  * the individual path dots to the renderer to visually represent the player's aim.
  */
-void RPBowThrowLine::draw() {
+void RPBowThrowLine::draw(void* /* pCtx */) {
     if (mIsVisible == 0) return;
 
     f32 cosAngle = std::cos(mAngle);
@@ -82,13 +87,13 @@ void RPBowThrowLine::draw() {
     nw4r::math::VEC3 vecCross;
     nw4r::math::VEC3Cross(&vecCross, &vecB, &vecA);
 
-    nw4r::math::MTX34 mtx(
-        1.0f, 0.0f, 0.0f, mStartX,
-        0.0f, 1.0f, 0.0f, vecB.y + 0.03f,
-        0.0f, 0.0f, 1.0f, 20.0f
-    );
-
     nw4r::math::VEC3 vecBase(mStartX, 0.0f, 20.0f);
+
+    nw4r::math::MTX34 mtx(
+        1.0f, 0.0f, 0.0f, vecBase.x,
+        0.0f, 1.0f, 0.0f, vecBase.y + 0.03f,
+        0.0f, 0.0f, 1.0f, vecBase.z
+    );
 
     if (nw4r::g3d::ScnObj* pScnObj1 = (&mpMainModel)[mActiveModelIndex]->GetScnObj()) {
         pScnObj1->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
@@ -107,9 +112,10 @@ void RPBowThrowLine::draw() {
     for (int i = 0; i < 16; i++) {
         nw4r::math::VEC3 vecFinal = vecBase + ((vecB * 6.0f) * static_cast<f32>(i));
 
+        f32 width = mLimitWidth;
         f32 diffX = vecFinal.x - mLimitCenter;
 
-        if (diffX < -mLimitWidth || diffX > mLimitWidth) {
+        if (diffX < -width || diffX > width) {
             if (vecFinal.z < -6.0f) {
                 continue;
             }
@@ -128,3 +134,5 @@ void RPBowThrowLine::draw() {
         mpDotModels[i]->Entry();
     }
 }
+
+void RPBowThrowLine::update() {}

@@ -2,10 +2,15 @@
 #include <Pack/RPSports/RPBowScene/RPBowNPCBall.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 
-// Extern Functions
-int fn_801C3490(int arg0, float arg1, void* pArg2);
+extern "C" {
+bool fn_801C3490(void* pCullingCtx, const nw4r::math::VEC3* pos, f32 radius);
 u32 fn_801C389C(RPGrpModel* pModel, int arg1, int arg2);
-void fn_801C37EC(RPGrpModel* pModel, int arg1, int arg2, void* pColor);
+void fn_801C37EC(RPGrpModel* pModel, int arg1, int arg2, GXColor* pColor);
+}
+
+BallReturnRackConstants gBallReturnRackConstants;
+
+RPBowNPCBall::~RPBowNPCBall() {}
 
 /**
  * @brief Initializes physics constants
@@ -34,8 +39,8 @@ void RPBowNPCBall::initBallReturnRack(s32 index) {
  * @param slotIndex Ball slot index mapping
  */
 void RPBowNPCBall::initBallSlotResources(s32 index, RPGrpModel* pRealModel, RPGrpModel* pReflectionModel, s32 slotIndex) {
-    mModels[index + 1].pRealModel = pRealModel;
-    mModels[index + 1].pReflectionModel = pReflectionModel;
+    mModels[index].pRealModel = pRealModel;
+    mModels[index].pReflectionModel = pReflectionModel;
 
     mSlotIndices[index] = slotIndex;
 }
@@ -43,7 +48,7 @@ void RPBowNPCBall::initBallSlotResources(s32 index, RPGrpModel* pRealModel, RPGr
 /**
  * @brief Sets up the graphical models for all of the NPC balls
  */
-void RPBowNPCBall::resetRackBallStates() {
+void RPBowNPCBall::resetScene() {
     BallReturnBall* pBall;
     BallReturnRackConstants* pConstants = &gBallReturnRackConstants;
 
@@ -158,11 +163,9 @@ s32 RPBowNPCBall::getBallSlotIndex(s32 index) {
 /**
  * @brief Main update function for the bowling scene entities
  *
- * @param index Rack index
+ * @param pCtx Culling context
  */
-void RPBowNPCBall::updateBallReturnRack(s32 index) {
-    BallReturnBall* pBall;
-    RPGrpModelPair* pModelPair;
+void RPBowNPCBall::draw(void* pCtx) {
     BallReturnRackConstants* pConstants = &gBallReturnRackConstants;
 
     // Part 1: Calculate repulsive forces between entities
@@ -176,13 +179,12 @@ void RPBowNPCBall::updateBallReturnRack(s32 index) {
         for (int j = i + 1; j < 4; j++) {
             if (!mBalls[j].mIsOnRack) continue;
 
-            f32 distI = mBalls[i].mPos.z;
-            f32 distJ = mBalls[j].mPos.z;
-            f32 distDiff = __fabs(distI - distJ);
+            f32 distDiff = mBalls[i].mPos.z - mBalls[j].mPos.z;
+            distDiff = __fabs(distDiff);
 
             if (distDiff < pConstants->mRepulsionThreshold * 2.0f) {
                 f32 force = (pConstants->mRepulsionThreshold * 2.0f) - distDiff;
-                if (distI < distJ) {
+                if (mBalls[i].mPos.z < mBalls[j].mPos.z) {
                     mBalls[i].mRepulsionForce += -force;
                     mBalls[i].mSpeed = 0.0f;
                 } else {
@@ -194,10 +196,9 @@ void RPBowNPCBall::updateBallReturnRack(s32 index) {
     }
 
     // Part 2: Update physics and models for each entity
-    pModelPair = &mModels[0];
-    pBall = mBalls;
 
-    for (int i = 0; i < 4; i++, pModelPair++, pBall++) {
+    for (int i = 0; i < 4; i++) {
+        BallReturnBall* pBall = &mBalls[i];
         if (!pBall->mIsOnRack) continue;
 
         f32 oldZ = pBall->mPos.z;
@@ -224,27 +225,26 @@ void RPBowNPCBall::updateBallReturnRack(s32 index) {
         nw4r::math::MTX34RotXYZFIdx(&rotMtx, 40.743664f * pBall->mAngle, 0.0f, 0.0f);
         PSMTXConcat(ballMtx, rotMtx, ballMtx);
 
-        nw4r::g3d::ScnObj* pRealScnObj = pModelPair[1].pRealModel->GetScnObj();
+        nw4r::g3d::ScnObj* pRealScnObj = mModels[i].pRealModel->GetScnObj();
         if (pRealScnObj != NULL) {
             pRealScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &ballMtx);
         }
 
-        pModelPair[1].pRealModel->UpdateFrame();
-        pModelPair[1].pRealModel->Calc();
+        mModels[i].pRealModel->UpdateFrame();
+        mModels[i].pRealModel->Calc();
 
-        if (fn_801C3490(index, pConstants->mRepulsionThreshold, &worldPos) != 0) {
-            u32 colorVal = fn_801C389C(pModelPair[1].pRealModel, 0, 0);
+        if (fn_801C3490(pCtx, &worldPos, pConstants->mRepulsionThreshold) != 0) {
+            u32 colorVal = fn_801C389C(mModels[i].pRealModel, 0, 0);
 
-            GXColor color;
             GXColor temp;
+            temp.a = 255;
             temp.r = colorVal >> 24;
             temp.g = colorVal >> 16;
             temp.b = colorVal >> 8;
-            temp.a = 255;
-            color = temp;
+            GXColor color = temp;
 
-            fn_801C37EC(pModelPair[1].pRealModel, 0, 0, &color);
-            pModelPair[1].pRealModel->Entry();
+            fn_801C37EC(mModels[i].pRealModel, 0, 0, &color);
+            mModels[i].pRealModel->Entry();
         }
 
         nw4r::math::MTX34 reflectionMtx = ballMtx;
@@ -253,21 +253,21 @@ void RPBowNPCBall::updateBallReturnRack(s32 index) {
         reflectionMtx.m[1][2] *= -1.0f;
         reflectionMtx.m[1][3] *= -1.0f;
 
-        nw4r::g3d::ScnObj* pReflScnObj = pModelPair[1].pReflectionModel->GetScnObj();
+        nw4r::g3d::ScnObj* pReflScnObj = mModels[i].pReflectionModel->GetScnObj();
         if (pReflScnObj != NULL) {
             pReflScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &reflectionMtx);
         }
 
-        pModelPair[1].pReflectionModel->UpdateFrame();
-        pModelPair[1].pReflectionModel->Calc();
+        mModels[i].pReflectionModel->UpdateFrame();
+        mModels[i].pReflectionModel->Calc();
 
-        nw4r::math::VEC3 reflPosFinal;
-        reflPosFinal.x = reflectionMtx.m[0][3];
-        reflPosFinal.y = reflectionMtx.m[1][3];
-        reflPosFinal.z = reflectionMtx.m[2][3];
+        nw4r::math::VEC3 reflPosFinal(reflectionMtx.m[0][3], reflectionMtx.m[1][3],
+                                      reflectionMtx.m[2][3]);
 
-        if (fn_801C3490(index, pConstants->mRepulsionThreshold, &reflPosFinal) != 0) {
-            pModelPair[1].pReflectionModel->Entry();
+        if (fn_801C3490(pCtx, &reflPosFinal, pConstants->mRepulsionThreshold) != 0) {
+            mModels[i].pReflectionModel->Entry();
         }
     }
 }
+
+void RPBowNPCBall::update() {}

@@ -10,7 +10,7 @@ struct SceneContext;
 //! @addtogroup rp_bow
 //! @{
 
-class RPBowLytPin : public DummyLayoutBase, public IRPSysHostIOSocket {
+class RPBowLytPin : public RPBowLytBase, public IRPSysHostIOSocket {
 public:
     virtual ~RPBowLytPin();
 
@@ -19,11 +19,11 @@ public:
     nw4r::lyt::Pane* mpRootPane;      // offset 0x18, size 0x4
     nw4r::lyt::Pane* mpPinPanes[10];  // offset 0x1C, size 0x28
 
-    void init(RPSysLytResAccessor* acc);
-    void reset();
-    void update(SceneContext* pContext);
-    void draw();
-    bool isFinished() const;
+    virtual void init(RPSysLytResAccessor* acc, RPSysMessage* pMsg);
+    virtual void reset();
+    virtual void calc(SceneContext* pContext);
+    virtual void draw();
+    virtual bool isFinished() const;
 };
 
 //! @}

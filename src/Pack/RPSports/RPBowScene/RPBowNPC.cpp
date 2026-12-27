@@ -472,11 +472,11 @@ void RPBowNPC::debugPrintNpcState() {
     int laneCalc = (mLaneIdx * 20) + 100;
 
     char buffer[256];
-
-    const char* pStr2 = (mIsSecondThrow) ? &lbl_80392C48[0x43] : &lbl_80392C48[0x47];
     int throwState = mpLaneContext->throwContext.throwState;
 
-    sprintf(buffer, &lbl_80392C48[0x2C], mLaneIdx, pStr2, localStrings.str[mStateId], throwState);
+    sprintf(buffer, &lbl_80392C48[0x2C], mLaneIdx,
+            mIsSecondThrow ? &lbl_80392C48[0x43] : &lbl_80392C48[0x47],
+            localStrings.str[mStateId], throwState);
 
     int VAL_400 = 400;
     fn_801C38B8(buffer, -1, 1, (float)VAL_400, (float)laneCalc, lbl_804C618C);

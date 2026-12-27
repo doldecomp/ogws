@@ -26,9 +26,8 @@ struct NpcIdleStateSub {
     u8 pad_0x39[3];          // offset 0x39, size 0x3
 };
 
-struct NpcIdleState {
+struct NpcIdleState : public IRPSysHostIOSocket {
     // total size: 0x48
-    void* vtable;         // offset 0x0, size 0x4
     int unk_0x04;         // offset 0x4, size 0x4
     int unk_0x08;         // offset 0x8, size 0x4
     NpcIdleStateSub sub;  // offset 0xC, size 0x3C

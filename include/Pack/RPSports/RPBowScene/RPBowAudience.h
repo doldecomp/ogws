@@ -3,6 +3,7 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel.h>
+#include <Pack/RPSports/RPBowScene/RPBowObjBase.h>
 #include <Pack/RPSports/RPBowScene/RPBowNpcIdleState.h>
 
 //! @addtogroup rp_bow
@@ -18,11 +19,14 @@ struct BackgroundNpcMovement {
     int animationState;         // offset 0x2C, size 0x4
 };
 
-class RPBowAudience : public RP_DEBUG_STUB_1 {
+class RPBowAudience : public RPBowObjBase, public IRPSysHostIOSocket {
 public:
     // total size: 0x9C
-    virtual ~RPBowAudience();  // offset 0x0, size 0x4
-    void* unkPtr_0x04;                     // offset 0x4, size 0x4
+    virtual ~RPBowAudience();      // at 0x8
+    virtual void resetScene();     // at 0xC
+    virtual void draw(void* pCtx); // at 0x10
+    virtual void update();         // at 0x14
+
     BackgroundNpcMovement mMovement;       // offset 0x8, size 0x30
     RPSysKokeshi* mModelGroups[2][2];      // offset 0x38, size 0x10
     int mConfigIndex;                      // offset 0x48, size 0x4
@@ -31,16 +35,11 @@ public:
     u8 pad_0x95[3];                        // offset 0x95, size 0x3
     s32 mModelGroupSet;                    // offset 0x98, size 0x4
 
-    void fn_8034E96C();
     void initializeConfig(int index);
     void setModelGroups(int managerIndex, RPSysKokeshi* realKokeshi, RPSysKokeshi* reflectionKokeshi);
-    void fn_8034E83C();
     void reset();
+    void setAnimation(int animation);
     void updateMovement(nw4r::math::VEC3* outPosition, bool* outStateFlag);
-    void render();
-    void fn_8034DD14();
-    void fn_8034DD0C();
-    void fn_8034DD08();
 };
 
 struct BackgroundNpcConfig {

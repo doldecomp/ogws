@@ -1,7 +1,10 @@
 #include <Pack/RPSports/RPBowScene/RPBowLytPin.h>
 #include <Pack/RPSports/RPBowScene/RPBowSceneContext.h>
 
-extern nw4r::math::VEC2 lbl_803CAB88[2][2];
+static f32 sPosition[2][4] = {
+    {220.0f, 162.0f, -220.0f, 162.0f},
+    {320.0f, 161.0f, -320.0f, 161.0f},
+};
 
 /**
  * @brief Destructor
@@ -13,7 +16,7 @@ RPBowLytPin::~RPBowLytPin() {}
  *
  * @param pAcc Layout resource accessor
  */
-void RPBowLytPin::init(RPSysLytResAccessor* pAcc) {
+void RPBowLytPin::init(RPSysLytResAccessor* pAcc, RPSysMessage*) {
     mpLayout = RPSysLayout::create(NULL, pAcc, "pin_00.brlyt");
     mpRootPane = mpLayout->findPane("RootPane");
 
@@ -40,32 +43,27 @@ void RPBowLytPin::reset() {
  *
  * @param pContext Bowling scene context
  */
-void RPBowLytPin::update(SceneContext* pContext) {
+void RPBowLytPin::calc(SceneContext* pContext) {
     int typeIdx = pContext->mUnkC1C;
 
     if (pContext->mUnkC44 != 0) {
         typeIdx = 0;
     }
 
-    bool revAnm = false;
-    if (typeIdx != 0) {
-        if (pContext->mUnk34 != 0) {
-            revAnm = true;
-        }
-    }
+    bool revAnm = typeIdx == 0 || pContext->mUnk34 != 0;
 
     int playerIdx = -pContext->mUnkC34;
     mpLayout->reverseDynAnmHDirection(revAnm);
 
     if (mAnimationState == 0 || mAnimationState == 3) {
-        if (mUnk4) {
+        if (mIsVisible) {
             mpLayout->startDynAnmIn((short)playerIdx);
             mAnimationState = 1;
         }
     }
 
     if (mAnimationState == 1 || mAnimationState == 2) {
-        if (!mUnk4) {
+        if (!mIsVisible) {
             mpLayout->startDynAnmOut((short)playerIdx);
             mAnimationState = 3;
         }
@@ -83,9 +81,8 @@ void RPBowLytPin::update(SceneContext* pContext) {
         }
     }
 
-    u32* pPinBits = pContext->pinStatus.pinBits;
     for (int i = 0; i < 10; i++) {
-        if (pPinBits[i / 30] & (1 << (i % 30))) {
+        if (pContext->pinStatus.getPinBits()[i / 30] & (1 << (i % 30))) {
             mpPinPanes[i]->SetVisible(true);
         } else {
             mpPinPanes[i]->SetVisible(false);
@@ -93,12 +90,11 @@ void RPBowLytPin::update(SceneContext* pContext) {
     }
 
     int tvIdx = (EGG::Screen::GetTVMode() != EGG::Screen::TV_MODE_STD);
-    f32* pFloats = (f32*)lbl_803CAB88[tvIdx];
+    const f32* pFloats = sPosition[tvIdx];
 
-    f32 x = pFloats[typeIdx * 2];
-    f32 y = pFloats[typeIdx * 2 + 1];
-
-    nw4r::math::VEC2 pos(x, y);
+    nw4r::math::VEC2 pos;
+    pos.x = pFloats[typeIdx * 2];
+    pos.y = pFloats[typeIdx * 2 + 1];
     nw4r::math::VEC3 trans(pos.x, pos.y, 0.0f);
 
     mpRootPane->SetTranslate(trans);

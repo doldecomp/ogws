@@ -1,14 +1,7 @@
 #include <Pack/RPSports/RPBowScene/RPBowGate.h>
 
 // Appears to check frustum culling
-extern bool fn_801C3490(void* pCullingCtx, const nw4r::math::VEC3* pos, f32 radius);
-
-/**
- * @brief Unknown stub
- */
-void RPBowGate::fn_8034D4F0() {
-    ;
-}
+extern "C" bool fn_801C3490(void* pCullingCtx, const nw4r::math::VEC3* pos, f32 radius);
 
 /**
  * @brief Destructor
@@ -37,7 +30,7 @@ void RPBowGate::setBlurModels(RPGrpModel* pReal1, RPGrpModel* pReal2, RPGrpModel
 /**
  * @brief Deactivates the motion blur effect
  */
-void RPBowGate::deactivateBlur() {
+void RPBowGate::resetScene() {
     isActive = false;
 }
 
@@ -81,7 +74,7 @@ void RPBowGate::updateBlurTransform(const nw4r::math::MTX34* pBaseMtx, f32 blurS
  *
  * @param pCullingCtx Frustum culling context
  */
-void RPBowGate::drawBlur(void* pCullingCtx) {
+void RPBowGate::draw(void* pCullingCtx) {
     if (!isActive) {
         return;
     }
@@ -111,3 +104,5 @@ void RPBowGate::drawBlur(void* pCullingCtx) {
         models[i].pReflectionModel->Entry();
     }
 }
+
+void RPBowGate::update() {}

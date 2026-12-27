@@ -3,14 +3,19 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel.h>
+#include <Pack/RPSports/RPBowScene/RPBowObjBase.h>
 
 //! @addtogroup rp_bow
 //! @{
 
-class RPBowThrowLine : public RP_DEBUG_STUB_1 {
+class RPBowThrowLine : public RPBowObjBase {
 public:
     // total size: 0x6C
-    virtual ~RPBowThrowLine();  // offset 0x0, size 0x4
+    virtual ~RPBowThrowLine();     // at 0x8
+    virtual void resetScene();     // at 0xC
+    virtual void draw(void* pCtx); // at 0x10
+    virtual void update();         // at 0x14
+
     RPGrpModel* mpMainModel;          // offset 0x4, size 0x4
     RPGrpModel* mpUnkModel;           // offset 0x8, size 0x4
     RPGrpModel* mpDotModels[16];      // offset 0xC, size 0x40
@@ -26,9 +31,7 @@ public:
 
     void setMainModels(RPGrpModel* pMainModel, RPGrpModel* pUnkModel);
     void setDotModel(u32 index, RPGrpModel* pDotModel);
-    void initialize();
     void reset();
-    void draw();
 };
 
 //! @}

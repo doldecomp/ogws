@@ -3,14 +3,18 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel.h>
+#include <Pack/RPSports/RPBowScene/RPBowObjBase.h>
 
 //! @addtogroup rp_bow
 //! @{
 
-class RPBowPinsetter : public RP_DEBUG_STUB_1 {
+class RPBowPinsetter : public RPBowObjBase {
 public:
     // total size: 0x4C
-    virtual ~RPBowPinsetter();
+    virtual ~RPBowPinsetter();     // at 0x8
+    virtual void resetScene();     // at 0xC
+    virtual void draw(void* pCtx); // at 0x10
+    virtual void update();         // at 0x14
 
     RPGrpModel* mpModel[2];  // offset 0x4, size 0x8
     nw4r::math::MTX34 mMtx;  // offset 0xC, size 0x30
@@ -22,9 +26,7 @@ public:
     void fn_80323790();
 
     void setModels(RPGrpModel* pModel0, RPGrpModel* pModel1);
-    void reset();
     void setOffsetXZ(f32 x, f32 z);
-    void calc();
 };
 
 //! @}

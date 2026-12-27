@@ -7,7 +7,7 @@
  * @param pMessage Message handler
  */
 void RPBowLytPerfect::init(RPSysLytResAccessor* pAccessor,
-                              RPSysMessage* pMessage) {
+                           RPSysMessage* pMessage) {
     mpLayout = RPSysLayout::create(0, pAccessor, "bwgText_05.brlyt");
     mpAnmIn = mpLayout->createAnmObj(0, pAccessor, "bwgText_05_in_00.brlan");
     mpAnmOut = mpLayout->createAnmObj(0, pAccessor, "bwgText_05_out_00.brlan");
@@ -34,7 +34,7 @@ void RPBowLytPerfect::reset() {
 /**
  * @brief Updates the UI state and animations
  */
-void RPBowLytPerfect::calc() {
+void RPBowLytPerfect::calc(SceneContext*) {
     bool flag = false;
 
     if (mState == 0) {
@@ -42,11 +42,7 @@ void RPBowLytPerfect::calc() {
             mpLayout->unbindAllAnmObj();
             mpLayout->bindAnmObj(mpAnmIn);
 
-            RPSysLytAnmObj* pIn = mpAnmIn;
-            s16 len = pIn->getStartFrame();
-            pIn->setFrame(len);
-            // pIn->setFlags(0);
-            // pIn->setEnabled(1);
+            mpAnmIn->play();
 
             mState = 2;
             flag = true;
@@ -58,11 +54,7 @@ void RPBowLytPerfect::calc() {
             mpLayout->unbindAllAnmObj();
             mpLayout->bindAnmObj(mpAnmOut);
 
-            RPSysLytAnmObj* pOut = mpAnmOut;
-            s16 len = pOut->getStartFrame();
-            pOut->setFrame(len);
-            // pOut->setFlags(0);
-            // pOut->setEnabled(1);
+            mpAnmOut->play();
 
             mpHubukiEffect->fade();
             mState = 3;
@@ -107,4 +99,8 @@ void RPBowLytPerfect::calc() {
  */
 void RPBowLytPerfect::draw() {
     mpLayout->draw();
+}
+
+bool RPBowLytPerfect::isFinished() const {
+    return mState == 0;
 }
