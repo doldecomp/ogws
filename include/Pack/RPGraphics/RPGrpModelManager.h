@@ -50,6 +50,8 @@ public:
     }
 
 private:
+    void calcViews();
+
     //! Allocator used for model-related allocations
     static RPGrpModelManager* spCurrent;
 

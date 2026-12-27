@@ -26,6 +26,7 @@ class RPGrpTexture;
  */
 class RPGrpModel {
     friend class RPGrpModelScene;
+    friend class RPGrpModelManager;
 public:
     /**
      * @brief Model class type

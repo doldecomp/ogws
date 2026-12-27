@@ -54,3 +54,35 @@ void RPGrpModelManager::DrawFinish() {
         }
     }
 }
+
+#if defined(VERSION_RSPE01_01)
+inline void RPGrpModelManager::calcViews() {
+    for (int i = 0; i < MAX_SCENE; ++i) {
+        if (mpModelScenes[i] != NULL) {
+            mpModelScenes[i]->CalcView();
+        }
+    }
+}
+
+void RPGrpModelManager::PostCalculate() {
+    if (mSkipCalculation) {
+        return;
+    }
+
+    calcViews();
+    if (RPGrpModel::spEntryTail != NULL) {
+        RPGrpModel::spEntryTail->mpEntryNext = NULL;
+        for (RPGrpModel* model = RPGrpModel::spEntryHead; model != NULL;
+             model = model->mpEntryNext) {
+            mpModelScenes[model->GetDrawScene()]->appendModel(model);
+        }
+        RPGrpModel::spEntryHead = RPGrpModel::spEntryTail = NULL;
+    }
+
+    for (int i = 0; i < MAX_SCENE; ++i) {
+        if (mpModelScenes[i] != NULL) {
+            mpModelScenes[i]->CalcDrawList();
+        }
+    }
+}
+#endif
