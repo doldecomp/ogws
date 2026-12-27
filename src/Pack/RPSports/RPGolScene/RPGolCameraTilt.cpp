@@ -1,6 +1,6 @@
+#include <Pack/RPSports/RPGolScene/RPGolUtlMtx.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraBase.h>
 
-extern "C" void fn_80295768(f32 (*)[3], f32);
 extern "C" void fn_8029484C(TiltContext*, RPGolCameraBase*);
 
 RPGolCameraTilt::RPGolCameraTilt() {
@@ -15,7 +15,7 @@ static inline void Offset(f32* pos, const f32* axis, f32 distance) {
 
 void RPGolCameraTilt::Init() {
     lbl_804BF870->settings->angle = -40.0f;
-    fn_80295768(mpRotation, -0.4886922f);
+    reinterpret_cast<RPGolUtlMtx*>(mpRotation)->SetRotationX(-0.4886922f);
 
     f32 target[3];
     target[0] = 0.0f;

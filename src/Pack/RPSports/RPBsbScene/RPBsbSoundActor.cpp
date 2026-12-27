@@ -22,7 +22,7 @@ void RPBsbSoundActor::UpdateVolume(f32 target) {
     f32 volume;
     if (mFrame != 0) {
         ++mFrame;
-        volume = mFrame * ((target - mStart) / 60.0f) + mStart;
+        volume = mFrame * ((target - mStart) / sFadeFrames) + mStart;
     } else {
         volume = target;
     }
@@ -33,11 +33,11 @@ void RPBsbSoundActor::UpdateVolume(f32 target) {
 
     nw4r::snd::SoundHandle* pHandle = GetSound(50);
     if (pHandle != NULL) {
-        if (volume < 0.0f) {
-            volume = 0.0f;
+        if (volume < sMinVolume) {
+            volume = sMinVolume;
         }
-        if (volume > 1.0f) {
-            volume = 1.0f;
+        if (volume > sMaxVolume) {
+            volume = sMaxVolume;
         }
         pHandle->SetVolume(volume, 0);
     }
@@ -46,3 +46,7 @@ void RPBsbSoundActor::UpdateVolume(f32 target) {
 nw4r::snd::SoundHandle* RPBsbSoundActor::Play(int id) {
     return StartSound(id);
 }
+
+const f32 RPBsbSoundActor::sMaxVolume = 1.0f;
+const f32 RPBsbSoundActor::sMinVolume = 0.0f;
+const f32 RPBsbSoundActor::sFadeFrames = 60.0f;

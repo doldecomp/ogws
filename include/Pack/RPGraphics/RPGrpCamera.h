@@ -163,6 +163,22 @@ public:
         return mPosition;
     }
 
+    void GetLookAt(Vec& target, Vec& position, Vec& up) const {
+        target.x = mTarget.x;
+        target.y = mTarget.y;
+        target.z = mTarget.z;
+        position.x = mPosition.x;
+        position.y = mPosition.y;
+        position.z = mPosition.z;
+        up.x = mUp.x;
+        up.y = mUp.y;
+        up.z = mUp.z;
+    }
+
+    void SetAnmViewMatrix(const nw4r::math::MTX34& mtx) {
+        PSMTXCopy(mtx, mAnmViewMtx);
+    }
+
     void SetPosition(const nw4r::math::VEC3& newPos) {
         mPosition = newPos;
     }
@@ -180,6 +196,20 @@ public:
         mRotation.y = yaw;
         mRotation.z = roll;
         mDistance = distance;
+    }
+
+    void SetRotation(f32 x, f32 y, f32 z) {
+        mRotation.x = x;
+        mRotation.y = y;
+        mRotation.z = z;
+    }
+
+    void SetDistance(f32 distance) { mDistance = distance; }
+
+    void SetUp(f32 x, f32 y, f32 z) {
+        mUp.x = x;
+        mUp.y = y;
+        mUp.z = z;
     }
 
     void SetUp(const nw4r::math::VEC3& up) {

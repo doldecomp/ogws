@@ -11,6 +11,10 @@ public:
     nw4r::snd::SoundHandle* Play(int id);
 
 private:
+    static const f32 sMaxVolume;
+    static const f32 sMinVolume;
+    static const f32 sFadeFrames;
+
     virtual ~RPBsbSoundActor();
     virtual void VF_0xC();
     virtual void VF_0x10();

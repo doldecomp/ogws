@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolUtlMtx.h>
 #include <Pack/RPSports/RPGolScene/RPGolCup.h>
 
 class RPGolKCol;
@@ -18,7 +19,6 @@ extern "C" bool fn_802A4068(RPGolKCol*, f32);
 extern "C" void fn_802A402C(Vec*, RPGolKCol*);
 extern "C" const Vec* fn_802A3F94(RPGolKCol*);
 struct CupAxis { f32 data[3]; };
-extern "C" void fn_80295B24(CupAxis*);
 extern "C" void fn_802A5E38(RPGolKCol*, const f32*, f32, f32);
 extern "C" void fn_802A5E2C(RPGolKCol*);
 
@@ -80,7 +80,7 @@ void RPGolCup::UpdatePosition() {
         axes[1].data[0] = normal->x;
         axes[1].data[1] = normal->y;
         axes[1].data[2] = normal->z;
-        fn_80295B24(axes);
+        reinterpret_cast<RPGolUtlMtx*>(axes)->Orthonormalize();
         axes[1].data[0] = 0.0f;
         axes[1].data[1] = 1.0f;
         axes[1].data[2] = 0.0f;

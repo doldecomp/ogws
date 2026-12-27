@@ -2,26 +2,6 @@
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxSlowManager.h>
 
-struct BoxDirectorAction {
-    u8 pad[0x3E4];
-    int type;
-};
-
-struct BoxDirectorPlayer {
-    u8 pad[0xC];
-    u16 flags;
-    u8 padE[0xE8 - 0xE];
-    BoxDirectorAction* actions[2];
-    u8 padF0[0x3D4 - 0xF0];
-    int index;
-};
-
-struct BoxDirectorRoster {
-    u8 pad[0x414];
-    BoxDirectorPlayer* players[2];
-    BoxDirectorPlayer* Get(u8 i) const { return players[i]; }
-};
-
 extern "C" bool fn_802D98BC(BoxDirectorPlayer* player, int event);
 
 const RPBoxDirector::Handler RPBoxDirector::sHandlers[] = {

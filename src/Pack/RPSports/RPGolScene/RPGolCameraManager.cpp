@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolMath.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolCup.h>
@@ -126,15 +127,6 @@ void RPGolCameraManager::CheckTransition() {
 }
 
 void RPGolCameraBase::Update() {}
-
-struct RPGolVector2 {
-    f32 x;
-    f32 z;
-
-    RPGolVector2(f32 dx, f32 dz) : x(dx), z(dz) {}
-    ~RPGolVector2();
-    f32 LengthSq() const { return x * x + z * z; }
-};
 
 RPGolVector2::~RPGolVector2() {}
 
