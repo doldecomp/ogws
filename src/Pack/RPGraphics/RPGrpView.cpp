@@ -194,11 +194,7 @@ void RPGrpView::GetScreenToWorld(nw4r::math::VEC3* pWorldPos,
  * @details If no screen is attached, this function returns the root screen.
  */
 RPGrpScreen* RPGrpView::GetEnableScreen() const {
-    if (GetScreen() != NULL) {
-        return GetScreen();
-    }
-
-    return &RPGrpScreen::GetRootScreen();
+    return GetScreen() != NULL ? GetScreen() : &RPGrpScreen::GetRootScreen();
 }
 
 /**
