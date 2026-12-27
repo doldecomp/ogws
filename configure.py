@@ -1289,7 +1289,7 @@ config.libs = [
             Object(Matching, "Pack/RPSystem/RPSysGameConfig.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSystem/RPSysTagParms.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSystem/RPSysLoadScene.cpp"),
-            Object(NonMatching, "Pack/RPSystem/RPSysDrawScene.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSystem/RPSysDrawScene.cpp"),
             Object(NonMatching, "Pack/RPSystem/RPSysResourceManager.cpp"),
             Object(Matching, "Pack/RPSystem/RPSysGameOption.cpp"),
             Object(NonMatching, "Pack/RPSystem/RPSysCommonObject.cpp"),

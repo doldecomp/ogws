@@ -2,6 +2,8 @@
 
 #include <cstring>
 
+EGG::Vector3f lbl_804A3DB0[4];
+
 /**
  * @brief Displays the game's build date timestamp
  *
