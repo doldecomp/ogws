@@ -19,6 +19,8 @@ public:
             pRenderer->getDrawPathBase(EGG::ScnRenderer::cDrawPath_Bloom));
     }
 
+    EGG::DrawPathBloom* GetBloom() const { return mpBloom; }
+
 private:
     char unkC[0x10 - 0xC];
     EGG::DrawPathBloom* mpBloom; // at 0x10

@@ -85,6 +85,8 @@ public:
         return mpLightTextureManager->createTexture(pName);
     }
 
+    EGG::LightTextureManager* GetTextureManager() const { return mpLightTextureManager; }
+
 private:
     //! Light texture manager
     EGG::LightTextureManager* mpLightTextureManager; // at 0xC

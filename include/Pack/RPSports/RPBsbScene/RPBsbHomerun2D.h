@@ -14,6 +14,7 @@ public:
     virtual int Update();
     virtual int VF_0x1C();
     virtual void Stop();
+    void SetLayout(RPBsbLytHomerun* layout) { mpLayout = layout; }
 
     void Show(int id);
     void VF_80274A58(int value);

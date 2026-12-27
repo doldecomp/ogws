@@ -343,6 +343,13 @@ public:
         mDrawScene = scene;
     }
 
+    void EnableCalc() { mFlags |= EFlag_SysCalc; }
+    void DisableCalc() { mFlags &= ~EFlag_SysCalc; }
+    void EnableEffects() { mFlags |= 0x220; }
+    void DisableEffects() { mFlags &= ~0x20; mFlags &= ~0x200; }
+    void EnableFillBufferColor() { mFlags |= EFlag_FillBufferColor; }
+    void SetClearColor(GXColor color) { mClearColor = color; }
+
     void SetProjType(EProjType type) { mProjType = type; }
     void EnableFillBufferTexture() { mFlags |= EFlag_FillBufferTexture; }
 

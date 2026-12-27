@@ -17,6 +17,7 @@ public:
     virtual int Update();
     virtual int VF_0x1C();
     virtual void Stop();
+    void SetLayout(RPBsbLytCommon* layout) { mpLayout = layout; }
 
     void Show();
     void SetDistance(int distance);

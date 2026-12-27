@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbDrawManager.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbScene.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbObjectBase.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsSoundBase.h>
@@ -12,55 +13,10 @@ private:
     u8 mUnk14[0x34 - 0x14];
 };
 
-// Provisional interface to the scene's draw manager.
-class RPBsbDrawBase {
-    u8 mUnk0[0x28];
-
-public:
-    virtual ~RPBsbDrawBase();
-    virtual void VF_0xC();
-    virtual void VF_0x10();
-    virtual void VF_0x14();
-    virtual void VF_0x18();
-    virtual void VF_0x1C();
-    virtual void VF_0x20();
-    virtual void VF_0x24();
-    virtual void VF_0x28();
-    virtual void VF_0x2C();
-    virtual void VF_0x30();
-    virtual void VF_0x34();
-    virtual void VF_0x38();
-    virtual void VF_0x3C();
-    virtual void Configure();
-    virtual void LoadResource();
-    virtual void Reset();
-    virtual void VF_0x4C();
-    virtual void VF_0x50();
-    virtual void Exit();
-};
-
-class RPBsbDrawManager : public RPBsbDrawBase {
-public:
-    RPUtlObjBase mObject;
-    u8 mUnk40[0xB0 - 0x40];
-    RPGrpCamera* mpCameras[2];
-};
-
-struct CameraSetup {
-    RPGrpCamera* cameras[2];
-    void* screens[2];
-    u8 order[4];
-    u8 flags;
-};
-
 class RPUtlResourceManager;
 extern "C" {
-extern RPBsbDrawManager* lbl_804BF840;
 extern RPUtlResourceManager* lbl_804BF698;
 extern RPUtlShadowDrawer lbl_804A4508;
-void fn_80285678();
-void fn_80285634();
-void fn_80284870(CameraSetup*, RPBsbDrawManager*);
 void fn_801C1710();
 void fn_801C16CC();
 void fn_801C1654(RPUtlResourceManager*);
@@ -131,8 +87,8 @@ void RPBsbSound::Setup(int mode) {
 }
 
 void RPBsbScene::OnConfigure() {
-    fn_80285678();
-    lbl_804BF840->Configure();
+    RPBsbDrawManager::Create();
+    lbl_804BF840->VF_0xC();
     mpRoot = new RPUtlObjBase();
     fn_801BFD44(mpRoot, sNames.root);
     mpMain = new RPBsbMain();
@@ -149,7 +105,7 @@ void RPBsbScene::OnLoadResource() {
     fn_801C161C(resources);
     RPSndAudioMgr::GetInstance()->attachArchive(sNames.archive, false, NULL);
     RPSndAudioMgr::GetInstance()->loadGroup(0U);
-    lbl_804BF840->LoadResource();
+    lbl_804BF840->VF_0x10();
     mpMain->VF_0x10();
     GetEffectCreator()->setEffectResource(fn_801C15D4(resources, sEffects, 0),
                                           fn_801C15D4(resources, sTextures, 0));
@@ -159,13 +115,13 @@ void RPBsbScene::OnReset() {
     fn_801BFD00(this, mpRoot);
     RPBsbDrawManager* draw = lbl_804BF840;
     CameraSetup setup;
-    fn_80284870(&setup, draw);
+    RPBsbDrawManager::GetCameraSetup(setup, draw);
     fn_801BFCB0(&setup);
     fn_801BFC5C();
     mpMain->Reset();
     fn_801BFD48(mpMain, 0x4000, 0);
     draw->Reset();
-    fn_801BFD48(&draw->mObject, 0x3FFD, 0);
+    fn_801BFD48(&static_cast<RPUtlObjBase&>(*draw), 0x3FFD, 0);
 }
 
 extern char lbl_803C38A0[]; // cam_num<mCameraCount
@@ -211,8 +167,8 @@ void RPBsbScene::OnDebugDraw() {
 void RPBsbScene::OnExit() {
     RPSndAudioMgr::GetInstance()->changeScene();
     mpMain->Stop();
-    lbl_804BF840->Exit();
-    fn_80285634();
+    lbl_804BF840->Stop();
+    RPBsbDrawManager::Destroy();
     fn_801C16CC();
     fn_801BFAE4();
 }

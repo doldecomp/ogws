@@ -49,6 +49,8 @@ public:
 
     RPGrpDrawPathXluSnap* GetDrawPathXluSnap() const { return mpDrawPathXluSnap; }
 
+    RPGrpDrawPathBloom* GetDrawPathBloom() const { return mpDrawPathBloom; }
+
     RPGrpDrawPathSV* GetDrawPathSV() const {
         return mpDrawPathSV;
     }

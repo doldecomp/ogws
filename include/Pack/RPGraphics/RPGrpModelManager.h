@@ -46,6 +46,8 @@ public:
     void PostCalculate();
     void CalculateInPause();
 
+    RPGrpModelMisc* GetMisc() const { return mpMisc; }
+
     void SetSkipCalculation(bool skip) { mSkipCalculation = skip; }
 
     RPGrpDrawPathManager* GetDrawPathManager(u8 scene) const;

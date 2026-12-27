@@ -2,6 +2,8 @@
 #define RP_BSB_SEQUENCE_BASE_H
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceManager.h>
 
+class RPBsbGameText2D;
+struct RPBsbSequenceCamera;
 class RPBsbPitcher;
 class RPBsbSoundActor;
 class RPBsbTrainingBatter;
@@ -23,7 +25,8 @@ public:
     virtual void Update();
     virtual void UpdateScene();
     virtual void Draw();
-    u8 unk_0x4[0x5C - 4];
+    u8 unk_0x4[0x58 - 4];
+    f32 mRate;
     bool mActive;
     u8 unk_0x5D[0x84 - 0x5D];
 };
@@ -75,13 +78,15 @@ public:
     u8 unk4C[0xAC - 0x4C];
     u8 mResultState[0x20];
     u8 mDoneState[0x20];
-    u8 unkEC[4];
+    void* mpReplay;
     f32 mStep;
     u8 unkF4[4];
     f32 mTimer;
     int mStage;
     RPBsbSequenceArgs* mpArgs;
-    u8 unk104[12];
+    RPBsbGameText2D* mpText;
+    RPBsbSequenceCamera* mpCamera;
+    u8 unk10C[4];
     RPBsbRemote* mpRemote;
     u8 unk114[4];
     RPBsbPitchView* mpView;

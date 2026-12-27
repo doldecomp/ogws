@@ -9,60 +9,7 @@
 
 #include <Pack/RPSports/RPBsbScene/RPBsbTrainingBall.h>
 
-class RPBsbTrainingBatter : public RPBsbAvatar {
-public:
-    RPBsbTrainingBatter();
-    virtual ~RPBsbTrainingBatter();
-    void InitPlayer(int player) {
-        mPlayerType = 0;
-        SetTeam(player, RPSportsPlayerMgr::GetInstance()->GetChannel(player));
-        mUnk114 = 0;
-        Configure();
-    }
-    void SetStart(const nw4r::math::VEC3& pos) {
-        mStartPosition.x = pos.x;
-        mStartPosition.y = pos.y;
-        mStartPosition.z = pos.z;
-    }
-    void SetHand(u8 left) { mLeftHanded = left; }
-
-    u8 unk155[0x280 - 0x155];
-    bool hit;
-    u8 unk281[0x28C - 0x281];
-    f32 rangeX;
-    f32 rangeY;
-    f32 rangeZ;
-    f32 frame;
-    f32 rate;
-    u8 unk2A0[8];
-    void* bat;
-    u8 unk2AC[0x4F0 - 0x2AC];
-};
-
-struct RPBsbPitchView {
-    RPBsbPitchView();
-    u8 unk0[0xEC];
-    void* camera;
-    RPBsbSequenceBase* owner;
-    u8 unkF4[0x18C - 0xF4];
-};
-
-struct RPBsbTrainingPitch {
-    RPBsbTrainingPitch();
-    u8 unk0[4];
-    RPBsbSequenceArgs* args;
-    u8 unk8[0x14 - 8];
-    RPBsbTrainingBall* ball;
-    u8 unk18[0x88 - 0x18];
-};
-
-class RPBsbTrainingInput {
-public:
-    explicit RPBsbTrainingInput(RPBsbRemote*);
-    u8 unk0[4];
-    RPBsbSequenceArgs* args;
-    u8 unk8[0x50 - 8];
-};
+#include <Pack/RPSports/RPBsbScene/RPBsbTraining.h>
 
 extern "C" {
 void fn_80272A5C(RPBsbSequenceBase*, RPBsbSequenceArgs*);

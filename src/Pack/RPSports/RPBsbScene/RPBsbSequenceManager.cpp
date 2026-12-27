@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbSequenceHomerun.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceManager.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceRenzoku.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRemote.h>
@@ -11,11 +12,6 @@ class RPBsbSequenceVs : public RPBsbSequenceBase {
 public:
     RPBsbSequenceVs();
     u8 unk_0x144[0x2C0 - 0x144];
-};
-class RPBsbSequenceHomerun : public RPBsbSequenceBase {
-public:
-    RPBsbSequenceHomerun();
-    u8 unk_0x144[0x238 - 0x144];
 };
 class RPBsbSequenceUchiwake : public RPBsbSequenceBase {
 public:

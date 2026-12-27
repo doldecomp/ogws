@@ -49,6 +49,11 @@ public:
     /**
      * @brief Configures the GX rendering state to draw a quad
      */
+    void SetAbsoluteViewportSize() {
+        if (!(mFlags & 8)) mFlags |= FLAG_DIRTY;
+        mFlags |= 8;
+    }
+
     void SetOffsetY(f32 y) { mOffset.y = y; }
 
     void SetPositionX(s16 x) {
