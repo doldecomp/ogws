@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolLayoutManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolMain.h>
@@ -39,7 +40,6 @@ public:
 
 class RPGolClubManager;
 class RPGolSequenceManager;
-class RPGolLayoutManager;
 struct GolfDemoContext;
 
 RPGolMain* lbl_804BF850;
@@ -47,7 +47,6 @@ extern GolfDemoContext* lbl_804BF868;
 extern RPGolConfig* lbl_804BF8C4;
 extern RPGolClubManager* lbl_804BF900;
 extern RPGolSequenceManager* lbl_804BF920;
-extern RPGolLayoutManager* lbl_804BF948;
 
 extern "C" void fn_801EE518(RPGolScene*, bool);
 extern "C" void fn_80294008();
@@ -93,12 +92,6 @@ extern "C" void fn_802AD660();
 extern "C" void fn_802AC2B0(RPGolSequenceManager*);
 extern "C" void fn_802AC2AC(RPGolSequenceManager*);
 extern "C" void fn_802AC238(RPGolSequenceManager*);
-extern "C" void fn_802BB3D4();
-extern "C" void fn_802BB390();
-extern "C" void fn_802BAF54(RPGolLayoutManager*, EGG::Archive*, EGG::Archive*, RPSysMessage*);
-extern "C" void fn_802BAED0(RPGolLayoutManager*);
-extern "C" void fn_802BAD34(RPGolLayoutManager*);
-extern "C" void fn_802BAC0C(RPGolLayoutManager*, u8, RPGrpRenderer::RenderPassState);
 
 class RPGolSoundBase : public EGG::Disposer {
 public:
@@ -166,7 +159,7 @@ void RPGolMain::Configure() {
     RPSndAudioMgr::GetInstance()->configureMiniGame(1);
     mpSound = new RPGolSound();
     mpSound->Setup(0);
-    fn_802BB3D4();
+    RPGolLayoutManager::CreateInstance();
     fn_80294564(lbl_804BF870);
     RPGolGlobal::CreateInstance();
     fn_8029DCC0();
@@ -205,7 +198,7 @@ void RPGolMain::LoadResource() {
     void* data = RPSysResourceManager::GetMessageResource("sports_message.bmg");
     mpMessage = new RPSysMessage(data);
     EGG::Archive* local = RPSysResourceManager::LoadGameLocalArchive();
-    fn_802BAF54(layout, local,
+    layout->LoadResource(local,
                 RPSysResourceManager::GetInstance()->GetStaticLocalArchive(),
                 mpMessage);
     fn_8029507C(lbl_804BF870);
@@ -224,7 +217,7 @@ void RPGolMain::LoadResource() {
 void RPGolMain::Reset() {
     mUnk10 = false;
     mUnk11 = false;
-    fn_802BAED0(lbl_804BF948);
+    lbl_804BF948->Reset();
     fn_8029D994(lbl_804BF8C4);
     fn_802AC2B0(lbl_804BF920);
     fn_80293978(lbl_804BF868);
@@ -252,7 +245,7 @@ void RPGolMain::StartHole(int player) {
 }
 
 void RPGolMain::Update() {
-    fn_802BAD34(lbl_804BF948);
+    lbl_804BF948->Update();
     RPGolString::GetInstance()->Reset();
     fn_80292FA4(lbl_804BF868);
     if (!mUnk10) {
@@ -300,14 +293,14 @@ void RPGolMain::Exit() {
     fn_802A3408();
     RPGolCameraManager::DestroyInstance();
     fn_80295140();
-    fn_802BB390();
+    RPGolLayoutManager::DestroyInstance();
     for (int channel = 0; channel < WPAD_MAX_CONTROLLERS; ++channel) {
         WPADControlMotor(channel, WPAD_MOTOR_STOP);
     }
 }
 
 void RPGolMain::Draw() {
-    fn_802BAC0C(lbl_804BF948, RPGrpRenderer::sCurrentViewNo,
+    lbl_804BF948->Draw(RPGrpRenderer::sCurrentViewNo,
                 RPGrpRenderer::sRenderPass);
     fn_802946DC(lbl_804BF870);
 }

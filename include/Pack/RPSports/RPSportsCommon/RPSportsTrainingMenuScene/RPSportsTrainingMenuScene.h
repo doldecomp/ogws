@@ -4,6 +4,15 @@
 
 #include <Pack/RPSystem.h>
 
+class RPSportsLytMenuFrame;
+class RPSportsLytTrainingExplain;
+class RPSportsLytTrainingMenu;
+class RPSportsMenuBgModel;
+class RPSportsLogoModel;
+class RPGrpScreen;
+class RPSysLytResAccessor;
+class RPSysLayout;
+
 //! @addtogroup rp_sports
 //! @{
 
@@ -22,7 +31,25 @@ public:
     virtual void UserDraw() override;     // at 0x5C
 
 private:
-    char unk44[0x78 - 0x44];
+    static RPSportsTrainingMenuScene* spInstance;
+    static void UpdateOpenEvents(int) DECOMP_DONT_INLINE;
+    void UpdateMenu();
+    void SlideToMenu(int timer);
+    void SlideToExplanation(int timer);
+
+    int mUnk44;
+    int mUnk48;
+    int mState;
+    int mWidth;
+    int mTimer;
+    RPGrpScreen* mpScreen;
+    RPSysLytResAccessor* mpAccessor;
+    RPSportsLytMenuFrame* mpFrame;
+    RPSportsMenuBgModel* mpBackground;
+    RPSportsLytTrainingExplain* mpExplain;
+    RPSportsLytTrainingMenu* mpMenu;
+    RPSportsLogoModel* mpLogo;
+    RPSysLayout* mpLayout;
 };
 
 //! @}

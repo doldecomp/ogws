@@ -1,6 +1,7 @@
 #ifndef RP_BOX_CONTEXT_H
 #define RP_BOX_CONTEXT_H
 #include <Pack/types_pack.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxObjManager.h>
 #include <nw4r/math.h>
 
 struct BoxState {
@@ -31,22 +32,42 @@ struct BoxDirectorAction {
 struct BoxDirectorPlayer {
     u8 pad[0xC];
     u16 flags;
-    u8 padE[0xB8 - 0xE];
+    u8 padE[6];
+    int player;
+    u8 pad18[2];
+    s8 view, shadowView;
+    bool controlled;
+    u8 pad1D;
+    u16 mask;
+    u8 pad20[0x34];
+    int next;
+    u8 pad58[0xB4 - 0x58];
+    BoxTarget* target;
     void* model;
     u8 padBC[0xE0 - 0xBC];
     BoxDirectorAction* head;
     BoxDirectorAction* body;
     BoxDirectorAction* actions[2];
-    u8 padF0[0x11C - 0xF0];
+    u8 padF0[0xC];
+    BoxDirectorPlayer* opponent;
+    BoxTrainingObject* bag;
+    BoxTrainingObject* balls;
+    u8 pad108[0x14];
     nw4r::math::MTX34 matrix;
     u8 pad14C[0x3D4 - 0x14C];
     int index;
 };
 
-struct BoxDirectorRoster {
-    u8 pad[0x414];
-    BoxDirectorPlayer* players[2];
-    BoxDirectorPlayer* Get(u8 i) const { return players[i]; }
+typedef RPBoxObjManager BoxDirectorRoster;
+
+struct BoxMatch {
+    int mode;
+    u8 phase;
+    u8 pad5[2];
+    u8 previous;
+    f32 frame;
+    u8 padC[0x38 - 0xC];
+    int result;
 };
 
 struct BoxContext {
@@ -54,7 +75,7 @@ struct BoxContext {
     BoxDirectorRoster* roster;
     u8 padA0[8];
     RPBoxSlowManager* slow;
-    u8 padAC[4];
+    BoxMatch* match;
     BoxState* state;
     BoxRules* rules;
 };
