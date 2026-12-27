@@ -6,6 +6,7 @@ class RPGolString {
     RP_SINGLETON_DECL(RPGolString);
 
 public:
+    void Reset() { mCount = 0; }
     const char* Format(const char* format, ...);
     const char* FormatSlot(int slot, const char* format, ...);
 

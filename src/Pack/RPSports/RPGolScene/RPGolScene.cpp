@@ -1,45 +1,35 @@
 #include <Pack/RPSports/RPGolScene/RPGolScene.h>
 #include <Pack/RPSports/RPGolScene/RPGolMain.h>
 
-extern "C" void fn_8028E858();
-extern "C" void fn_8028E584(RPGolMain*);
-extern "C" void fn_8028E40C(RPGolMain*);
-extern "C" void fn_8028E3A4(RPGolMain*);
-extern "C" void fn_8028E39C(RPGolMain*);
-extern "C" void fn_8028E158(RPGolMain*);
-extern "C" void fn_8028E0E4(RPGolMain*);
-extern "C" void fn_8028E814();
-extern "C" void fn_8028E0B0(RPGolMain*);
-
 RPGolScene::~RPGolScene() {}
 
 void RPGolScene::OnConfigure() {
-    fn_8028E858();
+    RPGolMain::CreateInstance();
     mpMain = lbl_804BF850;
-    fn_8028E584(mpMain);
+    mpMain->Configure();
     mpMain->mpScene = this;
 }
 
 void RPGolScene::OnLoadResource() {
-    fn_8028E40C(mpMain);
+    mpMain->LoadResource();
 }
 
 void RPGolScene::OnReset() {
-    fn_8028E3A4(mpMain);
-    fn_8028E39C(mpMain);
+    mpMain->Reset();
+    mpMain->ResetField();
 }
 
 void RPGolScene::OnCalculate() {
-    fn_8028E158(mpMain);
+    mpMain->Update();
 }
 
 void RPGolScene::OnExit() {
-    fn_8028E0E4(mpMain);
-    fn_8028E814();
+    mpMain->Exit();
+    RPGolMain::DestroyInstance();
 }
 
 void RPGolScene::OnUserDraw() {
-    fn_8028E0B0(mpMain);
+    mpMain->Draw();
 }
 
 void RPGolScene::OnDebugDraw() {}

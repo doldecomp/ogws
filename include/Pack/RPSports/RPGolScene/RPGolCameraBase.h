@@ -31,6 +31,7 @@ public:
     virtual void VF_0x14();
     virtual void VF_0x18(const RPGolCameraBase& other);
     virtual void Update();
+    RPGrpCamera* GetCamera() const { return mpCamera; }
 
     f32 ScaledDistanceSq(const nw4r::math::VEC3& point) const;
     bool WithinRange(const nw4r::math::VEC3& point, f32 range) const;
@@ -61,6 +62,7 @@ public:
     RPGolCameraStatic();
     virtual ~RPGolCameraStatic() {}
     virtual void Update();
+    RPGrpCamera* GetCamera() const { return mpCamera; }
 };
 
 class RPGolCameraTilt : public RPGolCameraBase {
@@ -69,6 +71,7 @@ public:
     virtual ~RPGolCameraTilt() {}
     virtual void Init();
     virtual void Update();
+    RPGrpCamera* GetCamera() const { return mpCamera; }
 };
 
 #endif

@@ -223,6 +223,8 @@ public:
      */
     bool isTaskAsyncFinish() const;
 
+    RPSysEffectCreator* GetEffectCreator() const { return mpEffectCreator; }
+
 private:
     /**
      * @brief Prepares this scene to be entered

@@ -1,14 +1,36 @@
 #ifndef RP_GOL_MAIN_H
 #define RP_GOL_MAIN_H
-#include <Pack/types_pack.h>
+#include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 
 class RPGolScene;
+class RPGolSound;
+class RPSysMessage;
 
-class RPGolMain {
+class RPGolMainBase : public RP_DEBUG_STUB_1 {
 public:
-    u32 mUnk0;
+    virtual ~RPGolMainBase() {}
+};
+
+class RPGolMain : public RPGolMainBase {
+public:
+    static void CreateInstance();
+    static void DestroyInstance();
+    virtual ~RPGolMain();
+
+    void Configure();
+    void LoadResource();
+    void Reset();
+    void ResetField();
+    void StartHole(int player);
+    void Update();
+    void Exit();
+    void Draw();
+    void EnableScene();
+    void DisableScene();
+
     RPGolScene* mpScene;
-    u8 mUnk8[8];
+    RPGolSound* mpSound;
+    RPSysMessage* mpMessage;
     bool mUnk10;
     bool mUnk11;
 };

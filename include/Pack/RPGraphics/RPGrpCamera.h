@@ -207,6 +207,8 @@ public:
         mFlags &= ~flags;
     }
 
+    const nw4r::math::MTX34& GetViewMatrix() const { return mViewMtx; }
+
     const nw4r::math::MTX34& GetWorldMatrix() const {
         return mWorldMtx;
     }

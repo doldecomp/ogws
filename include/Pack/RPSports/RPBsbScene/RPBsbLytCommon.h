@@ -17,6 +17,7 @@ public:
         void PlayForward();
         void PlayReverse();
         void Reset();
+        bool IsFinished() const;
 
     private:
         u32 unk0;
