@@ -102,9 +102,8 @@ void RPBowLytPinNagitaoshi::calc(SceneContext* pContext) {
         }
     }
 
-    const u32* pPinBits = pContext->pinStatus.pinBits;
     for (int i = 0; i < 91; i++) {
-        if (pPinBits[i / 30] & (1 << (i % 30))) {
+        if (pContext->pinStatus.getPinBits()[i / 30] & (1 << (i % 30))) {
             mpPins[i]->SetVisible(true);
         } else {
             mpPins[i]->SetVisible(false);

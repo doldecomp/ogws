@@ -81,9 +81,8 @@ void RPBowLytPin::calc(SceneContext* pContext) {
         }
     }
 
-    u32* pPinBits = pContext->pinStatus.pinBits;
     for (int i = 0; i < 10; i++) {
-        if (pPinBits[i / 30] & (1 << (i % 30))) {
+        if (pContext->pinStatus.getPinBits()[i / 30] & (1 << (i % 30))) {
             mpPinPanes[i]->SetVisible(true);
         } else {
             mpPinPanes[i]->SetVisible(false);
