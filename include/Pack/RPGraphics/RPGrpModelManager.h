@@ -25,6 +25,14 @@ public:
         return spCurrent;
     }
 
+    void BecomeCurrent();
+    void Destruct();
+    void PreCalculate();
+    void PostCalculate();
+    void CalculateInPause();
+
+    void SetSkipCalculation(bool skip) { mSkipCalculation = skip; }
+
     RPGrpDrawPathManager* GetDrawPathManager(u8 scene) const;
 
     RPGrpModelScene* GetModelScene(int i) {
@@ -36,7 +44,9 @@ private:
     static RPGrpModelManager* spCurrent;
 
     //! Model scenes
-    RPGrpModelScene* mpModelScenes[MAX_SCENE]; // at 0x4
+    RPGrpModelScene* mpModelScenes[MAX_SCENE]; // at 0x0
+    char unk20[0xC];
+    bool mSkipCalculation; // at 0x2C
 };
 
 //! @}

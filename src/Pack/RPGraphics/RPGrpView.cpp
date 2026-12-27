@@ -39,7 +39,7 @@ RPGrpView::RPGrpView(u8 no)
       mProjType(EProjType_Max),
       mClearColor(DEFAULT_CLEAR_COLOR),
       mpScreen(NULL),
-      unk14(0),
+      mpNextView(NULL),
       mpScreenEffect(NULL) {}
 
 /**

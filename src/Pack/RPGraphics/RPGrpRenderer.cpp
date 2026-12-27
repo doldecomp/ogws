@@ -1,3 +1,4 @@
+#include <Pack/RPKernel/RPSysLayout.h>
 #include <RPGraphics.h>
 #include <RPSystem.h>
 
@@ -51,4 +52,41 @@ void RPGrpRenderer::AppendDrawObject(IRPGrpDrawObject* pObject) {
         mpDrawTail = pObject;
         mpDrawHead = pObject;
     }
+}
+
+void RPGrpRenderer::Destruct() {
+    mpModelManager->Destruct();
+}
+
+void RPGrpRenderer::BecomeCurrent() {
+    spCurrent = this;
+    mpModelManager->BecomeCurrent();
+    RPGrpView::SetDrawSceneMax(RPGrpModelManager::MAX_SCENE);
+}
+
+void RPGrpRenderer::PreCalculate() {
+    mpModelManager->PreCalculate();
+}
+
+void RPGrpRenderer::PostCalculate() {
+    mpModelManager->SetSkipCalculation(!(mFlags & 1));
+    mpModelManager->PostCalculate();
+    if (mpDrawTail != NULL) {
+        mpDrawTail->mpNext = NULL;
+    }
+    for (RPGrpView* view = mpViewHead; view != NULL; view = view->mpNextView) {
+        view->Calc();
+    }
+}
+
+void RPGrpRenderer::CalculateInPause() {
+    mpModelManager->CalculateInPause();
+    for (RPGrpView* view = mpViewHead; view != NULL; view = view->mpNextView) {
+        view->Calc();
+    }
+}
+
+void RPGrpRenderer::PrepareLayoutDraw() {
+    EGG::StateGX::resetGX();
+    RPSysLayout::drawInit();
 }

@@ -17,6 +17,7 @@ class RPGrpScreen;
  * @brief Base class for renderer views
  */
 class RPGrpView {
+    friend class RPGrpRenderer;
 public:
     /**
      * @brief View class type
@@ -193,7 +194,7 @@ protected:
 
     //! Screen rendering surface
     RPGrpScreen* mpScreen; // at 0x10
-    u32 unk14;
+    RPGrpView* mpNextView; // at 0x14
     //! Screen post-effect
     ScreenEffect* mpScreenEffect; // at 0x18
 

@@ -13,6 +13,7 @@
 // Forward declarations
 class IRPGrpDrawObject;
 class RPGrpScreen;
+class RPGrpModelManager;
 class RPGrpView;
 
 /**
@@ -75,6 +76,7 @@ public:
     static void End();
 
     static void StartDebugDraw();
+    static void PrepareLayoutDraw();
 
     static RPGrpRenderer* Construct(EGG::Allocator* pAllocator, u16 id);
 
@@ -102,10 +104,14 @@ private:
     //! Screen currently being rendered to
     static RPGrpScreen* spCurrentScreen;
 
-    char unk0[0xC];
+    char unk0[4];
+    u16 mFlags; // at 0x4
+    char unk6[6];
     IRPGrpDrawObject* mpDrawHead;     // at 0xC
     IRPGrpDrawObject* mpDrawTail;     // at 0x10
     RPGrpView* mpDrawViews[MAX_VIEW]; // at 0x14
+    RPGrpView* mpViewHead; // at 0x94
+    RPGrpModelManager* mpModelManager; // at 0x98
 };
 
 //! @}
