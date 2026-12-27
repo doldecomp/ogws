@@ -23,6 +23,7 @@ extern TiltContext* lbl_804BF870;
 class RPGolCameraObject : public RP_DEBUG_STUB_1 {};
 
 class RPGolCameraBase : public RPGolCameraObject {
+    friend class RPGolCameraManager;
 public:
     RPGolCameraBase();
     virtual ~RPGolCameraBase() {}

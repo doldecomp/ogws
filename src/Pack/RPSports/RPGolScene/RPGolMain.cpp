@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolMain.h>
 #include <Pack/RPSports/RPGolScene/RPGolScene.h>
 #include <Pack/RPSports/RPGolScene/RPGolString.h>
@@ -12,12 +13,6 @@
 #include <Pack/RPKernel/RPSysEffectCreator.h>
 #include <Pack/RPKernel/RPSysMessage.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
-
-class RPGolCameraManager {
-public:
-    u8 pad[0xC];
-    RPGolCameraBase* camera;
-};
 
 class RPGolConfig {
 public:
@@ -48,7 +43,6 @@ class RPGolLayoutManager;
 struct GolfDemoContext;
 
 RPGolMain* lbl_804BF850;
-extern RPGolCameraManager* lbl_804BF860;
 extern GolfDemoContext* lbl_804BF868;
 extern RPGolBallManager* lbl_804BF890;
 extern RPGolConfig* lbl_804BF8C4;
@@ -57,14 +51,6 @@ extern RPGolSequenceManager* lbl_804BF920;
 extern RPGolLayoutManager* lbl_804BF948;
 
 extern "C" void fn_801EE518(RPGolScene*, bool);
-extern "C" void fn_8028F96C();
-extern "C" void fn_8028F928();
-extern "C" void fn_8028F424(RPGolCameraManager*);
-extern "C" void fn_8028F0E8(RPGolCameraManager*);
-extern "C" void fn_8028EF98(RPGolCameraManager*);
-extern "C" void fn_8028EED0(RPGolCameraManager*, int);
-extern "C" void fn_8028EECC(RPGolCameraManager*);
-extern "C" bool fn_8028ED30(RPGolCameraManager*);
 extern "C" void fn_80294008();
 extern "C" void fn_80293FC4();
 extern "C" void fn_80293B90(GolfDemoContext*);
@@ -201,7 +187,7 @@ void RPGolMain::Configure() {
     fn_8029BB18();
     fn_802AA380();
     fn_802A344C();
-    fn_8028F96C();
+    RPGolCameraManager::CreateInstance();
     fn_80295184();
     RPGrpModelResManager::GetCurrent()->CreateResourceList(256);
 }
@@ -237,7 +223,7 @@ void RPGolMain::LoadResource() {
     fn_8029B91C(lbl_804BF890);
     fn_802AA044(lbl_804BF900);
     fn_802A3254(lbl_804BF8D0);
-    fn_8028EECC(lbl_804BF860);
+    lbl_804BF860->LoadResource();
     fn_802AC2AC(lbl_804BF920);
     fn_8029CAA8(lbl_804BF8C4);
     LoadEffects();
@@ -254,7 +240,7 @@ void RPGolMain::Reset() {
     fn_8029B8BC(lbl_804BF890);
     fn_802A9FE0(lbl_804BF900);
     fn_802A3178(lbl_804BF8D0);
-    fn_8028EF98(lbl_804BF860);
+    lbl_804BF860->Reset();
 }
 
 void RPGolMain::ResetField() {
@@ -269,7 +255,7 @@ void RPGolMain::StartHole(int player) {
     }
     fn_802A30F8(lbl_804BF8D0, player);
     fn_8029B7F0(lbl_804BF890);
-    fn_8028EED0(lbl_804BF860, player);
+    lbl_804BF860->StartHole(player);
     fn_802936A0(lbl_804BF868, player);
     fn_802A993C(lbl_804BF900);
 }
@@ -279,18 +265,18 @@ void RPGolMain::Update() {
     RPGolString::GetInstance()->Reset();
     fn_80292FA4(lbl_804BF868);
     if (!mUnk10) {
-        if (!fn_8028ED30(lbl_804BF860)) {
+        if (!lbl_804BF860->IsDemoPlaying()) {
             fn_802A28DC(lbl_804BF8D0);
         }
         fn_802AC238(lbl_804BF920);
-        fn_8028F424(lbl_804BF860);
+        lbl_804BF860->CheckTransition();
         for (int i = 0; i < 4; ++i) {
             fn_8029B554(lbl_804BF890, i == 3);
         }
         fn_8029B43C(lbl_804BF890);
-        fn_8028F0E8(lbl_804BF860);
+        lbl_804BF860->Update();
         RPSndAudioMgr* audio = RPSndAudioMgr::GetInstance();
-        RPGrpCamera* camera = lbl_804BF860->camera->GetCamera();
+        RPGrpCamera* camera = lbl_804BF860->GetActive()->GetCamera();
         // TAudioSound3DMgr stores its private camera count at this offset.
         s32 cameraCount;
         std::memcpy(&cameraCount, reinterpret_cast<const u8*>(audio) + 0x850,
@@ -321,7 +307,7 @@ void RPGolMain::Exit() {
     fn_8029BAD4();
     fn_802AA33C();
     fn_802A3408();
-    fn_8028F928();
+    RPGolCameraManager::DestroyInstance();
     fn_80295140();
     fn_802BB390();
     for (int channel = 0; channel < WPAD_MAX_CONTROLLERS; ++channel) {

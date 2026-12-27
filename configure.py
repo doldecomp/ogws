@@ -1451,7 +1451,7 @@ config.libs = [
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLytHandSelect.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsPTUtility.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsStaticMem.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLytPlayerTag.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsLytPlayerTag.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLytPlayerNumSelect.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsPlayerNumSelectMgr.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLogoModel.cpp"),

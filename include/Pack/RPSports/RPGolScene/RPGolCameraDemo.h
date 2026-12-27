@@ -5,6 +5,7 @@
 #include <nw4r/g3d.h>
 
 class RPGolCameraDemo : public RPGolCameraBase {
+    friend class RPGolCameraManager;
 public:
     RPGolCameraDemo();
     virtual ~RPGolCameraDemo() {}

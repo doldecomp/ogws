@@ -4,7 +4,9 @@
 #include <nw4r/math.h>
 
 struct ClubSettings {
-    u8 pad[0x6C];
+    u8 pad[0x54];
+    Vec position;
+    u8 pad60[0xC];
     u16 surface;
     u8 pad6E[0x12];
     bool useModelA;
