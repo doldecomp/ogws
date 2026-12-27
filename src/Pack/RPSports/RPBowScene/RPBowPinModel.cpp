@@ -139,9 +139,9 @@ void RPBowPinModel::copyMatricesToModel(RPGrpModel* pModel) {
  * @param yOffset Y-axis position offset
  * @param pMtxA First check matrix
  * @param pMtxB Second transform matrix
- * @param pMtxC Third reference matrix
+ * @param adjustReflection Keep the reflected player pins below the lane surface
  */
-void RPBowPinModel::calculatePinTransforms(int index, f32 yOffset, nw4r::math::MTX34* pMtxA, nw4r::math::MTX34* pMtxB, nw4r::math::MTX34* pMtxC) {
+void RPBowPinModel::calculatePinTransforms(int index, f32 yOffset, nw4r::math::MTX34* pMtxA, nw4r::math::MTX34* pMtxB, BOOL adjustReflection) {
     nw4r::math::VEC3 checkVecs[6];
 
     nw4r::math::MTX34 transMtx1(
@@ -191,7 +191,7 @@ void RPBowPinModel::calculatePinTransforms(int index, f32 yOffset, nw4r::math::M
     nw4r::math::MTX34 outMtx2;
     nw4r::math::MTX34Mult(&outMtx2, &localMtxB, &transMtx2);
 
-    if (pMtxC != NULL) {
+    if (adjustReflection) {
         checkVecs[0] = nw4r::math::VEC3(0.0f, 0.6f, 0.0f);
         checkVecs[1] = nw4r::math::VEC3(0.0f, 1.2f, 0.0f);
         checkVecs[2] = nw4r::math::VEC3(0.0f, 1.8f, 0.0f);

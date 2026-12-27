@@ -130,13 +130,35 @@ void RPBowLaneManager::tickNpcLanes() {
     }
 }
 
+static inline void setPinMatrix(nw4r::math::MTX34& m,
+                                f32 t00, f32 t01, f32 t02, f32 t03,
+                                f32 t10, f32 t11, f32 t12, f32 t13,
+                                f32 t20, f32 t21, f32 t22, f32 t23) {
+    m._00 = t00; m._01 = t01; m._02 = t02; m._03 = t03;
+    m._10 = t10; m._11 = t11; m._12 = t12; m._13 = t13;
+    m._20 = t20; m._21 = t21; m._22 = t22; m._23 = t23;
+}
+
+static inline nw4r::math::MTX34* getPinMatrix(RPBowLane* pLane, int index, int count,
+                                              nw4r::math::MTX34& mtx) {
+    if (index >= count) {
+        nw4r::math::MTX34 identity;
+        MTX34Identity(&identity);
+        mtx = identity;
+        return &mtx;
+    } else {
+        const PhysicsBodyState& s = pLane->pPinManager->pPinBodies[index]->state;
+        // The body's local axes are the columns of its world transform.
+        setPinMatrix(mtx,
+                     s.basisX.x, s.basisY.x, s.basisZ.x, s.position.x,
+                     s.basisX.y, s.basisY.y, s.basisZ.y, s.position.y,
+                     s.basisX.z, s.basisY.z, s.basisZ.z, s.position.z);
+        return &mtx;
+    }
+}
+
 /**
- * @brief Iterates the 7 lane item arrays to synthesize their 3D world space transforms and registers them back into the game engine's scene
- *
- * @param val Unknown integer value
- * @param pObj Pointer to an object
- * @param pObjectManager Manager object
- * @param isPlayerTurn Indicates if it is currently the player's turn
+ * @brief Update the active pin models on the player lane and six NPC lanes.
  */
 void RPBowLaneManager::updateLaneItems(RPBowCamera* transform, CameraProjection* pObj, RPBowObjManager* pObjectManager, bool isPlayerTurn) {
     if (isInitialized == 0) return;
@@ -161,51 +183,14 @@ void RPBowLaneManager::updateLaneItems(RPBowCamera* transform, CameraProjection*
 
             if (isValid != 0) {
                 nw4r::math::MTX34 mtx;
-                nw4r::math::MTX34* pMtx;
-
-                if (j >= limit) {
-                    nw4r::math::MTX34 mtxTemp;
-                    MTX34Identity(&mtxTemp);
-                    mtx = mtxTemp;
-                    pMtx = &mtx;
-                } else {
-                    PinPhysicsBody* pBody = pLane->pPinManager->pPinBodies[j];
-                    pMtx = &mtx;
-
-                    // Same issue occurs in fn_8034C230
-                    f32 t23 = pBody->state.position.z;
-                    f32 t22 = pBody->state.basisZ.z;
-                    f32 t21 = pBody->state.basisZ.y;
-                    f32 t20 = pBody->state.basisZ.x;
-                    f32 t13 = pBody->state.position.y;
-                    f32 t12 = pBody->state.basisY.z;
-                    f32 t11 = pBody->state.basisY.y;
-                    f32 t10 = pBody->state.basisY.x;
-                    f32 t03 = pBody->state.position.x;
-                    f32 t02 = pBody->state.basisX.z;
-                    f32 t01 = pBody->state.basisX.y;
-                    // f32 t00 = pBody->state.basisX.x;
-
-                    mtx._00 = pBody->state.basisX.x;
-                    mtx._01 = t01;
-                    mtx._02 = t02;
-                    mtx._03 = t03;
-                    mtx._10 = t10;
-                    mtx._11 = t11;
-                    mtx._12 = t12;
-                    mtx._13 = t13;
-                    mtx._20 = t20;
-                    mtx._21 = t21;
-                    mtx._22 = t22;
-                    mtx._23 = t23;
-                }
-
-                u32 flag = 0;
+                nw4r::math::MTX34* pMtx = getPinMatrix(pLane, j, limit, mtx);
+                BOOL adjustReflection = FALSE;
                 if (i == 0 && isPlayerTurn != 0) {
-                    flag = 1;
+                    adjustReflection = TRUE;
                 }
 
-                pinManager->calculatePinTransforms(validCount, pLanes[i]->VF_0x14(), pResultMtx, pMtx, (nw4r::math::MTX34*)flag);
+                pinManager->calculatePinTransforms(validCount, pLanes[i]->VF_0x14(),
+                                                    pResultMtx, pMtx, adjustReflection);
                 validCount++;
             }
         }

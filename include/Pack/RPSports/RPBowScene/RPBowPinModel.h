@@ -22,7 +22,7 @@ public:
     void calc();
     void fn_8034F164();
     void copyMatricesToModel(RPGrpModel* pModel);
-    void calculatePinTransforms(int index, f32 yOffset, nw4r::math::MTX34* pMtxA, nw4r::math::MTX34* pMtxB, nw4r::math::MTX34* pMtxC);
+    void calculatePinTransforms(int index, f32 yOffset, nw4r::math::MTX34* pMtxA, nw4r::math::MTX34* pMtxB, BOOL adjustReflection);
     void hideExcessPins(int count);
 };
 
