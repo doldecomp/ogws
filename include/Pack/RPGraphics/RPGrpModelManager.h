@@ -36,6 +36,8 @@ public:
     EGG::FogManager* GetFogManager(u8 scene) const;
     static void SetCurrentNull();
     RPGrpModelManager(EGG::Allocator* allocator, MEMAllocator* pathAllocator);
+    void CreateScene(u8 scene, u32 paths, u8 mode, EGG::LightManager* lights,
+                     EGG::FogManager* fog);
     void BecomeCurrent();
     void Destruct();
     void PreCalculate();

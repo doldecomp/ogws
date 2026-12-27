@@ -111,3 +111,9 @@ RPGrpModelManager::RPGrpModelManager(EGG::Allocator* allocator,
 const char* RPGrpModelMisc::GetBinaryType() const {
     return "MMSC";
 }
+
+void RPGrpModelManager::CreateScene(u8 scene, u32 paths, u8 mode,
+                                    EGG::LightManager* lights,
+                                    EGG::FogManager* fog) {
+    mpModelScenes[scene] = new RPGrpModelScene(paths, mode, lights, fog);
+}

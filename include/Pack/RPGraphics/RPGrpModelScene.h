@@ -43,6 +43,8 @@ private:
     ModelList* mpModelLists; // at 0xA0
 
 public:
+    RPGrpModelScene(u32 paths, u8 mode, EGG::LightManager* lights,
+                    EGG::FogManager* fog);
     virtual ~RPGrpModelScene();                      // at 0x8
     virtual void CalcView();                         // at 0xC
     virtual void CalcDrawList();                     // at 0x10
