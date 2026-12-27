@@ -244,6 +244,12 @@ public:
         return mpStaticLayoutArchive;
     }
 
+#if defined(PACK_SPORTS)
+    RPSportsAppMiiManager* GetAppMiiManager() const {
+        return mpAppMiiManager;
+    }
+#endif
+
     /**
      * @brief Gets the extra handle for opening files outside the DVD
      */

@@ -1420,7 +1420,7 @@ config.libs = [
         "objects": [
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLytPlayerChange.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLytPlayerRecord.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsAlphaCtrl.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsAlphaCtrl.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLayoutButtonMgr.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsAppMiiManager.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsLytChallenge.cpp"),
@@ -1470,7 +1470,7 @@ config.libs = [
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsPlayerList.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsPlayer.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLytGameStart.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsCpuData.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsCpuData.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsPlayerMgr.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLytTopMenu.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsResultSequence.cpp"),

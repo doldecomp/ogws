@@ -29,8 +29,20 @@ public:
     virtual void UserDraw() override;
     virtual void DebugDraw() override;
 
+    static RPSportsBaseScene* GetInstance() {
+        return spInstance;
+    }
+
+    RPSysMessage* GetMessage() const {
+        return mpMessage;
+    }
+
 private:
-    char unk44[0x9C - 0x44];
+    char unk44[0x60 - 0x44];
+    RPSysMessage* mpMessage; // at 0x60
+    char unk64[0x9C - 0x64];
+
+    static RPSportsBaseScene* spInstance;
 };
 
 //! @}
