@@ -1,5 +1,6 @@
 #include <Pack/RPKernel.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbBatting2D.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbGameText2D.h>
 
 // The layout utility is linked from the original object until its interface
 // is recovered. Keep the external declarations local to this translation unit.
@@ -51,11 +52,6 @@ inline void RPUtlLayoutObjBase::SetTextBox(int index,
     fn_801C43D0(this, index, pTextBox);
 }
 
-class RPBsbGameText2D {
-public:
-    static RPBsbGameText2D* spInstance;
-    RPSysMessage* GetMessage() const;
-};
 
 namespace {
 struct LayoutNames {

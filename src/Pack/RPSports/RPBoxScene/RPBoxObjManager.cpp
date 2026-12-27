@@ -338,7 +338,8 @@ void RPBoxObjManager::DrawPlayers() {
             }
             if (bag->flags & 1) fn_802F8F10(bag);
             break;
-        case RPGrpRenderer::RENDERPASS_3DOPA: break;
+        case RPGrpRenderer::RENDERPASS_SVBEFORE: break;
+        case RPGrpRenderer::RENDERPASS_SV: break;
         default: break;
         }
         if (RPGrpRenderer::sCurrentViewNo == 4) {

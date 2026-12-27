@@ -18,6 +18,8 @@ public:
         void PlayReverse();
         void Reset();
         void HoldFirstFrame();
+        void Stop();
+        void Resume();
         bool IsFinished() const;
 
     private:

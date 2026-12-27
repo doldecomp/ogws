@@ -13,6 +13,12 @@ class RPSportsLytPlayerIntro;
 class RPSportsSkipAButton;
 class RPSportsLytABPress;
 class RPSportsCpuData;
+class RPSportsLytSkillGraph;
+class RPSportsLytVsPlayer;
+class RPSportsLytTrainingResult;
+class RPSportsLytTrainingRanking;
+class RPSportsLytReplay;
+class RPSportsResultSequence;
 
 /**
  * @brief Base class for Sports Pack scenes
@@ -54,20 +60,44 @@ public:
     RPSportsLytABPress* GetABPress() const { return mpABPress; }
     RPSportsLytPlayerIntro* GetPlayerIntro() const { return mpPlayerIntro; }
 
+    void SetSkipEnabled(bool enabled) {
+        if (mMode != 1) {
+            mSkipEnabled = enabled;
+        }
+    }
+    RPSportsResultSequence* GetResultSequence() const { return mpResultSequence; }
+
 private:
-    char unk44[0x54 - 0x44];
+    void ConfigureCommon() DECOMP_DONT_INLINE;
+    void LoadCommon() DECOMP_DONT_INLINE;
+    void ResetCommon() DECOMP_DONT_INLINE;
+    void CalculateCommon() DECOMP_DONT_INLINE;
+    void DrawCommon() DECOMP_DONT_INLINE;
+    bool CheckSkip(int channel);
+    bool CheckSkip();
+    void StartResult();
+
+    int mMode; // at 0x44
+    int mEvent;
+    int mBlur;
+    f32 mBlurAlpha;
     int mSport; // at 0x54
-    char unk58[0x60 - 0x58];
+    int mSkipEnabled;
+    int mDrawFade;
     RPSysMessage* mpMessage; // at 0x60
-    char unk64[0x6C - 0x64];
+    RPSysMessage* mpCommonMessage;
+    RPSportsLytSkillGraph* mpSkillGraph;
     RPSportsWipeText3D* mpWipeText;          // at 0x6C
     RPSportsLytGameStart* mpGameStart;       // at 0x70
     RPSportsLytPlayerIntro* mpPlayerIntro;   // at 0x74
-    char unk78[4];
+    RPSportsLytVsPlayer* mpVsPlayer;
     RPSportsSkipAButton* mpSkipAButton; // at 0x7C
-    char unk80[0x90 - 0x80];
+    RPSportsLytTrainingResult* mpTrainingResult;
+    RPSportsLytTrainingRanking* mpTrainingRanking;
+    RPSportsLytReplay* mpReplay;
+    char unk8C[4];
     RPSportsCpuData* mpCpuData; // at 0x90
-    char unk94[4];
+    RPSportsResultSequence* mpResultSequence;
     RPSportsLytABPress* mpABPress; // at 0x98
 
     static RPSportsBaseScene* spInstance;
