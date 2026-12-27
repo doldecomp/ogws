@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolSequenceManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsSoundBase.h>
 #include <Pack/RPSports/RPGolScene/RPGolConfig.h>
@@ -20,13 +21,13 @@
 #include <Pack/RPSystem/RPSysResourceManager.h>
 
 class RPGolClubManager;
-class RPGolSequenceManager;
+
 struct GolfDemoContext;
 
 RPGolMain* lbl_804BF850;
 extern GolfDemoContext* lbl_804BF868;
 extern RPGolClubManager* lbl_804BF900;
-extern RPGolSequenceManager* lbl_804BF920;
+
 
 extern "C" void fn_801EE518(RPGolScene*, bool);
 extern "C" void fn_80294008();
@@ -53,11 +54,6 @@ extern "C" void fn_802A9FE0(RPGolClubManager*);
 extern "C" void fn_802A993C(RPGolClubManager*);
 extern "C" void fn_802AAC10();
 extern "C" void fn_802AABCC();
-extern "C" void fn_802AD6A4();
-extern "C" void fn_802AD660();
-extern "C" void fn_802AC2B0(RPGolSequenceManager*);
-extern "C" void fn_802AC2AC(RPGolSequenceManager*);
-extern "C" void fn_802AC238(RPGolSequenceManager*);
 
 class RPGolSound : public RPGolSoundBase {
 public:
@@ -115,7 +111,7 @@ void RPGolMain::Configure() {
     lbl_804BF870->ConfigureLayout();
     RPGolGlobal::CreateInstance();
     fn_8029DCC0();
-    fn_802AD6A4();
+    RPGolSequenceManager::CreateInstance();
     RPGolString::CreateInstance();
     RPGolResourceManager::CreateInstance();
     fn_802AAC10();
@@ -160,7 +156,7 @@ void RPGolMain::LoadResource() {
     fn_802AA044(lbl_804BF900);
     lbl_804BF8D0->LoadResource();
     lbl_804BF860->LoadResource();
-    fn_802AC2AC(lbl_804BF920);
+    lbl_804BF920->LoadResource();
     fn_8029CAA8(lbl_804BF8C4);
     LoadEffects();
     fn_80295038(lbl_804BF870);
@@ -171,7 +167,7 @@ void RPGolMain::Reset() {
     mUnk11 = false;
     lbl_804BF948->Reset();
     fn_8029D994(lbl_804BF8C4);
-    fn_802AC2B0(lbl_804BF920);
+    lbl_804BF920->Reset();
     fn_80293978(lbl_804BF868);
     lbl_804BF890->Reset();
     fn_802A9FE0(lbl_804BF900);
@@ -204,7 +200,7 @@ void RPGolMain::Update() {
         if (!lbl_804BF860->IsDemoPlaying()) {
             lbl_804BF8D0->Step();
         }
-        fn_802AC238(lbl_804BF920);
+        lbl_804BF920->Update();
         lbl_804BF860->CheckTransition();
         for (int i = 0; i < 4; ++i) {
             lbl_804BF890->Step(i == 3);
@@ -224,7 +220,7 @@ void RPGolMain::Update() {
         fn_80292C7C(lbl_804BF868);
         lbl_804BF8D0->UpdateGuide();
     } else {
-        fn_802AC238(lbl_804BF920);
+        lbl_804BF920->Update();
     }
     fn_802922F8(lbl_804BF868);
     lbl_804BF890->UpdateModels();
@@ -235,7 +231,7 @@ void RPGolMain::Update() {
 void RPGolMain::Exit() {
     RPGolGlobal::DestroyInstance();
     fn_8029DC7C();
-    fn_802AD660();
+    RPGolSequenceManager::DestroyInstance();
     RPGolString::DestroyInstance();
     RPGolResourceManager::DestroyInstance();
     fn_802AABCC();

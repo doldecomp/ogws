@@ -403,11 +403,15 @@ void RPBsbSequenceRenzoku::PlayCombo(int combo) {
 
 void RPBsbSequenceRenzoku::UpdateBatting(State*) {
     static const int milestones[] = {99, 100, 101, 102, 103, 104};
-    RPBsbTrainingBall* ball = mpBall;
-    RPBsbTrainingBallData* data = ball->data;
+    RPBsbTrainingBallData* data;
+    RPBsbTrainingBall* ball;
+    RPBsbField* field;
+    bool missed;
+    ball = mpBall;
+    data = ball->data;
     nw4r::math::VEC3 position = fn_80254AD0(data);
-    RPBsbField* field = mpArgs->field;
-    bool missed = false;
+    field = mpArgs->field;
+    missed = false;
     UpdateActors(mStep);
     mTimer += mStep;
     if (data->hit) {

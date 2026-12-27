@@ -7,6 +7,7 @@ class RPGolPhaseObject : public RP_DEBUG_STUB_1 {};
 class RPGolPhaseBase : public RPGolPhaseObject {
 public:
     virtual ~RPGolPhaseBase() = 0;
+    virtual void Update() = 0;
 
     void ResetPhase();
     void BeginFrame();

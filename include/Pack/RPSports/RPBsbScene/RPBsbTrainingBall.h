@@ -4,7 +4,8 @@
 #include <nw4r/math.h>
 
 struct RPBsbTrainingBallData {
-    u8 unk0[0xAB];
+    u8 unk0[0xAA];
+    bool contact;
     bool landed;
     bool hit;
     bool inPlay;
@@ -28,7 +29,12 @@ public:
     nw4r::math::VEC3 scale;
     u8 unk24[0x78 - 0x24];
     f32 lifetime;
-    u8 unk7C[0x94 - 0x7C];
+    struct Collision {
+        u8 unk0[0xC];
+        int type;
+    };
+    Collision* collision;
+    u8 unk80[0x94 - 0x80];
 };
 
 #endif

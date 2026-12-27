@@ -13,6 +13,7 @@ public:
     virtual int VF_0x1C();
     virtual void Stop();
 
+    void SetLayout(RPBsbLytAreaHit* layout) { mpLayout = layout; }
     void Show();
     void HideBall(int index);
     void PlayHit(int index, RPBsbLytAreaHit::HitScore score);

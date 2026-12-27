@@ -15,6 +15,7 @@ public:
     virtual int Update();
     virtual int VF_0x1C();
     virtual void Stop();
+    void SetLayout(RPUtlLayoutSimpleBase* layout) { mpResult = layout; }
 
 private:
     RPUtlLayoutSimpleBase* mpResult;

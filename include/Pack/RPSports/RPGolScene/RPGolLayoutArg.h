@@ -16,6 +16,7 @@ public:
     RPGolLayoutArg() : mUnkBC(false), mUnkC0(1), mUnkC4(true),
                        mUnkC5(false), mUnkC8(0), mUnkCC(true) {}
 
+    void SetHintVisible(bool visible) { mHintVisible = visible; }
     f32 GetWindSpeed() const;
     f32 GetDistance() const;
     f32 GetHeight() const;
@@ -43,7 +44,9 @@ private:
     bool mTryAgain;
     int mLie;
     bool mUnk80;
-    u8 mUnk81[0x3B];
+    u8 mUnk81[0xB4 - 0x81];
+    bool mHintVisible;
+    u8 mUnkB5[7];
     bool mUnkBC;
     int mUnkC0;
     bool mUnkC4;
