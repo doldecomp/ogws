@@ -10,6 +10,8 @@
 class RPSportsWipeText3D;
 class RPSportsLytGameStart;
 class RPSportsLytPlayerIntro;
+class RPSportsSkipAButton;
+class RPSportsLytABPress;
 
 /**
  * @brief Base class for Sports Pack scenes
@@ -45,16 +47,24 @@ public:
 
     RPSportsWipeText3D* GetWipeText() const { return mpWipeText; }
     RPSportsLytGameStart* GetGameStart() const { return mpGameStart; }
+    int GetSport() const { return mSport; }
+    RPSportsSkipAButton* GetSkipAButton() const { return mpSkipAButton; }
+    RPSportsLytABPress* GetABPress() const { return mpABPress; }
     RPSportsLytPlayerIntro* GetPlayerIntro() const { return mpPlayerIntro; }
 
 private:
-    char unk44[0x60 - 0x44];
+    char unk44[0x54 - 0x44];
+    int mSport; // at 0x54
+    char unk58[0x60 - 0x58];
     RPSysMessage* mpMessage; // at 0x60
     char unk64[0x6C - 0x64];
     RPSportsWipeText3D* mpWipeText;          // at 0x6C
     RPSportsLytGameStart* mpGameStart;       // at 0x70
     RPSportsLytPlayerIntro* mpPlayerIntro;   // at 0x74
-    char unk78[0x9C - 0x78];
+    char unk78[4];
+    RPSportsSkipAButton* mpSkipAButton; // at 0x7C
+    char unk80[0x98 - 0x80];
+    RPSportsLytABPress* mpABPress; // at 0x98
 
     static RPSportsBaseScene* spInstance;
     static wchar_t sEmptyMessage[4];
