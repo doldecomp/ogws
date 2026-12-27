@@ -178,52 +178,54 @@ void RPBowChallengeDataManager::updateObstacleCollisionBounds() {
                 CollisionTriangleState* pPart = &pObstacle->triangles[j];
                 f32 scaleX = pObstacle->baseScale;
 
-                pPart->vec0 = nw4r::math::VEC3(
+                pPart->vertices[0] = nw4r::math::VEC3(
                     scaleX * shapeData.triangles[j].vertex[0].x,
                     scaleY * shapeData.triangles[j].vertex[0].y,
                     scaleZ * shapeData.triangles[j].vertex[0].z
                 );
 
-                pPart->vec1 = nw4r::math::VEC3(
+                pPart->vertices[1] = nw4r::math::VEC3(
                     scaleX * shapeData.triangles[j].vertex[1].x,
                     scaleY * shapeData.triangles[j].vertex[1].y,
                     scaleZ * shapeData.triangles[j].vertex[1].z
                 );
 
-                pPart->vec2 = nw4r::math::VEC3(
+                pPart->vertices[2] = nw4r::math::VEC3(
                     scaleX * shapeData.triangles[j].vertex[2].x,
                     scaleY * shapeData.triangles[j].vertex[2].y,
                     scaleZ * shapeData.triangles[j].vertex[2].z
                 );
 
                 // Transforms each vertex by the body matrix (in-place)
-                nw4r::math::VEC3Transform(&pPart->vec0, &mtx1, &pPart->vec0);
-                nw4r::math::VEC3Transform(&pPart->vec1, &mtx1, &pPart->vec1);
-                nw4r::math::VEC3Transform(&pPart->vec2, &mtx1, &pPart->vec2);
+                nw4r::math::VEC3Transform(&pPart->vertices[0], &mtx1, &pPart->vertices[0]);
+                nw4r::math::VEC3Transform(&pPart->vertices[1], &mtx1, &pPart->vertices[1]);
+                nw4r::math::VEC3Transform(&pPart->vertices[2], &mtx1, &pPart->vertices[2]);
 
                 // Computes all four differences before any cross product
-                nw4r::math::VEC3 diff10 = pPart->vec1 - pPart->vec0;
-                nw4r::math::VEC3 diff20 = pPart->vec2 - pPart->vec0;
-                nw4r::math::VEC3 diff21 = pPart->vec2 - pPart->vec1;
-                nw4r::math::VEC3 diff02 = pPart->vec0 - pPart->vec2;
+                nw4r::math::VEC3 diff10 = pPart->vertices[1] - pPart->vertices[0];
+                nw4r::math::VEC3 diff20 = pPart->vertices[2] - pPart->vertices[0];
+                nw4r::math::VEC3 diff21 = pPart->vertices[2] - pPart->vertices[1];
+                nw4r::math::VEC3 diff02 = pPart->vertices[0] - pPart->vertices[2];
 
                 // Primary surface normal
                 nw4r::math::VEC3Cross(&pPart->cross0, &diff10, &diff20);
                 nw4r::math::VEC3Normalize(&pPart->cross0, &pPart->cross0);
 
                 // Edge normals
-                nw4r::math::VEC3Cross(&pPart->cross1, &diff10, &pPart->cross0);
-                nw4r::math::VEC3Cross(&pPart->cross2, &diff21, &pPart->cross0);
-                nw4r::math::VEC3Cross(&pPart->cross3, &diff02, &pPart->cross0);
+                nw4r::math::VEC3Cross(&pPart->edgeNormals[0], &diff10, &pPart->cross0);
+                nw4r::math::VEC3Cross(&pPart->edgeNormals[1], &diff21, &pPart->cross0);
+                nw4r::math::VEC3Cross(&pPart->edgeNormals[2], &diff02, &pPart->cross0);
 
-                nw4r::math::VEC3Normalize(&pPart->cross1, &pPart->cross1);
-                nw4r::math::VEC3Normalize(&pPart->cross2, &pPart->cross2);
-                nw4r::math::VEC3Normalize(&pPart->cross3, &pPart->cross3);
+                nw4r::math::VEC3Normalize(&pPart->edgeNormals[0], &pPart->edgeNormals[0]);
+                nw4r::math::VEC3Normalize(&pPart->edgeNormals[1], &pPart->edgeNormals[1]);
+                nw4r::math::VEC3Normalize(&pPart->edgeNormals[2], &pPart->edgeNormals[2]);
 
                 // Compute plane/edge bias
-                nw4r::math::VEC3 diff01 = pPart->vec0 - pPart->vec1;
-                pPart->edgeBias = -nw4r::math::VEC3Dot(&diff01, &pPart->cross2);
+                nw4r::math::VEC3 diff01 = pPart->vertices[0] - pPart->vertices[1];
+                pPart->edgeBias = -nw4r::math::VEC3Dot(&diff01, &pPart->edgeNormals[1]);
             }
         }
     }
 }
+
+void RPBowChallengeDataManager::fn_80340304() {}
