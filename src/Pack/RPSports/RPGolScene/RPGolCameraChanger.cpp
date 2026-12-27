@@ -7,7 +7,7 @@ extern "C" bool fn_802C4818(RPGolCameraZoom* camera);
 
 bool RPGolCameraChanger::IsBallDistant(const RPGolCameraShot* camera) const {
     return PSVECSquareDistance(camera->GetPosition(),
-                               lbl_804BF890->mpCurrentBall->mpPosition) > 2500.0f;
+                               lbl_804BF890->mpCurrentBall->GetPosition()) > 2500.0f;
 }
 
 bool RPGolCameraChanger::CheckZoom(RPGolCameraZoom* camera) {

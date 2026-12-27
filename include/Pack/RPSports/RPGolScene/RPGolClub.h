@@ -4,17 +4,41 @@
 #include <nw4r/math.h>
 
 struct ClubSettings {
-    u8 pad[0x54];
+    u8 pad[0x37];
+    bool finished;
+    u8 pad38[0x1C];
     Vec position;
     u8 pad60[0xC];
     u16 surface;
-    u8 pad6E[0x12];
+    u8 pad6E[0xA];
+    int strokes;
+    int limit;
     bool useModelA;
+    u8 pad81[0x4B];
+
+    bool AtLimit() const { return limit == strokes + 2; }
 };
 
 struct ClubContext {
-    u8 pad[0x334];
+    u8 pad[4];
+    ClubSettings players[4];
     ClubSettings* settings;
+    int playerCount;
+    bool mUnk33C;
+
+    int CurrentIndex() const { return settings - players; }
+    bool ShowBall(int i) const {
+        if (players[i].strokes <= 0) {
+            return false;
+        }
+        if (i == CurrentIndex() && !mUnk33C) {
+            return true;
+        }
+        if (players[i].finished || players[i].AtLimit()) {
+            return false;
+        }
+        return true;
+    }
 };
 
 extern ClubContext* lbl_804BF8D0;

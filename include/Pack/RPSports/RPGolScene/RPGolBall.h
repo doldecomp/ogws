@@ -1,28 +1,53 @@
 #ifndef RP_GOL_BALL_H
 #define RP_GOL_BALL_H
-#include <Pack/types_pack.h>
+#include <Pack/RPSports/RPGolScene/RPGolModel.h>
 #include <nw4r/math.h>
 
-class RPGolBall {
+class RPGolBall : public RPGolModel {
 public:
-    u8 unk00[0x4C];
-    Vec* mpPosition;
-    u8 mUnk50[0x34];
+    explicit RPGolBall(bool special = false);
+    virtual ~RPGolBall();
+
+    u8 mUnk50[0xC];
+    bool mMoving;
+    bool mUnk5D;
+    u8 mUnk5E[0x26];
     f32 mSpeed;
     u8 mUnk88[8];
     u16 mState;
-    u8 mUnk92[0x82];
+    u8 mUnk92[0x26];
+    bool mUnkB8;
+    u8 mUnkB9[0x5B];
     int mUnk114;
     u8 mUnk118[0x20];
     int mUnk138;
+    u8 mUnk13C[0x70];
 
     bool IsActive() const { return mUnk138 == 0 && mUnk114 >= 0; }
 };
 
-class RPGolBallManager {
+class RPGolBalloon;
+class RPGolBallManagerBase : public RP_DEBUG_STUB_1 {};
+
+class RPGolBallManager : public RPGolBallManagerBase {
 public:
-    u8 unk00[0x6B4];
+    static void CreateInstance();
+    static void DestroyInstance();
+    RPGolBallManager();
+    virtual ~RPGolBallManager();
+    void LoadResource();
+    void Reset();
+    void StartHole();
+    void UpdateModels();
+    void Step(bool last);
+    void Update();
+    void Draw();
+    void ResetBalloons();
+    void OnCameraChange();
+
+    RPGolBall mBalls[4];
     RPGolBall* mpCurrentBall;
+    RPGolBalloon* mpBalloons;
 };
 
 extern RPGolBallManager* lbl_804BF890;

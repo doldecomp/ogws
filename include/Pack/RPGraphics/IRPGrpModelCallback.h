@@ -27,6 +27,8 @@ public:
     virtual void ReferViewMtx(RPGrpModel*) {} // at 0x18
 };
 
+inline IRPGrpModelCallback::~IRPGrpModelCallback() {}
+
 //! @}
 
 #endif

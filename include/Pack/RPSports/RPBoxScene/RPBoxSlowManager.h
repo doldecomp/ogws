@@ -11,6 +11,7 @@ public:
     void Update();
     void Start(int preset);
     void Start(f32 speed, u16 enter, u16 hold, u16 exit);
+    bool IsNormal() const { return 1.0f == mSpeed; }
 
 private:
     enum Phase { Normal, Hold, Enter, Exit };

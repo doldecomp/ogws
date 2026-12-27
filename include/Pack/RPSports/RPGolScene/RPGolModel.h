@@ -1,13 +1,17 @@
 #ifndef RP_GOL_MODEL_H
 #define RP_GOL_MODEL_H
+#include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
 
 class RPGrpModel;
 
-struct RPGolModel {
+struct RPGolModelBase : public RP_DEBUG_STUB_1 {};
+
+struct RPGolModel : public RPGolModelBase {
     RPGolModel();
 
-    u32 mUnk0;
+    const Vec* GetPosition() const { return reinterpret_cast<const Vec*>(mpPosition); }
+
     RPGrpModel* mpModel;
     u32 mUnk8;
     f32 mRotation[3][3];

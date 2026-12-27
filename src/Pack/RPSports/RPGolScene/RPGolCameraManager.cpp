@@ -41,7 +41,6 @@ extern "C" void fn_80294A08(TiltContext*, RPGolCameraBase*);
 extern "C" void fn_802949EC(TiltContext*, RPGolCameraMap*);
 extern "C" void fn_802949D0(TiltContext*, RPGolCameraStatic*);
 extern "C" void fn_802949B4(TiltContext*, RPGolCameraTilt*);
-extern "C" void fn_8029B240(RPGolBallManager*);
 extern "C" bool fn_8029C178(RPGolCameraShot*);
 extern "C" void fn_8029C180(RPGolCameraShot*);
 extern "C" void fn_802B51D0(RPGolCameraMap*, int);
@@ -92,7 +91,7 @@ inline void RPGolCameraManager::Select(RPGolCameraBase* next) {
     } else {
         mpPrimary = next;
     }
-    fn_8029B240(lbl_804BF890);
+    lbl_804BF890->OnCameraChange();
     RPGolCameraBase::ResetOffset();
     mOffsetTimer = 0;
 }
@@ -161,7 +160,7 @@ static inline bool IsInsideCup(const Vec& position, const Vec& cup) {
 
 void RPGolCameraManager::Update() {
     RPGolBall* ball = lbl_804BF890->mpCurrentBall;
-    const Vec* position = ball->mpPosition;
+    const Vec* position = ball->GetPosition();
     const Vec* cup = fn_80292294(lbl_804BF868);
     ClubSettings* settings = lbl_804BF8D0->settings;
 

@@ -12,8 +12,15 @@ struct BoxRules {
     u16 flags;
 };
 
+class RPBoxSlowManager;
+struct BoxDirectorRoster;
+
 struct BoxContext {
-    u8 pad[0xB0];
+    u8 pad[0x9C];
+    BoxDirectorRoster* roster;
+    u8 padA0[8];
+    RPBoxSlowManager* slow;
+    u8 padAC[4];
     BoxState* state;
     BoxRules* rules;
 };

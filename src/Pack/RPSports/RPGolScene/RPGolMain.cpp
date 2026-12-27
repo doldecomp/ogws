@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolMain.h>
 #include <Pack/RPSports/RPGolScene/RPGolScene.h>
@@ -36,7 +37,6 @@ public:
     }
 };
 
-class RPGolBallManager;
 class RPGolClubManager;
 class RPGolSequenceManager;
 class RPGolLayoutManager;
@@ -44,7 +44,6 @@ struct GolfDemoContext;
 
 RPGolMain* lbl_804BF850;
 extern GolfDemoContext* lbl_804BF868;
-extern RPGolBallManager* lbl_804BF890;
 extern RPGolConfig* lbl_804BF8C4;
 extern RPGolClubManager* lbl_804BF900;
 extern RPGolSequenceManager* lbl_804BF920;
@@ -69,14 +68,6 @@ extern "C" void fn_80295038(TiltContext*);
 extern "C" void fn_80294A24(TiltContext*);
 extern "C" void fn_802946DC(TiltContext*);
 extern "C" void fn_80294564(TiltContext*);
-extern "C" void fn_8029BB18();
-extern "C" void fn_8029BAD4();
-extern "C" void fn_8029B91C(RPGolBallManager*);
-extern "C" void fn_8029B8BC(RPGolBallManager*);
-extern "C" void fn_8029B7F0(RPGolBallManager*);
-extern "C" void fn_8029B57C(RPGolBallManager*);
-extern "C" void fn_8029B554(RPGolBallManager*, bool);
-extern "C" void fn_8029B43C(RPGolBallManager*);
 extern "C" void fn_8029DCC0();
 extern "C" void fn_8029DC7C();
 extern "C" void fn_8029D994(RPGolConfig*);
@@ -184,7 +175,7 @@ void RPGolMain::Configure() {
     RPGolResourceManager::CreateInstance();
     fn_802AAC10();
     fn_80294008();
-    fn_8029BB18();
+    RPGolBallManager::CreateInstance();
     fn_802AA380();
     fn_802A344C();
     RPGolCameraManager::CreateInstance();
@@ -220,7 +211,7 @@ void RPGolMain::LoadResource() {
     fn_8029507C(lbl_804BF870);
     RPGolGlobal::GetInstance()->Update();
     fn_80293B90(lbl_804BF868);
-    fn_8029B91C(lbl_804BF890);
+    lbl_804BF890->LoadResource();
     fn_802AA044(lbl_804BF900);
     fn_802A3254(lbl_804BF8D0);
     lbl_804BF860->LoadResource();
@@ -237,7 +228,7 @@ void RPGolMain::Reset() {
     fn_8029D994(lbl_804BF8C4);
     fn_802AC2B0(lbl_804BF920);
     fn_80293978(lbl_804BF868);
-    fn_8029B8BC(lbl_804BF890);
+    lbl_804BF890->Reset();
     fn_802A9FE0(lbl_804BF900);
     fn_802A3178(lbl_804BF8D0);
     lbl_804BF860->Reset();
@@ -254,7 +245,7 @@ void RPGolMain::StartHole(int player) {
         fn_802937C8(lbl_804BF868);
     }
     fn_802A30F8(lbl_804BF8D0, player);
-    fn_8029B7F0(lbl_804BF890);
+    lbl_804BF890->StartHole();
     lbl_804BF860->StartHole(player);
     fn_802936A0(lbl_804BF868, player);
     fn_802A993C(lbl_804BF900);
@@ -271,9 +262,9 @@ void RPGolMain::Update() {
         fn_802AC238(lbl_804BF920);
         lbl_804BF860->CheckTransition();
         for (int i = 0; i < 4; ++i) {
-            fn_8029B554(lbl_804BF890, i == 3);
+            lbl_804BF890->Step(i == 3);
         }
-        fn_8029B43C(lbl_804BF890);
+        lbl_804BF890->Update();
         lbl_804BF860->Update();
         RPSndAudioMgr* audio = RPSndAudioMgr::GetInstance();
         RPGrpCamera* camera = lbl_804BF860->GetActive()->GetCamera();
@@ -291,7 +282,7 @@ void RPGolMain::Update() {
         fn_802AC238(lbl_804BF920);
     }
     fn_802922F8(lbl_804BF868);
-    fn_8029B57C(lbl_804BF890);
+    lbl_804BF890->UpdateModels();
     fn_802A2CB4(lbl_804BF8D0);
     fn_80294A24(lbl_804BF870);
 }
@@ -304,7 +295,7 @@ void RPGolMain::Exit() {
     RPGolResourceManager::DestroyInstance();
     fn_802AABCC();
     fn_80293FC4();
-    fn_8029BAD4();
+    RPGolBallManager::DestroyInstance();
     fn_802AA33C();
     fn_802A3408();
     RPGolCameraManager::DestroyInstance();
