@@ -13,6 +13,10 @@ public:
     s32 GetCurrentEvent() const { return mCurrentEvent; }
     s32 GetMode() const { return mUnk8; }
 
+    int GetGolfStage() const { return mUnk10; }
+    void SetGolfStage(int stage) { mUnk10 = stage; }
+    int GetGolfCourse() const { return mUnkAC; }
+
     u32 GetRound() const { return mRound; }
     u32 BeginRound() {
         mCurrentSport = mSports[mRound];

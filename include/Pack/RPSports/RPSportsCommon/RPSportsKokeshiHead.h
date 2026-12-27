@@ -9,6 +9,7 @@ public:
     virtual ~RPSportsKokeshiHead() override;
 
     void Init();
+    bool IsFavorite() const { return mAdditionalInfo.favorite; }
     void Calc(bool useSecondGroup);
     void SetTransform(const EGG::Matrix34f& rMtx, const EGG::Vector3f& rScale);
 

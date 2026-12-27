@@ -19,7 +19,6 @@ struct GolfDemoContext;
 extern GolfDemoContext* lbl_804BF868;
 extern "C" void fn_801AF58C(RPGrpRenderer*, int, RPGrpScreen*);
 extern "C" void fn_801AF454(RPGrpRenderer*);
-extern "C" bool fn_8029CB14();
 extern "C" void fn_80290BA4(GolfDemoContext*);
 extern "C" void fn_802917A0(GolfDemoContext*);
 extern "C" void fn_8029126C(GolfDemoContext*);
@@ -210,7 +209,7 @@ void RPGolDrawManager::SetMapScale(f32 scale) {
 }
 
 bool RPGolDrawManager::HideInset() const {
-    if (fn_8029CB14()) return true;
+    if (RPGolConfig::IsSpecial()) return true;
     return lbl_804BF8C4->mode == 1 && lbl_804BF860->IsDemoPlaying();
 }
 

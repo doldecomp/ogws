@@ -13,7 +13,6 @@
 extern "C" {
 bool fn_802B9624(RPGolSequenceTarget*);
 void fn_802B9648(RPGolSequenceTarget*, int, int, int);
-bool fn_8029D3AC();
 EGG::CoreController* fn_802A0CA8(ClubSettings*);
 void fn_8029E62C(ClubSettings*, int);
 }
@@ -113,7 +112,7 @@ void RPGolSequenceManager::ResetHint(bool show) {
     manager->mIdleFrames = 0;
     manager->mResetBalloons = show;
     bool firstPlay = false;
-    if (fn_8029D3AC() &&
+    if (RPGolConfig::IsTraining() &&
         RPSportsPlayerMgr::GetInstance()->GetPlayer(lbl_804BF8D0->CurrentIndex())
             ->GetTrainingPlayCount() == 0) {
         firstPlay = true;

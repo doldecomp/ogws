@@ -33,11 +33,6 @@ void fn_802A0320(ClubSettings*, int);
 void fn_802B25D0();
 void fn_802B240C();
 void fn_802B23BC();
-bool fn_8029D3AC();
-int fn_8029CB1C();
-int fn_8029CC54(int, int);
-bool fn_8029CB14();
-bool fn_8029CB74();
 const Vec* fn_80292294(GolfDemoContext*);
 void fn_8029E684(ClubSettings*);
 void fn_8029E62C(ClubSettings*, int);
@@ -137,10 +132,10 @@ void RPGolPlayerManager::LoadResource() {
 
 void RPGolPlayerManager::Reset() {
     settings = players;
-    if (fn_8029D3AC()) {
+    if (RPGolConfig::IsTraining()) {
         settings += RPSportsPlayerMgr::GetInstance()->GetCurrentPlayer();
     } else if (static_cast<u32>(lbl_804BF8C4->mode - 9) <= 3) {
-        SetOrder(fn_8029CB1C());
+        SetOrder(RPGolConfig::GetHoleIndex());
         settings = &players[order[0]];
     }
     mUnk33C = false;
@@ -337,7 +332,7 @@ void RPGolPlayerManager::UpdateLayout() {
     arg->mWindSpeed = fn_80290FA0(lbl_804BF868);
     arg->mClubIndex = lbl_804BF900->index;
     arg->mUnkCC = !fn_8029256C(lbl_804BF868);
-    if (fn_8029CB14()) arg->mUnk38 = true;
+    if (RPGolConfig::IsSpecial()) arg->mUnk38 = true;
 }
 
 bool RPGolPlayerManager::AllFinished() const {
@@ -380,7 +375,7 @@ void RPGolPlayerManager::SetOrder(int hole) {
     SetOrder(previous);
     int scores[4];
     int sorted[4];
-    for (int i = 0; i < playerCount; ++i) scores[i] = fn_8029CC54(previous, i);
+    for (int i = 0; i < playerCount; ++i) scores[i] = RPGolConfig::GetScore(previous, i);
     for (int i = 0; i < playerCount; ++i) {
         int best = 999;
         int player = playerCount;
@@ -402,7 +397,7 @@ void RPGolPlayerManager::FinishCurrent() {
 }
 
 void RPGolPlayerManager::CheckFirstShot() {
-    if (!fn_8029CB74()) {
+    if (!RPGolConfig::IsFirstHole()) {
         firstShot = false;
         return;
     }
@@ -416,7 +411,7 @@ void RPGolPlayerManager::CheckFirstShot() {
             return;
         }
     }
-    if (fn_8029CB14()) {
+    if (RPGolConfig::IsSpecial()) {
         firstShot = false;
         return;
     }

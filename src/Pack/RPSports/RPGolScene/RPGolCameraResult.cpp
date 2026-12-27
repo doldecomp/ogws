@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolConfig.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraResult.h>
 
 #include <Pack/RPGraphics/RPGrpCamera.h>
@@ -13,7 +14,6 @@ struct RPGolCameraTarget {
 
 struct GolfDemoContext;
 extern GolfDemoContext* lbl_804BF868;
-extern "C" const char* fn_8029D978();
 extern "C" void fn_80290D50(GolfDemoContext*);
 extern "C" void fn_80290B4C(GolfDemoContext*, const VEC3&);
 extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
@@ -25,7 +25,7 @@ RPGolCameraResult::RPGolCameraResult() {
 
 void RPGolCameraResult::VF_0x14() {
     RPGrpCamera* camera = mpCamera;
-    const char* course = fn_8029D978();
+    const char* course = RPGolConfig::GetCourseName();
     fn_80290D50(lbl_804BF868);
     if (std::strcmp(course, "fc8") == 0) {
         camera->SetOrbit(655.0f, -27.0f, -2260.0f, -9.0f, 131.0f, 0.0f, -1.0f);

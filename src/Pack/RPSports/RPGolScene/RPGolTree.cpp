@@ -16,7 +16,6 @@ extern const u8 lbl_804C3F75;
 extern VEC3 lbl_804A89CC;
 extern "C" void fn_80291720(int, RPGrpModel*, int);
 extern "C" f32 fn_80295D74(const VEC3&, const VEC3&, const VEC3&);
-extern "C" const char* fn_8029D978();
 extern "C" int fn_802B66C4(const VEC3&, f32, const VEC3&, f32, f32, VEC3*, f32*);
 extern "C" int fn_802B687C(const VEC3&, f32, const VEC3&, f32, VEC3*, f32*);
 
@@ -53,7 +52,7 @@ void RPGolTree::SelectModel(const RPGolCameraBase* camera) {
             mpCurrentShadow = NULL;
         }
     } else if (camera->mType == 9) {
-        if (strcmp(fn_8029D978(), "fc16") == 0 && mType == 1 &&
+        if (strcmp(RPGolConfig::GetCourseName(), "fc16") == 0 && mType == 1 &&
             mPosition.z > 1800.0f) {
             mpCurrent = mpLod;
             mpCurrentShadow = NULL;

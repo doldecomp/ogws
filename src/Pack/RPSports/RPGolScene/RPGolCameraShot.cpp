@@ -20,7 +20,6 @@ extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
 extern "C" void fn_80290CFC(GolfDemoContext*);
 extern "C" const Vec* fn_80292294(GolfDemoContext*);
 extern "C" VEC3 fn_80296E30(const VEC3&, const VEC3&);
-extern "C" bool fn_8029D3AC();
 extern "C" void fn_802A3DE4(RPGolKCol*, const VEC2*, VEC3*, void*, void*, void*);
 
 f32 lbl_804BF8B8 = lbl_804C4110;
@@ -165,7 +164,7 @@ void RPGolCameraShot::UpdateAlternate() {
     back.x = -back.x;
     back.y = -back.y;
     f32 pitch, yaw, side, height, distance;
-    if (fn_8029D3AC()) {
+    if (RPGolConfig::IsTraining()) {
         pitch = 0.5f;
         yaw = -180.0f;
         side = 5.0f;

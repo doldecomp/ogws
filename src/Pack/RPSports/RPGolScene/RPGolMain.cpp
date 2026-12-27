@@ -42,11 +42,6 @@ extern "C" void fn_80292FA4(GolfDemoContext*);
 extern "C" void fn_80292F18(GolfDemoContext*);
 extern "C" void fn_80292C7C(GolfDemoContext*);
 extern "C" void fn_802922F8(GolfDemoContext*);
-extern "C" void fn_8029DCC0();
-extern "C" void fn_8029DC7C();
-extern "C" void fn_8029D994(RPGolConfig*);
-extern "C" const char* fn_8029D978();
-extern "C" void fn_8029CAA8(RPGolConfig*);
 extern "C" void fn_802AA380();
 extern "C" void fn_802AA33C();
 extern "C" void fn_802AA044(RPGolClubManager*);
@@ -110,7 +105,7 @@ void RPGolMain::Configure() {
     RPGolLayoutManager::CreateInstance();
     lbl_804BF870->ConfigureLayout();
     RPGolGlobal::CreateInstance();
-    fn_8029DCC0();
+    RPGolConfig::CreateInstance();
     RPGolSequenceManager::CreateInstance();
     RPGolString::CreateInstance();
     RPGolResourceManager::CreateInstance();
@@ -135,7 +130,7 @@ static inline void LoadEffects() {
 
 void RPGolMain::LoadResource() {
     const char* archive = RPGolString::GetInstance()->FormatSlot(
-        0, "glf_course_%s.carc", fn_8029D978());
+        0, "glf_course_%s.carc", RPGolConfig::GetCourseName());
     RPGolResourceManager::getGameArchive(archive);
 
     RPSndAudioMgr* audio = RPSndAudioMgr::GetInstance();
@@ -157,7 +152,7 @@ void RPGolMain::LoadResource() {
     lbl_804BF8D0->LoadResource();
     lbl_804BF860->LoadResource();
     lbl_804BF920->LoadResource();
-    fn_8029CAA8(lbl_804BF8C4);
+    lbl_804BF8C4->LoadResource();
     LoadEffects();
     fn_80295038(lbl_804BF870);
 }
@@ -166,7 +161,7 @@ void RPGolMain::Reset() {
     mUnk10 = false;
     mUnk11 = false;
     lbl_804BF948->Reset();
-    fn_8029D994(lbl_804BF8C4);
+    lbl_804BF8C4->Reset();
     lbl_804BF920->Reset();
     fn_80293978(lbl_804BF868);
     lbl_804BF890->Reset();
@@ -230,7 +225,7 @@ void RPGolMain::Update() {
 
 void RPGolMain::Exit() {
     RPGolGlobal::DestroyInstance();
-    fn_8029DC7C();
+    RPGolConfig::DestroyInstance();
     RPGolSequenceManager::DestroyInstance();
     RPGolString::DestroyInstance();
     RPGolResourceManager::DestroyInstance();

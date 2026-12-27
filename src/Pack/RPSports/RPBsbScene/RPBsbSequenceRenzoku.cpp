@@ -342,8 +342,8 @@ void RPBsbSequenceRenzoku::SetupTraining() {
     RPBsbField* field = mpArgs->field;
     fn_80257568(field, mpBatter);
     fn_802574C0(field, mpPitcher);
-    mPitches = 0;
     mBallIndex = -1;
+    mPitches = 0;
     mHits = 0;
     mCombo = 0;
     mBestCombo = 0;

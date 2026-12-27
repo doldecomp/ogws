@@ -1,6 +1,6 @@
+#include <Pack/RPSports/RPGolScene/RPGolConfig.h>
 #include <Pack/RPSports/RPGolScene/RPGolModel.h>
 
-extern "C" int fn_8029D438();
 extern const u8 lbl_804C3F7A;
 
 static const char* sResource = "G3D/glf_sky.brres";
@@ -8,7 +8,7 @@ static const char* sModel = "glf_sky";
 static const char* sAlternateModel = "glf_sky2";
 
 extern "C" void fn_802B56B8(RPGolModel* sky, void* a, void* b) {
-    const char* model = fn_8029D438() ? sAlternateModel : sModel;
+    const char* model = RPGolConfig::IsType3() ? sAlternateModel : sModel;
     RPGrpHandle handle = RPGolResourceManager::createModel(
         sResource, RPGolResourceManager::EArchive_GameCommon);
     sky->CreatePlaced(a, b, handle, model, 0, 0, 1, 0, 0);
