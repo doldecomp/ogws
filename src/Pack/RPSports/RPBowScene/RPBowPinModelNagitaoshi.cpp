@@ -1,19 +1,6 @@
 #include <Pack/RPSports/RPBowScene/RPBowPinModelNagitaoshi.h>
 
 /**
- * @brief Stub
- */
-void RPBowPinModelNagitaoshi::fn_80340304() {
-    ;
-}
-
-// Calls destructor
-// fn_803402FC()
-
-// Calls RPBowPinModelNagitaoshi::CopyMatrices
-// fn_803402F4()
-
-/**
  * @brief Destructor
  */
 RPBowPinModelNagitaoshi::~RPBowPinModelNagitaoshi() {}
@@ -35,14 +22,14 @@ void RPBowPinModelNagitaoshi::setModels(RPGrpModel* pRealModel, RPGrpModel* pRef
 /**
  * @brief Stub
  */
-void RPBowPinModelNagitaoshi::fn_8034021C() {
+void RPBowPinModelNagitaoshi::resetScene() {
     ;
 }
 
 /**
  * @brief Updates frames and matrices for the models
  */
-void RPBowPinModelNagitaoshi::updateModels() {
+void RPBowPinModelNagitaoshi::draw(void* /* pCtx */) {
     nw4r::math::MTX34 identityMtx;
     PSMTXIdentity(identityMtx);
 
@@ -62,7 +49,7 @@ void RPBowPinModelNagitaoshi::updateModels() {
 /**
  * @brief Stub
  */
-void RPBowPinModelNagitaoshi::fn_80340194() {
+void RPBowPinModelNagitaoshi::update() {
     ;
 }
 
@@ -71,12 +58,12 @@ void RPBowPinModelNagitaoshi::fn_80340194() {
  *
  * @param pOther Target model
  */
-void RPBowPinModelNagitaoshi::copyMatrices(RPGrpModel* pOther) {
+void RPBowPinModelNagitaoshi::EditWorldMtx(RPGrpModel* pOther) {
     for (int i = 0; i < 2; i++) {
         if (pOther == mpModels[i]) {
             for (u16 j = 0; j < 91; j++) {
                 nw4r::math::MTX34* pDst = pOther->ReferWorldMtx(j + 1);
-                const nw4r::math::MTX34* pSrc = &mMatrixPairs[j].realMtx;
+                const nw4r::math::MTX34* pSrc = &mMatrices[j][i];
                 *pDst = *pSrc;
             }
         }
@@ -98,7 +85,7 @@ void RPBowPinModelNagitaoshi::transformMatrix(int pinIndex, const nw4r::math::MT
 
     nw4r::math::MTX34 workMtx3;
     MTX34Mult(&workMtx3, pMtx, &workMtx4);
-    mMatrixPairs[pinIndex].realMtx = workMtx3;
+    mMatrices[pinIndex][0] = workMtx3;
 
     nw4r::math::MTX34 workMtx2;
     workMtx2._00 = 1.0f;  workMtx2._01 = 0.0f;  workMtx2._02 = 0.0f;  workMtx2._03 = 0.0f;
@@ -115,7 +102,7 @@ void RPBowPinModelNagitaoshi::transformMatrix(int pinIndex, const nw4r::math::MT
     workMtx0._13 *= -1.0f;
 
     MTX34Mult(&workMtx1, &workMtx0, &workMtx2);
-    mMatrixPairs[pinIndex].reflectionMtx = workMtx1;
+    mMatrices[pinIndex][1] = workMtx1;
 }
 
 /**
@@ -125,7 +112,7 @@ void RPBowPinModelNagitaoshi::transformMatrix(int pinIndex, const nw4r::math::MT
  */
 void RPBowPinModelNagitaoshi::clearMatrices(int startIndex) {
     for (s32 i = startIndex; i < 91; i++) {
-        mMatrixPairs[i].realMtx = nw4r::math::MTX34(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-        mMatrixPairs[i].reflectionMtx = nw4r::math::MTX34(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        mMatrices[i][0] = nw4r::math::MTX34(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        mMatrices[i][1] = nw4r::math::MTX34(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     }
 }
