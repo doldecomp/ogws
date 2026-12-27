@@ -58,7 +58,6 @@ nw4r::math::VEC3 fn_801BF308(const nw4r::math::VEC3*, const EGG::Vector3f*);
 void fn_80254AEC(RPBsbPitchBall*, const nw4r::math::VEC3*);
 void fn_801C14EC(RPSysKokeshi*, RPSysKokeshiOverloadInfo*);
 void fn_801C144C(RPSysKokeshi*);
-void fn_80263548(RPBsbPitcher*);
 int fn_8026EC18(RPBsbPitchMotion*, const char*);
 void fn_80262EDC(RPBsbPitcher*, f32);
 void fn_801C48F4(RPBsbStateMachine*, RPBsbPitcher::State*);
@@ -66,7 +65,6 @@ bool fn_801C4900(RPBsbStateMachine*, RPBsbPitcher::State*);
 void fn_801C4914(RPBsbStateMachine*);
 f32 fn_80254A5C(void*);
 nw4r::math::VEC3 fn_80254AD0(void*);
-void fn_802631E4(RPBsbPitcher*);
 void fn_8026EA24(RPBsbPitchMotion*, int, f32, f32);
 void fn_8026E8EC(RPBsbPitchMotion*, int, f32, f32);
 }
@@ -108,7 +106,7 @@ void RPBsbPitcher::Load() {
     SetClothes(&info);
     fn_801C14EC(mpKokeshi, &info);
     fn_801C144C(mpKokeshi);
-    fn_80263548(this);
+    LoadEquipment();
     mChest = fn_8026EC18(mpMotion, "chest");
     mLeftWrist = fn_8026EC18(mpMotion, "wrist_l");
     mRightWrist = fn_8026EC18(mpMotion, "wrist_r");
@@ -120,7 +118,7 @@ void RPBsbPitcher::Load() {
 }
 
 void RPBsbPitcher::Reset() {
-    fn_802631E4(this);
+    RPBsbFielder::Reset();
     fn_801C4914(this);
     mSpeed = sSpeed;
     mTimer = 0.0f;

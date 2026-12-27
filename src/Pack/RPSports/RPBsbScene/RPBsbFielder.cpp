@@ -1,3 +1,7 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbCtrl.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbTrainingBall.h>
+#include <Pack/RPKernel/RPSysKokeshi.h>
+#include <Pack/RPKernel/RPSysKokeshiOverloadInfo.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbFielderSequence.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
@@ -252,8 +256,8 @@ class RPBsbGlove : public RPUtlModelSimpleBase {
 public:
     RPBsbGlove();
     virtual ~RPBsbGlove();
-    virtual void Load(const char* file, const char* name);
-    virtual void LoadPattern(const char* file, const char* name, int, int frame);
+    virtual void Load(const char* file, const char* name, const char* label);
+    virtual void LoadPattern(const char* file, const char* name, const char* label, int frame);
     virtual void Reset();
     virtual void Update();
     virtual void Draw();
@@ -265,12 +269,12 @@ RPBsbGlove::RPBsbGlove() {}
 
 RPBsbGlove::~RPBsbGlove() {}
 
-void RPBsbGlove::Load(const char* file, const char* name) {
+void RPBsbGlove::Load(const char* file, const char* name, const char*) {
     fn_801C1838(this, file, name, 0, 0, 0);
     fn_801C17F8(this);
 }
 
-void RPBsbGlove::LoadPattern(const char* file, const char* name, int, int frame) {
+void RPBsbGlove::LoadPattern(const char* file, const char* name, const char*, int frame) {
     int handle = fn_801C1838(this, file, name, 0, 0, 0);
     fn_801C17F8(this);
     RPGrpModelAnm* anm = model->GetModelAnm();
@@ -329,6 +333,8 @@ public:
     virtual ~RPBsbFielderEffect();
     virtual void Start();
     virtual void Stop();
+    virtual void FollowFade();
+    virtual void ForceKill();
 };
 
 void RPBsbFielder::StopEffects() {
@@ -359,4 +365,207 @@ void RPBsbFielder::StartEffects(int force) {
         }
     }
     mEffectType = mpParams->unkC;
+}
+
+extern "C" {
+extern f32 lbl_804BE180;
+extern f32 lbl_804BE17C;
+f32 fn_801BEB1C(f32);
+VEC3 fn_80254AD0(RPBsbTrainingBallData*);
+VEC3 fn_801BF1CC(const VEC3&, const VEC3&);
+VEC3 fn_801BEC50(const nw4r::math::MTX34*, const VEC3&);
+void fn_801BEB18(nw4r::math::MTX34*);
+void fn_801C14EC(RPSysKokeshi*, RPSysKokeshiOverloadInfo*);
+void fn_801C144C(RPSysKokeshi*);
+int fn_8026EC18(RPBsbPitchMotion*, const char*);
+void fn_8026EC4C(RPBsbPitchMotion*, RPGrpModel*);
+}
+
+f32 RPBsbFielder::GetErrorRate() const {
+    const VEC3& velocity = reinterpret_cast<RPBsbTrainingBall*>(mpLink)->data->GetVelocity();
+    f32 speed = PSVECMag(reinterpret_cast<const Vec*>(&velocity)) / lbl_804BE180;
+    if (speed > 1.0f) {
+        speed = 1.0f;
+    } else if (speed < 0.0f) {
+        speed = 0.0f;
+    }
+    f32 time = mUnk3DC / mUnk3D8;
+    if (time > 1.0f) {
+        time = 1.0f;
+    } else if (time < 0.0f) {
+        time = 0.0f;
+    }
+    return reinterpret_cast<RPBsbCtrl*>(mpInput)->ScalePower(speed, time);
+}
+
+bool RPBsbFielder::CheckError(f32 chance) const {
+    if (reinterpret_cast<RPBsbTrainingBall*>(mpLink)->flagE) {
+        return false;
+    }
+    chance *= GetErrorRate();
+    return fn_801BEB1C(1.0f) < chance;
+}
+
+void RPBsbFielder::UpdateBallDirection() {
+    RPBsbTrainingBallData* data = reinterpret_cast<RPBsbTrainingBall*>(mpLink)->data;
+    VEC3 position = GetPosition();
+    position.y = 0.0f;
+    VEC3 ball = fn_80254AD0(data);
+    ball.y = 0.0f;
+    VEC3 delta = fn_801BF1CC(ball, position);
+    VEC3 start = fn_801BF1CC(ball, mStartPosition);
+    if (nw4r::math::VEC3Dot(&delta, &start) > 0.0f) {
+        mFlag3FD = true;
+    }
+}
+
+static inline VEC3 CopyPoint(const VEC3& point) {
+    VEC3 hand;
+    hand.x = point.x;
+    hand.y = point.y;
+    hand.z = point.z;
+    return hand;
+}
+
+static inline VEC3 TransformHand(const nw4r::math::MTX34* mtx, const VEC3& offset) {
+    return CopyPoint(fn_801BEC50(mtx, offset));
+}
+
+static inline VEC3 GetBallDelta(RPBsbTrainingBallData* data, const VEC3& hand) {
+    return fn_801BF1CC(fn_80254AD0(data), hand);
+}
+
+bool RPBsbFielder::CheckGlove(int requireInPlay) {
+    RPBsbTrainingBall* ball = reinterpret_cast<RPBsbTrainingBall*>(mpLink);
+    RPBsbTrainingBallData* data = ball->data;
+    if (!ball->active) {
+        return false;
+    }
+    if (requireInPlay && !data->inPlay) {
+        return false;
+    }
+    VEC3 hand = TransformHand(&mJointMtx, GetHandOffset());
+    VEC3 diff = GetBallDelta(data, hand);
+    if (PSVECMag(reinterpret_cast<const Vec*>(&diff)) < lbl_804BE17C && !data->flagA9) {
+        data->flagA9 = true;
+        return true;
+    }
+    return false;
+}
+
+void RPBsbFielder::Reset() {
+    RPBsbAvatar::Reset();
+    mVelocity.x = mVelocity.y = mVelocity.z = 0.0f;
+    mRunnerOffset.x = mRunnerOffset.y = mRunnerOffset.z = 0.0f;
+    mPrevPosition.x = mPrevPosition.y = mPrevPosition.z = 0.0f;
+    mDestination.x = mDestination.y = mDestination.z = 0.0f;
+    mTargetA.x = -1.0f;
+    mTargetA.y = 0.0f;
+    mTargetA.z = -1.0f;
+    mTargetB.x = 0.0f;
+    mTargetB.y = 1.0f;
+    mTargetB.z = 0.0f;
+    mTargetC.x = 0.0f;
+    mTargetC.y = 1.0f;
+    mTargetC.z = 0.0f;
+    mLastPosition.x = mLastPosition.y = mLastPosition.z = 0.0f;
+    mEffectOffset.x = mEffectOffset.y = mEffectOffset.z = 0.0f;
+    fn_801BEB18(&mGloveTransform);
+    mFlag3FD = false;
+    mSpeed = 0.0f;
+    mTimeA = 0.0f;
+    mTimeB = 0.0f;
+    mFlag3FE = false;
+    mFlag = false;
+    mDistanceRank = -1;
+    mAngleRank = -1;
+    mEffectsActive = false;
+    mEffectType = -1;
+    fn_801BEB18(&mJointMtx);
+    fn_801BEB18(&mEquipmentMtx[0]);
+    fn_801BEB18(&mEquipmentMtx[1]);
+    fn_801BEB18(&mEquipmentMtx[2]);
+    fn_801BEB18(&mEquipmentMtx[3]);
+    fn_801BEB18(&mEquipmentMtx[4]);
+    fn_801BEB18(&mEquipmentMtx[5]);
+    mFlag3E0 = false;
+    mUnk3C0.x = mUnk3C0.y = mUnk3C0.z = 0.0f;
+    mUnk3CC.x = mUnk3CC.y = mUnk3CC.z = 0.0f;
+    mUnk3B4.x = mUnk3B4.y = mUnk3B4.z = 0.0f;
+    mUnk218.x = mUnk218.y = mUnk218.z = 0.0f;
+    mFlag3E1 = false;
+    mFlag408 = false;
+    mFlag409 = false;
+    mUnk3E4 = 0.0f;
+    mUnk3E8 = 0.0f;
+    mUnk3F8 = 0.0f;
+    mUnk3F0 = 0;
+    mUnk3F4 = 0;
+    mBase = 0;
+    mUnk410 = 0;
+    if (mpGlove) {
+        static_cast<RPBsbGlove*>(mpGlove)->Reset();
+    }
+    if (mpMask) {
+        mpMask->Reset();
+    }
+    if (mpProtector) {
+        mpProtector->Reset();
+    }
+    if (mpEffectA) {
+        mpEffectA->ForceKill();
+    }
+    if (mpEffectB) {
+        mpEffectB->ForceKill();
+    }
+    if (mpMove) {
+        mpMove->Reset();
+    }
+}
+
+static const char* sGloveFile = "model/G3D/bbl_Glove.brres";
+static const char* sLeftGlove = "bbl_Glove_l";
+static const char* sRightGlove = "bbl_Glove_r";
+static const char* sMaskFile = "model/G3D/bbl_c_mask.brres";
+static const char* sMaskNames[] = {"bbl_c_mask", "bbl_c_mask"};
+static const char* sProtectorFile = "model/G3D/bbl_c_pl.brres";
+static const char* sProtectorNames[] = {"bbl_c_pl", "bbl_c_pl"};
+static const char* sMittFile = "model/G3D/bbl_c_glove.brres";
+static const char* sMittName = "bbl_c_glove";
+
+static const char* sAnims[] = {
+    "bbl_A0_runR", "bbl_A0_waitR", "bbl_r_runR",
+    "bbl_r_happyR", "bbl_c_recerveR", "bbl_c_waitR"
+};
+
+void RPBsbFielder::LoadEquipment() {
+    if (mUnk114 == 2) {
+        static_cast<RPBsbGlove*>(mpGlove)->Load(sMittFile, sMittName, "キャッチャーミット");
+        mpProtector->LoadPattern(sProtectorFile, sProtectorNames[mTeam], "プロテクター", mUnk110);
+        mpMask->LoadPattern(sMaskFile, sMaskNames[mTeam], "マスク", mUnk110);
+    } else if (mLeftHanded) {
+        static_cast<RPBsbGlove*>(mpGlove)->Load(sGloveFile, sRightGlove, "グローブ");
+    } else {
+        static_cast<RPBsbGlove*>(mpGlove)->Load(sGloveFile, sLeftGlove, "グローブ");
+    }
+    fn_8026EC4C(mpMotion, mpKokeshi->GetBodyModel());
+}
+
+void RPBsbFielder::Load() {
+    RPSysKokeshiOverloadInfo info;
+    SetClothes(&info);
+    fn_801C14EC(mpKokeshi, &info);
+    fn_801C144C(mpKokeshi);
+    LoadEquipment();
+    mChest = fn_8026EC18(mpMotion, "skl_root");
+    mpKokeshi->GetBodyModel()->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Chr, 6);
+    u16 group = LoadMotions();
+    RegisterMotion(0, sAnims[0], group);
+    RegisterMotion(1, sAnims[1], group);
+    RegisterMotion(2, sAnims[2], group);
+    RegisterMotion(3, sAnims[3], group);
+    if (mUnk114 == 2) {
+        RegisterMotion(4, sAnims[4], group);
+        RegisterMotion(5, sAnims[5], group);
+    }
 }

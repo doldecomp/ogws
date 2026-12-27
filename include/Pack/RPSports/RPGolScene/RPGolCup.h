@@ -4,6 +4,7 @@
 
 class RPGolCup : public RPGolModel {
 public:
+    virtual ~RPGolCup();
     void Init();
     void Draw();
     void SetPosition(const Vec& position);

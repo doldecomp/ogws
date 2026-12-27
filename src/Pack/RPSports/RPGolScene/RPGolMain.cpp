@@ -29,12 +29,9 @@ RPGolMain* lbl_804BF850;
 
 extern "C" void fn_801EE518(RPGolScene*, bool);
 extern "C" void fn_80295038(RPGolDrawManager*);
-extern "C" void fn_80293B90(RPGolFieldManager*);
 extern "C" void fn_80293978(RPGolFieldManager*);
 extern "C" void fn_802937C8(RPGolFieldManager*);
-extern "C" void fn_802936A0(RPGolFieldManager*, int);
 extern "C" void fn_80292C7C(RPGolFieldManager*);
-extern "C" void fn_802922F8(RPGolFieldManager*);
 extern "C" void fn_802AA380();
 extern "C" void fn_802AAC10();
 extern "C" void fn_802AABCC();
@@ -135,7 +132,7 @@ void RPGolMain::LoadResource() {
                 mpMessage);
     lbl_804BF870->InitShadows();
     RPGolGlobal::GetInstance()->Update();
-    fn_80293B90(lbl_804BF868);
+    lbl_804BF868->LoadResource();
     lbl_804BF890->LoadResource();
     lbl_804BF900->LoadResource();
     lbl_804BF8D0->LoadResource();
@@ -172,7 +169,7 @@ void RPGolMain::StartHole(int player) {
     lbl_804BF8D0->StartHole(player);
     lbl_804BF890->StartHole();
     lbl_804BF860->StartHole(player);
-    fn_802936A0(lbl_804BF868, player);
+    lbl_804BF868->StartHole(player);
     lbl_804BF900->StartHole();
 }
 
@@ -206,7 +203,7 @@ void RPGolMain::Update() {
     } else {
         lbl_804BF920->Update();
     }
-    fn_802922F8(lbl_804BF868);
+    lbl_804BF868->Draw();
     lbl_804BF890->UpdateModels();
     lbl_804BF8D0->UpdateModels();
     lbl_804BF870->UpdateTreeOpacity();

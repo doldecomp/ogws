@@ -231,7 +231,6 @@ using nw4r::math::VEC2;
 using nw4r::math::VEC3;
 extern RPGolKCol* lbl_804BF908;
 extern "C" {
-void fn_80291690(RPGolFieldManager*);
 void fn_8029FC08(RPGolPlayer*, VEC3*);
 void fn_8029F788(RPGolPlayer*, const VEC3*, bool);
 bool fn_802B4794(RPGolShotData*, EGG::CoreController*, f32*);
@@ -330,7 +329,7 @@ void RPGolPlayer::ResetPutt(bool retry, bool straight) {
 }
 void RPGolPlayer::PrepareShot(bool resume) {
     if (!resume)
-        fn_80291690(lbl_804BF868);
+        lbl_804BF868->RefreshProjection();
     if (!resume) {
         mUnk74 = 0;
         swingFrame = 0;

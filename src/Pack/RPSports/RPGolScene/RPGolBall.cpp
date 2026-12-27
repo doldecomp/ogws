@@ -9,7 +9,6 @@ using namespace nw4r::math;
 
 extern "C" {
 void fn_802AA6B0(f32*);
-void fn_80291044(RPGolFieldManager*, int, const VEC3*, f32*);
 void fn_8029A204(RPGolBall*, const VEC3*, f32, f32, RPGolShotData*);
 void fn_80299C70(RPGolBall*, int, bool);
 void fn_8029A5EC(RPGolBall*, RPGolBall*, bool);
@@ -143,7 +142,7 @@ void RPGolBall::UpdateEffects() {
 }
 
 void RPGolBall::UpdateTarget() {
-    fn_80291044(lbl_804BF868, mTarget, &mTargetPosition, mpPosition);
+    lbl_804BF868->UpdateTarget(mTarget, &mTargetPosition, mpPosition);
 }
 
 bool RPGolBall::IsTimedOut() const {

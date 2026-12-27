@@ -22,7 +22,6 @@ extern const f32 lbl_804C44A8;
 extern "C" {
 void fn_802A0320(RPGolPlayer*, int);
 void fn_802B240C();
-bool fn_8029256C(RPGolFieldManager*);
 void fn_802912AC(RPGolFieldManager*);
 void fn_802A9BC8(RPGolClubManager*, int);
 void fn_802A8850(RPGolClubManager*);
@@ -297,7 +296,7 @@ void RPGolPlayerManager::UpdateLayout() {
     arg->SetDistance(settings->GetHorizontalDistance());
     arg->mWindSpeed = lbl_804BF868->GetWindStrength();
     arg->mClubIndex = lbl_804BF900->index;
-    arg->mUnkCC = !fn_8029256C(lbl_804BF868);
+    arg->mUnkCC = !lbl_804BF868->HideInset();
     if (RPGolConfig::IsSpecial()) arg->mUnk38 = true;
 }
 

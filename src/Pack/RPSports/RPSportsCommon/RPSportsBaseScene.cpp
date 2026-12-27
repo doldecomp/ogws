@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytSkillGraph.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsMailMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingResult.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
@@ -26,9 +27,7 @@ void fn_801F60F4(RPSportsWipeText3D*);
 void fn_801F63CC(RPSportsWipeText3D*);
 void fn_801EFB68(RPSportsLytSkillGraph*);
 void fn_801F062C(RPSportsLytSkillGraph*);
-void fn_801F0B24(RPSportsLytSkillGraph*);
 void fn_801F0E00(RPSportsLytSkillGraph*, EGG::Archive*, RPSysMessage*);
-RPSportsLytSkillGraph* fn_801F1190(void*);
 void fn_801F8B1C(RPSportsLytGameStart*);
 void fn_801F8B34(RPSportsLytGameStart*);
 void fn_801F8C2C(RPSportsLytGameStart*);
@@ -163,11 +162,7 @@ void RPSportsBaseScene::ConfigureCommon() {
     mpReplay = new RPSportsLytReplay();
     switch (mMode) {
     case 2:
-        storage = ::operator new(0xA4);
-        if (storage) {
-            storage = fn_801F1190(storage);
-        }
-        mpSkillGraph = static_cast<RPSportsLytSkillGraph*>(storage);
+        mpSkillGraph = new RPSportsLytSkillGraph;
         mpVsPlayer = new RPSportsLytVsPlayer();
         break;
     case 0:
@@ -231,7 +226,7 @@ void RPSportsBaseScene::ResetCommon() {
     mBlurAlpha = 0.0f;
     fn_801F60F4(mpWipeText);
     if (mpSkillGraph) {
-        fn_801F0B24(mpSkillGraph);
+        mpSkillGraph->Reset();
     }
     fn_801F8C2C(mpGameStart);
     if (mpPlayerIntro) {

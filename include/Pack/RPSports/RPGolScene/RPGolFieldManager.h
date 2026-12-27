@@ -15,12 +15,25 @@ class RPGrpShadowTexture;
 class RPGrpModel;
 struct RPGolFieldLight;
 
-class RPGolFieldManager : public RP_DEBUG_STUB_1 {
+class RPGolTreeWater;
+class RPGolCup;
+struct RPGolModel;
+class RPGolFieldManagerBase : public RP_DEBUG_STUB_1 {};
+class RPGolFieldManager : public RPGolFieldManagerBase {
 public:
     RPGolFieldManager();
     virtual ~RPGolFieldManager();
     static void CreateInstance();
     static void DestroyInstance();
+    void LoadResource();
+    void StartHole(int player);
+    bool HideInset() DECOMP_DONT_INLINE;
+    bool HideWind() const;
+    void Draw();
+    void CountObjects() DECOMP_DONT_INLINE;
+    void RefreshProjection();
+    bool CheckTargets(const nw4r::math::VEC3&, f32, nw4r::math::VEC3*, f32*, int*, int*, nw4r::math::VEC3*) const;
+    void UpdateTarget(int index, const nw4r::math::VEC3* point, f32* pos);
     void ResetPins();
     void ResetShadows();
     void SelectTreeModels(const RPGolCameraBase* camera);
@@ -57,30 +70,36 @@ public:
 
     RPGrpShadowTexture* mpShadows[3];
     int mShadowMode;
-    u8 pad14[8];
+    u8 pad14[4];
+    void* mpPlacement;
     int mTreeCount;
     RPGolTree* mpTrees;
-    u8 pad24[0xC];
+    int mWaterCount;
+    RPGolTreeWater* mpWaterTrees;
+    RPGolModel* mpBackdrop;
     int mTargetCount;
     RPGolTarget* mpTargets;
-    u8 pad38[4];
+    RPGolModel* mpEnvironment;
     int mPinCount;
     RPGolPin* mpPins;
     RPGolPin* mpPin;
-    u8 pad48[4];
+    int mPointCount;
     RPGolFieldPoint* mpPoints;
     RPGolFieldPoint* mpPoint;
-    u8 pad54[4];
+    RPGolCup* mpCup;
     RPGolFieldLight* mpLight;
     nw4r::math::VEC3 mLightPosition;
     RPGolWind* mpWind;
     bool unk6C;
-    u8 pad6D[0xF];
+    RPGolModel* mpCourse;
+    RPGolModel* mpMap;
+    RPGolModel* mpMapOverlay;
     bool mIndicator;
-    u8 pad7D[7];
+    f32 mIndicatorBlend;
     RPGolTargetPin* mpTargetPins;
     bool unk88;
-    u8 pad89[0x1B];
+    bool mHideMap;
+    u8 pad8A[0x1A];
     bool mUpdate;
 };
 

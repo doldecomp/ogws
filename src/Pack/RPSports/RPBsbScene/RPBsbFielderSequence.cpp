@@ -295,8 +295,6 @@ extern f32 lbl_804BE724;
 extern f32 lbl_804BE74C;
 extern const f32 lbl_804BE750;
 extern f32 lbl_804BE754;
-void fn_80261CF0(RPBsbFielder*);
-bool fn_802621B4(RPBsbFielder*, int);
 void fn_80285A94(RPBsbFielderSequence*, f32);
 }
 
@@ -319,7 +317,7 @@ void RPBsbFielderSequence::UpdateReceive(State*) {
 
 void RPBsbFielderSequence::UpdateCatch(State*) {
     RPBsbFielder* fielder = mpFielder;
-    fn_80261CF0(fielder);
+    fielder->UpdateBallDirection();
     switch (mStage) {
     case 0:
         if (fielder->mFlag3FD) {
@@ -330,7 +328,7 @@ void RPBsbFielderSequence::UpdateCatch(State*) {
     case 1:
         break;
     }
-    if (fn_802621B4(fielder, 1)) {
+    if (fielder->CheckGlove(1)) {
         fn_801C48F4(this, &mRunB);
     } else if (0.0f == fielder->mVelocity.y) {
         fn_801C48F4(this, &mJump);

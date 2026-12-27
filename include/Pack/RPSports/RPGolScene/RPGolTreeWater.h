@@ -4,6 +4,8 @@
 
 class RPGolTreeWater : public RPGolModel {
 public:
+    RPGolTreeWater();
+    virtual ~RPGolTreeWater();
     void Init(void* a, void* b, int type);
     void Draw();
 };
