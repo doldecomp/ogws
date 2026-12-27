@@ -23,7 +23,7 @@ public:
     u32 mUseShadows;                      // offset 0x3D4, size 0x4
 
     void initializeModels(RPGrpModel* realModel, RPGrpModel* reflectionModel);
-    void calculatePinTransforms(int index, f32 yOffset, nw4r::math::MTX34* pMtxA, nw4r::math::MTX34* pMtxB, BOOL adjustReflection);
+    void calculatePinTransforms(int index, f32 yOffset, nw4r::math::MTX34* pMtxA, nw4r::math::MTX34* pMtxB, BOOL skipReflectionAdjustment);
     void hideExcessPins(int count);
 };
 

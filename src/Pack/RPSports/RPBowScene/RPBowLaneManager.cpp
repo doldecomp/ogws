@@ -184,13 +184,13 @@ void RPBowLaneManager::updateLaneItems(RPBowCamera* transform, CameraProjection*
             if (isValid != 0) {
                 nw4r::math::MTX34 mtx;
                 nw4r::math::MTX34* pMtx = getPinMatrix(pLane, j, limit, mtx);
-                BOOL adjustReflection = FALSE;
+                BOOL skipReflectionAdjustment = FALSE;
                 if (i == 0 && isPlayerTurn != 0) {
-                    adjustReflection = TRUE;
+                    skipReflectionAdjustment = TRUE;
                 }
 
                 pinManager->calculatePinTransforms(validCount, pLanes[i]->VF_0x14(),
-                                                    pResultMtx, pMtx, adjustReflection);
+                                                    pResultMtx, pMtx, skipReflectionAdjustment);
                 validCount++;
             }
         }
