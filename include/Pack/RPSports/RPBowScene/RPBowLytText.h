@@ -5,6 +5,7 @@
 #include <Pack/RPKernel.h>
 
 struct SceneContext;
+class RPSportsLytAButton;
 
 //! @addtogroup rp_bow
 //! @{
@@ -158,7 +159,7 @@ public:
     RPSysLytAnmObj* mpObj3;    // offset 0x1C, size 0x4
     RPSysMessage* mpMessage;   // offset 0x20, size 0x4
     nw4r::lyt::Pane* mpPane1;  // offset 0x24, size 0x4
-    void* mpTutorialHelper;    // offset 0x28, size 0x4
+    RPSportsLytAButton* mpTutorialHelper; // offset 0x28, size 0x4
     nw4r::lyt::Pane* mpPane2;  // offset 0x2C, size 0x4
 
     void init(RPSysLytResAccessor* acc, RPSysMessage* msg);
