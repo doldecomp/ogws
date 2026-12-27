@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsPlayerSelectMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytMenuFrame.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsKokeshiMgr.h>
@@ -12,14 +13,10 @@ class PlayerRemoteEntry {
 public:
     int unk00, state, unk08, remoteCount, lastPlayer;
 };
-class PlayerSelection;
 extern "C" {
 void fn_801DD76C(PlayerRemoteEntry*);
 void fn_801DD740(PlayerRemoteEntry*);
 void fn_801DD798(PlayerRemoteEntry*, bool);
-void fn_801E237C(PlayerSelection*);
-void fn_801E2308(PlayerSelection*);
-void fn_801E2970(PlayerSelection*, int);
 void fn_801D6AE4(RPSportsLytMenuFrame*, int, RPSysMessage*, u32, u32, int, ...);
 }
 
@@ -31,7 +28,7 @@ void RPSportsPlayerSelectScene::UserDraw() {
             if (background)
                 background->draw();
             fn_801DD76C(remotes);
-            fn_801E237C(selection);
+            selection->Draw();
             if (state == 9)
                 RPSportsLytHandSelect::GetInstance()->Draw();
             RPSportsPlayerNumSelectMgr::GetInstance()->DrawSelect();
@@ -42,7 +39,7 @@ void RPSportsPlayerSelectScene::UserDraw() {
             RPSportsPlayerNumSelectMgr::GetInstance()->DrawCursor();
         }
     } else if (GetCurrentViewNo() == 4 && GetRenderPass() == 5) {
-        fn_801E2308(selection);
+        selection->DrawCursors();
         RPSportsPlayerNumSelectMgr::GetInstance()->DrawAdvice();
     }
 }
@@ -90,7 +87,7 @@ void RPSportsPlayerSelectScene::BeginPlayer() {
     Cursor::GetInstance()->createPlayerCursor((Cursor::EPlayer)player);
     avatars->Reset();
     avatars->SetView(0, 1);
-    fn_801E2970(selection, player);
+    selection->Begin(player);
     state = 6;
 }
 

@@ -13,7 +13,6 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayerMgr.h>
 extern "C" {
 void fn_802B51B0(RPGolCameraMap*);
-void fn_801F5014(RPSportsWipeText3D*, int, int, int, f32, f32);
 void fn_802937C8(RPGolFieldManager*);
 void fn_802A0674(RPGolPlayer*, bool, bool);
 void fn_8029F0A0(RPGolPlayer*, bool, bool);
@@ -334,7 +333,7 @@ void RPGolSequenceOnepat::ShowLives() {
 }
 void RPGolSequenceOnepat::ShowResult() {
     if (0.0f == mDistance) {
-        fn_801F5014(RPSportsBaseScene::GetInstance()->GetWipeText(), 0, 10, 0,
+        RPSportsBaseScene::GetInstance()->GetWipeText()->ShowText(0, 10, 0,
                     0.0f, 0.0f);
         PlaySound(0x54);
         PlaySound(0x80);

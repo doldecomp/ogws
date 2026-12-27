@@ -1,3 +1,4 @@
+#include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsWipeText3D.h>
 struct WipeModel {
     u8 unk0[8];
@@ -64,6 +65,16 @@ public:
         SetState(1);
     }
 };
+class WipeNumberEffect {
+public:
+    virtual ~WipeNumberEffect();
+    virtual void Start();
+    virtual void VF_0x10();
+    virtual void VF_0x14();
+    virtual void VF_0x18();
+    virtual void VF_0x1C();
+    virtual void SetHidden(bool);
+};
 class WipeNumber : public WipeText {
 public:
     virtual ~WipeNumber();
@@ -73,7 +84,10 @@ public:
     virtual f32 GetScale();
     virtual bool IsReady();
     int phase;
-    WipeModel** models;
+    union {
+        WipeModel** models;
+        WipeNumberEffect* effect;
+    };
 };
 class WipeLabel : public WipeText {
 public:
@@ -103,7 +117,7 @@ public:
     virtual void StartColor(s16 slot, u16 duration, const GXColor& color);
     virtual void StartMode(s16 slot, u8 mode);
     virtual bool IsReady();
-    virtual bool Prepare() = 0;
+    virtual bool Prepare(int) = 0;
     virtual void Finish(int) = 0;
     s16 duration;
     GXColor color;
@@ -121,7 +135,7 @@ public:
     virtual ~WipeCapture();
     virtual void Reset();
     virtual void Draw();
-    virtual bool Prepare();
+    virtual bool Prepare(int);
     virtual void Finish(int);
     void* unk38;
     RPGrpScreen* screen;
@@ -131,7 +145,7 @@ public:
     virtual ~WipeFade();
     virtual void Reset();
     virtual void Draw();
-    virtual bool Prepare();
+    virtual bool Prepare(int);
     virtual void Finish(int);
     WipeModel* models[2];
     u32 unk40;
@@ -142,13 +156,15 @@ public:
     virtual ~WipeSplit();
     virtual void Reset();
     virtual void Draw();
-    virtual bool Prepare();
+    virtual bool Prepare(int);
     virtual void Finish(int);
     virtual bool IsSplit();
-    u8 unk38[6];
+    WipeModel* model;
+    u16 length;
     bool active;
     s8 viewNos[2];
-    u8 unk41[0x54 - 0x41];
+    RPGrpCaptureTexture* textures[2];
+    RPGrpScreen* splitScreens[2];
     RPGrpScreen* screens[2];
 };
 
@@ -307,7 +323,7 @@ void WipeOverlay::StartMode(s16 slot, u8 type) {
 void WipeCapture::Reset() {
     ResetOverlay();
 }
-bool WipeCapture::Prepare() {
+bool WipeCapture::Prepare(int) {
     screen->CopyFromAnother(*owner->views[view].screen);
     return false;
 }
@@ -359,7 +375,7 @@ bool WipeText::IsReady() {
 }
 void WipeText::UpdateVisibility() {
     WipeModel* target = model;
-    if (target && target->flags & 2) {
+    if (model && model->flags & 2) {
         bool show = GetView() && RPGrpRenderer::GetCurrentView() == GetView();
         if (show)
             target->flags |= 1;
@@ -387,4 +403,127 @@ void WipeScore::Reset() {
     ResetText();
     duration = 0;
     elapsed = 0.0f;
+}
+
+extern const f32 lbl_804C2050;
+f32 WipeText::GetScale() {
+    f32 base = 22.0f;
+    f32 minScale = EGG::Screen::GetTVMode() == EGG::Screen::TV_MODE_WIDE
+                       ? 0.625f : 0.25f;
+    u16 width = EGG::Screen::GetSizeXMax();
+    f32 ratio = static_cast<f32>(GetView()->GetScreen()->GetWidth()) / width;
+    return base * (minScale * (lbl_804C2050 - ratio) + lbl_804C2050 * ratio);
+}
+
+f32 WipeNumber::GetScale() {
+    return lbl_804C2050 * WipeText::GetScale();
+}
+
+void WipeNumber::UpdateVisibility() {
+    WipeText::UpdateVisibility();
+    if (current == 1 && phase == 0) {
+        bool show = GetView() && RPGrpRenderer::GetCurrentView() == GetView();
+        effect->SetHidden(!show);
+    }
+}
+
+void WipeSplit::Draw() {
+    if (current == 0 && !active) return;
+    if (RPGrpRenderer::sRenderPass == RPGrpRenderer::RENDERPASS_SYSDRAW) {
+        bool show = view >= 0
+                        ? owner->views[view].viewNo == RPGrpRenderer::sCurrentViewNo
+                        : false;
+        WipeModel* target = model;
+        if (show) {
+            target->flags |= 1;
+        } else {
+            target->flags &= ~1;
+        }
+    } else if (RPGrpRenderer::sRenderPass == RPGrpRenderer::RENDERPASS_DRAW) {
+        for (int i = 0; i < 2; i++) {
+            if (RPGrpRenderer::sCurrentViewNo == viewNos[i]) {
+                textures[i]->Capture(-1);
+            }
+        }
+    }
+}
+
+void WipeOverlay::Update() {
+    WipeEffect::Update();
+    int time = static_cast<int>(frame);
+    switch (current) {
+    case 0:
+        if (time == 0) progress = 0.0f;
+        Finish(time);
+        break;
+    case 1:
+        if (duration > 0) {
+            progress = static_cast<f32>(time) / duration;
+        }
+        if (Prepare(time) || (duration >= 0 && duration <= time)) next = 0;
+        break;
+    }
+}
+
+void RPSportsWipeText3D::CreateViews(u32 first, u32 second, u32 third) {
+    views[0].viewNo = first;
+    views[1].viewNo = second;
+    views[2].viewNo = third;
+    if (first < second && first < third) {
+        unk02 = first;
+    } else if (second < first && second < third) {
+        unk02 = second;
+    } else {
+        unk02 = third;
+    }
+    RPGrpModelManager::GetCurrent()->CreateScene(7, 0, 3, NULL, NULL);
+    for (int i = 0; i < 3; ++i) {
+        views[i].channel = 0;
+        views[i].camera = new RPGrpCamera();
+        views[i].screen = new RPGrpScreen();
+        RPGrpRenderer::GetCurrent()->CreateView3D(views[i].viewNo, views[i].camera, views[i].screen);
+        views[i].view = RPGrpRenderer::GetCurrent()->GetView(views[i].viewNo);
+        views[i].view->SetDrawScene(7);
+        views[i].view->EnableFillBufferTexture();
+        views[i].flags = 0;
+    }
+}
+
+
+void RPSportsWipeText3D::ShowText(u32 channel, int index, int sound, f32 x, f32 y) {
+    u8 slot = FindView(channel);
+    text[index]->Start(slot, x, y);
+    views[slot].flags |= 8;
+    views[slot].textId = index;
+    views[slot].view->EnableCalc();
+    if (sound && (sport == 1 || sport == 0 || sport == 3)) {
+        switch (index) {
+        case 0:
+            RPSndAudioMgr::GetInstance()->startSystemSe("FANFARE_GameSet_Win");
+            break;
+        case 1:
+            RPSndAudioMgr::GetInstance()->startSystemSe("FANFARE_GameSet_Lose");
+            break;
+        case 2:
+            RPSndAudioMgr::GetInstance()->startSystemSe("FANFARE_GameSet_Tie");
+            break;
+        }
+    }
+}
+
+void RPSportsWipeText3D::BeginSplit(u32 channel, int first, int second) {
+    u8 slot = FindView(channel);
+    split->StartMode(slot, 0);
+    WipeSplit* effect = split;
+    effect->viewNos[0] = first;
+    effect->viewNos[1] = second;
+    for (int i = 0; i < 2; ++i) {
+        effect->screens[i] = RPGrpRenderer::GetCurrent()
+            ->GetView((u8)effect->viewNos[i])->AttachScreen(effect->splitScreens[i]);
+        effect->splitScreens[i]->SetFovy(effect->screens[i]->GetFovy());
+        effect->splitScreens[i]->SetNearZ(effect->screens[i]->GetNearZ());
+        effect->splitScreens[i]->SetFarZ(effect->screens[i]->GetFarZ());
+    }
+    views[slot].flags |= 4;
+    views[slot].view->EnableCalc();
 }

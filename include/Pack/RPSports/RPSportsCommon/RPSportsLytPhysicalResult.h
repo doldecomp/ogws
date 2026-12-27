@@ -8,7 +8,7 @@ class RPSportsPhysicalText;
 class RPSportsLytAButton;
 class RPSportsAlphaCtrl;
 class RPSportsLayoutButtonMgr;
-struct PhysicalGraph;
+class RPSportsPhysicalGraph;
 class RPSportsLytPhysicalResult {
 public:
     virtual void Configure();
@@ -60,7 +60,7 @@ private:
     RPSysSystemWinMgr* window;
     RPSysKokeshiIcon* icon;
     RPSportsPhysicalText* text;
-    PhysicalGraph* graph;
+    RPSportsPhysicalGraph* graph;
     u8 unk318[0x330 - 0x318];
     void* unk330;
     RPSportsLytAButton* prompt;

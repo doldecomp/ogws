@@ -9,7 +9,7 @@ class RPSysLayout;
 class RPSportsLytMenuFrame;
 class RPSportsKokeshiMgr;
 class PlayerRemoteEntry;
-class PlayerSelection;
+class RPSportsPlayerSelectMgr;
 //! @addtogroup rp_sports
 //! @{
 
@@ -52,7 +52,7 @@ private:
     RPSportsLytMenuFrame* frame;
     u8 unk78[8];
     PlayerRemoteEntry* remotes;
-    PlayerSelection* selection;
+    RPSportsPlayerSelectMgr* selection;
     RPSportsKokeshiMgr* avatars;
 };
 

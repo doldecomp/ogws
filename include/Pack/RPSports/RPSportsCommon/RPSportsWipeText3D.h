@@ -30,12 +30,15 @@ class RPSportsWipeText3D {
 public:
     explicit RPSportsWipeText3D(u8 sport);
     void Configure();
+    void CreateViews(u32 first, u32 second, u32 third);
+    void ShowText(u32 channel, int index, int sound, f32 x, f32 y);
     void StartCapture(u32 channel, int type, const GXColor& color);
     bool IsCaptureDone() const;
     void StartFade(u32 channel, int mode);
     bool IsFadeDone() const;
     bool IsFadeActive() const;
     void StartSplit();
+    void BeginSplit(u32 channel, int first, int second);
     void SetTextFlagA(int index);
     void SetTextFlagB(int index);
     bool IsTextDone(int index) const;
@@ -46,6 +49,7 @@ public:
     void ClearScore();
 
 private:
+    friend class WipeSplit;
     friend class WipeCapture;
     friend class WipeFade;
     friend class WipeText;

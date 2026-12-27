@@ -28,7 +28,6 @@ void fn_801F5724(RPSportsWipeText3D*);
 void fn_801F5C00(RPSportsWipeText3D*);
 void fn_801F60F4(RPSportsWipeText3D*);
 void fn_801F63CC(RPSportsWipeText3D*);
-void fn_801F6680(RPSportsWipeText3D*, int, int, int);
 void fn_801EFB68(RPSportsLytSkillGraph*);
 void fn_801F062C(RPSportsLytSkillGraph*);
 void fn_801F0B24(RPSportsLytSkillGraph*);
@@ -158,7 +157,7 @@ void RPSportsBaseScene::ConfigureCommon() {
     RPGrpView* view = RPGrpRenderer::GetCurrent()->GetView(28);
     view->SetDrawScene(0);
     view->CreateScreenEffect();
-    fn_801F6680(mpWipeText, 26, 25, 24);
+    mpWipeText->CreateViews(26, 25, 24);
     storage = ::operator new(0x2C);
     if (storage) {
         storage = fn_801F8D6C(storage);

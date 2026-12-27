@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsPhysicalGraph.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsAlphaCtrl.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLayoutUtility.h>
@@ -6,34 +7,22 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsPhysicalText.h>
 
 using nw4r::math::VEC2;
-struct PhysicalGraph {
-    void Bind(RPGrpScreen* s, void* resource, RPSportsPhysicalText* labels) {
-        screen = s;
-        unk1970 = resource;
-        text = labels;
-    }
-    u8 data[0x1970];
-    void* unk1970;
-    RPGrpScreen* screen;
-    RPSportsPhysicalText* text;
-    u8 rest[0x19f8 - 0x197c];
-};
 extern "C" {
 int fn_801CE28C(RPSportsLayoutButtonMgr*, VEC2, RPSysLayout*);
-void fn_8020D6E0(PhysicalGraph*, u8);
-void fn_8020D0EC(PhysicalGraph*, u8);
-void fn_8020BC40(PhysicalGraph*, u8);
+void fn_8020D6E0(RPSportsPhysicalGraph*, u8);
+void fn_8020D0EC(RPSportsPhysicalGraph*, u8);
+void fn_8020BC40(RPSportsPhysicalGraph*, u8);
 void fn_8021431C(void*);
 void fn_802143E8();
 extern void* lbl_804BF760;
-PhysicalGraph* fn_8020F530(PhysicalGraph*, int);
+RPSportsPhysicalGraph* fn_8020F530(RPSportsPhysicalGraph*, int);
 void fn_8021442C();
 }
 
 void RPSportsLytPhysicalResult::Configure() {
     accessor = RPSysLytResAccessor::create(NULL);
     text = new RPSportsPhysicalText;
-    PhysicalGraph* storage = new PhysicalGraph;
+    RPSportsPhysicalGraph* storage = new RPSportsPhysicalGraph;
     if (storage)
         storage = fn_8020F530(storage, 1);
     graph = storage;
@@ -53,9 +42,8 @@ void RPSportsLytPhysicalResult::Configure() {
 
 extern "C" {
 void fn_8020F96C(RPSportsLytPhysicalResult*, RPSysLayout*);
-void fn_8020F030(PhysicalGraph*, RPSysLayout*);
 void fn_801CB504(void*, bool);
-void fn_8020EB6C(PhysicalGraph*, RPSysKokeshiIcon*);
+void fn_8020EB6C(RPSportsPhysicalGraph*, RPSysKokeshiIcon*);
 }
 
 void RPSportsLytPhysicalResult::Reset(RPGrpScreen* s) {
@@ -70,7 +58,7 @@ void RPSportsLytPhysicalResult::Reset(RPGrpScreen* s) {
     state = 2;
     unk72 = false;
     window = RPSysSystemWinMgr::GetInstance();
-    fn_8020F030(graph, mainLayout);
+    graph->BindLayout(mainLayout);
     graph->Bind(s, unk330, text);
     screen = s;
     text->SetLayouts(mainLayout, secondary);

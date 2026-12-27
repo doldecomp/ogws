@@ -31,6 +31,7 @@ public:
     void Select(int group, u16 index, int player);
     void SelectSource(s8 source, u16 index, int player);
     Selection* GetSelection(int player);
+    u8 GetCount(int group) const { return mCount[group]; }
     bool IsSelected(int group, u16 index, int count) const;
     void Highlight(int count);
     void RequestLoad(s32 chan);
