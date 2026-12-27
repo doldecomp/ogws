@@ -1336,7 +1336,7 @@ config.libs = [
             Object(NonMatching, "Pack/RPGraphics/RPGrpShadowTexture.cpp"),
             Object(NonMatching, "Pack/RPGraphics/RPGrpModelMaterial.cpp"),
             Object(NonMatching, "Pack/RPGraphics/RPGrpModelRecord.cpp"),
-            Object(NonMatching, "Pack/RPGraphics/RPGrpTexture.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPGraphics/RPGrpTexture.cpp"),
             Object(Matching, "Pack/RPGraphics/RPGrpCaptureTexture.cpp"),
             Object(Matching, "Pack/RPGraphics/RPGrpFogManager.cpp"),
             Object(NonMatching, "Pack/RPGraphics/RPGrpProjectionObject.cpp"),
