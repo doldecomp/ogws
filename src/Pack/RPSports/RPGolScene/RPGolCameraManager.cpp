@@ -42,8 +42,6 @@ extern "C" void fn_80294A08(TiltContext*, RPGolCameraBase*);
 extern "C" void fn_802949EC(TiltContext*, RPGolCameraMap*);
 extern "C" void fn_802949D0(TiltContext*, RPGolCameraStatic*);
 extern "C" void fn_802949B4(TiltContext*, RPGolCameraTilt*);
-extern "C" bool fn_8029C178(RPGolCameraShot*);
-extern "C" void fn_8029C180(RPGolCameraShot*);
 extern "C" void fn_802B51D0(RPGolCameraMap*, int);
 extern "C" void fn_802C441C(RPGolCameraPlace*, int);
 extern "C" int fn_802C5B18(RPGolCameraShot*);
@@ -221,7 +219,7 @@ void RPGolCameraManager::SelectResult() {
 }
 
 void RPGolCameraManager::UpdateShot() {
-    fn_8029C180(lbl_804BF860->mpShot);
+    lbl_804BF860->mpShot->ToggleZoom();
 }
 
 void RPGolCameraManager::ClearShotFlag() {
@@ -284,7 +282,7 @@ bool RPGolCameraManager::IsAlternateShot() {
     if (active != shot) {
         return false;
     }
-    return fn_8029C178(shot);
+    return shot->IsAlternate();
 }
 
 void RPGolCameraManager::SetPlaceTarget(int target) {

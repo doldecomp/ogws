@@ -4,6 +4,12 @@
 
 #include <Pack/RPSystem.h>
 
+class RPSportsLytPhysicalExplain;
+class RPSportsMenuBgModel;
+class RPGrpScreen;
+class RPSysSystemWinMgr;
+class RPSysLayout;
+
 //! @addtogroup rp_sports
 //! @{
 
@@ -22,7 +28,15 @@ public:
     virtual void UserDraw() override;     // at 0x5C
 
 private:
-    char unk44[0x60 - 0x44];
+    int GetExplanationIndex() const DECOMP_DONT_INLINE;
+
+    u32 mRound;                          // at 0x44
+    RPSportsLytPhysicalExplain* mpExplain; // at 0x48
+    RPGrpScreen* mpScreen;               // at 0x4C
+    int mState;                          // at 0x50
+    RPSysSystemWinMgr* mpWindow;         // at 0x54
+    RPSportsMenuBgModel* mpBackground;   // at 0x58
+    RPSysLayout* mpLayout;               // at 0x5C
 };
 
 //! @}

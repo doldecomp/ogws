@@ -13,6 +13,13 @@ public:
     s32 GetCurrentEvent() const { return mCurrentEvent; }
     s32 GetMode() const { return mUnk8; }
 
+    u32 GetRound() const { return mRound; }
+    u32 BeginRound() {
+        mCurrentSport = mSports[mRound];
+        mCurrentEvent = mEvents[mRound];
+        return ++mRound;
+    }
+
     void SetValue(u32 value, int index, int player);
     u32 GetValue(int index, int player) const;
     void SetCurrentScore(u16 score);

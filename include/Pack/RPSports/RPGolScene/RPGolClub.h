@@ -8,7 +8,8 @@ struct ClubSettings {
     bool finished;
     u8 pad38[4];
     f32 heading;
-    u8 pad40[0x14];
+    nw4r::math::VEC2 aim;
+    u8 pad48[0xC];
     Vec position;
     u8 pad60[0xC];
     u16 surface;
