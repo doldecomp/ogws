@@ -1,15 +1,20 @@
 #include <Pack/RPSports/RPBowScene/RPBowThrowLine.h>
 
 /**
- * @brief Updates the controller state bitmask
+ * @brief Checks for a 2 button press while the throw guide is active
  *
  * @param pObj Unknown object data array
  */
 void UpdateControllerState(u32* pObj) {
-    if (pObj[3] != 0) {
-        EGG::CoreController* pCtrl = EGG::CoreControllerMgr::instance()->getNthController(0);
+    if (pObj[3] == 0) {
+        return;
+    }
 
-        pObj[3] &= 0x100;
+    // The retail build tests the trigger but takes no further action.
+    EGG::CoreController* pCtrl =
+        EGG::CoreControllerMgr::instance()->getNthController(0);
+    if (pCtrl->downTrigger(WPAD_BUTTON_2)) {
+        return;
     }
 }
 
