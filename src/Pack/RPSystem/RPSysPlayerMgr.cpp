@@ -297,16 +297,14 @@ void RPSysPlayerMgr::loadOldData() {
     };
 
     for (int i = 0; i < RP_MAX_PLAYERS; i++) {
-        s32 firstIdx = rel2Abs[i];
-
         // Already in use
-        if (mpOldData[firstIdx].dataSource != -1 ||
-            mpOldData[firstIdx].index != 0xFFFF) {
+        if (mpOldData[rel2Abs[i]].dataSource != -1 ||
+            mpOldData[rel2Abs[i]].index != 0xFFFF) {
             continue;
         }
 
         for (int j = 0; j < i + 1; j++) {
-            s32 currIdx = j + firstIdx;
+            s32 currIdx = j + rel2Abs[i];
 
 #if defined(PACK_SPORTS)
             RPSportsSystemData systemData =

@@ -35,9 +35,9 @@ const char* RPSysSaveDataMgr::BANNER_FILE_NAMES[EBannerType_Max] = {
  * @brief Save file name
  */
 #if defined(PACK_SPORTS)
-static const char* SAVE_FILE_NAME = "RPSports.dat";
+const char* RPSysSaveDataMgr::SAVE_FILE_NAME = "RPSports.dat";
 #elif defined(PACK_PARTY)
-static const char* SAVE_FILE_NAME = "RPParty.dat";
+const char* RPSysSaveDataMgr::SAVE_FILE_NAME = "RPParty.dat";
 #endif
 
 RP_SINGLETON_IMPL_EX(RPSysSaveDataMgr);
@@ -532,7 +532,9 @@ void RPSysSaveDataMgr::update(bool display) {
         return;
     }
 
-    if (isErrorOccured()) {
+    bool error = mFlags.offBit(EFlag_DisableSave) &&
+                 (mFlags.onBit(EFlag_NandError) || mFlags.onBit(EFlag_13));
+    if (error) {
         if (mNandErrorCode == NAND_RESULT_BUSY) {
             RPSysSystemWinMgr* pWinMgr = RP_GET_INSTANCE(RPSysSystemWinMgr);
 
@@ -603,7 +605,8 @@ void RPSysSaveDataMgr::initBanner() {
             memcpy(mpBannerFile->iconTexture[i],
                    pIconTexture->textureHeader->data, NAND_BANNER_ICON_SIZE);
 
-            NAND_BANNER_SET_ICON_SPEED(mpBannerFile, i, 2);
+            u32 speed = mpBannerFile->iconSpeed & ~(3 << i);
+            mpBannerFile->iconSpeed = speed | (2 << i);
         }
     }
 
@@ -649,9 +652,10 @@ void RPSysSaveDataMgr::existNandMemorySync() {
     if (mFlags.offBit(EFlag_NandError) && mFlags.offBit(EFlag_13)) {
         mFlags.resetBit(EFlag_NandMemoryExist);
 
-        // TODO(kiwi) Why is the block calculation different?
+        u32 clusters = (mClusterFileSize / NAND_CLUSTER_SIZE) +
+                       (mClusterFileSize % NAND_CLUSTER_SIZE != 0);
         mNandErrorCode =
-            NANDCheck(getUserBlockSize(), getSaveFileNum(), &mNandCheckAnswer);
+            NANDCheck(clusters, getSaveFileNum(), &mNandCheckAnswer);
 
         if (mNandErrorCode == NAND_RESULT_OK) {
             if (mNandCheckAnswer == 0) {
