@@ -37,7 +37,7 @@ void RPBowPinsetter::setModels(RPGrpModel* pModel0, RPGrpModel* pModel1) {
 /**
  * @brief Resets the pinsetter's animation and state tracking variables
  */
-void RPBowPinsetter::reset() {
+void RPBowPinsetter::resetScene() {
     for (int i = 0; i < 2; i++) {
         mpModel[i]->GetModelAnm()->Start(RPGrpModelAnm::Anm_Chr, 0, 0.0f);
         mpModel[i]->GetModelAnm()->SetUpdateRate(RPGrpModelAnm::Anm_Chr, 0, 0.0f);
@@ -67,7 +67,7 @@ void RPBowPinsetter::setOffsetXZ(f32 x, f32 z) {
 /**
  * @brief Calculates animation progression and updates the model transformation matrices
  */
-void RPBowPinsetter::calc() {
+void RPBowPinsetter::draw(void* /* pCtx */) {
     struct StageRangeArray {
         float data[8];
     };
@@ -129,3 +129,5 @@ void RPBowPinsetter::calc() {
         mpModel[0]->Entry();
     }
 }
+
+void RPBowPinsetter::update() {}

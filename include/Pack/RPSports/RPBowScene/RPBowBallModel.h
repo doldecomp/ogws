@@ -3,15 +3,19 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel.h>
+#include <Pack/RPSports/RPBowScene/RPBowObjBase.h>
 #include <Pack/RPSports/RPBowScene/RPBowModelPair.h>
 
 //! @addtogroup rp_bow
 //! @{
 
-class RPBowBallModel : public RP_DEBUG_STUB_1 {
+class RPBowBallModel : public RPBowObjBase {
 public:
     // total size: 0x88
-    virtual ~RPBowBallModel();          // offset 0x0, size 0x4
+    virtual ~RPBowBallModel();     // at 0x8
+    virtual void resetScene();     // at 0xC
+    virtual void draw(void* pCtx); // at 0x10
+    virtual void update();         // at 0x14
 
     RPGrpModelPair models[8];            // offset 0x4, size 0x40
     nw4r::math::MTX34 mtx;               // offset 0x44, size 0x30
@@ -23,8 +27,6 @@ public:
 
     void fn_8032ADF4(void);
     void setModelSet(u32 index, RPGrpModel* modelA, RPGrpModel* modelB);
-    void resetRenderState();
-    void renderModelSet();
 };
 
 //! @}

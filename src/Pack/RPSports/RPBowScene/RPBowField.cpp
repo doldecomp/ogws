@@ -4,13 +4,6 @@
 extern const f32 gLaneXOffsets[];
 
 /**
- * @brief Stub
- */
-void RPBowField::fn_8031EFE0() {
-    ;
-}
-
-/**
  * @brief Destructor
  */
 RPBowField::~RPBowField() {}
@@ -53,7 +46,7 @@ void RPBowField::setModelSlot(int index, RPGrpModel* pModel, RPGrpModel* pAltMod
 /**
  * @brief Resets scene variables to default
  */
-void RPBowField::resetSceneParams() {
+void RPBowField::resetScene() {
     mSceneFlags = 1;
     mCurrentSlotIndex = 0;
     mBumperPosition = 0.0f;
@@ -156,7 +149,7 @@ inline void RPBowField::updateModelsLoop3(nw4r::math::MTX34* pMtx) {
 /**
  * @brief Updates all models bound to the alley manager
  */
-void RPBowField::updateModels() {
+void RPBowField::draw(void* /* pCtx */) {
     nw4r::math::MTX34 mtx;
     PSMTXIdentity(mtx.mtx);
 
@@ -164,3 +157,5 @@ void RPBowField::updateModels() {
     updateModelsLoop2(&mtx);
     updateModelsLoop3(&mtx);
 }
+
+void RPBowField::update() {}

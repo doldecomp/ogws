@@ -3,13 +3,18 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel.h>
+#include <Pack/RPSports/RPBowScene/RPBowObjBase.h>
 
 //! @addtogroup rp_bow
 //! @{
 
-class RPBowField : public RP_DEBUG_STUB_1 {
+class RPBowField : public RPBowObjBase {
 public:
-virtual ~RPBowField();
+    virtual ~RPBowField(); // at 0x8
+    virtual void resetScene();     // at 0xC
+    virtual void draw(void* pCtx); // at 0x10
+    virtual void update();         // at 0x14
+
     RPGrpModel* mSlotModels[4];     // offset 0x4, size 0x10
     RPGrpModel* mSlotAltModels[4];  // offset 0x14, size 0x10
     RPGrpModel* mModels[8];         // offset 0x24, size 0x20
@@ -25,14 +30,11 @@ virtual ~RPBowField();
     u32 mCurrentSlotIndex;          // offset 0x48, size 0x4
     f32 mBumperPosition;            // offset 0x4C, size 0x4
 
-    void fn_8031EFE0();
     void setModels(RPGrpModel* laneModel, RPGrpModel* powerThrowsRoomModel, RPGrpModel* staticPinsModel, RPGrpModel* loungeModel, RPGrpModel* leftBumperModel, RPGrpModel* leftBumperReflModel, RPGrpModel* rightBumperModel, RPGrpModel* rightBumperReflModel);
     void setModelSlot(int index, RPGrpModel* model, RPGrpModel* altModel) ;
-    void resetSceneParams();
     void updateModelsLoop1(nw4r::math::MTX34* mtx);
     void updateModelsLoop2(nw4r::math::MTX34* mtx);
     void updateModelsLoop3(nw4r::math::MTX34* mtx);
-    void updateModels();
 };
 
 //! @}
