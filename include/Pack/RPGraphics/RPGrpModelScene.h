@@ -49,7 +49,7 @@ public:
      * @brief Initializes a scene's projection matrix,
      * ambient lights, and fog GX
      */
-    void setupGX() const;
+    void setupEnvironment() const;
 };
 
 //! @}

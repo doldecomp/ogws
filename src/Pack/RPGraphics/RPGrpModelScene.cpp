@@ -13,7 +13,7 @@ void RPGrpModelScene::g_calc_background() {
     mpScnRootEx->CalcMaterial();
 }
 
-void RPGrpModelScene::setupGX() const {
+void RPGrpModelScene::setupEnvironment() const {
     mpScnRootEx->getScreen().SetProjectionGX();
     mpLightManager->SetChanAmbColor();
     mpLightManager->LoadObjIndxGX();
