@@ -348,9 +348,8 @@ void RPBowPowerThrowsStageLayout::update(SceneContext* pContext) {
     mpTextBox1->setMessage(mpMessage, 0x65F6, 0, 1, buffer1);
     mpTextBox2->setMessage(mpMessage, 0x65F6, 0, 1, buffer1);
 
-    s32 max = pContext->field_0xC38 + 4;
     s32 sum = 0;
-    for (s32 i = 0; i <= max; i++) {
+    for (s32 i = 0; i <= pContext->field_0xC38 + 4; i++) {
         sum += i;
     }
 
@@ -417,10 +416,7 @@ void RPBowGameOverLayout::update() {
             mpLayout->unbindAllAnmObj();
             mpLayout->bindAnmObj(mpUnkAnim);
 
-            RPSysLytAnmObj* pTempObj = mpUnkAnim;
-            pTempObj->setFrame(pTempObj->getStartFrame());
-            // pTempObj->setFlags(0);
-            // pTempObj->setEnabled(1);
+            mpUnkAnim->play();
 
             mAnimationState = 1;
         }
