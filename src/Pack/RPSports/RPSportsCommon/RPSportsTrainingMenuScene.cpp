@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingExplain.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsTrainingMenuScene/RPSportsTrainingMenuScene.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsStaticMem.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsRenderUtility.h>
@@ -33,20 +34,6 @@ public:
     u8 data[0x28];
 };
 
-class RPSportsLytTrainingExplain {
-public:
-    virtual void Configure();
-    virtual void Load(EGG::Archive*, EGG::Archive*);
-    virtual void Reset();
-    virtual void Calculate();
-    virtual void Draw();
-    u8 data[0x90 - 4];
-    RPSportsLytMenuFrame* frame;
-    u32 unk94;
-    RPUtlLytFrameCursor cursor;
-    u8 tail[0x2fc - 0x98 - sizeof(RPUtlLytFrameCursor)];
-};
-
 class RPSportsLytTrainingMenu {
 public:
     virtual void Configure();
@@ -80,12 +67,6 @@ int fn_801FEEB4(RPSportsLytTrainingMenu*);
 void fn_801FEF64(RPSportsLytTrainingMenu*);
 void fn_801FEEC8(RPSportsLytTrainingMenu*);
 void fn_801FEE6C(RPSportsLytTrainingMenu*, VEC2);
-void fn_801FD8E0(RPSportsLytTrainingExplain*, VEC2);
-void fn_801FD730(RPSportsLytTrainingExplain*, int);
-void fn_801FD6E8(RPSportsLytTrainingExplain*);
-void fn_801FD3C8(RPSportsLytTrainingExplain*);
-int fn_801FD71C(RPSportsLytTrainingExplain*);
-int fn_801FD708(RPSportsLytTrainingExplain*);
 }
 
 struct TrainingEvent {
@@ -245,14 +226,14 @@ inline void RPSportsTrainingMenuScene::SlideToExplanation(int timer) {
     if (timer <= 0) {
         to.x = 0.0f;
     }
-    fn_801FD8E0(mpExplain, to);
+    mpExplain->SetPosition(to);
 }
 
 inline void RPSportsTrainingMenuScene::SlideToMenu(int timer) {
     int frame = 16 - timer;
     int step = mWidth / 16;
     VEC2 from(step * frame, 0);
-    fn_801FD8E0(mpExplain, from);
+    mpExplain->SetPosition(from);
     VEC2 to(step * (frame - 16), 0);
     if (timer <= 0) {
         to.x = 0.0f;
@@ -291,7 +272,7 @@ void RPSportsTrainingMenuScene::UpdateMenu() {
             if (fn_801FEEA0(mpMenu)) {
                 mState = 5;
                 mTimer = 16;
-                fn_801FD730(mpExplain, mpMenu->selection);
+                mpExplain->Show(mpMenu->selection);
             } else if (fn_801FEEB4(mpMenu)) {
                 mState = 3;
             }
@@ -310,16 +291,16 @@ void RPSportsTrainingMenuScene::UpdateMenu() {
     case 6:
         if (mTimer < 0) {
             mState = 4;
-            fn_801FD6E8(mpExplain);
+            mpExplain->Hide();
         } else {
             SlideToMenu(--mTimer);
         }
         break;
     case 7:
-        fn_801FD3C8(mpExplain);
-        if (fn_801FD71C(mpExplain)) {
+        mpExplain->CheckInput();
+        if (mpExplain->IsConfirmed()) {
             mState = 8;
-        } else if (fn_801FD708(mpExplain)) {
+        } else if (mpExplain->IsCancelled()) {
             mState = 6;
             mTimer = 16;
             fn_801FEEC8(mpMenu);

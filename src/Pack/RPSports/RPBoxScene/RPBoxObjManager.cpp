@@ -1,5 +1,6 @@
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
 #include <Pack/RPGraphics/RPGrpRenderer.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxMiiManager.h>
 
 BoxContext* lbl_804BF958;
 f32 lbl_804BE8D0 = 1.0f;
@@ -14,7 +15,6 @@ void fn_802DBE4C(BoxDirectorPlayer*, BoxManagedObject*);
 void fn_802F9354(BoxTrainingObject*, BoxManagedObject*);
 void fn_802FB8EC(BoxTrainingObject*, BoxManagedObject*);
 void* fn_802E87F4(void*);
-void* fn_80305350(void*);
 BoxManagedObject* fn_802E0C58(void*);
 void* fn_802F55F4(void*);
 BoxDirectorPlayer* fn_802DDF2C(void*, int);
@@ -56,8 +56,7 @@ RPBoxObjManager::~RPBoxObjManager() {}
 void RPBoxObjManager::Create() {
     void* p = ::operator new(0x1D0);
     position = p ? fn_802E87F4(p) : static_cast<void*>(p);
-    p = ::operator new(0x88);
-    miis = p ? fn_80305350(p) : static_cast<void*>(p);
+    miis = new RPBoxMiiManager();
     p = ::operator new(0xD8);
     field = p ? fn_802E0C58(p) : static_cast<BoxManagedObject*>(p);
     p = ::operator new(0x2EC);

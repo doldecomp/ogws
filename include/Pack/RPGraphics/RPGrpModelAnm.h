@@ -79,8 +79,9 @@ public:
 
     virtual void Regist(Anm anm, u16 idx, RPGrpHandle handle) = 0; // at 0xC
 
+    // Callers pass zero in r8. Its type and purpose are provisional.
     virtual void RegistFromResFile(Anm anm, u16 idx, RPGrpHandle handle,
-                                   const char* pName) = 0; // at 0x10
+                                   const char* pName, int = 0) = 0; // at 0x10
 
     virtual void RegistFromResFile(Anm anm, u16 idx, RPGrpHandle handle,
                                    u32 id) = 0; // at 0x14

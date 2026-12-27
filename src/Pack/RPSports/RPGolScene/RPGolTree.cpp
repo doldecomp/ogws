@@ -45,8 +45,10 @@ void RPGolTree::SelectModel(const RPGolCameraBase* camera) {
         eye.z += forward.z * distance;
         VEC3 delta = fn_80296E30(eye, mPosition);
         f32 angle = fn_80295D74(delta, forward, lbl_804A89CC);
+        angle = angle > 0.0f ? angle : -angle;
+        const f32 radians = 0.017453292f;
         f32 fov = camera->mFov;
-        if ((angle > 0.0f ? angle : -angle) < 0.017453292f * fov) {
+        if (angle < radians * fov) {
             mpCurrent = mpModel;
             mpCurrentShadow = mpShadow;
         } else {

@@ -47,7 +47,7 @@ public:
     virtual void Regist(Anm anm, AnmIdx idx,
                         RPGrpHandle handle) override; // at 0xC
     virtual void RegistFromResFile(Anm anm, AnmIdx idx, RPGrpHandle handle,
-                                   const char* pName) override; // at 0x10
+                                   const char* pName, int) override; // at 0x10
     virtual void RegistFromResFile(Anm anm, AnmIdx idx, RPGrpHandle handle,
                                    u32 id) override; // at 0x14
 

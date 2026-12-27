@@ -31,7 +31,7 @@ const RPGrpModelAnm::AnmPlayPolicy RPGrpModelAnmG3D::FROM_G3D_POLICY[] = {
 
 void RPGrpModelAnmG3D::RegistFromResFile(Anm anm, AnmIdx idx,
                                          RPGrpHandle handle,
-                                         const char* pName) {
+                                         const char* pName, int) {
     InternalRegist(anm, idx);
 
     switch (anm) {

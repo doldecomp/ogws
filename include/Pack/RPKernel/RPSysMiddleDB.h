@@ -63,6 +63,8 @@ public:
         return mStoredNum;
     }
 
+    void SetCurrentIndex(u16 index) { mCurrentIndex = index; }
+
     /**
      * @brief Gets the current database index
      */

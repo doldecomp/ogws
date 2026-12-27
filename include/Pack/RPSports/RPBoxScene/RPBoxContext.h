@@ -70,8 +70,14 @@ struct BoxMatch {
     int result;
 };
 
+class RPSportsCpuData;
+
 struct BoxContext {
-    u8 pad[0x9C];
+    u8 pad[0x68];
+    void* skill;
+    u8 pad6C[0x90 - 0x6C];
+    RPSportsCpuData* cpuData;
+    u8 pad94[8];
     BoxDirectorRoster* roster;
     u8 padA0[8];
     RPBoxSlowManager* slow;
