@@ -54,7 +54,7 @@ int RPBowLane::updatePinSetter() {
     int sequenceFrame = setterAnimation.sequenceFrameCount;
     if (sequenceFrame == 0) {
         for (int i = 0; i < pinCount; i++) {
-            pPinManager->pPinBodies[i]->mode_0x28C = 0;
+            pPinManager->pPinBodies[i]->mode = PinPhysicsBody::MODE_FREE;
         }
 
         float z = throwContext.ballMtx._23;
@@ -78,8 +78,8 @@ int RPBowLane::updatePinSetter() {
 
     if (setterAnimation.sequenceFrameCount == SWEEPER_FRAME_LIFT_PINS && setterAnimation.isNewRack == 0) {
         for (int i = 0; i < pinCount; i++) {
-            if (pPinManager->pPinBodies[i]->unkFlag_0x250 == 0) {
-                pPinManager->pPinBodies[i]->mode_0x28C = 1;
+            if (pPinManager->pPinBodies[i]->fallen == 0) {
+                pPinManager->pPinBodies[i]->mode = PinPhysicsBody::MODE_LIFT;
             }
         }
     }
@@ -94,15 +94,15 @@ int RPBowLane::updatePinSetter() {
 
     if (setterAnimation.sequenceFrameCount == SWEEPER_FRAME_PLACE_PINS && setterAnimation.isNewRack == 0) {
         for (int i = 0; i < pinCount; i++) {
-            if (pPinManager->pPinBodies[i]->unkFlag_0x250 == 0) {
-                pPinManager->pPinBodies[i]->mode_0x28C = 3;
+            if (pPinManager->pPinBodies[i]->fallen == 0) {
+                pPinManager->pPinBodies[i]->mode = PinPhysicsBody::MODE_LOWER;
             }
         }
     }
 
     if (setterAnimation.sequenceFrameCount == SWEEPER_FRAME_PLACE_PINS && setterAnimation.isNewRack != 0) {
         for (int i = 0; i < pinCount; i++) {
-            pPinManager->pPinBodies[i]->VF_0x0C();
+            pPinManager->pPinBodies[i]->reset();
 
             nw4r::math::VEC3 basisZ;
             nw4r::math::VEC3 basisY;
@@ -111,7 +111,7 @@ int RPBowLane::updatePinSetter() {
             pPinManager->pPinBodies[i]->isActive = 1;
 
             PinPhysicsBody* pBody = pPinManager->pPinBodies[i];
-            nw4r::math::VEC3 pos = pBody->field_0xFC;
+            nw4r::math::VEC3 pos = pBody->homePosition;
             pos.y = 8.0f;
 
             pBody->state.position = pos;
@@ -131,7 +131,7 @@ int RPBowLane::updatePinSetter() {
             basisZ.z = 1.0f;
             pBody->state.basisZ = basisZ;
 
-            pPinManager->pPinBodies[i]->mode_0x28C = 3;
+            pPinManager->pPinBodies[i]->mode = PinPhysicsBody::MODE_LOWER;
         }
     }
 

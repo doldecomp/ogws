@@ -47,74 +47,111 @@ struct PhysicsBodyState {
 struct PhysicsBody {
     // total size: 0xFC
 
-    // first 0x8 bytes of vtable taken by rtti or something like that.
-    virtual void VF_0x08();
-    virtual void VF_0x0C();
-    virtual void VF_0x10();
-    virtual void VF_0x14();
-    virtual void VF_0x18();
+    void initialize(f32 radius, f32 response, f32 linearDamping,
+                    f32 angularDamping);
+    void accumulateVelocity(const nw4r::math::VEC3& rDelta);
+    void accumulatePosition(const nw4r::math::VEC3& rDelta);
+    void orthonormalize();
+    void applyDeltas();
 
-    PhysicsBodyState state;  // offset 0x4, size 0xF4
-    u8 flags;                // offset 0xF8, size 0x1
-    u8 pad_F9[0x3];          // offset 0xF9, size 0x3
+    virtual void integrate(); // at 0x8
+    virtual void reset() {    // at 0xC
+        state.position = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.linearVelocity = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.basisX = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.basisY = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.basisZ = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.angularVelXY = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.angularVelYZ = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.angularVelZX = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.minPositionDelta = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.maxPositionDelta = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.minVelocityDelta = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.maxVelocityDelta = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.minAngularDeltaXY = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.maxAngularDeltaXY = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.minAngularDeltaYZ = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.maxAngularDeltaYZ = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.minAngularDeltaZX = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.maxAngularDeltaZX = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        state.previousPosition = state.position;
+    }
 
-    void fn_8032A81C();
-    void fn_80329088(float, float, float, float);
+    PhysicsBodyState state; // offset 0x4, size 0xF4
+    u8 flags;               // offset 0xF8, size 0x1
+    u8 pad_F9[0x3];         // offset 0xF9, size 0x3
 };
 
 struct PinSubVecs {
     // total size: 0x1C
-    nw4r::math::VEC3 vec1;  // offset 0x0, size 0xC
-    nw4r::math::VEC3 vec2;  // offset 0xC, size 0xC
-    float field_0x18;       // offset 0x18, size 0x4
+    nw4r::math::VEC3 center;       // offset 0x0, size 0xC
+    nw4r::math::VEC3 displacement; // offset 0xC, size 0xC
+    f32 radius;                    // offset 0x18, size 0x4
 };
 
 struct PinPhysicsBody : public PhysicsBody {
     // total size: 0x2B4
+    enum Mode { MODE_FREE = 0, MODE_LIFT = 1, MODE_HOLD = 2, MODE_LOWER = 3 };
+
     // PhysicsBody                  // offset 0x0, size 0xFC
-    nw4r::math::VEC3 field_0xFC;    // offset 0xFC, size 0xC
-    nw4r::math::VEC3 unkVec_0x108;  // offset 0x108, size 0xC
-    nw4r::math::VEC3 unkVec_0x114;  // offset 0x114, size 0xC
-    nw4r::math::VEC3 unkVec_0x120;  // offset 0x120, size 0xC
-    nw4r::math::VEC3 unkVec_0x12C;  // offset 0x12C, size 0xC
-    nw4r::math::VEC3 unkVec_0x138;  // offset 0x138, size 0xC
-    nw4r::math::VEC3 unkVec_0x144;  // offset 0x144, size 0xC
-    nw4r::math::VEC3 unkVec_0x150;  // offset 0x150, size 0xC
-    nw4r::math::VEC3 unkVec_0x15C;  // offset 0x15C, size 0xC
-    float field_0x168;              // offset 0x168, size 0x4
-    float field_0x16C;              // offset 0x16C, size 0x4
-    PinSubVecs pinVecs[8];          // offset 0x170, size 0xE0
-    u8 unkFlag_0x250;               // offset 0x250, size 0x1
-    u8 isActive;                    // offset 0x251, size 0x1
-    u8 pad_0x252[0x2];              // offset 0x252, size 0x2
-    void* unkPtr_0x254;             // offset 0x254, size 0x4
-    void* unkPtr_0x258;             // offset 0x258, size 0x4
-    void* unkPtr_0x25C;             // offset 0x25C, size 0x4
-    void* unkPtr_0x260;             // offset 0x260, size 0x4
-    f32 field_0x264;                // offset 0x264, size 0x4
-    f32 field_0x268;                // offset 0x268, size 0x4
-    f32 field_0x26C;                // offset 0x26C, size 0x4
-    f32 field_0x270;                // offset 0x270, size 0x4
-    f32 field_0x274;                // offset 0x274, size 0x4
-    f32 field_0x278;                // offset 0x278, size 0x4
-    f32 field_0x27C;                // offset 0x27C, size 0x4
-    f32 field_0x280;                // offset 0x280, size 0x4
-    f32 field_0x284;                // offset 0x284, size 0x4
-    f32 field_0x288;                // offset 0x288, size 0x4
-    int mode_0x28C;                 // offset 0x28C, size 0x4
-    u8 flag_0x290;                  // offset 0x290, size 0x1
-    u8 pad_0x291[0x3];              // offset 0x291, size 0x3
-    f32 field_0x294;                // offset 0x294, size 0x4
-    void* unkPtr_0x298;             // offset 0x298, size 0x4
-    u8 flag_0x29C;                  // offset 0x29C, size 0x1
-    u8 pad_0x29D[0x3];              // offset 0x29D, size 0x3
-    void* unkPtr_0x2A0;             // offset 0x2A0, size 0x4
-    int unkCounter_0x2A4;           // offset 0x2A4, size 0x4
-    void* field_0x2A8;              // offset 0x2A8, size 0x4
-    int unkCounter_0x2AC;           // offset 0x2AC, size 0x4
-    f32 field_0x2B0;                // offset 0x2B0, size 0x4
+    nw4r::math::VEC3 homePosition; // offset 0xFC, size 0xC
+    nw4r::math::MTX34 transform;   // offset 0x108, size 0x30
+    nw4r::math::VEC3 unkVec_0x138; // offset 0x138, size 0xC
+    nw4r::math::VEC3 unkVec_0x144; // offset 0x144, size 0xC
+    nw4r::math::VEC3 unkVec_0x150; // offset 0x150, size 0xC
+    nw4r::math::VEC3 unkVec_0x15C; // offset 0x15C, size 0xC
+    f32 height;                    // offset 0x168, size 0x4
+    f32 centerHeight;              // offset 0x16C, size 0x4
+    PinSubVecs pinVecs[8];         // offset 0x170, size 0xE0
+    u8 fallen;                     // offset 0x250, size 0x1
+    u8 isActive;                   // offset 0x251, size 0x1
+    u8 pad_0x252[0x2];             // offset 0x252, size 0x2
+    const f32* pShape;             // offset 0x254, size 0x4
+    const f32* pRadii;             // offset 0x258, size 0x4
+    const f32* pAltRadii;          // offset 0x25C, size 0x4
+    const f32* pSpacing;           // offset 0x260, size 0x4
+    int field_0x264;               // offset 0x264, size 0x4
+    u8 flag_0x268;                 // offset 0x268, size 0x1
+    u8 flag_0x269;                 // offset 0x269, size 0x1
+    u8 flag_0x26A;                 // offset 0x26A, size 0x1
+    u8 pad_0x26B;                  // offset 0x26B, size 0x1
+    int field_0x26C;               // offset 0x26C, size 0x4
+    int field_0x270;               // offset 0x270, size 0x4
+    int field_0x274;               // offset 0x274, size 0x4
+    int field_0x278;               // offset 0x278, size 0x4
+    f32 fallenMoveLimit;           // offset 0x27C, size 0x4
+    f32 fallenSpinLimit;           // offset 0x280, size 0x4
+    f32 standingMoveLimit;         // offset 0x284, size 0x4
+    f32 standingSpinLimit;         // offset 0x288, size 0x4
+    Mode mode;                     // offset 0x28C, size 0x4
+    u8 flag_0x290;                 // offset 0x290, size 0x1
+    u8 pad_0x291[0x3];             // offset 0x291, size 0x3
+    f32 maxAngularSpeed;           // offset 0x294, size 0x4
+    void* unkPtr_0x298;            // offset 0x298, size 0x4
+    u8 flag_0x29C;                 // offset 0x29C, size 0x1
+    u8 pad_0x29D[0x3];             // offset 0x29D, size 0x3
+    void* unkPtr_0x2A0;            // offset 0x2A0, size 0x4
+    int restCount;                 // offset 0x2A4, size 0x4
+    u8 settled;                    // offset 0x2A8, size 0x1
+    u8 pad_0x2A9[3];               // offset 0x2A9, size 0x3
+    int unkCounter_0x2AC;          // offset 0x2AC, size 0x4
+    int enlargedFrames;            // offset 0x2B0, size 0x4
 
     PinPhysicsBody();
+    virtual void reset() override; // at 0xC
+
+    void fn_8032A81C();
+
+    void updateTransform();
+    void resetOrientation();
+    void updateRestState();
+    void limitSpin(nw4r::math::VEC3& rSpin, f32 limitSq);
+    void updateCollisionSpheres(f32 blend);
+    void getCollisionSphere(int index, nw4r::math::VEC3* pCenter, f32* pRadius,
+                            nw4r::math::VEC3* pDisplacement);
+    void setGeometry(const nw4r::math::VEC3& rHome, f32 pinHeight, f32 centerY,
+                     const f32* pBase, const f32* pSteps, const f32* pProfile,
+                     f32 spinLimit, const f32* pAlternate);
 };
 
 // Rack index order for PinManager's pPinBodies
@@ -162,7 +199,7 @@ struct BowlingPhysicsData {
     f32 field_64;        // offset 0x64, size 0x4
     f32 field_68;        // offset 0x68, size 0x4
     f32 field_6C;        // offset 0x6C, size 0x4
-    f32 field_70;        // offset 0x70, size 0x4
+    f32 pinGravity;        // offset 0x70, size 0x4
     f32 field_74;        // offset 0x74, size 0x4
     f32 field_78;        // offset 0x78, size 0x4
     f32 field_7C;        // offset 0x7C, size 0x4
@@ -170,7 +207,7 @@ struct BowlingPhysicsData {
     f32 field_84;        // offset 0x84, size 0x4
     f32 field_88;        // offset 0x88, size 0x4
     f32 field_8C;        // offset 0x8C, size 0x4
-    f32 field_90;        // offset 0x90, size 0x4
+    f32 pinCenterHeight;        // offset 0x90, size 0x4
     f32 field_94;        // offset 0x94, size 0x4
     f32 field_98;        // offset 0x98, size 0x4
     f32 field_9C;        // offset 0x9C, size 0x4

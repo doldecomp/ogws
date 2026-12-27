@@ -161,6 +161,15 @@ public:
     virtual float VF_0x14(); // at 0x14
     virtual void VF_0x18(); // at 0x18
     virtual void VF_0x1C(); // at 0x1C
+    virtual void VF_0x20(); // at 0x20
+    virtual void VF_0x24(); // at 0x24
+    virtual void fn_8033C3B0(PinPhysicsBody* r4, UnknownLaneContextStruct5* r5,
+                             ThrowContext* r6, void* r7, void* r8, void* r9,
+                             float f1); // at 0x28
+    virtual void VF_0x2C();             // at 0x2C
+    virtual void VF_0x30();             // at 0x30
+    virtual void updatePinHeight(PinPhysicsBody* pPin,
+                                 const BowlingPhysicsData* pData); // at 0x34
 
     PinManager* pPinManager;               // offset 0x4, size 0x4
     LaneBvhData* pLaneBvhData;             // offset 0x8, size 0x4
@@ -219,7 +228,6 @@ public:
     void fn_803256C4(BowlingPhysicsData* bowlingPhysicsData);
     void fn_803381DC();
     void fn_80338724(PhysicsBody* body, PhysicsBodyState* state);
-    void fn_8033C3B0(PinPhysicsBody* r4, UnknownLaneContextStruct5* r5, ThrowContext* r6, void* r7, void* r8, void* r9, float f1);
     void fn_803394C0(PinPhysicsBody* r4, UnknownLaneContextStruct5* r5, ThrowContext* r6, void* r7, void* r8, void* r9, float f1);
     void fn_80338720();
     void fn_8033871C();
