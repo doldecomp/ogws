@@ -3,17 +3,7 @@
 #include <Pack/RPSports/RPBoxScene/RPBoxLayoutManager.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
 
-class RPBoxLayout : public RP_DEBUG_STUB_1 {
-public:
-    virtual void Create() = 0;
-    virtual void VF_0x10() = 0;
-    virtual void LoadResource(const char*) = 0;
-    virtual void Reset() = 0;
-    virtual void Calculate() = 0;
-    virtual void Draw() = 0;
-    virtual void Finish() = 0;
-};
-
+#include <Pack/RPSports/RPBoxScene/RPBoxLytJudge.h>
 #define BOX_LAYOUT_METHODS                                                     \
     virtual void Create();                                                     \
     virtual void VF_0x10();                                                    \
@@ -32,22 +22,6 @@ public:
     void SetValue(u32 value);
     void Clear();
     u8 unk04[0x34 - 4];
-};
-
-class RPBoxLytJudge : public RPBoxLayout {
-public:
-    virtual ~RPBoxLytJudge();
-    BOX_LAYOUT_METHODS;
-    void Begin();
-    void Show(const RPBoxLayoutArg& arg);
-    void Hide();
-    void SetPair(int left, int right);
-    void SetWinner(int left, int right);
-    u8 unk04[0x9C - 4];
-    RPBoxLayoutArg mArg;
-    u8 unkE4[0x10];
-    int mState;
-    u32 unkF8;
 };
 
 class RPBoxLytFTest : public RPBoxLayout {
@@ -126,17 +100,17 @@ void RPBoxLayoutManager::Reset() {
 }
 
 void RPBoxLayoutManager::Calculate() {
-    mpJudge->Calculate();
-    mpExplain->Calculate();
-    mpGauge->Calculate();
-    mpTest->Calculate();
+    mpJudge->Draw();
+    mpExplain->Draw();
+    mpGauge->Draw();
+    mpTest->Draw();
 }
 
 void RPBoxLayoutManager::Draw() {
-    mpGauge->Draw();
-    mpJudge->Draw();
-    mpTest->Draw();
-    mpExplain->Draw();
+    mpGauge->Calculate();
+    mpJudge->Calculate();
+    mpTest->Calculate();
+    mpExplain->Calculate();
 }
 
 void RPBoxLayoutManager::Finish() {

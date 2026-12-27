@@ -27,6 +27,12 @@ public:
     void SetTestValue(f32 value);
     bool IsExplaining() const;
     int GetJudgeState() const;
+    RPSysLytResAccessor* GetAccessor() const {
+        return mpAccessor;
+    }
+    RPSysMessage* GetMessage() const {
+        return mpMessage;
+    }
 
 private:
     void DispatchJudge(const RPBoxLayoutArg& arg) DECOMP_DONT_INLINE;

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxPosition.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxCameraManager.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
 #include <Pack/RPGraphics/RPGrpRenderer.h>
@@ -15,7 +16,6 @@ void fn_802FB884(BoxTrainingObject*, BoxDirectorPlayer*);
 void fn_802DBE4C(BoxDirectorPlayer*, BoxManagedObject*);
 void fn_802F9354(BoxTrainingObject*, BoxManagedObject*);
 void fn_802FB8EC(BoxTrainingObject*, BoxManagedObject*);
-void* fn_802E87F4(void*);
 BoxManagedObject* fn_802E0C58(void*);
 void* fn_802F55F4(void*);
 BoxDirectorPlayer* fn_802DDF2C(void*, int);
@@ -38,8 +38,6 @@ void fn_802DF8D8(void*);
 void fn_802DFD4C(void*);
 void fn_802E02E8(void*);
 void fn_802E436C(void*);
-void fn_802E8324(void*);
-void fn_802E8698(void*);
 void fn_802F438C(void*);
 void fn_802F4758(void*);
 void fn_802F8F10(void*);
@@ -54,8 +52,8 @@ void fn_802FB958(void*);
 RPBoxObjManager::~RPBoxObjManager() {}
 
 void RPBoxObjManager::Create() {
-    void* p = ::operator new(0x1D0);
-    position = p ? fn_802E87F4(p) : static_cast<void*>(p);
+    void* p;
+    position = new RPBoxPosition();
     miis = new RPBoxMiiManager();
     p = ::operator new(0xD8);
     field = p ? fn_802E0C58(p) : static_cast<BoxManagedObject*>(p);
@@ -123,7 +121,7 @@ static inline void Configure(BoxDirectorPlayer* p, int view, int shadow,
 
 void RPBoxObjManager::Reset() {
     fn_801C2CD0(this);
-    fn_802E8698(position);
+    position->Reset();
     int mode = lbl_804BF958->match->mode;
     switch (mode) {
     case 0:
@@ -183,7 +181,7 @@ void RPBoxObjManager::Reset() {
 
 void RPBoxObjManager::BeginFrame() {
     if (lbl_804BF958->state->mode != 1) {
-        fn_802E8324(position);
+        position->Update();
         switch (lbl_804BF958->match->mode) {
         case 0: case 1: case 7: SetMatchStates(); break;
         case 2: case 3: case 4: SetTrainingStates(); break;

@@ -3,6 +3,7 @@
 #include <Pack/types_pack.h>
 
 struct BoxDirectorPlayer;
+class RPBoxPosition;
 
 struct BoxManagedObject {
     u8 pad[0xC];
@@ -56,7 +57,7 @@ private:
     void* camera;
     BoxTrainingObject* balls;
     BoxTrainingObject* bag;
-    void* position;
+    RPBoxPosition* position;
     void* miis;
 };
 #endif
