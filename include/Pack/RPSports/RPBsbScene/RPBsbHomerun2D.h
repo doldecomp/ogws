@@ -2,6 +2,8 @@
 #define RP_BSB_HOMERUN_2D_H
 #include <Pack/RPSports/RPBsbScene/RPBsbObjectBase.h>
 
+class RPBsbLytHomerun;
+
 class RPBsbHomerun2D : public RPUtlObjBase {
 public:
     RPBsbHomerun2D();
@@ -18,7 +20,7 @@ public:
     void VF_80274A24(int side, int value);
     void BeginFade();
 private:
-    void* mpLayout;
+    RPBsbLytHomerun* mpLayout;
     int mState;
     f32 mAlpha;
     int mLayoutId;

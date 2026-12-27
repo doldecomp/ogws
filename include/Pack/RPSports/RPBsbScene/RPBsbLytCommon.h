@@ -17,6 +17,7 @@ public:
         void PlayForward();
         void PlayReverse();
         void Reset();
+        void HoldFirstFrame();
         bool IsFinished() const;
 
     private:

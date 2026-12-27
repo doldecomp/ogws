@@ -1,10 +1,5 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbHomerun2D.h>
-
-extern "C" void fn_8027C034(void*);
-extern "C" void fn_8027C028(void*);
-extern "C" void fn_8027BF9C(void*, int);
-extern "C" void fn_8027BF34(void*, int);
-extern "C" void fn_8027C000(void*, int);
+#include <Pack/RPSports/RPBsbScene/RPBsbLytHomerun.h>
 
 static int sLayoutId = 10;
 static f32 sFadeStep = 0.1f;
@@ -33,16 +28,16 @@ void RPBsbHomerun2D::Show(int id) {
 
 void RPBsbHomerun2D::VF_80274A58(int value) {
     if (mLayoutId == sLayoutId) {
-        fn_8027C000(mpLayout, value);
+        mpLayout->HideBall(value);
     }
 }
 
 void RPBsbHomerun2D::VF_80274A24(int side, int value) {
     if (mLayoutId == sLayoutId) {
         if (side == 0) {
-            fn_8027BF9C(mpLayout, value);
+            mpLayout->PlayHit(value);
         } else {
-            fn_8027BF34(mpLayout, value);
+            mpLayout->PlayBigHit(value);
         }
     }
 }
@@ -55,13 +50,13 @@ int RPBsbHomerun2D::Update() {
     switch (mState) {
     case 0:
         if (mLayoutId == sLayoutId) {
-            fn_8027C034(mpLayout);
+            mpLayout->Show();
         }
         ++mState;
         break;
     case 2:
         if (mLayoutId == sLayoutId) {
-            fn_8027C028(mpLayout);
+            mpLayout->Hide();
         }
         mAlpha = 1.0f;
         ++mState;
