@@ -1,7 +1,7 @@
 #include <Pack/RPSports/RPBowScene/RPBowField.h>
 
-// External table used by the priority loop (defined elsewhere)
-extern const f32 gLaneXOffsets[];
+// Lane centers defined by RPBowLaneManager
+extern f32 gLaneXOffsets[];
 
 /**
  * @brief Destructor
@@ -25,10 +25,10 @@ void RPBowField::setModels(RPGrpModel* pLaneModel, RPGrpModel* pPowerThrowsRoomM
     mModels[1] = pPowerThrowsRoomModel;
     mModels[2] = pStaticPinsModel;
     mModels[3] = pLoungeModel;
-    mModels[4] = pLeftBumperModel;
-    mModels[6] = pLeftBumperReflModel;
-    mModels[5] = pRightBumperModel;
-    mModels[7] = pRightBumperReflModel;
+    mBumpers[0][0] = pLeftBumperModel;
+    mBumpers[1][0] = pLeftBumperReflModel;
+    mBumpers[0][1] = pRightBumperModel;
+    mBumpers[1][1] = pRightBumperReflModel;
 }
 
 /**
@@ -39,8 +39,8 @@ void RPBowField::setModels(RPGrpModel* pLaneModel, RPGrpModel* pPowerThrowsRoomM
  * @param pAltModel Alternate model
  */
 void RPBowField::setModelSlot(int index, RPGrpModel* pModel, RPGrpModel* pAltModel) {
-    mSlotModels[index] = pModel;
-    mSlotAltModels[index] = pAltModel;
+    mSlotModels[0][index] = pModel;
+    mSlotModels[1][index] = pAltModel;
 }
 
 /**
@@ -53,109 +53,68 @@ void RPBowField::resetScene() {
 }
 
 /**
- * @brief Performs the first loop update on the scene models
- *
- * @param pMtx Transformation matrix
- */
-inline void RPBowField::updateModelsLoop1(nw4r::math::MTX34* pMtx) {
-    int i;
-    u32 bit = 1;
-    RPBowField* pThis = this;
-
-    for (i = 0; i < 4; i++) {
-        if (mSceneFlags & (bit << i)) {
-            nw4r::g3d::ScnObj* pScnObj = pThis->mModels[0]->GetScnObj();
-            if (pScnObj != NULL) {
-                pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, pMtx);
-            }
-            pThis->mModels[0]->UpdateFrame();
-            pThis->mModels[0]->Calc();
-            pThis->mModels[0]->Entry();
-        }
-
-        pThis = (RPBowField*)((u8*)pThis + 4);
-    }
-}
-
-/**
- * @brief Performs the second loop update on the scene models
- *
- * @param pMtx Transformation matrix
- */
-inline void RPBowField::updateModelsLoop2(nw4r::math::MTX34* pMtx) {
-    if (mSceneFlags & 1) {
-        const f32* pLaneXOffset = gLaneXOffsets;
-
-        for (int i = 0; i < 4; i++) {
-            RPGrpModel* pCurrentModel = (i == mCurrentSlotIndex) ? mSlotAltModels[i] : mSlotModels[i];
-
-            pMtx->m[0][3] = *pLaneXOffset;
-
-            nw4r::g3d::ScnObj* pScnObj = pCurrentModel->GetScnObj();
-            if (pScnObj != NULL) {
-                pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, pMtx);
-            }
-
-            pCurrentModel->UpdateFrame();
-            pCurrentModel->Calc();
-            pCurrentModel->Entry();
-
-            pLaneXOffset++;
-        }
-    }
-}
-
-/**
- * @brief Performs the third loop update on the scene models
- *
- * @param pMtx Transformation matrix
- */
-inline void RPBowField::updateModelsLoop3(nw4r::math::MTX34* pMtx) {
-    if (mSceneFlags & 2) {
-        int pass;
-        RPBowField* pThis = this;
-
-        for (pass = 0; pass < 2; pass++) {
-            f32 sign = (pass == 0) ? -mBumperPosition : mBumperPosition;
-            pMtx->m[0][3] = sign;
-
-            nw4r::g3d::ScnObj* pScnObjA = pThis->mModels[4]->GetScnObj();
-            if (pScnObjA != NULL) {
-                pScnObjA->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, pMtx);
-            }
-            pThis->mModels[4]->UpdateFrame();
-            pThis->mModels[4]->Calc();
-            pThis->mModels[4]->Entry();
-
-            nw4r::math::MTX34 mirrorMtx = *pMtx;
-            mirrorMtx.m[1][0] *= -1.0f;
-            mirrorMtx.m[1][1] *= -1.0f;
-            mirrorMtx.m[1][2] *= -1.0f;
-            mirrorMtx.m[1][3] *= -1.0f;
-
-            nw4r::g3d::ScnObj* pScnObjB = pThis->mModels[5]->GetScnObj();
-            if (pScnObjB != NULL) {
-                pScnObjB->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mirrorMtx);
-            }
-            pThis->mModels[5]->UpdateFrame();
-            pThis->mModels[5]->Calc();
-            pThis->mModels[5]->Entry();
-
-            pThis = (RPBowField*)((u8*)pThis + 8);
-        }
-    }
-}
-
-/**
  * @brief Updates all models bound to the alley manager
  */
 void RPBowField::draw(void* /* pCtx */) {
     nw4r::math::MTX34 mtx;
     PSMTXIdentity(mtx.mtx);
 
-    updateModelsLoop1(&mtx);
-    updateModelsLoop2(&mtx);
-    updateModelsLoop3(&mtx);
+    for (int i = 0; i < 4; i++) {
+        if (mSceneFlags & (1u << i)) {
+            nw4r::g3d::ScnObj* pScnObj = mModels[i]->GetScnObj();
+            if (pScnObj != NULL) {
+                pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+            }
+            mModels[i]->UpdateFrame();
+            mModels[i]->Calc();
+            mModels[i]->Entry();
+        }
+    }
+
+    if (mSceneFlags & 1) {
+        for (int i = 0; i < 4; i++) {
+            u32 selected = i == mCurrentSlotIndex;
+            mtx.m[0][3] = gLaneXOffsets[i];
+
+            nw4r::g3d::ScnObj* pScnObj = mSlotModels[selected][i]->GetScnObj();
+            if (pScnObj != NULL) {
+                pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+            }
+
+            mSlotModels[selected][i]->UpdateFrame();
+            mSlotModels[selected][i]->Calc();
+            mSlotModels[selected][i]->Entry();
+        }
+    }
+
+    if (mSceneFlags & 2) {
+        for (int pass = 0; pass < 2; pass++) {
+            f32 sign = (pass == 0) ? -mBumperPosition : mBumperPosition;
+            mtx.m[0][3] = sign;
+
+            nw4r::g3d::ScnObj* pScnObjA = mBumpers[pass][0]->GetScnObj();
+            if (pScnObjA != NULL) {
+                pScnObjA->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+            }
+            mBumpers[pass][0]->UpdateFrame();
+            mBumpers[pass][0]->Calc();
+            mBumpers[pass][0]->Entry();
+
+            nw4r::math::MTX34 mirrorMtx = mtx;
+            mirrorMtx.m[1][0] *= -1.0f;
+            mirrorMtx.m[1][1] *= -1.0f;
+            mirrorMtx.m[1][2] *= -1.0f;
+            mirrorMtx.m[1][3] *= -1.0f;
+
+            nw4r::g3d::ScnObj* pScnObjB = mBumpers[pass][1]->GetScnObj();
+            if (pScnObjB != NULL) {
+                pScnObjB->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mirrorMtx);
+            }
+            mBumpers[pass][1]->UpdateFrame();
+            mBumpers[pass][1]->Calc();
+            mBumpers[pass][1]->Entry();
+        }
+    }
 }
 
 void RPBowField::update() {}

@@ -1781,7 +1781,7 @@ config.libs = [
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowObjManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowCamera.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowAccAnalyzer.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowField.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowField.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowPlayer.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowResourceManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowCtrl.cpp"),
@@ -1825,7 +1825,7 @@ config.libs = [
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytCount.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytCountNagitaoshi.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytMoveExplain.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowThrowLine.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowThrowLine.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPBowScene/RPBowDebugRecord.cpp"),
             Object(NonMatching, "Pack/RPSports/RPBowScene/RPBowLytPerfect.cpp")
         ],
