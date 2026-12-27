@@ -182,6 +182,8 @@ public:
                    s32 idx);
 
 private:
+    bool matchesController(s32 player, s32 oldIndex);
+
     //! Number of active players
     s32 mPlayerNum; // at 0x8
     //! Number of connected controllers

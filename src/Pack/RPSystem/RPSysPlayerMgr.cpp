@@ -145,6 +145,11 @@ void RPSysPlayerMgr::setRemoteNum(s32 num) {
     }
 }
 
+inline bool RPSysPlayerMgr::matchesController(s32 player, s32 oldIndex) {
+    const RPSysCoreAddress* addr = &mpOldData[oldIndex].address;
+    return RP_GET_CORE_CTRL(player)->getAddress().isSame(*addr);
+}
+
 /**
  * @brief Tests whether the old data configuration for the current player
  * count is usable
@@ -181,14 +186,12 @@ bool RPSysPlayerMgr::isValidOldData() {
         s32 found = 0;
 
         for (s32 i = absIdx; i < absIdx + mPlayerNum; i++, player++) {
-            const RPSysCoreAddress* addr;
             for (s32 j = absIdx; j < absIdx + mPlayerNum; j++) {
                 if (!mpOldData[j].address.isValid()) {
                     continue;
                 }
 
-                addr = &mpOldData[j].address;
-                if (RP_GET_CORE_CTRL(player)->getAddress().isSame(*addr)) {
+                if (matchesController(player, j)) {
                     found++;
                     RPSysPlayerOldData tmp = mpOldData[i];
                     mpOldData[i] = mpOldData[j];
