@@ -10,21 +10,22 @@
  * @param ... Format string arguments
  */
 void RPGrpShadowTexture::Replace(RPGrpModel* pModel, const char* pName, ...) {
-    char buffer[256];
-
-    std::va_list list;
-    va_start(list, pName);
+    struct {
+        std::va_list list;
+        char buffer[256];
+    } format;
+    va_start(format.list, pName);
 
     // @bug Unsafe string operations
 #if defined(BUG_FIX)
-    std::vsnprintf(buffer, sizeof(buffer), pName, list);
+    std::vsnprintf(format.buffer, sizeof(format.buffer), pName, format.list);
 #else
-    std::vsprintf(buffer, pName, list);
+    std::vsprintf(format.buffer, pName, format.list);
 #endif
 
-    EGG::ShadowTexture::Replace(pModel->GetModelEx(), buffer);
+    EGG::ShadowTexture::Replace(pModel->GetModelEx(), format.buffer);
 
-    va_end(list);
+    va_end(format.list);
 }
 
 /**

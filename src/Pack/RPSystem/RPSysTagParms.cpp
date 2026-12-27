@@ -135,3 +135,9 @@ void RPSysTagParameters::add(RPSysTagParm* pChild) {
         mpParameters = pChild;
     }
 }
+
+void RPSysTagParm::read(EGG::Stream& /* rStream */) {}
+
+void RPSysTagParm::write(EGG::Stream& /* rStream */) {}
+
+void RPSysTagParm::dump() {}

@@ -22,6 +22,9 @@ public:
 private:
     char unkC[0x10 - 0xC];
     EGG::DrawPathBloom* mpBloom; // at 0x10
+#if defined(VERSION_RSPE01_01)
+    char unk14[0x34 - 0x14];
+#endif
 };
 
 //! @}

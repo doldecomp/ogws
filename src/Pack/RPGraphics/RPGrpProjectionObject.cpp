@@ -15,12 +15,18 @@ void RPGrpProjectionObject::Calc(nw4r::g3d::Camera cam) {
     mScreen.CopyToG3D(cam);
 }
 
+static inline void LoadScene(RPGrpCamera& camera, RPGrpScreen& screen,
+                             const nw4r::g3d::ResAnmScn& scn, const u8& viewNo, f32 frame) {
+    camera.LoadScnCameraMatrix(scn, viewNo, frame);
+    screen.LoadScnCamera(scn, viewNo, frame);
+}
+
 void RPGrpProjectionObject::LoadScnCamera(RPGrpHandle handle, const char* pName,
                                           f32 frame) {
-    const nw4r::g3d::ResAnmScn scn =
+    const nw4r::g3d::ResFile file =
         RPGrpModelResManager::GetCurrent()
-            ->GetData<RPGrpModelResManager::Type_ResAnmScn>(handle, pName);
+            ->GetData<RPGrpModelResManager::Type_ResFile>(handle);
+    const nw4r::g3d::ResAnmScn scn = file.GetResAnmScn(pName);
 
-    mCamera.LoadScnCameraMatrix(scn, mViewNo, frame);
-    mScreen.LoadScnCamera(scn, mViewNo, frame);
+    LoadScene(mCamera, mScreen, scn, mViewNo, frame);
 }
