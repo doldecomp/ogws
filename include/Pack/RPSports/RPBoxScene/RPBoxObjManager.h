@@ -5,6 +5,7 @@
 struct BoxDirectorPlayer;
 class RPBoxPosition;
 class RPBoxBallManager;
+class RPBoxSandbag;
 
 struct BoxManagedObject {
     u8 pad[0xC];
@@ -60,7 +61,7 @@ private:
     BoxDirectorPlayer* pool[3];
     void* camera;
     RPBoxBallManager* balls;
-    BoxTrainingObject* bag;
+    RPBoxSandbag* bag;
     RPBoxPosition* position;
     void* miis;
 };

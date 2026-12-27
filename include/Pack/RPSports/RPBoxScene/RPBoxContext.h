@@ -66,7 +66,7 @@ struct BoxDirectorPlayer {
     BoxDirectorAction* actions[2];
     u8 padF0[0xC];
     BoxDirectorPlayer* opponent;
-    BoxTrainingObject* bag;
+    RPBoxSandbag* bag;
     RPBoxBallManager* balls;
     u8 pad108[0x10];
     f32 motionWeight;

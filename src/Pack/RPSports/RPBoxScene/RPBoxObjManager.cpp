@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxSandbag.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxField.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxBallManager.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxPosition.h>
@@ -13,12 +14,9 @@ extern int lbl_804BDC28;
 extern "C" {
 void BeginDrawQuad__Q23EGG13ShadowTextureFQ33EGG13ShadowTexture5Blend(int);
 void fn_802DBEE8(BoxDirectorPlayer*, BoxDirectorPlayer*, int);
-void fn_802F9260(BoxTrainingObject*, BoxDirectorPlayer*);
 void fn_802DBE4C(BoxDirectorPlayer*, BoxManagedObject*);
-void fn_802F9354(BoxTrainingObject*, BoxManagedObject*);
 void* fn_802F55F4(void*);
 BoxDirectorPlayer* fn_802DDF2C(void*, int);
-BoxTrainingObject* fn_802F9CF4(void*);
 void fn_801C29F0(void*);
 void fn_801C2B04(void*);
 void fn_801C2B64(void*);
@@ -37,10 +35,6 @@ void fn_802E02E8(void*);
 void fn_802E436C(void*);
 void fn_802F438C(void*);
 void fn_802F4758(void*);
-void fn_802F8F10(void*);
-void fn_802F90D0(void*);
-void fn_802F917C(void*);
-void fn_802F9404(void*);
 void fn_802FB958(void*);
 }
 
@@ -59,8 +53,7 @@ void RPBoxObjManager::Create() {
     }
     camera = new RPBoxCameraManager();
     balls = new RPBoxBallManager();
-    p = ::operator new(0xA8);
-    bag = p ? fn_802F9CF4(p) : static_cast<BoxTrainingObject*>(p);
+    bag = new RPBoxSandbag();
     lbl_804BE8D0 = 1.0f;
 }
 
@@ -197,7 +190,7 @@ void RPBoxObjManager::Simulate() {
             }
         }
         if (balls->flags & 1) fn_802FB958(balls);
-        if (bag->flags & 1) fn_802F9404(bag);
+        if (bag->flags & 1) bag->Simulate();
         if (field->flags & 1) fn_802E02E8(field);
         if ((players[0]->flags & 1) && (players[1]->flags & 1)) {
             fn_802DBEE8(players[0], players[1], 1);
@@ -206,19 +199,19 @@ void RPBoxObjManager::Simulate() {
         for (int i = 0; i < 2; ++i) {
             if (players[i]->flags & 1) {
                 if (players[i]->player == 0) {
-                    if (bag->flags & 1) fn_802F9260(bag, players[i]);
+                    if (bag->flags & 1) bag->TestPlayer(players[i]);
                     if (balls->flags & 1) balls->TestPlayer(players[i]);
                 }
                 if (field->flags & 1) fn_802DBE4C(players[i], field);
                 fn_802DBC2C(players[i]);
             }
         }
-        if (bag->flags & 1) fn_802F917C(bag);
+        if (bag->flags & 1) bag->TestBags();
         if ((balls->flags & 1) && step == lbl_804BDC28 - 1) {
             balls->TestBalls();
         }
         if (field->flags & 1) {
-            if (bag->flags & 1) fn_802F9354(bag, field);
+            if (bag->flags & 1) bag->TestField(field);
             if (balls->flags & 1) balls->TestField(field);
         }
         for (int i = 0; i < 2; ++i) {
@@ -226,7 +219,7 @@ void RPBoxObjManager::Simulate() {
         }
         if (field->flags & 1) reinterpret_cast<RPBoxField*>(field)->SimulateRopes();
         if (balls->flags & 1) balls->UpdatePhysics();
-        if (bag->flags & 1) fn_802F90D0(bag);
+        if (bag->flags & 1) bag->UpdatePhysics();
     }
 }
 
@@ -326,7 +319,7 @@ void RPBoxObjManager::DrawPlayers() {
             for (int i = 0; i < 2; ++i) {
                 if (players[i]->flags & 1) fn_802E436C(players[i]->model);
             }
-            if (bag->flags & 1) fn_802F8F10(bag);
+            if (bag->flags & 1) bag->DrawShadows();
             break;
         case RPGrpRenderer::RENDERPASS_SVBEFORE: break;
         case RPGrpRenderer::RENDERPASS_SV: break;

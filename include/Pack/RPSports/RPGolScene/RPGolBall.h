@@ -15,7 +15,9 @@ public:
     f32 mSpeed;
     u8 mUnk88[8];
     u16 mState;
-    u8 mUnk92[0x26];
+    u8 mUnk92[6];
+    int mLieOverride;
+    u8 mUnk9C[0x1C];
     bool mUnkB8;
     u8 mUnkB9[0x5B];
     int mUnk114;

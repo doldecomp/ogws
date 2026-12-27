@@ -2,6 +2,7 @@
 #define RP_GOL_SEQUENCE_MANAGER_H
 #include <Pack/RPSports/RPGolScene/RPGolPhaseBase.h>
 
+class RPGolBall;
 class RPGolSequenceDebug;
 class RPGolSequenceStroke;
 class RPGolSequenceOnepat;
@@ -25,6 +26,7 @@ public:
     static bool IsHintInactive();
     static void ResetFrame();
     static int GetFrame();
+    RPGolSequenceStroke* GetStroke() const { return mpStroke; }
     RPGolSequenceOnepat* GetOnepat() const { return mpOnepat; }
 
 private:
@@ -70,6 +72,9 @@ public:
 class RPGolSequenceStroke : public RPGolPhaseObject {
 public:
     virtual ~RPGolSequenceStroke();
+    void RecordAces();
+    void UpdateSkill();
+    static int GetLie(RPGolBall* ball);
 
     struct Phase0 : RPGolPhaseBase {
         virtual void Update();

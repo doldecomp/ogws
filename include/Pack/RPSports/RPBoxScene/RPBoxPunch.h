@@ -7,7 +7,7 @@ class RPBoxPunch;
 
 class BoxPunchTarget {
 public:
-    virtual ~BoxPunchTarget();
+    virtual ~BoxPunchTarget() {}
     virtual bool Hit(RPBoxPunch* punch, f32 force, f32 scale) = 0;
 };
 

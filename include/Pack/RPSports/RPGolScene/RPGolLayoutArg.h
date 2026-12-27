@@ -18,6 +18,14 @@ public:
     RPGolLayoutArg() : mUnkBC(false), mUnkC0(1), mUnkC4(true),
                        mUnkC5(false), mUnkC8(0), mUnkCC(true) {}
 
+    void SetHole(int hole, int par) {
+        mHole = hole;
+        mPar = par;
+        mMode = 3;
+    }
+    void SetPlayer(int player) { mPlayer = player; }
+    void SetShotNumber(int shot) { mShotNumber = shot; }
+    void SetGiveUpScore(int score) { mGiveUpScore = score; }
     void SetStartPoint(int point) { mStartPoint = point; }
     void SetHintVisible(bool visible) { mHintVisible = visible; }
     f32 GetWindSpeed() const;
@@ -26,7 +34,8 @@ public:
     int SetDistance(f32 distance);
 
 private:
-    u8 mUnk0[0x34];
+    int mPlayer;
+    u8 mUnk4[0x30];
     int mMode;
     bool mUnk38;
     int mClubIndex;

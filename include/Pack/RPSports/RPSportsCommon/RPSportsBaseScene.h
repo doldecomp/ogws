@@ -52,6 +52,8 @@ public:
         return mpMessage;
     }
 
+    void StartResult();
+    RPSportsLytSkillGraph* GetSkillGraph() const { return mpSkillGraph; }
     RPSportsWipeText3D* GetWipeText() const { return mpWipeText; }
     RPSportsLytGameStart* GetGameStart() const { return mpGameStart; }
     int GetSport() const { return mSport; }
@@ -75,7 +77,6 @@ private:
     void DrawCommon() DECOMP_DONT_INLINE;
     bool CheckSkip(int channel);
     bool CheckSkip();
-    void StartResult();
 
     int mMode; // at 0x44
     int mEvent;

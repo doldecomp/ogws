@@ -15,6 +15,10 @@ public:
     void SetResult();
     void SetMonths(int month, int history);
     void SetButton();
+    void SetLayouts(RPSysLayout* graph, RPSysLayout* result) {
+        mpGraphLayout = graph;
+        mpResultLayout = result;
+    }
 
 private:
     RPSysLytTextBox* mpLabels[15]; // at 0x00
