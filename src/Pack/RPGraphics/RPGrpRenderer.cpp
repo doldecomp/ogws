@@ -2,7 +2,7 @@
 #include <RPGraphics.h>
 #include <RPSystem.h>
 
-static bool renderState;
+u8 RPGrpRenderer::sCurrentViewNo;
 
 void RPGrpRenderer::Begin() {
     f32 modify;

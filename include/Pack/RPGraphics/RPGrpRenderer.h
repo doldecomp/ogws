@@ -41,6 +41,7 @@ public:
     //! Maximum number of renderer views
     static const int MAX_VIEW = 32;
     static bool sRendering;
+    static u8 sCurrentViewNo;
     static RenderPassState sRenderPass;
 
 public:

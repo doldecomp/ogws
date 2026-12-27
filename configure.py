@@ -1424,7 +1424,7 @@ config.libs = [
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLayoutButtonMgr.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsAppMiiManager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLytChallenge.cpp"),
-            Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsRenderUtility.cpp"),
+            Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsRenderUtility.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsNwc24Manager.cpp"),
             Object(NonMatching, "Pack/RPSports/RPSportsCommon/RPSportsLytBwgGlfScorecard.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPSports/RPSportsCommon/RPSportsLytAButton.cpp"),
