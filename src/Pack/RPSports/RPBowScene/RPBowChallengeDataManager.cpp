@@ -1,6 +1,35 @@
 #include <Pack/RPSports/RPBowScene/RPBowChallengeDataManager.h>
 #include <Pack/RPSports/RPBowScene/RPBowPinStatus.h>
 
+void RPBowChallengeDataManager::initialize(ObstacleDataHeader* pData) {
+    header = pData;
+    unkPtr_0xC = reinterpret_cast<void*>(pData->offset_28 + reinterpret_cast<u32>(pData));
+    dataPtr = reinterpret_cast<ObstacleSet*>(pData->setsOffset +
+                                           reinterpret_cast<u32>(pData));
+    unk_14 = 0;
+    obstacles = new ObstacleInstance[48];
+    for (int i = 0; i < 48; ++i) {
+        obstacles[i].active = 0;
+    }
+    savedObstacles = new ObstacleInstance[48];
+}
+
+void RPBowChallengeDataManager::saveObstacles() {
+    for (int i = 0; i < 48; ++i) {
+        savedObstacles[i] = obstacles[i];
+    }
+}
+
+void RPBowChallengeDataManager::restoreObstacles() {
+    for (int i = 0; i < 48; ++i) {
+        obstacles[i] = savedObstacles[i];
+    }
+}
+
+u32 RPBowChallengeDataManager::getDataSize() {
+    return sizeof(ObstacleDataHeader) + sizeof(ObstacleSet) * header->setCount;
+}
+
 /**
  * @brief Resets pin hit states based on obstacle data and mapping
  *
@@ -86,7 +115,7 @@ void RPBowChallengeDataManager::resetLaneObstacles(u32 obstacleSetIdx, u32 isRig
         pState->active = 0;
 
         if (pObstacleDef->scale > 0.000001f) {
-            pState->body.fn_80329088(10.0f, 0.5f, 1.0f, 0.0f);
+            pState->body.initialize(10.0f, 0.5f, 1.0f, 0.0f);
             f32 posZ = -pObstacleDef->offsetZ;
             f32 adj = (isRightSide != 0) ? (pObstacleDef->offsetX) : (-pObstacleDef->offsetX);
 
@@ -113,28 +142,10 @@ struct CollisionHull {
     CollisionTriangle triangles[12];  // offset 0x0, size 0x1B0
 };
 
-// Default geometric definitions for an obstacle hull
-const CollisionHull sObstacleHullVertices = {{
-    { { { -1.0f, -1.0f,  1.0f }, {  1.0f, -1.0f,  1.0f }, {  1.0f,  1.0f,  1.0f } } },
-    { { { -1.0f, -1.0f,  1.0f }, {  1.0f,  1.0f,  1.0f }, { -1.0f,  1.0f,  1.0f } } },
-    { { { -1.0f,  1.0f,  1.0f }, {  1.0f,  1.0f,  1.0f }, {  1.0f,  1.0f, -1.0f } } },
-    { { { -1.0f,  1.0f,  1.0f }, {  1.0f,  1.0f, -1.0f }, { -1.0f,  1.0f, -1.0f } } },
-    { { { -1.0f,  1.0f, -1.0f }, {  1.0f,  1.0f, -1.0f }, {  1.0f, -1.0f, -1.0f } } },
-    { { { -1.0f,  1.0f, -1.0f }, {  1.0f, -1.0f, -1.0f }, { -1.0f, -1.0f, -1.0f } } },
-    { { { -1.0f, -1.0f, -1.0f }, {  1.0f, -1.0f, -1.0f }, {  1.0f, -1.0f,  1.0f } } },
-    { { { -1.0f, -1.0f, -1.0f }, {  1.0f, -1.0f,  1.0f }, { -1.0f, -1.0f,  1.0f } } },
-    { { {  1.0f, -1.0f,  1.0f }, {  1.0f, -1.0f, -1.0f }, {  1.0f,  1.0f, -1.0f } } },
-    { { {  1.0f, -1.0f,  1.0f }, {  1.0f,  1.0f, -1.0f }, {  1.0f,  1.0f,  1.0f } } },
-    { { { -1.0f, -1.0f, -1.0f }, { -1.0f, -1.0f,  1.0f }, { -1.0f,  1.0f,  1.0f } } },
-    { { { -1.0f, -1.0f, -1.0f }, { -1.0f,  1.0f,  1.0f }, { -1.0f,  1.0f, -1.0f } } }
-}};
-
 /**
  * @brief Updates collision geometry for all active obstacles
  */
 void RPBowChallengeDataManager::updateObstacleCollisionBounds() {
-    const CollisionHull* pShapeDataSrc = &sObstacleHullVertices;
-
     f32 scaleY = 2.329f;
     f32 scaleZ = 0.408f;
 
@@ -148,58 +159,73 @@ void RPBowChallengeDataManager::updateObstacleCollisionBounds() {
                 pObstacle->body.state.basisX.z, pObstacle->body.state.basisY.z, pObstacle->body.state.basisZ.z, pObstacle->body.state.position.z
             );
 
-            CollisionHull shapeData = *pShapeDataSrc;
+            const CollisionHull shapeData = {{
+                { { { -1.0f, -1.0f,  1.0f }, {  1.0f, -1.0f,  1.0f }, {  1.0f,  1.0f,  1.0f } } },
+                { { { -1.0f, -1.0f,  1.0f }, {  1.0f,  1.0f,  1.0f }, { -1.0f,  1.0f,  1.0f } } },
+                { { { -1.0f,  1.0f,  1.0f }, {  1.0f,  1.0f,  1.0f }, {  1.0f,  1.0f, -1.0f } } },
+                { { { -1.0f,  1.0f,  1.0f }, {  1.0f,  1.0f, -1.0f }, { -1.0f,  1.0f, -1.0f } } },
+                { { { -1.0f,  1.0f, -1.0f }, {  1.0f,  1.0f, -1.0f }, {  1.0f, -1.0f, -1.0f } } },
+                { { { -1.0f,  1.0f, -1.0f }, {  1.0f, -1.0f, -1.0f }, { -1.0f, -1.0f, -1.0f } } },
+                { { { -1.0f, -1.0f, -1.0f }, {  1.0f, -1.0f, -1.0f }, {  1.0f, -1.0f,  1.0f } } },
+                { { { -1.0f, -1.0f, -1.0f }, {  1.0f, -1.0f,  1.0f }, { -1.0f, -1.0f,  1.0f } } },
+                { { {  1.0f, -1.0f,  1.0f }, {  1.0f, -1.0f, -1.0f }, {  1.0f,  1.0f, -1.0f } } },
+                { { {  1.0f, -1.0f,  1.0f }, {  1.0f,  1.0f, -1.0f }, {  1.0f,  1.0f,  1.0f } } },
+                { { { -1.0f, -1.0f, -1.0f }, { -1.0f, -1.0f,  1.0f }, { -1.0f,  1.0f,  1.0f } } },
+                { { { -1.0f, -1.0f, -1.0f }, { -1.0f,  1.0f,  1.0f }, { -1.0f,  1.0f, -1.0f } } }
+            }};
 
             for (int j = 0; j < 12; j++) {
                 CollisionTriangleState* pPart = &pObstacle->triangles[j];
                 f32 scaleX = pObstacle->baseScale;
 
-                pPart->vec0 = nw4r::math::VEC3(
+                pPart->vertices[0] = nw4r::math::VEC3(
                     scaleX * shapeData.triangles[j].vertex[0].x,
                     scaleY * shapeData.triangles[j].vertex[0].y,
                     scaleZ * shapeData.triangles[j].vertex[0].z
                 );
 
-                pPart->vec1 = nw4r::math::VEC3(
+                pPart->vertices[1] = nw4r::math::VEC3(
                     scaleX * shapeData.triangles[j].vertex[1].x,
                     scaleY * shapeData.triangles[j].vertex[1].y,
                     scaleZ * shapeData.triangles[j].vertex[1].z
                 );
 
-                pPart->vec2 = nw4r::math::VEC3(
+                pPart->vertices[2] = nw4r::math::VEC3(
                     scaleX * shapeData.triangles[j].vertex[2].x,
                     scaleY * shapeData.triangles[j].vertex[2].y,
                     scaleZ * shapeData.triangles[j].vertex[2].z
                 );
 
                 // Transforms each vertex by the body matrix (in-place)
-                nw4r::math::VEC3Transform(&pPart->vec0, &mtx1, &pPart->vec0);
-                nw4r::math::VEC3Transform(&pPart->vec1, &mtx1, &pPart->vec1);
-                nw4r::math::VEC3Transform(&pPart->vec2, &mtx1, &pPart->vec2);
+                nw4r::math::VEC3Transform(&pPart->vertices[0], &mtx1, &pPart->vertices[0]);
+                nw4r::math::VEC3Transform(&pPart->vertices[1], &mtx1, &pPart->vertices[1]);
+                nw4r::math::VEC3Transform(&pPart->vertices[2], &mtx1, &pPart->vertices[2]);
 
                 // Computes all four differences before any cross product
-                nw4r::math::VEC3 diff10 = pPart->vec1 - pPart->vec0;
-                nw4r::math::VEC3 diff20 = pPart->vec2 - pPart->vec0;
-                nw4r::math::VEC3 diff21 = pPart->vec2 - pPart->vec1;
-                nw4r::math::VEC3 diff02 = pPart->vec0 - pPart->vec2;
+                nw4r::math::VEC3 diff10 = pPart->vertices[1] - pPart->vertices[0];
+                nw4r::math::VEC3 diff20 = pPart->vertices[2] - pPart->vertices[0];
+                nw4r::math::VEC3 diff21 = pPart->vertices[2] - pPart->vertices[1];
+                nw4r::math::VEC3 diff02 = pPart->vertices[0] - pPart->vertices[2];
 
                 // Primary surface normal
                 nw4r::math::VEC3Cross(&pPart->cross0, &diff10, &diff20);
                 nw4r::math::VEC3Normalize(&pPart->cross0, &pPart->cross0);
 
                 // Edge normals
-                nw4r::math::VEC3Cross(&pPart->cross1, &diff10, &pPart->cross0);
-                nw4r::math::VEC3Cross(&pPart->cross2, &diff21, &pPart->cross0);
-                nw4r::math::VEC3Cross(&pPart->cross3, &diff02, &pPart->cross0);
+                nw4r::math::VEC3Cross(&pPart->edgeNormals[0], &diff10, &pPart->cross0);
+                nw4r::math::VEC3Cross(&pPart->edgeNormals[1], &diff21, &pPart->cross0);
+                nw4r::math::VEC3Cross(&pPart->edgeNormals[2], &diff02, &pPart->cross0);
 
-                nw4r::math::VEC3Normalize(&pPart->cross1, &pPart->cross1);
-                nw4r::math::VEC3Normalize(&pPart->cross2, &pPart->cross2);
-                nw4r::math::VEC3Normalize(&pPart->cross3, &pPart->cross3);
+                nw4r::math::VEC3Normalize(&pPart->edgeNormals[0], &pPart->edgeNormals[0]);
+                nw4r::math::VEC3Normalize(&pPart->edgeNormals[1], &pPart->edgeNormals[1]);
+                nw4r::math::VEC3Normalize(&pPart->edgeNormals[2], &pPart->edgeNormals[2]);
 
                 // Compute plane/edge bias
-                nw4r::math::VEC3 diff01 = pPart->vec0 - pPart->vec1;
-                pPart->edgeBias = -nw4r::math::VEC3Dot(&diff01, &pPart->cross2);
+                nw4r::math::VEC3 diff01 = pPart->vertices[0] - pPart->vertices[1];
+                pPart->edgeBias = -nw4r::math::VEC3Dot(&diff01, &pPart->edgeNormals[1]);
             }
         }
     }
 }
+
+void RPBowChallengeDataManager::fn_80340304() {}

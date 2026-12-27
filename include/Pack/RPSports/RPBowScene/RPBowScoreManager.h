@@ -12,13 +12,12 @@ struct ControllerWrapperManager;
 
 struct BowlingRoundData {
     // total size: 0x4C
-    u8 throws[3];          // offset 0x0, size 0x3
-    u8 pad_0x03[0x1];      // offset 0x3, size 0x1
-    int roundScore;        // offset 0x4, size 0x4
-    u8 field_0x08;         // offset 0x8, size 0x1
-    u8 pad_0x9[0x3];       // offset 0x9, size 0x3
-    u8 pad_0x0C[0x4];      // offset 0xC, size 0x4
-    PinStatus bonuses[3];  // offset 0x10, size 0x3C
+    PinStatus bonuses[3];  // offset 0x0, size 0x3C
+    u8 throws[3];          // offset 0x3C, size 0x3
+    u8 pad_0x3F;           // offset 0x3F, size 0x1
+    int roundScore;        // offset 0x40, size 0x4
+    u8 field_0x44;         // offset 0x44, size 0x1
+    u8 pad_0x45[7];        // offset 0x45, size 0x7
 };
 
 class RPBowScoreManager {
@@ -50,8 +49,8 @@ public:
     float unkFloat_0x68;                   // offset 0x68, size 0x4
     float unkFloat_0x6C;                   // offset 0x6C, size 0x4
     float unkFloat_0x70;                   // offset 0x70, size 0x4
-    PinStatus prevBonuses2[3];             // offset 0x74, size 0x3C
-    BowlingRoundData playerFrames[4][11];  // offset 0xB0, size 0xD10
+    BowlingRoundData playerFrames[4][11];  // offset 0x74, size 0xD10
+    u8 unk_0xD84[0x3C];
 
     void fn_8032B3AC();
     float calcNewSkill(u32 playerIdx, float currentSkill);

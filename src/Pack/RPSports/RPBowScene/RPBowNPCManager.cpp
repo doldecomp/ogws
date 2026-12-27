@@ -4,16 +4,6 @@
 #include <Pack/RPSports/RPBowScene/RPBowObjManager.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 
-struct WeightedLanes {
-    u8 data[15];
-};
-
-static const WeightedLanes sTargetLaneWeights = {{
-    0x00, 0x00, 0x00, 0x00, 0x00,
-    0x01, 0x01, 0x01, 0x01, 0x02,
-    0x02, 0x03, 0x03, 0x04, 0x05
-}};
-
 /**
  * @brief Initializes the manager context and its sub-managers
  */
@@ -23,6 +13,10 @@ void RPBowNPCManager::initialize() {
         mpManagers[i]->initAudioActors(i);
     }
     mIsEnabled = 0;
+}
+
+static inline RPBowNPCBall* GetBallReturn(RPBowObjManager* pManager, int index) {
+    return pManager->entities.ballReturns[index];
 }
 
 /**
@@ -41,7 +35,7 @@ void RPBowNPCManager::linkNpcLanes(RPBowLaneManager* pLaneManager, RPBowObjManag
             pSceneObjectManager->entities.npcs[i * 3 + 1],
             pSceneObjectManager->entities.npcs[i * 3 + 2],
             i,
-            pSceneObjectManager->entities.ballReturns[sBallReturnMapping[i]],
+            GetBallReturn(pSceneObjectManager, sBallReturnMapping[i]),
             pSceneObjectManager->entities.balls[i + 1]
         );
     }
@@ -57,6 +51,16 @@ void RPBowNPCManager::setNpcStateFlags(u8 flag) {
         mpManagers[i]->setStateFlag(flag);
     }
 }
+
+struct WeightedLanes {
+    u8 data[15];
+};
+
+static const WeightedLanes sTargetLaneWeights = {{
+    0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x01, 0x01, 0x01, 0x02,
+    0x02, 0x03, 0x03, 0x04, 0x05
+}};
 
 /**
  * @brief Updates the six NPC bowling lanes and starts a new NPC turn if permitted

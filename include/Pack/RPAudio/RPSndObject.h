@@ -166,11 +166,13 @@ public:
           BOOL_0x7C(false),
           mRemoteFlag(remoteFlag) {}
 
-    virtual const nw4r::math::VEC3* get3DPosition(int idx);   // at 0x10
-    virtual void set3DPosition(const nw4r::math::VEC3& rPos); // at 0x14
+    virtual ~TRPSndObject(); // at 0x40
 
-    virtual void calc();   // at 0x18
-    virtual void update(); // at 0x1C
+    virtual const nw4r::math::VEC3* get3DPosition(int idx);   // at 0x44
+    virtual void set3DPosition(const nw4r::math::VEC3& rPos); // at 0x48
+
+    virtual void calc();   // at 0x4C
+    virtual void update(); // at 0x50
 
     virtual nw4r::snd::SoundHandle* startSoundWithRemotePlayer(u32, u32,
                                                                s32); // at 0x20

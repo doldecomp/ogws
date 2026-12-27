@@ -30,14 +30,10 @@ struct ObstacleSet {
 
 struct CollisionTriangleState {
     // total size: 0x58
-    nw4r::math::VEC3 vec0;    // offset 0x0, size 0xC
-    nw4r::math::VEC3 vec1;    // offset 0xC, size 0xC
-    nw4r::math::VEC3 vec2;    // offset 0x18, size 0xC
+    nw4r::math::VEC3 vertices[3]; // at 0x0
 
     nw4r::math::VEC3 cross0;  // offset 0x24, size 0xC
-    nw4r::math::VEC3 cross1;  // offset 0x30, size 0xC
-    nw4r::math::VEC3 cross2;  // offset 0x3C, size 0xC
-    nw4r::math::VEC3 cross3;  // offset 0x48, size 0xC
+    nw4r::math::VEC3 edgeNormals[3]; // at 0x30
 
     f32 edgeBias;             // offset 0x54, size 0x4
 };
@@ -45,24 +41,38 @@ struct CollisionTriangleState {
 struct ObstacleInstance {
     // total size: 0x524
     u8 active;                             // offset 0x0, size 0x1
-    u8 pad0[0x3];                          // offset 0x1, size 0x3
     CollisionTriangleState triangles[12];  // offset 0x4, size 0x420
     PhysicsBody body;                      // offset 0x424, size 0xFC
     f32 baseScale;                         // offset 0x520, size 0x4
 };
 
+struct ObstacleDataHeader {
+    u8 unk_00[0x28];
+    u32 offset_28;
+    u32 setsOffset;
+    u32 setCount;
+    u8 unk_34[0x10];
+};
+
 class RPBowChallengeDataManager {
 public:
-    // total size: 0x14
-    ObstacleInstance* obstacles;  // offset 0x0, size 0x4
-    void* unkPointers[2];         // offset 0x4, size 0x8
-    void* unkPtr_0xC;             // offset 0xC, size 0x8
-    ObstacleSet* dataPtr;         // offset 0x10, size 0x4
+    // total size: 0x18
+    ObstacleInstance* obstacles;       // offset 0x0, size 0x4
+    ObstacleInstance* savedObstacles;  // offset 0x4, size 0x4
+    ObstacleDataHeader* header;       // offset 0x8, size 0x4
+    void* unkPtr_0xC;                 // offset 0xC, size 0x4
+    ObstacleSet* dataPtr;             // offset 0x10, size 0x4
+    u8 unk_14;                        // offset 0x14, size 0x1
 
+    void initialize(ObstacleDataHeader* pData);
+    void saveObstacles();
+    void restoreObstacles();
+    u32 getDataSize();
     u32 checkObstacleCollision(u32 obstacleSetIdx, nw4r::math::VEC3* ball);
     u32 checkObstaclePassed(u32 obstacleSetIdx, nw4r::math::VEC3* ball);
     void resetLaneObstacles(u32 obstacleSetIdx, u32 isRightSide, f32 spawnZ);
     void updateObstacleCollisionBounds();
+    void fn_80340304();
 };
 
 //! @}

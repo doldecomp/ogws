@@ -49,6 +49,21 @@ struct LaneBvhData {
     BvhEntryHeader* pObj2;  // offset 0x1C, size 0x4
 };
 
+struct BallPhysicsSettings {
+    // total size: 0x20
+    u32 field_0x00; // offset 0x0, size 0x4
+    f32 field_0x04; // offset 0x4, size 0x4
+    f32 field_0x08; // offset 0x8, size 0x4
+    f32 radius;     // offset 0xC, size 0x4
+    f32 field_0x10; // offset 0x10, size 0x4
+    f32 field_0x14; // offset 0x14, size 0x4
+    f32 field_0x18; // offset 0x18, size 0x4
+    f32 field_0x1C; // offset 0x1C, size 0x4
+
+    BallPhysicsSettings& operator=(const BallPhysicsSettings& rOther)
+        DECOMP_DONT_INLINE;
+};
+
 struct ThrowContext {
     // total size: 0x108
     int throwState;             // offset 0x0, size 0x4
@@ -60,14 +75,7 @@ struct ThrowContext {
     float field_0x60;           // offset 0x60, size 0x4
     u8 pad_0x64[0x18];          // offset 0x64, size 0x18
     float field_0x7C;           // offset 0x7C, size 0x4
-    u32 field_0x80;             // offset 0x80, size 0x4
-    float field_0x84;           // offset 0x84, size 0x4
-    float field_0x88;           // offset 0x88, size 0x4
-    float field_0x8C;           // offset 0x8C, size 0x4
-    float field_0x90;           // offset 0x90, size 0x4
-    float field_0x94;           // offset 0x94, size 0x4
-    float field_0x98;           // offset 0x98, size 0x4
-    float field_0x9C;           // offset 0x9C, size 0x4
+    BallPhysicsSettings ballSettings; // offset 0x80, size 0x20
     u8 flag_0xA0;               // offset 0xA0, size 0x1
     u8 pad_0xA1[0x3];           // offset 0xA1, size 0x3
     float field_0xA4;           // offset 0xA4, size 0x4
@@ -113,7 +121,7 @@ struct UnknownField18 {
     virtual void pad_0x28();
     virtual void pad_0x2C();
     virtual void pad_0x30();
-    virtual float* vfunc_0x34();
+    virtual EGG::Vector3f* vfunc_0x34();
     virtual void vfunc_0x38(EGG::Vector3f*);
     virtual void pad_0x3C();
     virtual void vfunc_0x40(EGG::Vector3f*);
@@ -125,6 +133,12 @@ struct UnknownField18 {
     virtual void vfunc_0x58(EGG::Vector3f*);
     virtual void pad_0x5C();
     virtual void vfunc_0x60(EGG::Vector3f*);
+
+    void setBallSettings(const BallPhysicsSettings& rSettings)
+        DECOMP_DONT_INLINE;
+
+    u8 pad_0x04[0x5C];                // offset 0x4, size 0x5C
+    BallPhysicsSettings ballSettings; // offset 0x60, size 0x20
 };
 
 struct UnknownLaneContextStruct5 {
@@ -159,8 +173,25 @@ public:
     // total size: 0x2080. confirmed by RPBowLaneManager::InitializeLaneContexts.
     // first virtual functions are taken up by rtti and IRPSysHostIOSocket's virtual functions.
     virtual float VF_0x14(); // at 0x14
-    virtual void VF_0x18(); // at 0x18
+    virtual void applyPhysicsSettings(); // at 0x18
     virtual void VF_0x1C(); // at 0x1C
+    virtual void VF_0x20(); // at 0x20
+    virtual void VF_0x24(); // at 0x24
+    virtual void fn_8033C3B0(PinPhysicsBody* r4, UnknownLaneContextStruct5* r5,
+                             ThrowContext* r6, void* r7, void* r8, void* r9,
+                             float f1); // at 0x28
+    virtual void resolveBallOverlap(
+        PinPhysicsBody* pPin, BowlingPhysicsData* pData, ThrowContext* pThrow,
+        const nw4r::math::MTX34* pTransform, const nw4r::math::MTX34* pPrevious,
+        const nw4r::math::MTX34* pInverse); // at 0x2C
+    virtual void VF_0x30();                 // at 0x30
+    virtual void updatePinHeight(PinPhysicsBody* pPin,
+                                 const BowlingPhysicsData* pData); // at 0x34
+    virtual void VF_0x38();                                        // at 0x38
+    virtual void VF_0x3C();                                        // at 0x3C
+    virtual bool isPinDown(PinPhysicsBody* pPin,
+                           const BowlingPhysicsData* pData,
+                           const nw4r::math::MTX34& rTransform); // at 0x40
 
     PinManager* pPinManager;               // offset 0x4, size 0x4
     LaneBvhData* pLaneBvhData;             // offset 0x8, size 0x4
@@ -213,13 +244,11 @@ public:
     int fn_803248F8();
     void fn_803252FC();
     void fn_80324DD0(nw4r::math::VEC3* vec, u8 flag);
-    void fn_80323DD0();
     void fn_80323D0C(BowlingPhysicsData* bowlingPhysicsData, float* out1, float* out2, float val);
     void fn_80323A60(BowlingPhysicsData* bowlingPhysicsData);
     void fn_803256C4(BowlingPhysicsData* bowlingPhysicsData);
     void fn_803381DC();
     void fn_80338724(PhysicsBody* body, PhysicsBodyState* state);
-    void fn_8033C3B0(PinPhysicsBody* r4, UnknownLaneContextStruct5* r5, ThrowContext* r6, void* r7, void* r8, void* r9, float f1);
     void fn_803394C0(PinPhysicsBody* r4, UnknownLaneContextStruct5* r5, ThrowContext* r6, void* r7, void* r8, void* r9, float f1);
     void fn_80338720();
     void fn_8033871C();
@@ -231,10 +260,10 @@ public:
     void fn_803345F0();
 
     RPBowLane() : IRPSysHostIOSocket() {
-        throwContext.field_0x90 = 1.1920929e-07f;
-        throwContext.field_0x94 = 1.1920929e-07f;
-        throwContext.field_0x98 = 0.0f;
-        throwContext.field_0x9C = 0.0f;
+        throwContext.ballSettings.field_0x10 = 1.1920929e-07f;
+        throwContext.ballSettings.field_0x14 = 1.1920929e-07f;
+        throwContext.ballSettings.field_0x18 = 0.0f;
+        throwContext.ballSettings.field_0x1C = 0.0f;
 
         pinStatus.pinBits[0] = pinStatus.pinBits[1] = pinStatus.pinBits[2] = pinStatus.pinBits[3] = -1;
         pinStatus.pinCount = 10;
