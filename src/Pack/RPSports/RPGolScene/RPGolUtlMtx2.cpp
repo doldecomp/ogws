@@ -5,9 +5,10 @@ using namespace nw4r::math;
 namespace RPGolUtlMtx2 {
 void SetBallMatrix(const VEC3& position, MTX34& model,
                    f32 verticalScale, f32 radialScale) {
-    f32 x = position.x;
-    f32 y = position.y;
-    f32 z = position.z;
+    f32 z, y, x;
+    x = position.x;
+    y = position.y;
+    z = position.z;
     f32 zero = 0.0f;
     f32 sy = -verticalScale;
     f32 sx = -radialScale;
