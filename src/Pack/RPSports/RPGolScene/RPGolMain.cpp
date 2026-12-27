@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolClubManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolSequenceManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsSoundBase.h>
@@ -20,13 +21,11 @@
 #include <Pack/RPKernel/RPSysMessage.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
 
-class RPGolClubManager;
 
 struct GolfDemoContext;
 
 RPGolMain* lbl_804BF850;
 extern GolfDemoContext* lbl_804BF868;
-extern RPGolClubManager* lbl_804BF900;
 
 
 extern "C" void fn_801EE518(RPGolScene*, bool);
@@ -43,10 +42,6 @@ extern "C" void fn_80292F18(GolfDemoContext*);
 extern "C" void fn_80292C7C(GolfDemoContext*);
 extern "C" void fn_802922F8(GolfDemoContext*);
 extern "C" void fn_802AA380();
-extern "C" void fn_802AA33C();
-extern "C" void fn_802AA044(RPGolClubManager*);
-extern "C" void fn_802A9FE0(RPGolClubManager*);
-extern "C" void fn_802A993C(RPGolClubManager*);
 extern "C" void fn_802AAC10();
 extern "C" void fn_802AABCC();
 
@@ -148,7 +143,7 @@ void RPGolMain::LoadResource() {
     RPGolGlobal::GetInstance()->Update();
     fn_80293B90(lbl_804BF868);
     lbl_804BF890->LoadResource();
-    fn_802AA044(lbl_804BF900);
+    lbl_804BF900->LoadResource();
     lbl_804BF8D0->LoadResource();
     lbl_804BF860->LoadResource();
     lbl_804BF920->LoadResource();
@@ -165,7 +160,7 @@ void RPGolMain::Reset() {
     lbl_804BF920->Reset();
     fn_80293978(lbl_804BF868);
     lbl_804BF890->Reset();
-    fn_802A9FE0(lbl_804BF900);
+    lbl_804BF900->Reset();
     lbl_804BF8D0->Reset();
     lbl_804BF860->Reset();
 }
@@ -184,7 +179,7 @@ void RPGolMain::StartHole(int player) {
     lbl_804BF890->StartHole();
     lbl_804BF860->StartHole(player);
     fn_802936A0(lbl_804BF868, player);
-    fn_802A993C(lbl_804BF900);
+    lbl_804BF900->StartHole();
 }
 
 void RPGolMain::Update() {
@@ -232,7 +227,7 @@ void RPGolMain::Exit() {
     fn_802AABCC();
     fn_80293FC4();
     RPGolBallManager::DestroyInstance();
-    fn_802AA33C();
+    RPGolClubManager::DestroyInstance();
     RPGolPlayerManager::DestroyInstance();
     RPGolCameraManager::DestroyInstance();
     RPGolDrawManager::DestroyInstance();

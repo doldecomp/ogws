@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolClubManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolAvatar.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
@@ -6,13 +7,7 @@
 #include <Pack/RPSports/RPGolScene/RPGolUtlMtx2.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsFaceChanger.h>
 
-class RPGolClubManager {
-public:
-    u8 pad[0x1C];
-    int index;
-};
 
-extern RPGolClubManager* lbl_804BF900;
 extern u16 lbl_804BF92A;
 extern u16 lbl_804BF92C;
 

@@ -4,6 +4,7 @@
 
 struct BoxDirectorPlayer;
 class RPBoxPosition;
+class RPBoxBallManager;
 
 struct BoxManagedObject {
     u8 pad[0xC];
@@ -16,8 +17,11 @@ struct BoxTargetState {
 };
 
 struct BoxTarget : BoxTargetState {
-    virtual ~BoxTarget();
-    virtual void Reset();
+    virtual ~BoxTarget() {}
+    virtual void Start() = 0;
+    void Reset() { Start(); }
+    virtual void Stop() = 0;
+    virtual bool IsDone() const = 0;
 };
 
 struct BoxTrainingObject : BoxManagedObject, BoxTarget {};
@@ -55,7 +59,7 @@ private:
     BoxDirectorPlayer* players[2];
     BoxDirectorPlayer* pool[3];
     void* camera;
-    BoxTrainingObject* balls;
+    RPBoxBallManager* balls;
     BoxTrainingObject* bag;
     RPBoxPosition* position;
     void* miis;

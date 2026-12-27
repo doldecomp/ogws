@@ -10,6 +10,7 @@ struct RPGolModel;
 class RPGolClubBase : public RP_DEBUG_STUB_1 {};
 
 class RPGolClub : public RPGolClubBase {
+    friend class RPGolClubManager;
 public:
     explicit RPGolClub(int type);
     virtual ~RPGolClub() = 0;

@@ -12,6 +12,7 @@ class RPGolLayoutArg {
     friend class RPGolLytGiveUp;
     friend class RPGolLytLiePin;
     friend class RPGolPlayerManager;
+    friend class RPGolClubManager;
     friend class RPGolSequenceOnepat;
 public:
     RPGolLayoutArg() : mUnkBC(false), mUnkC0(1), mUnkC4(true),

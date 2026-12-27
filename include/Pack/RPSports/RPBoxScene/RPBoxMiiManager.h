@@ -19,7 +19,11 @@ public:
     virtual void VF_0x20();
     virtual void VF_0x24();
 private:
-    u8 pad[0xC];
+    u8 pad[8];
+public:
+    u16 flags;
+private:
+    u16 reserved;
 };
 
 class RPBoxMiiManager : public RPUtlDohObjBase {

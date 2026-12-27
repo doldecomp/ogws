@@ -60,7 +60,7 @@ struct BoxDirectorPlayer {
     u8 padF0[0xC];
     BoxDirectorPlayer* opponent;
     BoxTrainingObject* bag;
-    BoxTrainingObject* balls;
+    RPBoxBallManager* balls;
     u8 pad108[0x10];
     f32 motionWeight;
     nw4r::math::MTX34 matrix;
@@ -94,7 +94,8 @@ struct BoxContext {
     RPSportsCpuData* cpuData;
     u8 pad94[8];
     BoxDirectorRoster* roster;
-    u8 padA0[8];
+    u8 padA0[4];
+    void* fieldCamera;
     RPBoxSlowManager* slow;
     BoxMatch* match;
     BoxState* state;

@@ -1,3 +1,5 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxField.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxBallManager.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxPosition.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxCameraManager.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxContext.h>
@@ -12,14 +14,10 @@ extern "C" {
 void BeginDrawQuad__Q23EGG13ShadowTextureFQ33EGG13ShadowTexture5Blend(int);
 void fn_802DBEE8(BoxDirectorPlayer*, BoxDirectorPlayer*, int);
 void fn_802F9260(BoxTrainingObject*, BoxDirectorPlayer*);
-void fn_802FB884(BoxTrainingObject*, BoxDirectorPlayer*);
 void fn_802DBE4C(BoxDirectorPlayer*, BoxManagedObject*);
 void fn_802F9354(BoxTrainingObject*, BoxManagedObject*);
-void fn_802FB8EC(BoxTrainingObject*, BoxManagedObject*);
-BoxManagedObject* fn_802E0C58(void*);
 void* fn_802F55F4(void*);
 BoxDirectorPlayer* fn_802DDF2C(void*, int);
-BoxTrainingObject* fn_802FC584(void*);
 BoxTrainingObject* fn_802F9CF4(void*);
 void fn_801C29F0(void*);
 void fn_801C2B04(void*);
@@ -35,7 +33,6 @@ void fn_802DC27C(void*);
 void fn_802DC458(void*);
 void fn_802DD1B8(void*);
 void fn_802DF8D8(void*);
-void fn_802DFD4C(void*);
 void fn_802E02E8(void*);
 void fn_802E436C(void*);
 void fn_802F438C(void*);
@@ -44,8 +41,6 @@ void fn_802F8F10(void*);
 void fn_802F90D0(void*);
 void fn_802F917C(void*);
 void fn_802F9404(void*);
-void fn_802FB720(void*);
-void fn_802FB7E8(void*);
 void fn_802FB958(void*);
 }
 
@@ -55,8 +50,7 @@ void RPBoxObjManager::Create() {
     void* p;
     position = new RPBoxPosition();
     miis = new RPBoxMiiManager();
-    p = ::operator new(0xD8);
-    field = p ? fn_802E0C58(p) : static_cast<BoxManagedObject*>(p);
+    field = reinterpret_cast<BoxManagedObject*>(new RPBoxField());
     p = ::operator new(0x2EC);
     audience = p ? fn_802F55F4(p) : static_cast<void*>(p);
     for (int i = 0; i < 3; ++i) {
@@ -64,8 +58,7 @@ void RPBoxObjManager::Create() {
         pool[i] = p ? fn_802DDF2C(p, i) : static_cast<BoxDirectorPlayer*>(p);
     }
     camera = new RPBoxCameraManager();
-    p = ::operator new(0x344);
-    balls = p ? fn_802FC584(p) : static_cast<BoxTrainingObject*>(p);
+    balls = new RPBoxBallManager();
     p = ::operator new(0xA8);
     bag = p ? fn_802F9CF4(p) : static_cast<BoxTrainingObject*>(p);
     lbl_804BE8D0 = 1.0f;
@@ -214,7 +207,7 @@ void RPBoxObjManager::Simulate() {
             if (players[i]->flags & 1) {
                 if (players[i]->player == 0) {
                     if (bag->flags & 1) fn_802F9260(bag, players[i]);
-                    if (balls->flags & 1) fn_802FB884(balls, players[i]);
+                    if (balls->flags & 1) balls->TestPlayer(players[i]);
                 }
                 if (field->flags & 1) fn_802DBE4C(players[i], field);
                 fn_802DBC2C(players[i]);
@@ -222,17 +215,17 @@ void RPBoxObjManager::Simulate() {
         }
         if (bag->flags & 1) fn_802F917C(bag);
         if ((balls->flags & 1) && step == lbl_804BDC28 - 1) {
-            fn_802FB7E8(balls);
+            balls->TestBalls();
         }
         if (field->flags & 1) {
             if (bag->flags & 1) fn_802F9354(bag, field);
-            if (balls->flags & 1) fn_802FB8EC(balls, field);
+            if (balls->flags & 1) balls->TestField(field);
         }
         for (int i = 0; i < 2; ++i) {
             if (players[i]->flags & 1) fn_802DC1C4(players[i]);
         }
-        if (field->flags & 1) fn_802DFD4C(field);
-        if (balls->flags & 1) fn_802FB720(balls);
+        if (field->flags & 1) reinterpret_cast<RPBoxField*>(field)->SimulateRopes();
+        if (balls->flags & 1) balls->UpdatePhysics();
         if (bag->flags & 1) fn_802F90D0(bag);
     }
 }

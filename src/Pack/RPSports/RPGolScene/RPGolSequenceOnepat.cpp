@@ -212,7 +212,7 @@ static inline void RecordShot(RPGolSequenceOnepat* sequence) {
     if (fn_80297124(lbl_804BF890->mpCurrentBall))
         sequence->mDistance = 0.0f;
     else {
-        const Vec* position = lbl_804BF890->mpCurrentBall->GetPosition();
+        const Vec* const position = lbl_804BF890->mpCurrentBall->GetPosition();
         const Vec* cup = fn_80292294(lbl_804BF868);
         nw4r::math::VEC2 delta(position->x - cup->x, position->z - cup->z);
         sequence->mDistance =

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolClubManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
@@ -15,15 +16,9 @@ using EGG::DrawGX;
 
 class RPGolKCol;
 struct GolfDemoContext;
-class RPGolClubManager {
-public:
-    u8 pad[0x1C];
-    int index;
-};
 
 extern RPGolKCol* lbl_804BF908;
 extern GolfDemoContext* lbl_804BF868;
-extern RPGolClubManager* lbl_804BF900;
 extern const f32 lbl_804C44A8;
 extern "C" {
 void fn_802A0B9C(ClubSettings*, int);
@@ -41,7 +36,6 @@ f32 fn_8029E6D8(ClubSettings*);
 int fn_80290FA0(GolfDemoContext*);
 bool fn_8029256C(GolfDemoContext*);
 void fn_8029F484(ClubSettings*);
-f32 fn_802A98D8();
 bool fn_802A3DE4(RPGolKCol*, const VEC2&, VEC3*, void*, void*, void*);
 f32 fn_8029792C();
 void fn_8029F41C(ClubSettings*);
@@ -174,7 +168,7 @@ void RPGolPlayerManager::UpdateGuide() {
     if (show) {
         VEC2 step;
         step = current->aim;
-        f32 length = lbl_804C44A8 * fn_802A98D8();
+        f32 length = lbl_804C44A8 * RPGolClubManager::GetRange();
         length *= 0.125f;
         step.x *= length;
         step.y *= length;
