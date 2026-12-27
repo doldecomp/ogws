@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPGraphics/RPGrpScreen.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraBase.h>
@@ -5,9 +6,6 @@
 
 using namespace nw4r::math;
 
-struct GolfDemoContext;
-extern GolfDemoContext* lbl_804BF868;
-extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
 extern "C" f32 fn_80297924();
 extern "C" VEC3 fn_80296E30(const VEC3&, const VEC3&);
 extern "C" void fn_802A37C8(VEC2*, const VEC3*);
@@ -54,7 +52,7 @@ void RPGolCameraBase::Init() {
 void RPGolCameraBase::VF_0x14() {
     ResetTransform();
     lbl_804BF870->ResetTreeOpacity();
-    fn_80292678(lbl_804BF868, this);
+    lbl_804BF868->SelectTreeModels(this);
 }
 
 void RPGolCameraBase::VF_0x18(const RPGolCameraBase& other) {

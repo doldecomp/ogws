@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytMenuFrame.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLayoutUtility.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytHandSelect.h>
@@ -39,11 +40,6 @@ Pane* fn_801CE134(RPSportsLayoutButtonMgr*, int);
 void fn_801CA3DC(void*, Pane*);
 void fn_801CB0B8(void*, bool);
 void fn_801CBA0C(RPUtlLytButton*, RPSysLayout*);
-bool fn_801D71E0(RPSportsLytMenuFrame*);
-void fn_801D7210(RPSportsLytMenuFrame*, u32);
-void fn_801D7220(RPSportsLytMenuFrame*, int, int);
-bool fn_801D72EC(RPSportsLytMenuFrame*, const nw4r::math::VEC2*);
-bool fn_801D7374(RPSportsLytMenuFrame*);
 }
 static const f32 sInvalidPointer[] = {-5000.0f};
 static const u32 sHandMessages[][2] = {{320, 0}, {321, 0}, {330, 0}};
@@ -179,7 +175,7 @@ void RPSportsLytHandSelect::UpdateState() {
             UpdatePointer();
             int choice = HitTest(pointer);
             if (choice == -1) {
-                if (!fn_801D72EC(frame, &pointer)) {
+                if (!frame->ContainsBack(pointer)) {
                     usingKeys = true;
                     ChangeFocus(focus);
                 }
@@ -286,16 +282,16 @@ void RPSportsLytHandSelect::UpdateSelection() {
         return;
     }
     if (input == 2) {
-        if (fn_801D71E0(frame))
+        if (frame->IsBackReleased())
             state = 2;
         return;
     }
-    if (Controller()->downTrigger(0x1400) && fn_801D7374(frame)) {
+    if (Controller()->downTrigger(0x1400) && frame->IsBackReady()) {
         ChangeFocus(-1);
         cursor.SetVisible(false);
         fn_801CB0B8(&circleCursor, false);
         input = 2;
-        fn_801D7210(frame, RPSportsLayoutUtility::GetPlayerMask(controller));
+        frame->PressBack(RPSportsLayoutUtility::GetPlayerMask(controller));
         return;
     }
     cursor.SetVisible(false);
@@ -341,24 +337,23 @@ void RPSportsLytHandSelect::UpdateSelection() {
         ChangeFocus(choice);
         back = 2;
     } else if (choice == -1) {
-        if (fn_801D72EC(frame, &pointer)) {
+        if (frame->ContainsBack(pointer)) {
             moved = true;
             usingKeys = false;
             ChangeFocus(choice);
-            if (Controller()->downTrigger(0x800) && fn_801D7374(frame)) {
+            if (Controller()->downTrigger(0x800) && frame->IsBackReady()) {
                 input = 2;
-                fn_801D7210(frame,
-                            RPSportsLayoutUtility::GetPlayerMask(controller));
+                frame->PressBack(RPSportsLayoutUtility::GetPlayerMask(controller));
             } else if (back == 2) {
                 back = 0;
                 Controller()->rumble(
                     RPSysCoreController::cRumblePattern_Cursor);
-                fn_801D7220(frame, 1, -1);
+                frame->HoverBack(1, -1);
                 PlayCursor(0, normalized);
             }
         } else {
             back = 2;
-            fn_801D7220(frame, 0, -1);
+            frame->HoverBack(0, -1);
             choice = Navigate(choice);
             if (usingKeys == 1) {
                 cursor.SetVisible(true);

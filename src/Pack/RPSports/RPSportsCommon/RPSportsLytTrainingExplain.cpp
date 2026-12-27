@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytMenuFrame.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingExplain.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLayoutUtility.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
@@ -32,11 +33,6 @@ void fn_801CE404(RPSportsLayoutButtonMgr*, int, RPUtlLytButton*);
 void fn_801CE31C(RPSportsLayoutButtonMgr*, int, int, RPSysLayout*);
 int fn_801CE040(RPSportsLayoutButtonMgr*, int);
 void fn_801D6E40(RPSportsLytMenuFrame*, int, int, RPSysMessage*, u32, u32, int, ...);
-bool fn_801D71E0(RPSportsLytMenuFrame*);
-bool fn_801D7374(RPSportsLytMenuFrame*);
-void fn_801D7210(RPSportsLytMenuFrame*, u32);
-void fn_801D7220(RPSportsLytMenuFrame*, int, int);
-bool fn_801D72EC(RPSportsLytMenuFrame*, const VEC2*);
 }
 
 struct MessageID {
@@ -173,28 +169,28 @@ void RPSportsLytTrainingExplain::CheckInput() {
         return;
     }
     if (mInput == Closing) {
-        if (fn_801D71E0(frame)) {
+        if (frame->IsBackReleased()) {
             RPSndAudioMgr::GetInstance()->startSystemSe("RP_COMMON_SE_WIN_CLOSE_01");
             mState = Cancelled;
         }
         return;
     }
     if ((RPSysCoreController::getActiveController()->getCoreStatus()->getTrigger() &
-         (WPAD_BUTTON_B | WPAD_BUTTON_MINUS)) && fn_801D7374(frame)) {
+         (WPAD_BUTTON_B | WPAD_BUTTON_MINUS)) && frame->IsBackReady()) {
         mInput = Closing;
-        fn_801D7210(frame, PlayerMask());
+        frame->PressBack(PlayerMask());
         return;
     }
     if (mInput == Opening) {
         mInput = Ready;
         return;
     }
-    if (fn_801D72EC(frame, &mPointer)) {
+    if (frame->ContainsBack(static_cast<const EGG::Vector2f&>(mPointer))) {
         mUnk75 = false;
         if ((RPSysCoreController::getActiveController()->getCoreStatus()->getTrigger() &
-             WPAD_BUTTON_A) && fn_801D7374(frame)) {
+             WPAD_BUTTON_A) && frame->IsBackReady()) {
             mInput = Closing;
-            fn_801D7210(frame, PlayerMask());
+            frame->PressBack(PlayerMask());
             return;
         }
         if (mHover == 2) {
@@ -202,7 +198,7 @@ void RPSportsLytTrainingExplain::CheckInput() {
             RPSysCoreController::getActiveController()->rumble(
                 RPSysCoreController::cRumblePattern_Cursor);
             RPSndAudioMgr::GetInstance()->startSystemSe("RP_COMMON_SE_KEY_CURSOR_02");
-            fn_801D7220(frame, 1, -1);
+            frame->HoverBack(1, -1);
         }
     } else if (RPSysCoreController::getActiveController()->getCoreStatus()->getTrigger() &
                WPAD_BUTTON_A) {
@@ -213,7 +209,7 @@ void RPSportsLytTrainingExplain::CheckInput() {
         mTimer = fn_801CE040(mpButtons, 0);
     } else {
         mHover = 2;
-        fn_801D7220(frame, 0, -1);
+        frame->HoverBack(0, -1);
     }
 }
 

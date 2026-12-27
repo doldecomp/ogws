@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytMenuFrame.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsKokeshiMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytHandSelect.h>
@@ -12,19 +13,7 @@ public:
     int unk00, state, unk08, remoteCount, lastPlayer;
 };
 class PlayerSelection;
-class RPSportsLytMenuFrame {
-public:
-    explicit RPSportsLytMenuFrame(int);
-    virtual void Load(EGG::Archive*);
-    virtual void Reset();
-    virtual void Calculate();
-    virtual void Draw();
-    u8 data[0x284];
-};
 extern "C" {
-nw4r::lyt::Pane* fn_801D6710(RPSportsLytMenuFrame*);
-void fn_801D6718(RPSportsLytMenuFrame*, RPSysMessage*, int, int,
-                 const wchar_t*);
 void fn_801DD76C(PlayerRemoteEntry*);
 void fn_801DD740(PlayerRemoteEntry*);
 void fn_801DD798(PlayerRemoteEntry*, bool);
@@ -32,7 +21,6 @@ void fn_801E237C(PlayerSelection*);
 void fn_801E2308(PlayerSelection*);
 void fn_801E2970(PlayerSelection*, int);
 void fn_801D6AE4(RPSportsLytMenuFrame*, int, RPSysMessage*, u32, u32, int, ...);
-void fn_801D67BC(RPSportsLytMenuFrame*, int);
 }
 
 RPSportsPlayerSelectScene::~RPSportsPlayerSelectScene() {}
@@ -142,9 +130,9 @@ void RPSportsPlayerSelectScene::BeginHands() {
     avatars->SetVisible(true);
     int index = avatars->GetSelection(player)->index;
     RPSportsKokeshiMgr::Selection* selected = avatars->GetSelection(player);
-    avatars->Bind(fn_801D6710(frame), NULL, selected->group, index);
-    fn_801D67BC(frame, player);
-    fn_801D6718(frame, message, 455, 0,
+    avatars->Bind(frame->GetAvatarPane(), NULL, selected->group, index);
+    frame->ShowPlayer(player);
+    frame->SetPlayerName(message, 455, 0,
                 avatars->GetSelection(player)->head->GetName());
     state = 9;
 }
@@ -152,7 +140,7 @@ void RPSportsPlayerSelectScene::UpdateHands() {
     typedef RPSportsPlayerData Data;
     RPSportsLytHandSelect* hands = RPSportsLytHandSelect::GetInstance();
     hands->Calculate();
-    fn_801D67BC(frame, player);
+    frame->ShowPlayer(player);
     avatars->Update();
     if (hands->IsDone()) {
         Data* data = RPSysPlayerMgr::GetInstance()

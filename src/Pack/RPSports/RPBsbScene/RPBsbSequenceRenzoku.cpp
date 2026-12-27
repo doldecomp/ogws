@@ -23,18 +23,15 @@ void fn_801F8750(RPSportsLytGameStart*);
 void fn_80270F58(RPBsbSequenceBase*, int);
 void fn_80270FE0(RPBsbSequenceBase*, int);
 void fn_80271010(RPBsbSequenceBase*, int);
-void fn_80271170(RPBsbSequenceBase*, int);
 void fn_80271294(RPBsbSequenceBase*, RPBsbTrainingBall*, f32);
 void fn_802713E0(RPBsbSequenceBase*, RPBsbTrainingBall*, f32);
 void fn_80271564(RPBsbSequenceBase*, f32);
 void fn_8027169C(RPBsbSequenceBase*, RPBsbTrainingBatter*);
 void fn_802717CC(RPBsbSequenceBase*, RPBsbPitcher*);
-void fn_802718C8(RPBsbSequenceBase*, f32);
 void fn_802718EC(RPBsbSequenceBase*, RPBsbTrainingBall*);
 void fn_80271A50(RPBsbSequenceBase*, s32);
 void fn_80271ADC(RPBsbSequenceBase*);
 void fn_80272884(RPBsbSequenceBase*);
-void fn_802728FC(RPBsbSequenceBase*);
 void fn_80272908(RPBsbSequenceBase*);
 void fn_802729E4(RPBsbSequenceBase*);
 void fn_80252E7C(RPBsbTrainingBall*, RPBsbTrainingBall*);
@@ -148,12 +145,12 @@ void RPBsbSequenceRenzoku::Reset() {
 int RPBsbSequenceRenzoku::Update(f32 step) {
     mStep = step;
     Tick();
-    fn_802718C8(this, step);
+    UpdateClock(step);
     return fn_801C4900(this, mDoneState);
 }
 
 void RPBsbSequenceRenzoku::UpdateScene() {
-    fn_802728FC(this);
+    RPBsbSequenceBase::UpdateScene();
     mpPitcher->Draw();
     mpBatter->Draw();
     fn_80268750(mpView);
@@ -422,7 +419,7 @@ void RPBsbSequenceRenzoku::UpdateBatting(State*) {
             }
             PlayCombo(mCombo);
             if (mCombo > 0 && mCombo % 5 == 0) {
-                fn_80271170(this, milestones[ClampIndex(mCombo / 5 - 1, 5)]);
+                RPBsbSequenceBase::PlaySound(milestones[ClampIndex(mCombo / 5 - 1, 5)]);
             }
             mComboTotal += mCombo;
             if (mCombo > mBestCombo) {

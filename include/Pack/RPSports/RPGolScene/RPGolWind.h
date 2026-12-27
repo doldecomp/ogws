@@ -20,6 +20,7 @@ public:
     static u32 RandomModerate();
     static u32 RandomStrong();
     void PlayDisplaySound();
+    int GetStrength() const { return mStrength; }
 
 private:
     f32 mDirection;

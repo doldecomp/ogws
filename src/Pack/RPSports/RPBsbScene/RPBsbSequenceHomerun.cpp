@@ -24,11 +24,6 @@ extern "C" {
 nw4r::math::VEC3 fn_801BF1CC(const nw4r::math::VEC3*, const nw4r::math::VEC3*);
 nw4r::math::VEC3 fn_802685A4(RPBsbPitchView*);
 void fn_8026C834(RPBsbTrainingPitch*, u8, int);
-void fn_80270A70(void*, RPBsbTrainingBatter*, RPBsbTrainingBall*, RPBsbTrainingPitch*);
-bool fn_80270F40(RPBsbSequenceBase*, const nw4r::math::VEC3*);
-void fn_802710CC(RPBsbSequenceBase*, int);
-f32 fn_80271900(RPBsbSequenceBase*);
-void fn_8027192C(RPBsbSequenceBase*, RPBsbFeet2D*, RPBsbTrainingBall*);
 void fn_80271994(RPBsbSequenceBase*, RPBsbSpeed2D*, RPBsbTrainingBall*, int);
 bool fn_80271C58(RPBsbSequenceBase*);
 void fn_80278AF4(RPBsbSequenceCamera*, int);
@@ -42,16 +37,13 @@ void fn_801F8750(RPSportsLytGameStart*);
 void fn_80270F58(RPBsbSequenceBase*, int);
 void fn_80270FE0(RPBsbSequenceBase*, int);
 void fn_80271010(RPBsbSequenceBase*, int);
-void fn_80271170(RPBsbSequenceBase*, int);
 void fn_80271564(RPBsbSequenceBase*, f32);
 void fn_8027169C(RPBsbSequenceBase*, RPBsbTrainingBatter*);
 void fn_802717CC(RPBsbSequenceBase*, RPBsbPitcher*);
-void fn_802718C8(RPBsbSequenceBase*, f32);
 void fn_802718EC(RPBsbSequenceBase*, RPBsbTrainingBall*);
 void fn_80271A50(RPBsbSequenceBase*, s32);
 void fn_80271ADC(RPBsbSequenceBase*);
 void fn_80272884(RPBsbSequenceBase*);
-void fn_802728FC(RPBsbSequenceBase*);
 void fn_80272908(RPBsbSequenceBase*);
 void fn_802729E4(RPBsbSequenceBase*);
 void fn_80253470(RPBsbTrainingBall*);
@@ -123,7 +115,7 @@ void RPBsbSequenceHomerun::Create(RPBsbSequenceArgs* args) {
     ball->scale.z = 1.0f;
     mpCommon = new RPBsbLytCommon();
     mpCommon->VF_0xC();
-    mpFeet = new RPBsbFeet2D(reinterpret_cast<RPBsbBall*>(mpBall), start, fn_80271900(this));
+    mpFeet = new RPBsbFeet2D(reinterpret_cast<RPBsbBall*>(mpBall), start, GetDistanceScale());
     mpFeet->VF_0xC();
     mpFeet->SetLayout(mpCommon);
     mpSpeed = new RPBsbSpeed2D();
@@ -166,12 +158,12 @@ void RPBsbSequenceHomerun::Reset() {
 int RPBsbSequenceHomerun::Update(f32 step) {
     mStep = step;
     Tick();
-    fn_802718C8(this, step);
+    UpdateClock(step);
     return fn_801C4900(this, mDoneState);
 }
 
 void RPBsbSequenceHomerun::UpdateScene() {
-    fn_802728FC(this);
+    RPBsbSequenceBase::UpdateScene();
     mpPitcher->Draw();
     mpBatter->Draw();
     fn_80268750(mpView);
@@ -286,7 +278,7 @@ void RPBsbSequenceHomerun::BeginBatting(State*) {
     ++mPitches;
     mpHud->VF_80274A58(mMode == 0 ? sShortGame - mPitches : sFullGame - mPitches);
     if (fn_80271C58(this)) {
-        fn_80270A70(mpReplay, mpBatter, mpBall, mpPitch);
+        mpReplay->Begin(mpBatter, mpBall, mpPitch);
     }
 }
 
@@ -329,11 +321,11 @@ void RPBsbSequenceHomerun::UpdateFlight(State*) {
     mTimer += mStep;
     if (flags & 0x3C04) {
         fn_801C48F4(this, &mOutcome);
-    } else if (fn_80270F40(this, &pos) || mTimer > 900.0f) {
+    } else if (IsBelowField(&pos) || mTimer > 900.0f) {
         mTimer = 0.0f;
         fn_801C48F4(this, &mOutcome);
     }
-    fn_8027192C(this, mpFeet, ball);
+    ShowDistance(mpFeet, ball);
 }
 
 void RPBsbSequenceHomerun::BeginOutcome(State*) {
@@ -349,13 +341,13 @@ void RPBsbSequenceHomerun::BeginOutcome(State*) {
         if (flags & 0x1000) {
             mpHud->VF_80274A24(1, mMode == 0 ? sShortGame - mPitches : sFullGame - mPitches);
             mpText->Show(12, false);
-            fn_802710CC(this, 1);
-            fn_80271170(this, 51);
+            RPBsbSequenceBase::PlayResultSound(1);
+            RPBsbSequenceBase::PlaySound(51);
         } else if (flags & 0x800) {
             mpHud->VF_80274A24(0, mMode == 0 ? sShortGame - mPitches : sFullGame - mPitches);
             mpText->Show(11, false);
-            fn_802710CC(this, 0);
-            fn_80271170(this, 51);
+            RPBsbSequenceBase::PlayResultSound(0);
+            RPBsbSequenceBase::PlaySound(51);
         }
         field->mRate = 1.0f;
         mpCamera->celebrate = true;
@@ -445,7 +437,7 @@ void RPBsbSequenceHomerun::RecordDistance(const nw4r::math::VEC3& position,
     nw4r::math::VEC3 delta = fn_801BF1CC(&position, &start);
     delta.y = 0.0f;
     f32 distance = PSVECMag(delta);
-    int meters = distance * fn_80271900(this);
+    int meters = distance * GetDistanceScale();
     if (meters > mLongest) {
         mLongest = meters;
     }
@@ -455,7 +447,7 @@ void RPBsbSequenceHomerun::RecordDistance(const nw4r::math::VEC3& position,
     }
     mpFeet->SetDistance(converted);
     f32 maxDistance = sMaxDistance;
-    f32 ratio = distance * fn_80271900(this) / maxDistance;
+    f32 ratio = distance * GetDistanceScale() / maxDistance;
     if (ratio > 1.0f) {
         ratio = 1.0f;
     } else if (ratio < 0.0f) {

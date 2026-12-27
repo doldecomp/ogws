@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolConfig.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsStaticMem.h>
@@ -5,9 +6,6 @@
 #include <Pack/RPUtility/RPUtlRandom.h>
 #include <cstring>
 
-struct GolfDemoContext;
-extern GolfDemoContext* lbl_804BF868;
-extern "C" const Vec* fn_80292294(GolfDemoContext*);
 extern nw4r::math::VEC3 lbl_804A896C;
 
 struct RPGolCourse {
@@ -401,7 +399,7 @@ const Vec* RPGolConfig::GetMapTarget() {
     int index = lbl_804BF8C4->hole;
     const nw4r::math::VEC3& target = sCourses[index].target;
     if (IsZero(target)) {
-        return fn_80292294(lbl_804BF868);
+        return lbl_804BF868->GetCup();
     }
     return reinterpret_cast<const Vec*>(&target);
 }

@@ -9,6 +9,8 @@ struct RPBsbTrainingBallData {
     bool landed;
     bool hit;
     bool inPlay;
+    u8 unkAE[0xB8 - 0xAE];
+    f32 distance;
 };
 
 class RPBsbTrainingBall {

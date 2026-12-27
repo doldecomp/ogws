@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytMenuFrame.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingMenu.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingExplain.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsTrainingMenuScene/RPSportsTrainingMenuScene.h>
@@ -19,15 +20,6 @@ public:
     u8 data[0x28];
 };
 
-class RPSportsLytMenuFrame {
-public:
-    explicit RPSportsLytMenuFrame(int);
-    virtual void Load(EGG::Archive*);
-    virtual void Reset();
-    virtual void Calculate();
-    virtual void Draw();
-    u8 data[0x284];
-};
 
 class RPSportsLogoModel {
 public:
@@ -137,7 +129,7 @@ void RPSportsTrainingMenuScene::LoadResource() {
     mpMenu->LoadResources(local, shared, common);
     mpMenu->frame = mpFrame;
     mpExplain->frame = mpFrame;
-    mpFrame->Load(local);
+    mpFrame->LoadResource(local);
     mpBackground->createData(NULL);
     fn_801EA90C(mpLogo, common);
     RPSysLytResAccessor* accessor = RPSysLytResAccessor::create(NULL);

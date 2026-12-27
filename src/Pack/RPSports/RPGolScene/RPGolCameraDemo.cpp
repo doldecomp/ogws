@@ -1,12 +1,9 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraDemo.h>
 #include <Pack/RPGraphics/RPGrpCamera.h>
 #include <Pack/RPGraphics/RPGrpModelResManager.h>
 
-struct GolfDemoContext;
-extern GolfDemoContext* lbl_804BF868;
-extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
-extern "C" void fn_80290D50(GolfDemoContext*);
 
 RPGolCameraDemo::RPGolCameraDemo() {
     mType = 9;
@@ -17,8 +14,8 @@ void RPGolCameraDemo::VF_0x14() {
     mFrame = 0;
     Update();
     lbl_804BF870->ResetTreeOpacity();
-    fn_80292678(lbl_804BF868, this);
-    fn_80290D50(lbl_804BF868);
+    lbl_804BF868->SelectTreeModels(this);
+    lbl_804BF868->DisableVolumes();
 }
 
 void RPGolCameraDemo::SetAnimation(u16 handle, const char* name, int frameCount) {

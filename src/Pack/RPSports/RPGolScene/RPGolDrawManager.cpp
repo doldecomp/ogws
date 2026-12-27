@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPGraphics/RPGrpScreen.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
@@ -15,14 +16,8 @@
 
 using namespace nw4r::math;
 
-struct GolfDemoContext;
-extern GolfDemoContext* lbl_804BF868;
 extern "C" void fn_801AF58C(RPGrpRenderer*, int, RPGrpScreen*);
 extern "C" void fn_801AF454(RPGrpRenderer*);
-extern "C" void fn_80290BA4(GolfDemoContext*);
-extern "C" void fn_802917A0(GolfDemoContext*);
-extern "C" void fn_8029126C(GolfDemoContext*);
-extern "C" void fn_80291268(GolfDemoContext*);
 
 RPGolDrawManager* lbl_804BF870;
 extern const GXColor lbl_804C3F70 = {0, 0, 32, 64};
@@ -153,7 +148,7 @@ void RPGolDrawManager::SetTiltFov(RPGolCameraBase* camera) {
 
 void RPGolDrawManager::Draw() {
     RPSysTextWriter::GetInstance()->SetDrawFlag(0);
-    fn_80290BA4(lbl_804BF868);
+    lbl_804BF868->UpdateLight();
     switch (RPGrpRenderer::sCurrentViewNo) {
     case 0:
         switch (RPGrpRenderer::sRenderPass) {
@@ -162,7 +157,7 @@ void RPGolDrawManager::Draw() {
             lbl_804BF890->Draw();
             break;
         case RPGrpRenderer::RENDERPASS_3DOPA:
-            fn_802917A0(lbl_804BF868);
+            lbl_804BF868->DrawPole();
             lbl_804BF8D0->DrawGuide();
             break;
         }
@@ -174,7 +169,7 @@ void RPGolDrawManager::Draw() {
         if (!HideInset()) {
             switch (RPGrpRenderer::sRenderPass) {
             case RPGrpRenderer::RENDERPASS_DRAWBEFORE:
-                fn_8029126C(lbl_804BF868);
+                lbl_804BF868->UpdateIndicator();
                 break;
             }
         }
@@ -183,7 +178,7 @@ void RPGolDrawManager::Draw() {
         if (!HideInset()) {
             switch (RPGrpRenderer::sRenderPass) {
             case RPGrpRenderer::RENDERPASS_DRAWBEFORE:
-                fn_80291268(lbl_804BF868);
+                lbl_804BF868->PrepareInset();
                 break;
             }
         }

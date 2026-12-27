@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolModel.h>
 #include <Pack/RPSports/RPGolScene/RPGolMath.h>
@@ -126,9 +127,6 @@ void RPGolCameraBase::Update() {}
 
 RPGolVector2::~RPGolVector2() {}
 
-struct GolfDemoContext;
-extern GolfDemoContext* lbl_804BF868;
-extern "C" const Vec* fn_80292294(GolfDemoContext*);
 extern "C" bool fn_802970BC(RPGolBall*);
 
 static inline bool Beyond(const Vec& a, const Vec& b, f32 radius) {
@@ -147,7 +145,7 @@ static inline bool IsInsideCup(const Vec& position, const Vec& cup) {
 void RPGolCameraManager::Update() {
     RPGolBall* ball = lbl_804BF890->mpCurrentBall;
     const Vec* position = ball->GetPosition();
-    const Vec* cup = fn_80292294(lbl_804BF868);
+    const Vec* cup = lbl_804BF868->GetCup();
     ClubSettings* settings = lbl_804BF8D0->settings;
 
     if (IsTracking()) {

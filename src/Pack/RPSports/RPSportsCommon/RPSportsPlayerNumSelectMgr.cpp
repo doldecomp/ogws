@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytMenuFrame.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayerNumSelectMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytPlayAdvice.h>
 #include <Pack/RPSystem.h>
@@ -16,11 +17,6 @@ public:
 };
 
 extern "C" {
-bool fn_801D71E0(RPSportsLytMenuFrame*);
-void fn_801D7210(RPSportsLytMenuFrame*, u32);
-void fn_801D7220(RPSportsLytMenuFrame*, int, int);
-bool fn_801D72EC(RPSportsLytMenuFrame*, const nw4r::math::VEC2*);
-bool fn_801D7374(RPSportsLytMenuFrame*);
 void fn_801D1AA8(RPSportsLytABPress*);
 void fn_801D1AC0(RPSportsLytABPress*);
 void fn_801D21A8(RPSportsLytABPress*);
@@ -228,7 +224,7 @@ void RPSportsPlayerNumSelectMgr::CalcSelect() {
     if (mHover != -1) {
         mChoice = mHover;
         mUsingButtons = false;
-        if (!fn_801D72EC(mpFrame, &mPointer) && (mHover != mPreviousHover || mOverBack)) {
+        if (!mpFrame->ContainsBack(mPointer) && (mHover != mPreviousHover || mOverBack)) {
             RPSysCoreController::getActiveController()->rumble(RPSysCoreController::cRumblePattern_Cursor);
             mpSelect->PlayCursor(mChoice);
         }
@@ -252,13 +248,13 @@ void RPSportsPlayerNumSelectMgr::CalcSelect() {
         }
     }
 
-    if (fn_801D72EC(mpFrame, &mPointer)) {
-        fn_801D7220(mpFrame, 1, RPSysCoreController::getActiveController()->getPlayerNo());
+    if (mpFrame->ContainsBack(mPointer)) {
+        mpFrame->HoverBack(1, RPSysCoreController::getActiveController()->getPlayerNo());
         mChoice = -1;
         mUsingButtons = false;
         mOverBack = true;
     } else {
-        fn_801D7220(mpFrame, 0, -1);
+        mpFrame->HoverBack(0, -1);
         mOverBack = false;
     }
     if (mChoice != -1) {
@@ -268,9 +264,9 @@ void RPSportsPlayerNumSelectMgr::CalcSelect() {
     }
     if (mChoice != -1 && RPSysCoreController::getActiveController()->downTrigger(WPAD_BUTTON_A)) {
         mpState->Change(Confirm);
-    } else if (fn_801D7374(mpFrame) &&
+    } else if (mpFrame->IsBackReady() &&
                (RPSysCoreController::getActiveController()->downTrigger(WPAD_BUTTON_B | WPAD_BUTTON_MINUS) ||
-                (fn_801D72EC(mpFrame, &mPointer) &&
+                (mpFrame->ContainsBack(mPointer) &&
                  RPSysCoreController::getActiveController()->downTrigger(WPAD_BUTTON_A)))) {
         mpState->Change(Cancel);
         mChoice = -1;
@@ -319,14 +315,14 @@ void RPSportsPlayerNumSelectMgr::CalcConfirm() {
 }
 
 void RPSportsPlayerNumSelectMgr::BeginCancel() {
-    fn_801D7210(mpFrame, RPSysPlayerMgr::GetInstance()->getSpeakerFlag(-1));
+    mpFrame->PressBack(RPSysPlayerMgr::GetInstance()->getSpeakerFlag(-1));
     mpCursor->SetVisible(false);
     mResult = 2;
 }
 
 void RPSportsPlayerNumSelectMgr::CalcCancel() {
     mpSelect->ClearFocus();
-    if (fn_801D71E0(mpFrame)) {
+    if (mpFrame->IsBackReleased()) {
         mpState->Change(Leave);
     }
 }

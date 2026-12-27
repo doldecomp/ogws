@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
@@ -12,13 +13,10 @@
 #include <Pack/RPAudio/RPSndObject.h>
 #include <Pack/RPSystem/RPSysSceneCreator.h>
 
-struct GolfDemoContext;
-extern GolfDemoContext* lbl_804BF868;
 extern "C" {
 bool fn_80297088(RPGolBall*);
 void fn_802977C8(RPGolBall*);
-void fn_80290F98(GolfDemoContext*, int, int);
-void fn_802937C8(GolfDemoContext*);
+void fn_802937C8(RPGolFieldManager*);
 f32 fn_801EFA00(RPSportsLytSkillGraph*, int);
 void fn_801EF944(RPSportsLytSkillGraph*, int, f32);
 }
@@ -54,7 +52,7 @@ void RPGolSequenceStroke::Phase0::Update() {
         arg->SetHole(RPGolConfig::GetHoleNumber(), par);
         int speed, direction;
         lbl_804BF8C4->GetWind(&direction, &speed);
-        fn_80290F98(lbl_804BF868, direction, speed);
+        lbl_804BF868->SetWind(direction, speed);
         lbl_804BF8C4->ChooseCourse();
         fn_802937C8(lbl_804BF868);
     }

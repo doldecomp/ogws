@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolConfig.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraResult.h>
 
@@ -12,11 +13,6 @@ struct RPGolCameraTarget {
     const VEC3* pPosition;
 };
 
-struct GolfDemoContext;
-extern GolfDemoContext* lbl_804BF868;
-extern "C" void fn_80290D50(GolfDemoContext*);
-extern "C" void fn_80290B4C(GolfDemoContext*, const VEC3&);
-extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
 
 RPGolCameraResult::RPGolCameraResult() {
     mType = 3;
@@ -26,16 +22,16 @@ RPGolCameraResult::RPGolCameraResult() {
 void RPGolCameraResult::VF_0x14() {
     RPGrpCamera* camera = mpCamera;
     const char* course = RPGolConfig::GetCourseName();
-    fn_80290D50(lbl_804BF868);
+    lbl_804BF868->DisableVolumes();
     if (std::strcmp(course, "fc8") == 0) {
         camera->SetOrbit(655.0f, -27.0f, -2260.0f, -9.0f, 131.0f, 0.0f, -1.0f);
-        fn_80290B4C(lbl_804BF868, VEC3(1245.0f, -700.0f, 93.0f));
+        lbl_804BF868->OffsetLight(VEC3(1245.0f, -700.0f, 93.0f));
     } else if (std::strcmp(course, "fc16") == 0) {
         camera->SetOrbit(-450.0f, 280.0f, -2460.0f, -9.0f, -165.0f, 0.0f, -1.0f);
-        fn_80290B4C(lbl_804BF868, VEC3(517.0f, -1670.0f, 3000.0f));
+        lbl_804BF868->OffsetLight(VEC3(517.0f, -1670.0f, 3000.0f));
     } else if (std::strcmp(course, "fc13") == 0) {
         camera->SetOrbit(-21.0f, -36.0f, -1980.0f, 18.5f, -167.0f, 0.0f, -1.0f);
-        fn_80290B4C(lbl_804BF868, VEC3(1915.0f, 3070.0f, 9450.0f));
+        lbl_804BF868->OffsetLight(VEC3(1915.0f, 3070.0f, 9450.0f));
     }
 }
 
@@ -51,7 +47,7 @@ void RPGolCameraResult::Update() {
     SetVector(mRotation[1], world._01, world._11, world._21);
     SetVector(mRotation[2], world._02, world._12, world._22);
     SetVector(mPosition, world._03, world._13, world._23);
-    fn_80292678(lbl_804BF868, this);
+    lbl_804BF868->SelectTreeModels(this);
 }
 
 void RPGolCameraResult::VF_0x18(const RPGolCameraBase&) {

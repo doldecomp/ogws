@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraShot.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
@@ -10,15 +11,10 @@
 using nw4r::math::VEC2;
 using nw4r::math::VEC3;
 
-struct GolfDemoContext;
 class RPGolKCol;
-extern GolfDemoContext* lbl_804BF868;
 extern RPGolKCol* lbl_804BF908;
 extern const f32 lbl_804C4110;
 
-extern "C" void fn_80292678(GolfDemoContext*, RPGolCameraBase*);
-extern "C" void fn_80290CFC(GolfDemoContext*);
-extern "C" const Vec* fn_80292294(GolfDemoContext*);
 extern "C" VEC3 fn_80296E30(const VEC3&, const VEC3&);
 extern "C" void fn_802A3DE4(RPGolKCol*, const VEC2*, VEC3*, void*, void*, void*);
 
@@ -32,7 +28,7 @@ RPGolCameraShot::RPGolCameraShot() {
 }
 
 static inline void AimAtCup(VEC2& aim, const Vec& pos) {
-    const Vec* cup = fn_80292294(lbl_804BF868);
+    const Vec* cup = lbl_804BF868->GetCup();
     VEC3 delta = fn_80296E30(*reinterpret_cast<const VEC3*>(cup),
                              reinterpret_cast<const VEC3&>(pos));
     fn_802A37C8(&aim, &delta);
@@ -58,8 +54,8 @@ void RPGolCameraShot::VF_0x14() {
     }
     UpdateShot(true);
     lbl_804BF870->ResetTreeOpacity();
-    fn_80292678(lbl_804BF868, this);
-    fn_80290CFC(lbl_804BF868);
+    lbl_804BF868->SelectTreeModels(this);
+    lbl_804BF868->EnableVolumes();
 }
 
 void RPGolCameraShot::VF_0x18(const RPGolCameraBase&) {

@@ -3,6 +3,7 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbSequenceManager.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 
+class RPBsbFeet2D;
 class RPBsbGameText2D;
 struct RPBsbSequenceCamera;
 class RPBsbPitcher;
@@ -12,6 +13,23 @@ class RPBsbTrainingBall;
 struct RPBsbPitchView;
 struct RPBsbTrainingPitch;
 
+
+class RPBsbReplay : public RPUtlObjBase {
+public:
+    virtual ~RPBsbReplay();
+    virtual void Reset();
+    virtual int Update();
+    void Cancel();
+    void Begin(void* batter, RPBsbTrainingBall* ball, void* pitch);
+
+private:
+    int mState;
+    f32 mTimer;
+    u8 unk1C[4];
+    void* mpBatter;
+    RPBsbTrainingBall* mpBall;
+    void* mpPitch;
+};
 
 struct RPBsbSequenceArgs {
     RPBsbField* field;
@@ -56,13 +74,22 @@ public:
     virtual void UpdateActors(f32);
     virtual void UpdateCamera(void*);
 
+    void UpdateClock(f32 step);
+    f32 GetDistanceScale();
+    bool IsBelowField(const nw4r::math::VEC3*);
+    void ShowDistance(RPBsbFeet2D*, RPBsbTrainingBall*);
+    void PlaySound(int);
+    void PlayFanfare(u32);
+    void PlayResultSound(int);
+    void PlayHitSound(int);
+
     u8 mStartState[0x20];
     u8 unk4C[0xAC - 0x4C];
     u8 mResultState[0x20];
     u8 mDoneState[0x20];
-    void* mpReplay;
+    RPBsbReplay* mpReplay;
     f32 mStep;
-    u8 unkF4[4];
+    f32 mClock;
     f32 mTimer;
     int mStage;
     RPBsbSequenceArgs* mpArgs;

@@ -1,0 +1,131 @@
+#ifndef RP_SPORTS_LYT_MENU_FRAME_H
+#define RP_SPORTS_LYT_MENU_FRAME_H
+#include <Pack/RPKernel.h>
+#include <Pack/RPUtility/RPUtlLayoutSimpleBase.h>
+
+class MenuFrameState;
+class RPSportsLytMenuFrame : public RPUtlLayoutSimpleBase {
+public:
+    explicit RPSportsLytMenuFrame(int);
+    virtual void LoadResource(EGG::Archive*);
+    virtual void Reset();
+    virtual void Calculate();
+    virtual void Draw();
+    void PositionClosed();
+    void StartOpen();
+    void UpdateOpen();
+    void EnterIdle();
+    void UpdateIdle();
+    void StartClose();
+    void UpdateClose();
+    bool Open();
+    void StartBackIn();
+    void UpdateBackIn();
+    void EnterBackIdle();
+    void UpdateBackIdle();
+    void UpdateBackOver();
+    void StartBackOff();
+    void UpdateBackOff();
+    void UpdateBackPress();
+    void StartBackOut();
+    void UpdateBackOut();
+    bool IsBackReady();
+    bool ContainsBack(const EGG::Vector2f& pos);
+    bool HoverBack(u32 on, int id);
+    void PressBack(u32 players);
+    bool IsBackReleased();
+    bool ShowBack();
+    bool HideBack();
+    void EnterCaptionIdle();
+    void UpdateCaptionIdle();
+    void StartCaptionChange();
+    void UpdateCaptionChange();
+    void EnterTitleIdle();
+    void UpdateTitleIdle();
+    void StartTitleChange();
+    void UpdateTitleChange();
+    void EnterNameHidden();
+    void UpdateNameHidden();
+    void UpdateNameIn();
+    void EnterNameIdle();
+    void UpdateNameIdle();
+    void StartNameOut();
+    void UpdateNameOut();
+    void ShowPlayer(int id);
+    void HidePlayer();
+    void SetPlayerName(RPSysMessage* message, u32 group, u32 index,
+                       const wchar_t* value);
+    nw4r::lyt::Pane* GetAvatarPane();
+    void EnterTrainingHidden();
+    void UpdateTrainingHidden();
+    void StartTrainingIn();
+    void UpdateTrainingIn();
+    void EnterTrainingIdle();
+    void UpdateTrainingIdle();
+    void StartTrainingChange();
+    void UpdateTrainingChange();
+    void StartTrainingOut();
+    void UpdateTrainingOut();
+    void ShowTraining();
+    void HideTraining();
+    void EnterFitnessHidden();
+    void UpdateFitnessHidden();
+    void StartFitnessIn();
+    void UpdateFitnessIn();
+    void EnterFitnessIdle();
+    void UpdateFitnessIdle();
+    void StartFitnessChange();
+    void UpdateFitnessChange();
+    void StartFitnessOut();
+    void UpdateFitnessOut();
+
+private:
+    struct Label {
+        MenuFrameState* state;
+        bool show, hide, change;
+        int current, next;
+        RPSysMessage* message;
+        u32 group, index;
+        wchar_t value[32];
+        RPSysLytTextBox* box;
+    };
+    int mode;
+    MenuFrameState* frame;
+    nw4r::math::VEC3 origins[2];
+    nw4r::lyt::Pane* anchor;
+    MenuFrameState* back;
+    int player;
+    bool hovered;
+    nw4r::lyt::Pane* bounds[2];
+    MenuFrameState* caption;
+    bool changeCaption;
+    int captionId, nextCaption;
+    RPSysMessage* captionMessage;
+    u32 captionGroup, captionIndex;
+    wchar_t captionText[32];
+    RPSysLytTextBox* captionBox;
+    u32 mask;
+    MenuFrameState* title;
+    bool changeTitle;
+    int titleId, nextTitle;
+    RPSysMessage* titleMessage;
+    u32 titleGroup, titleIndex;
+    wchar_t titleText[32];
+    RPSysLytTextBox* titleBox;
+    MenuFrameState* name;
+    bool showName, hideName, changeName;
+    int currentPlayer, nextPlayer;
+    u32 unk114;
+    RPSysMessage* nameMessage;
+    u32 nameGroup, nameIndex;
+    bool pendingName;
+    wchar_t nameText[32];
+    RPSysLytTextBox* playerBox;
+    RPSysLytTextBox* nameBox;
+    nw4r::lyt::Pane* avatarPane;
+    Label training, fitness;
+    u8 unk234[8];
+    RPSysLayout* layout;
+    RPSysLytAnmObj* animations[18];
+};
+#endif

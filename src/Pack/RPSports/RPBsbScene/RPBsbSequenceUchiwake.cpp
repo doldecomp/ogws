@@ -61,16 +61,13 @@ void fn_801F8750(RPSportsLytGameStart*);
 void fn_80270F58(RPBsbSequenceBase*, int);
 void fn_80270FE0(RPBsbSequenceBase*, int);
 void fn_80271010(RPBsbSequenceBase*, int);
-void fn_80271170(RPBsbSequenceBase*, int);
 void fn_80271564(RPBsbSequenceBase*, f32);
 void fn_8027169C(RPBsbSequenceBase*, RPBsbTrainingBatter*);
 void fn_802717CC(RPBsbSequenceBase*, RPBsbPitcher*);
-void fn_802718C8(RPBsbSequenceBase*, f32);
 void fn_802718EC(RPBsbSequenceBase*, RPBsbTrainingBall*);
 void fn_80271A50(RPBsbSequenceBase*, s32);
 void fn_80271ADC(RPBsbSequenceBase*);
 void fn_80272884(RPBsbSequenceBase*);
-void fn_802728FC(RPBsbSequenceBase*);
 void fn_80272908(RPBsbSequenceBase*);
 void fn_802729E4(RPBsbSequenceBase*);
 void fn_80253470(RPBsbTrainingBall*);
@@ -222,12 +219,12 @@ int RPBsbSequenceUchiwake::Update(f32 step) {
     for (int i = 0; i < 5; ++i) {
         mpModels[i]->Update();
     }
-    fn_802718C8(this, step);
+    UpdateClock(step);
     return fn_801C4900(this, mDoneState);
 }
 
 void RPBsbSequenceUchiwake::UpdateScene() {
-    fn_802728FC(this);
+    RPBsbSequenceBase::UpdateScene();
     mpPitcher->Draw();
     mpBatter->Draw();
     fn_80268750(mpView);
@@ -462,17 +459,17 @@ void RPBsbSequenceUchiwake::BeginWait(State*) {
     case 3:
         fn_80270F58(this, 0x2C);
         fn_80270F58(this, 0x3D);
-        fn_80271170(this, 0x62);
+        RPBsbSequenceBase::PlaySound(0x62);
         break;
     case 2:
         fn_80270F58(this, 0x2D);
         fn_80270F58(this, 0x3C);
-        fn_80271170(this, 0x61);
+        RPBsbSequenceBase::PlaySound(0x61);
         break;
     case 1:
         fn_80270F58(this, 0x2E);
         fn_80270F58(this, 0x3B);
-        fn_80271170(this, 0x60);
+        RPBsbSequenceBase::PlaySound(0x60);
         break;
     case 0:
         fn_80270F58(this, 0x2B);

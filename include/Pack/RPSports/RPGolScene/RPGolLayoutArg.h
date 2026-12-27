@@ -26,6 +26,7 @@ public:
     void SetPlayer(int player) { mPlayer = player; }
     void SetShotNumber(int shot) { mShotNumber = shot; }
     void SetGiveUpScore(int score) { mGiveUpScore = score; }
+    void SetIndicator(bool visible) { mUnkC5 = visible; }
     void SetStartPoint(int point) { mStartPoint = point; }
     void SetHintVisible(bool visible) { mHintVisible = visible; }
     f32 GetWindSpeed() const;

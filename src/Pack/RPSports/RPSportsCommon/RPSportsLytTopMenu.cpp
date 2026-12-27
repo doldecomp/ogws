@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytMenuFrame.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLayoutUtility.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytTopMenu.h>
@@ -6,15 +7,6 @@
 
 #include <egg/gfxe/eggScreen.h>
 using nw4r::lyt::Pane;
-class RPSportsLytMenuFrame {
-public:
-    explicit RPSportsLytMenuFrame(int);
-    virtual void Load(EGG::Archive*);
-    virtual void Reset();
-    virtual void Calculate();
-    virtual void Draw();
-    u8 data[0x284];
-};
 class RPUtlLytButton {
 public:
     RPUtlLytButton();
@@ -44,7 +36,6 @@ int fn_801CE040(RPSportsLayoutButtonMgr*, int);
 void fn_801CE228(RPSportsLayoutButtonMgr*, RPSysLayout*);
 int fn_801CE28C(RPSportsLayoutButtonMgr*, nw4r::math::VEC2, RPSysLayout*);
 Pane* fn_801CE134(RPSportsLayoutButtonMgr*, int);
-void fn_801D79F0(RPSportsLytMenuFrame*);
 void fn_801D6AE4(RPSportsLytMenuFrame*, int, RPSysMessage*, u32, u32, int, ...);
 EGG::Screen::TVMode fn_801EC6D4();
 }
@@ -180,7 +171,7 @@ void RPSportsLytTopMenu::Reset(RPSportsLytMenuFrame* menuFrame) {
 void RPSportsLytTopMenu::Calculate() {
     UpdateState();
     if (titleTimer == 0) {
-        fn_801D79F0(frame);
+        frame->Open();
         fn_801D6AE4(frame, 0, commonMsg, sMessages[7][0], sMessages[7][1], 0);
         --titleTimer;
     } else if (titleTimer > 0)

@@ -69,7 +69,7 @@ struct JudgeArgs {
 // Partial view of the versus sequence during play resolution.
 struct RPBsbJudgeContext {
     u8 unk0[0xEC];
-    void* replay;
+    RPBsbReplay* replay;
     u8 unkF0[0x10];
     JudgeArgs* args;
     RPBsbGameText2D* text;
@@ -248,8 +248,6 @@ void fn_8025E2A8(JudgeBatter*, int);
 nw4r::math::VEC3 fn_80254AD0(RPBsbTrainingBallData*);
 void fn_80271994(RPBsbJudgeContext*, RPBsbSpeed2D*, RPBsbTrainingBall*, int);
 int fn_80271C58(RPBsbJudgeContext*);
-void fn_80270A64(void*);
-void fn_80270A70(void*, JudgeBatter*, RPBsbTrainingBall*, JudgeTeam*);
 void fn_8024ED94(RPBsbJudgeContext*);
 void fn_8024ED8C(RPBsbJudgeContext*);
 void fn_802718EC(RPBsbJudgeContext*, RPBsbTrainingBall*);
@@ -311,9 +309,9 @@ void RPBsbJudgeSequence::BeginContact(State*) {
     mTimer = 0.0f;
     if (fn_80271C58(ctx)) {
         if (ctx->args->players[ctx->side].enabled) {
-            fn_80270A64(ctx->replay);
+            ctx->replay->Cancel();
         } else {
-            fn_80270A70(ctx->replay, ctx->batter, ctx->ball, ctx->teams[ctx->side ^ 1]);
+            ctx->replay->Begin(ctx->batter, ctx->ball, ctx->teams[ctx->side ^ 1]);
         }
     }
 }

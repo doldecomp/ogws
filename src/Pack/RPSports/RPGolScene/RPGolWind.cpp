@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolWind.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
@@ -34,9 +35,6 @@ public:
     u32 remoteFlag;
 };
 
-struct GolfDemoContext;
-extern GolfDemoContext* lbl_804BF868;
-extern "C" void fn_80290BAC(GolfDemoContext*, int, f32);
 extern "C" f32 fn_8029683C(f32, f32, f32);
 extern "C" void fn_802B7DF8(RPGolSoundActor*, s8, int);
 
@@ -61,7 +59,7 @@ void RPGolWind::SetWind(int direction, int speed) {
     mStrength = mSpeed;
     mDirection = angle;
     mAngle = mDirection;
-    fn_80290BAC(lbl_804BF868, mStrength, mAngle);
+    lbl_804BF868->SetPinWind(mStrength, mAngle);
 }
 
 void RPGolWind::LoadResource() {

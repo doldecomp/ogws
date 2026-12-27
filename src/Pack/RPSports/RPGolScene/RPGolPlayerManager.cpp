@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolClubManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
@@ -15,10 +16,8 @@ using namespace nw4r::math;
 using EGG::DrawGX;
 
 class RPGolKCol;
-struct GolfDemoContext;
 
 extern RPGolKCol* lbl_804BF908;
-extern GolfDemoContext* lbl_804BF868;
 extern const f32 lbl_804C44A8;
 extern "C" {
 void fn_802A0B9C(ClubSettings*, int);
@@ -28,26 +27,22 @@ void fn_802A0320(ClubSettings*, int);
 void fn_802B25D0();
 void fn_802B240C();
 void fn_802B23BC();
-const Vec* fn_80292294(GolfDemoContext*);
 void fn_8029E684(ClubSettings*);
 void fn_8029E62C(ClubSettings*, int);
 void fn_8029EA94(ClubSettings*);
 f32 fn_8029E6D8(ClubSettings*);
-int fn_80290FA0(GolfDemoContext*);
-bool fn_8029256C(GolfDemoContext*);
+bool fn_8029256C(RPGolFieldManager*);
 void fn_8029F484(ClubSettings*);
 bool fn_802A3DE4(RPGolKCol*, const VEC2&, VEC3*, void*, void*, void*);
 f32 fn_8029792C();
 void fn_8029F41C(ClubSettings*);
-void fn_80290DA4(GolfDemoContext*);
 EGG::CoreController* fn_802A0CA8(ClubSettings*);
 bool fn_8029EA9C(ClubSettings*);
 void fn_8029ED2C(ClubSettings*, bool, bool);
-void fn_802912AC(GolfDemoContext*);
+void fn_802912AC(RPGolFieldManager*);
 void fn_802A9BC8(RPGolClubManager*, int);
 void fn_802A8850(RPGolClubManager*);
 bool fn_8029EB80(ClubSettings*, bool);
-void fn_80291294(GolfDemoContext*);
 void fn_8029E63C(ClubSettings*);
 bool fn_8029EC30(ClubSettings*);
 void fn_8029EAC0(ClubSettings*);
@@ -214,7 +209,7 @@ void RPGolPlayerManager::UpdateModels() {
     helpSquare->CalcAndEntry();
     if (0.0f == helpSquare->mpModel->GetModelAnm()->GetFrame(RPGrpModelAnm::Anm_Clr, 0)) {
         fn_802B23BC();
-        fn_80290DA4(lbl_804BF868);
+        lbl_804BF868->RequestUpdate();
     }
 }
 
@@ -260,7 +255,7 @@ void RPGolPlayerManager::Step() {
             if (delay > 0) --delay;
             if (delay == 0 && controller->down(0x800) && fn_8029EB80(settings, true)) {
                 lbl_804BF850->DisableScene();
-                fn_80291294(lbl_804BF868);
+                lbl_804BF868->HideIndicator();
                 RPGolCameraManager::ClearShotFlag();
                 ++holdFrames;
             } else {
@@ -323,7 +318,7 @@ void RPGolPlayerManager::UpdateLayout() {
     arg->mUnk38 = 0.0f != settings->mUnk74;
     arg->mUseShortDistance = IsGreen(settings->surface);
     arg->SetDistance(fn_8029E6D8(settings));
-    arg->mWindSpeed = fn_80290FA0(lbl_804BF868);
+    arg->mWindSpeed = lbl_804BF868->GetWindStrength();
     arg->mClubIndex = lbl_804BF900->index;
     arg->mUnkCC = !fn_8029256C(lbl_804BF868);
     if (RPGolConfig::IsSpecial()) arg->mUnk38 = true;
@@ -348,7 +343,7 @@ void RPGolPlayerManager::SelectPlayer() {
             settings = p;
             break;
         }
-        f32 distance = FSqrt(PSVECSquareDistance(&p->lastPosition, fn_80292294(lbl_804BF868)));
+        f32 distance = FSqrt(PSVECSquareDistance(&p->lastPosition, lbl_804BF868->GetCup()));
         bool green = IsGreen(p->lastSurface);
         bool skip = !allOnGreen && green;
         bool priority = allOnGreen && !green;

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolPin.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
@@ -11,8 +12,6 @@ using nw4r::math::VEC3;
 using nw4r::math::MTX34;
 using EGG::DrawGX;
 
-extern "C" void fn_80291720(int, RPGrpModel*, int);
-extern "C" void fn_80291694(int, f32);
 extern "C" void fn_8029605C(VEC3*, const VEC3*);
 extern "C" f32 fn_8029683C(f32, f32, f32);
 extern "C" int fn_802B66C4(const VEC3&, f32, const VEC3&, f32, f32, VEC3*, f32*);
@@ -109,8 +108,8 @@ void RPGolPin::Draw() {
     mpModel->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_Clr, 0,
                                      (1.0f - mOpacity) * mFadeFrames);
     ApplyTransform();
-    fn_80291720(2, mpModel, 0);
-    fn_80291694(2, 1.375f * mOpacity);
+    RPGolFieldManager::AddShadow(2, mpModel, 0);
+    RPGolFieldManager::SetShadowAlpha(2, 1.375f * mOpacity);
     CalcAndEntry();
     mpModel->SetCallbackJointIndex(mFlagJoint);
     mBack.mpModel->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_Clr, 0,

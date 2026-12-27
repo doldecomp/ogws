@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
@@ -15,9 +16,6 @@ private:
 };
 
 RPGolBallManager* lbl_804BF890;
-struct GolfDemoContext;
-extern GolfDemoContext* lbl_804BF868;
-extern "C" const Vec* fn_80292294(GolfDemoContext*);
 extern "C" void fn_80296FD8(RPGolBall*);
 extern "C" bool fn_80297088(RPGolBall*);
 extern "C" void fn_802972E0(RPGolBall*);
@@ -146,7 +144,7 @@ void RPGolBallManager::Update() {
     fn_802972E0(mpCurrentBall);
     fn_802973F4(mpCurrentBall);
     if (!RPGolCameraManager::IsTracking()) {
-        const Vec* cup = fn_80292294(lbl_804BF868);
+        const Vec* cup = lbl_804BF868->GetCup();
         int near = PSVECSquareDistance(mpCurrentBall->GetPosition(), cup) < 10000.0f;
         for (int i = 0; i < 4; ++i) {
             fn_802B02A8(&mpBalloons[i], fn_80297088(&mBalls[i]) && near);

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
@@ -9,24 +10,15 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayer.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPlayerMgr.h>
-struct GolfDemoContext {
-    u8 pad[0x6C];
-    bool unk6C;
-    u8 pad6D[0x88 - 0x6D];
-    bool unk88;
-};
-extern GolfDemoContext* lbl_804BF868;
 extern "C" {
 bool fn_80297088(RPGolBall*);
 bool fn_80297124(RPGolBall*);
-void fn_80290F98(GolfDemoContext*, int, int);
 void fn_802B51B0(RPGolCameraMap*);
 void fn_8029E62C(ClubSettings*, int);
-const Vec* fn_80292294(GolfDemoContext*);
 bool fn_801F4FA8(RPSportsWipeText3D*, int);
 void fn_801F5014(RPSportsWipeText3D*, int, int, int, f32, f32);
 void fn_802977C8(RPGolBall*);
-void fn_802937C8(GolfDemoContext*);
+void fn_802937C8(RPGolFieldManager*);
 void fn_802A0674(ClubSettings*, bool, bool);
 void fn_8029F0A0(ClubSettings*, bool, bool);
 }
@@ -178,7 +170,7 @@ void RPGolSequenceOnepat::Phase6::Update() {
         RPGolSequenceOnepat* sequence = GetSequence();
         RPGolSequenceManager::ResetHint(sequence->mPoint == 0 &&
                                         sequence->mLives == 5);
-        fn_80290F98(lbl_804BF868, 0, 0);
+        lbl_804BF868->SetWind(0, 0);
         GetSequence()->ShowLives();
         lbl_804BF868->unk6C = true;
         lbl_804BF868->unk88 = true;
@@ -213,7 +205,7 @@ static inline void RecordShot(RPGolSequenceOnepat* sequence) {
         sequence->mDistance = 0.0f;
     else {
         const Vec* const position = lbl_804BF890->mpCurrentBall->GetPosition();
-        const Vec* cup = fn_80292294(lbl_804BF868);
+        const Vec* cup = lbl_804BF868->GetCup();
         nw4r::math::VEC2 delta(position->x - cup->x, position->z - cup->z);
         sequence->mDistance =
             nw4r::math::FSqrt(delta.x * delta.x + delta.y * delta.y);

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolTree.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraBase.h>
@@ -14,7 +15,6 @@ using namespace nw4r::g3d;
 
 extern const u8 lbl_804C3F75;
 extern VEC3 lbl_804A89CC;
-extern "C" void fn_80291720(int, RPGrpModel*, int);
 extern "C" f32 fn_80295D74(const VEC3&, const VEC3&, const VEC3&);
 extern "C" int fn_802B66C4(const VEC3&, f32, const VEC3&, f32, f32, VEC3*, f32*);
 extern "C" int fn_802B687C(const VEC3&, f32, const VEC3&, f32, VEC3*, f32*);
@@ -200,7 +200,7 @@ void RPGolTree::Draw() {
         return;
     }
     if (lbl_804BF8C4->mUnkB4 != 3 && mpCurrentShadow != NULL) {
-        fn_80291720(1, mpCurrentShadow->mpModel, 1);
+        RPGolFieldManager::AddShadow(1, mpCurrentShadow->mpModel, 1);
         mpCurrentShadow->mpModel->Calc();
     }
     if (mpCurrent == mpLod) {

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytMenuFrame.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLayoutUtility.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytTrainingMenu.h>
@@ -38,17 +39,8 @@ int fn_801CE040(RPSportsLayoutButtonMgr*, int);
 void fn_801CE228(RPSportsLayoutButtonMgr*, RPSysLayout*);
 int fn_801CE28C(RPSportsLayoutButtonMgr*, nw4r::math::VEC2, RPSysLayout*);
 Pane* fn_801CE134(RPSportsLayoutButtonMgr*, int);
-void fn_801D79F0(RPSportsLytMenuFrame*);
 void fn_801D6AE4(RPSportsLytMenuFrame*, int, RPSysMessage*, u32, u32, int, ...);
 
-bool fn_801D71E0(RPSportsLytMenuFrame*);
-void fn_801D7210(RPSportsLytMenuFrame*, u32);
-void fn_801D7220(RPSportsLytMenuFrame*, int, int);
-bool fn_801D72EC(RPSportsLytMenuFrame*, const VEC2*);
-bool fn_801D7374(RPSportsLytMenuFrame*);
-void fn_801D715C(RPSportsLytMenuFrame*);
-void fn_801D636C(RPSportsLytMenuFrame*);
-void fn_801D6358(RPSportsLytMenuFrame*);
 void fn_801D6E40(RPSportsLytMenuFrame*, int, int, RPSysMessage*, u32, u32, int,
                  ...);
 void fn_801D6224(RPSportsLytMenuFrame*, int, int, RPSysMessage*, u32, u32, int,
@@ -286,7 +278,7 @@ void RPSportsLytTrainingMenu::Start() {
     timer = (intro->getEndFrame() - intro->getStartFrame()) / intro->getRate();
     intro->play();
     root->SetVisible(true);
-    fn_801D715C(frame);
+    frame->ShowBack();
     fn_801D6E40(frame, 0, 1, commonMsg, sMessages[1][0], sMessages[1][1], 0);
 }
 
@@ -372,7 +364,7 @@ void RPSportsLytTrainingMenu::UpdateSelection() {
         return;
     }
     if (input == 2) {
-        if (fn_801D71E0(frame))
+        if (frame->IsBackReleased())
             state = 1;
         return;
     }
@@ -414,11 +406,11 @@ void RPSportsLytTrainingMenu::UpdateSelection() {
             focus = selection;
             back = 2;
             playSound = false;
-            fn_801D636C(frame);
+            frame->ShowTraining();
             UpdatePointer();
             int choice = HitTest(pointer);
             if (choice == -1) {
-                if (!fn_801D72EC(frame, &pointer)) {
+                if (!frame->ContainsBack(pointer)) {
                     ChangeFocus(focus);
                     choice = focus;
                     SetHint(choice);
@@ -438,17 +430,15 @@ void RPSportsLytTrainingMenu::UpdateSelection() {
     }
     cursor.SetVisible(false);
     if (RPSysCoreController::getActiveController()->downTrigger(0x1400) &&
-        fn_801D7374(frame)) {
+        frame->IsBackReady()) {
         fn_801CE228(manager, layout);
         fn_801CE228(barManager, layout);
         cursor.SetVisible(false);
         input = 2;
         StopStream();
-        fn_801D7210(
-            frame,
-            RPSportsLayoutUtility::GetPlayerMask(
+        frame->PressBack(RPSportsLayoutUtility::GetPlayerMask(
                 RPSysCoreController::getActiveController()->getPlayerNo()));
-        fn_801D6358(frame);
+        frame->HideTraining();
         return;
     }
     if (RPSysCoreController::getActiveController()->downTrigger(0x800) &&
@@ -457,7 +447,7 @@ void RPSportsLytTrainingMenu::UpdateSelection() {
             PlayConfirm("RP_COMMON_SE_KEY_A_02_CTSP");
             PlayConfirm("RP_COMMON_SE_KEY_A_02_TVSP");
             StartPress(current);
-            fn_801D6358(frame);
+            frame->HideTraining();
         } else {
             PlayConfirm("RP_COMMON_SE_KEY_NG_Decide_CTSP");
             PlayConfirm("RP_COMMON_SE_KEY_NG_Decide_TVSP");
@@ -466,7 +456,7 @@ void RPSportsLytTrainingMenu::UpdateSelection() {
     }
     int choice = HitTest(pointer);
     if (choice != -1) {
-        fn_801D7220(frame, 0, -1);
+        frame->HoverBack(0, -1);
         if (choice != current || usingKeys == 1) {
             RPSysCoreController::getActiveController()->rumble(
                 RPSysCoreController::cRumblePattern_Cursor);
@@ -476,15 +466,14 @@ void RPSportsLytTrainingMenu::UpdateSelection() {
         back = 2;
         ChangeFocus(choice);
     } else if (choice == -1) {
-        if (fn_801D72EC(frame, &pointer)) {
+        if (frame->ContainsBack(pointer)) {
             usingKeys = false;
             ChangeFocus(choice);
             if (RPSysCoreController::getActiveController()->downTrigger(
                     0x800) &&
-                fn_801D7374(frame)) {
+                frame->IsBackReady()) {
                 input = 2;
-                fn_801D7210(frame,
-                            RPSportsLayoutUtility::GetPlayerMask(
+                frame->PressBack(RPSportsLayoutUtility::GetPlayerMask(
                                 RPSysCoreController::getActiveController()
                                     ->getPlayerNo()));
                 StopStream();
@@ -492,13 +481,13 @@ void RPSportsLytTrainingMenu::UpdateSelection() {
                 back = 0;
                 RPSysCoreController::getActiveController()->rumble(
                     RPSysCoreController::cRumblePattern_Cursor);
-                fn_801D7220(frame, 1, -1);
+                frame->HoverBack(1, -1);
                 PlayCursor(0, normalized);
             }
             fn_801D6160(frame, 0, sportsMsg, 1, 0, 0);
         } else {
             back = 2;
-            fn_801D7220(frame, 0, -1);
+            frame->HoverBack(0, -1);
             choice = Navigate(choice);
             if (usingKeys == 1)
                 cursor.SetVisible(true);
@@ -634,7 +623,7 @@ void RPSportsLytTrainingMenu::UpdateCovers() {
 void RPSportsLytTrainingMenu::Calculate() {
     pointing = UpdatePointer();
     if (titleTimer == 0) {
-        fn_801D79F0(frame);
+        frame->Open();
         fn_801D6AE4(frame, 0, sportsMsg, sMessages[0][0], sMessages[0][1], 0);
         --titleTimer;
     } else if (titleTimer > 0)
