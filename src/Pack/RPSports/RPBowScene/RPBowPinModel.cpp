@@ -1,7 +1,7 @@
 #include <Pack/RPSports/RPBowScene/RPBowPinModel.h>
 
 // Extern functions:
-bool fn_801C3490(nw4r::math::MTX34* pMtxA, nw4r::math::VEC3* pPos);
+extern "C" bool fn_801C3490(void* pCullingCtx, const nw4r::math::VEC3* pos, f32 radius);
 
 extern char lbl_803C5428[];
 extern char lbl_803C5418[];
@@ -37,6 +37,14 @@ void RPBowPinModel::resetScene() {
     ;
 }
 
+static inline void setShadowRadius(RPGrpShadowTexture* shadow, f32 radius) {
+    if (!(radius >= 0.0f)) {
+        system_halt(lbl_803C5428, 191, lbl_803C5418);
+    }
+    // TODO: 0x74 is part of the unknown block in eggShadowTexture.h
+    *reinterpret_cast<f32*>((u8*)shadow + 0x74) = radius;
+}
+
 /**
  * @brief Calculates bounding volume and shadow rendering matrices
  */
@@ -70,13 +78,8 @@ void RPBowPinModel::draw(void* /* pCtx */) {
 
         float maxDist = 0.0f;
         for (int i = 0; i < 10; i++) {
-            nw4r::math::VEC3 pos(
-                mMatrices[i][0]._03,
-                mMatrices[i][0]._13,
-                mMatrices[i][0]._23
-            );
-
-            nw4r::math::VEC3 diff = pos - center;
+            nw4r::math::VEC3 diff = nw4r::math::VEC3(
+                mMatrices[i][0]._03, mMatrices[i][0]._13, mMatrices[i][0]._23) - center;
             float dist = nw4r::math::VEC3Len(&diff);
 
             if (maxDist < dist) {
@@ -84,12 +87,7 @@ void RPBowPinModel::draw(void* /* pCtx */) {
             }
         }
 
-        if ((4.0f + maxDist) * 0.5f < 0.0f) {
-            system_halt(lbl_803C5428, 191, lbl_803C5418);
-        }
-
-        // TODO: 0x74 is part of unknown block in eggShadowTexture.h
-        *reinterpret_cast<f32*>((u8*)mpShadowTexture + 0x74) = (4.0f + maxDist) * 0.5f;
+        setShadowRadius(mpShadowTexture, (4.0f + maxDist) / 2.0f);
 
         mtx._03 = center.x;
         mtx._13 = center.y;
@@ -101,11 +99,11 @@ void RPBowPinModel::draw(void* /* pCtx */) {
             if (mModels[i]->GetModelEx()->getScnObj() != 0) {
                 mModels[i]->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
             }
-        }
 
-        mModels[i]->UpdateFrame();
-        mModels[i]->Calc();
-        mModels[i]->Entry();
+            mModels[i]->UpdateFrame();
+            mModels[i]->Calc();
+            mModels[i]->Entry();
+        }
     }
 }
 
@@ -155,7 +153,7 @@ void RPBowPinModel::calculatePinTransforms(int index, f32 yOffset, nw4r::math::M
 
     nw4r::math::VEC3 pos1(outMtx1._03, outMtx1._13, outMtx1._23);
 
-    if (!fn_801C3490(pMtxA, &pos1)) {
+    if (!fn_801C3490(pMtxA, &pos1, 4.0f)) {
         nw4r::math::MTX34 dummyMtx1(
             0.0f, 0.0f, 0.0f, 0.0f,
             0.0f, 0.0f, 0.0f, 0.0f,
@@ -216,7 +214,7 @@ void RPBowPinModel::calculatePinTransforms(int index, f32 yOffset, nw4r::math::M
 
     nw4r::math::VEC3 pos2(outMtx2._03, outMtx2._13, outMtx2._23);
 
-    if (!fn_801C3490(pMtxA, &pos2)) {
+    if (!fn_801C3490(pMtxA, &pos2, 4.0f)) {
         nw4r::math::MTX34 dummyMtx3(
             0.0f, 0.0f, 0.0f, 0.0f,
             0.0f, 0.0f, 0.0f, 0.0f,
