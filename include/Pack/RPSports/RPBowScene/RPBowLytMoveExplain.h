@@ -10,7 +10,7 @@ struct SceneContext;
 //! @addtogroup rp_bow
 //! @{
 
-class RPBowLytMoveExplain : public DummyLayoutBase, public IRPSysHostIOSocket {
+class RPBowLytMoveExplain : public RPBowLytBase, public IRPSysHostIOSocket {
 public:
     virtual ~RPBowLytMoveExplain();
 
@@ -34,11 +34,11 @@ public:
     nw4r::lyt::Pane* mpOnOffPanes[2];   // offset 0x68, size 0x8
     s32 mUnk70;                         // offset 0x70, size 0x4
 
-    void init(EGG::Heap* pHeap, RPSysMessage* pMsg);
-    void reset();
-    void calc(SceneContext* pContext);
-    void draw();
-    bool isFinished() const;
+    virtual void init(RPSysLytResAccessor* pAcc, RPSysMessage* pMsg);
+    virtual void reset();
+    virtual void calc(SceneContext* pContext);
+    virtual void draw();
+    virtual bool isFinished() const;
 
 private:
     void startButtons();

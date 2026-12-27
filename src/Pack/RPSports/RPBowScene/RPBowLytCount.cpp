@@ -11,7 +11,7 @@ RPBowLytCount::~RPBowLytCount() {}
  *
  * @param pAcc Layout resource accessor
  */
-void RPBowLytCount::init(RPSysLytResAccessor* pAcc) {
+void RPBowLytCount::init(RPSysLytResAccessor* pAcc, RPSysMessage*) {
     mpLayout = RPSysLayout::create(NULL, pAcc, "bwgCount_00.brlyt");
     mpRootPane = mpLayout->findPane("RootPane");
 
@@ -55,14 +55,16 @@ void RPBowLytCount::reset() {
     mAnmPanes[4].activeIdx1 = -1;
 }
 
-// Global lookup array referenced for scaling
-extern f32 lbl_803CADA8[2][4];
+static f32 sPosition[2][4] = {
+    {230.0f, 165.0f, -230.0f, 165.0f},
+    {320.0f, 164.0f, -320.0f, 164.0f},
+};
 
 inline void RPBowLytCount::updateTransition(SceneContext* pContext) {
     int playerIdx = -pContext->mUnkC34;
 
     if (mAnimationState == 0 || mAnimationState == 3) {
-        if (mUnk4) {
+        if (mIsVisible) {
             mpLayout->startDynAnmIn((short)playerIdx);
             mAnimationState = 1;
             mpLayout->unbindAllAnmObj();
@@ -81,7 +83,7 @@ inline void RPBowLytCount::updateTransition(SceneContext* pContext) {
     }
 
     if (mAnimationState == 1 || mAnimationState == 2) {
-        if (!mUnk4) {
+        if (!mIsVisible) {
             mpLayout->startDynAnmOut((short)playerIdx);
             mAnimationState = 3;
         }
@@ -104,7 +106,7 @@ inline void RPBowLytCount::updateTransition(SceneContext* pContext) {
  *
  * @param pContext Bowling scene context
  */
-void RPBowLytCount::update(SceneContext* pContext) {
+void RPBowLytCount::calc(SceneContext* pContext) {
     updateTransition(pContext);
 
     for (int i = 0; i < 5; i++) {
@@ -132,12 +134,8 @@ void RPBowLytCount::update(SceneContext* pContext) {
 
     for (int j = 0; j < 5; j++) {
         TrainingLifePane* pPane = &mAnmPanes[j];
-        s32 anmVal2;
-        if (j < pContext->field_0xC40) {
-            anmVal2 = 0;
-        } else {
-            anmVal2 = (pContext->unkC60 % 4) + 1;
-        }
+        s32 anmVal2 =
+            j < pContext->field_0xC40 ? 0 : (pContext->unkC60 % 4) + 1;
 
         if (pPane->activeIdx2 != anmVal2) {
             if (pPane->activeIdx2 >= 0) {
@@ -158,7 +156,7 @@ void RPBowLytCount::update(SceneContext* pContext) {
     int tvIdx = (EGG::Screen::GetTVMode() != EGG::Screen::TV_MODE_STD);
     int typeIdx = pContext->mUnkC1C;
 
-    const f32* pFloats = lbl_803CADA8[tvIdx];
+    const f32* pFloats = sPosition[tvIdx];
     nw4r::math::VEC2 pos;
     pos.x = pFloats[typeIdx * 2];
     pos.y = pFloats[typeIdx * 2 + 1];

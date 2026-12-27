@@ -1,8 +1,11 @@
 #include <Pack/RPSports/RPBowScene/RPBowLytMoveExplain.h>
 #include <Pack/RPSports/RPBowScene/RPBowSceneContext.h>
 
-extern f32 lbl_803CAE40[2][4];
-extern const f32 lbl_804BFA08[2];
+static f32 sPosition[2][4] = {
+    {-278.0f, -64.0f, -278.0f, -64.0f},
+    {-376.0f, -64.0f, -376.0f, -64.0f},
+};
+static f32 sVerticalOffset[2];
 
 /**
  * @brief Destructor
@@ -12,18 +15,17 @@ RPBowLytMoveExplain::~RPBowLytMoveExplain() {}
 /**
  * @brief Initializes the aim guide layout
  *
- * @param pHeap Memory heap
+ * @param pAcc Layout resource accessor
  * @param pMsg System message configuration
  */
-void RPBowLytMoveExplain::init(EGG::Heap* pHeap, RPSysMessage* pMsg) {
+void RPBowLytMoveExplain::init(RPSysLytResAccessor* pAcc, RPSysMessage* pMsg) {
     mpMessage = pMsg;
     mpLayout = RPSysLayout::create(
-        (EGG::Heap*)NULL, (RPSysLytResAccessor*)pHeap, "bwgMoveExp_00.brlyt");
+        NULL, pAcc, "bwgMoveExp_00.brlyt");
     mpRootPane = mpLayout->findPane("RootPane");
 
     mpBlinkAnm =
-        mpLayout->createAnmObj((EGG::Heap*)NULL, (RPSysLytResAccessor*)pHeap,
-                               "bwgMoveExp_00_blink_00.brlan");
+        mpLayout->createAnmObj(NULL, pAcc, "bwgMoveExp_00_blink_00.brlan");
     mpPlusButton00 = mpLayout->findPane("N_plusButton_00");
 
     mpPlusText00 = mpLayout->findTextBox("T_plusText_00");
@@ -35,22 +37,16 @@ void RPBowLytMoveExplain::init(EGG::Heap* pHeap, RPSysMessage* pMsg) {
     mpAText01->setMessage(mpMessage, 0x65B9, 0, 0);
 
     mpChangeAnm[0] =
-        mpLayout->createAnmObj((EGG::Heap*)NULL, (RPSysLytResAccessor*)pHeap,
-                               "bwgMoveExp_00_change_00.brlan");
+        mpLayout->createAnmObj(NULL, pAcc, "bwgMoveExp_00_change_00.brlan");
     mpChangeAnm[1] =
-        mpLayout->createAnmObj((EGG::Heap*)NULL, (RPSysLytResAccessor*)pHeap,
-                               "bwgMoveExp_00_change_00.brlan");
+        mpLayout->createAnmObj(NULL, pAcc, "bwgMoveExp_00_change_00.brlan");
 
     mpChangePanes[0] = mpLayout->findPane("N_aButton_00");
     mpChangePanes[1] = mpLayout->findPane("N_plusText_00");
 
     for (int i = 0; i < 2; i++) {
-        mpOnOffAnm[0][i] = mpLayout->createAnmObj((EGG::Heap*)NULL,
-                                            (RPSysLytResAccessor*)pHeap,
-                                            "bwgMoveExp_00_on_00.brlan");
-        mpOnOffAnm[1][i] = mpLayout->createAnmObj((EGG::Heap*)NULL,
-                                             (RPSysLytResAccessor*)pHeap,
-                                             "bwgMoveExp_00_off_00.brlan");
+        mpOnOffAnm[0][i] = mpLayout->createAnmObj(NULL, pAcc, "bwgMoveExp_00_on_00.brlan");
+        mpOnOffAnm[1][i] = mpLayout->createAnmObj(NULL, pAcc, "bwgMoveExp_00_off_00.brlan");
     }
 
     mpOnOffPanes[0] = mpLayout->findPane("N_plusButton_01");
@@ -103,7 +99,7 @@ void RPBowLytMoveExplain::calc(SceneContext* pContext) {
     s32 animSpeed = -pContext->mUnkC34;
 
     if (mState == 0 || mState == 3) {
-        if (mUnk4 != 0) {
+        if (mIsVisible != 0) {
             mpLayout->unbindAllAnmObj();
             RPSysLayout::bindAnmObjToPane(mpBlinkAnm, mpPlusButton00, true);
 
@@ -121,7 +117,7 @@ void RPBowLytMoveExplain::calc(SceneContext* pContext) {
     }
 
     if (mState == 1 || mState == 2) {
-        if (mUnk4 == 0) {
+        if (mIsVisible == 0) {
             mpLayout->startDynAnmOut(0);
             mState = 3;
         }
@@ -179,9 +175,9 @@ void RPBowLytMoveExplain::calc(SceneContext* pContext) {
 
     bool isTvMode = EGG::Screen::GetTVMode();
     nw4r::math::VEC2 pos;
-    pos.x = lbl_803CAE40[isTvMode][2 * pContext->mUnkC1C];
-    pos.y = lbl_804BFA08[isTvMode] * (static_cast<s32>(pContext->mUnk4) - 1) +
-            lbl_803CAE40[isTvMode][2 * pContext->mUnkC1C + 1];
+    pos.x = sPosition[isTvMode][2 * pContext->mUnkC1C];
+    pos.y = sVerticalOffset[isTvMode] * (static_cast<s32>(pContext->mUnk4) - 1) +
+            sPosition[isTvMode][2 * pContext->mUnkC1C + 1];
 
     mpRootPane->SetTranslate(nw4r::math::VEC3(pos.x, pos.y, 0.0f));
 

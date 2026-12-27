@@ -19,7 +19,7 @@ struct TrainingLifePane {
     nw4r::lyt::Pane* pane;         // offset 0x24, size 0x4
 };
 
-class RPBowLytCount : public DummyLayoutBase, public IRPSysHostIOSocket {
+class RPBowLytCount : public RPBowLytBase, public IRPSysHostIOSocket {
 public:
     virtual ~RPBowLytCount();
 
@@ -28,11 +28,11 @@ public:
     nw4r::lyt::Pane* mpRootPane;    // offset 0x18, size 0x4
     TrainingLifePane mAnmPanes[5];  // offset 0x1C, size 0xC8
 
-    void init(RPSysLytResAccessor* acc);
-    void reset();
-    void update(SceneContext* pContext);
-    void draw();
-    bool isFinished() const;
+    virtual void init(RPSysLytResAccessor* acc, RPSysMessage* pMsg);
+    virtual void reset();
+    virtual void calc(SceneContext* pContext);
+    virtual void draw();
+    virtual bool isFinished() const;
 
 private:
     void updateTransition(SceneContext* pContext);
