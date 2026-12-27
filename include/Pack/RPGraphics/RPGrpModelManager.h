@@ -1,6 +1,7 @@
 #ifndef RP_GRAPHICS_MODEL_MANAGER_H
 #define RP_GRAPHICS_MODEL_MANAGER_H
 #include <Pack/types_pack.h>
+#include <egg/core/eggAllocator.h>
 
 //! @addtogroup rp_graphics
 //! @{
@@ -8,6 +9,7 @@
 // Forward declarations
 class RPGrpDrawPathManager;
 class RPGrpModelResManager;
+class RPGrpModelMisc;
 namespace EGG {
 class LightManager;
 class FogManager;
@@ -33,6 +35,7 @@ public:
     EGG::LightManager* GetLightManager(u8 scene) const;
     EGG::FogManager* GetFogManager(u8 scene) const;
     static void SetCurrentNull();
+    RPGrpModelManager(EGG::Allocator* allocator, MEMAllocator* pathAllocator);
     void BecomeCurrent();
     void Destruct();
     void PreCalculate();
@@ -58,8 +61,15 @@ private:
     //! Model scenes
     RPGrpModelScene* mpModelScenes[MAX_SCENE]; // at 0x0
     RPGrpModelResManager* mpResManager; // at 0x20
-    char unk24[8];
+    EGG::Allocator* mpAllocator; // at 0x24
+    MEMAllocator* mpPathAllocator; // at 0x28
     bool mSkipCalculation; // at 0x2C
+
+public:
+    virtual ~RPGrpModelManager() {}
+
+private:
+    RPGrpModelMisc* mpMisc; // at 0x34
 };
 
 //! @}

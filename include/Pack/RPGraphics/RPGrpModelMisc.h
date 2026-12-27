@@ -12,6 +12,8 @@
  */
 class RPGrpModelMisc : public EGG::IBinary<RPGrpModelMisc> {
 public:
+    virtual ~RPGrpModelMisc() {} // at 0x1C
+
     /**
      * @brief Material target
      */

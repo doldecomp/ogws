@@ -1319,7 +1319,6 @@ config.libs = [
             Object(MatchingFor(RSPE01_01), "Pack/RPGraphics/RPGrpModelAnm.cpp"),
             Object(NonMatching, "Pack/RPGraphics/RPGrpModelAnmImplement.cpp"),
             Object(NonMatching, "Pack/RPGraphics/RPGrpModelImplement.cpp"),
-            Object(NonMatching, "Pack/RPGraphics/RPGrpModelMisc.cpp"),
             Object(NonMatching, "Pack/RPGraphics/RPGrpModelManager.cpp"),
             Object(MatchingFor(RSPE01_01), "Pack/RPGraphics/RPGrpModelResManager.cpp"),
             Object(NonMatching, "Pack/RPGraphics/RPGrpCpuTexture.cpp"),

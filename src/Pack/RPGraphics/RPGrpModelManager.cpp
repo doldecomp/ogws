@@ -1,5 +1,10 @@
 #include <Pack/RPGraphics.h>
 
+/**
+ * @brief File extension for RPGrpModelMisc binaries
+ */
+template <> const char* EGG::IBinary<RPGrpModelMisc>::spExtension = "pmmisc";
+
 RPGrpModelManager* RPGrpModelManager::spCurrent;
 
 void RPGrpModelManager::PreCalculate() {
@@ -86,3 +91,23 @@ void RPGrpModelManager::PostCalculate() {
     }
 }
 #endif
+
+RPGrpModelManager::RPGrpModelManager(EGG::Allocator* allocator,
+                                     MEMAllocator* pathAllocator)
+    : mpAllocator(allocator), mpPathAllocator(pathAllocator),
+      mSkipCalculation(false) {
+    RPGrpModel::spGenList = NULL;
+    mpResManager = new RPGrpModelResManager();
+    mpResManager->Configure();
+    for (int i = 0; i < MAX_SCENE; ++i) {
+        mpModelScenes[i] = NULL;
+    }
+    mpMisc = new RPGrpModelMisc();
+}
+
+/**
+ * @brief Gets the binary signature of this object
+ */
+const char* RPGrpModelMisc::GetBinaryType() const {
+    return "MMSC";
+}
