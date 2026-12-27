@@ -9,6 +9,8 @@
  * @brief Interface for renderable objects
  */
 class IRPGrpDrawObject {
+    friend class RPGrpRenderer;
+
 private:
     //! Next renderable in the linked list
     IRPGrpDrawObject* mpNext; // at 0x0

@@ -1,6 +1,8 @@
 #include <Pack/RPGraphics.h>
 
-RPGrpModelScene::~RPGrpModelScene() {}
+RPGrpModelScene::~RPGrpModelScene() {
+    delete mpScnRootEx;
+}
 
 void RPGrpModelScene::CalcView() {
     mpScnRootEx->UpdateFrame();
@@ -18,4 +20,43 @@ void RPGrpModelScene::setupEnvironment() const {
     mpLightManager->SetChanAmbColor();
     mpLightManager->LoadObjIndxGX();
     mpFogManager->GetFog(0)->SetGX();
+}
+
+void RPGrpModelScene::DrawPrepare(const RPGrpCamera* pCamera,
+                                  const RPGrpScreen* pScreen) {
+    mpScnRootEx->SetCurrentCamera(mIdx++, pCamera->GetSavedCameraMatrix(),
+                                  *pScreen);
+    mpScnRootEx->CalcView();
+}
+
+void RPGrpModelScene::DrawFinish() {
+    mpScnRootEx->finishDraw();
+}
+
+#if defined(VERSION_RSPE01_01)
+void RPGrpModelScene::setDrawPriority(RPGrpModel* pModel) const {
+    u8 group = pModel->GetDrawGroup();
+    pModel->GetScnObj()->SetPriorityDrawOpa(
+        static_cast<u8>(pModel->GetPriorityOpa() + mpPriorityOpa[group]));
+    pModel->GetScnObj()->SetPriorityDrawXlu(
+        static_cast<u8>(pModel->GetUnk4() + mpPriorityXlu[group]));
+}
+
+void RPGrpModelScene::appendModel(RPGrpModel* pModel) {
+    ModelList& list = mpModelLists[0];
+    if (list.tail != NULL) {
+        list.tail->mpEntryNext = pModel;
+    } else {
+        list.head = pModel;
+    }
+    list.tail = pModel;
+}
+#endif
+
+void RPGrpModelScene::setProjection(RPGrpProjectionObject* pObject) {
+    mpProjections[pObject->GetViewNo()] = pObject;
+}
+
+void RPGrpModelScene::clearProjection(RPGrpProjectionObject* pObject) {
+    mpProjections[pObject->GetViewNo()] = NULL;
 }

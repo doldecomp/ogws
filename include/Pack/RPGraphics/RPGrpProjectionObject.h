@@ -19,6 +19,7 @@ private:
 
 public:
     RPGrpProjectionObject(u8 viewNo);
+    u8 GetViewNo() const { return mViewNo; }
 
     virtual ~RPGrpProjectionObject() {} // at 0x8
 

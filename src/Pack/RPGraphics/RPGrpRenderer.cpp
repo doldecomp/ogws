@@ -32,22 +32,23 @@ void RPGrpRenderer::End() {
     sRenderPass = RENDERPASS_END;
 }
 
-RPGrpViewRender3D* RPGrpRenderer::CreateView3D(u8 viewNo, RPGrpCamera* camera,
-                                               RPGrpScreen* screen) {
+void RPGrpRenderer::CreateView3D(u8 viewNo, RPGrpCamera* camera,
+                                 RPGrpScreen* screen) {
     RPGrpViewRender3D* render = new RPGrpViewRender3D(viewNo);
 
     render->Configure();
     render->AttachCamera(camera);
     render->AttachScreen(screen);
 
-    return render;
+    mpDrawViews[viewNo] = render;
 }
 
 void RPGrpRenderer::AppendDrawObject(IRPGrpDrawObject* pObject) {
-    if (pObject) {
-        mpDrawObj = pObject;
+    if (mpDrawTail != NULL) {
+        mpDrawTail->mpNext = pObject;
+        mpDrawTail = pObject;
     } else {
-        mpDrawObj = pObject;
-        mpDrawList = pObject;
+        mpDrawTail = pObject;
+        mpDrawHead = pObject;
     }
 }

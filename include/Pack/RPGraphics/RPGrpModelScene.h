@@ -12,6 +12,8 @@
 // Forward declarations
 class RPGrpCamera;
 class RPGrpScreen;
+class RPGrpProjectionObject;
+class RPGrpDrawPathManager;
 
 /**
  * @brief Model rendering scene
@@ -19,17 +21,21 @@ class RPGrpScreen;
 class RPGrpModelScene {
 private:
     char unk00[0x2];
-    char mIdx; // at 0x2
+    u8 mIdx; // at 0x2
     char unk03;
-    u8 unk04;
-    char unk05[0x3];
-    u8 unk08;
-    char unk09[0x3];
+    u8* mpPriorityOpa; // at 0x4
+    u8* mpPriorityXlu; // at 0x8
     EGG::LightManager* mpLightManager; // at 0xC
     EGG::FogManager* mpFogManager;     // at 0x10
-    char unk14[0x88];
+    RPGrpDrawPathManager* mpDrawPathManager; // at 0x14
+    RPGrpProjectionObject* mpProjections[32]; // at 0x18
+    nw4r::g3d::ScnRoot* mpScnRoot; // at 0x98
     EGG::ScnRootEx* mpScnRootEx; // at 0x9C
-    char unkA0[0x4];
+    struct ModelList {
+        RPGrpModel* head;
+        RPGrpModel* tail;
+    };
+    ModelList* mpModelLists; // at 0xA0
 
 public:
     virtual ~RPGrpModelScene();                      // at 0x8
@@ -37,19 +43,21 @@ public:
     virtual void CalcDrawList();                     // at 0x10
     virtual void Draw();                             // at 0x14
     virtual void DrawFinish();                       // at 0x18
-    virtual void PreConditionForRenderingGX() const; // at 0x1C
 
     void g_calc_background();
 
     void DrawPrepare(const RPGrpCamera* pCamera, const RPGrpScreen* pScreen);
 
-    void setDrawPriority(RPGrpModel* pModel) const;
+    void appendModel(RPGrpModel* pModel);
+    void setProjection(RPGrpProjectionObject* pObject);
+    void clearProjection(RPGrpProjectionObject* pObject);
 
     /**
      * @brief Initializes a scene's projection matrix,
      * ambient lights, and fog GX
      */
-    void setupEnvironment() const;
+    virtual void setupEnvironment() const; // at 0x1C
+    virtual void setDrawPriority(RPGrpModel* pModel) const; // at 0x20
 };
 
 //! @}

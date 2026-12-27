@@ -87,8 +87,7 @@ public:
         AppendDrawObject(&rObject);
     }
 
-    RPGrpViewRender3D* CreateView3D(u8 viewNo, RPGrpCamera* camera,
-                                    RPGrpScreen* screen);
+    void CreateView3D(u8 viewNo, RPGrpCamera* camera, RPGrpScreen* screen);
 
     void PreCalculate();
     void PostCalculate();
@@ -104,8 +103,8 @@ private:
     static RPGrpScreen* spCurrentScreen;
 
     char unk0[0xC];
-    IRPGrpDrawObject* mpDrawList;     // at 0xC
-    IRPGrpDrawObject* mpDrawObj;      // at 0x10
+    IRPGrpDrawObject* mpDrawHead;     // at 0xC
+    IRPGrpDrawObject* mpDrawTail;     // at 0x10
     RPGrpView* mpDrawViews[MAX_VIEW]; // at 0x14
 };
 

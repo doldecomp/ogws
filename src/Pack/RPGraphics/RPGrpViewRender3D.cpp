@@ -82,7 +82,7 @@ void RPGrpViewRender3D::PrepareDrawGX() {
         RPGrpModelScene* pModelScene =
             RPGrpModelManager::GetCurrent()->GetModelScene(mDrawScene);
 
-        pModelScene->PreConditionForRenderingGX();
+        pModelScene->setupEnvironment();
     } else {
         SetProjectionGX();
     }

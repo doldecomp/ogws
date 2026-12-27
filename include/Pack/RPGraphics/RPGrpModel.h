@@ -25,6 +25,7 @@ class RPGrpTexture;
  * @brief Base class for model implementations
  */
 class RPGrpModel {
+    friend class RPGrpModelScene;
 public:
     /**
      * @brief Model class type
@@ -80,7 +81,7 @@ protected:
     u8 mDrawScene; // at 0x1
     u8 mDrawGroup; // at 0x2
     u8 unk3;
-    char unk4;
+    u8 unk4;
     char unk5[0x8 - 0x5];
     u16 mFlags; // at 0x8
     u16 unkA;
@@ -335,6 +336,10 @@ public:
     void SetDrawScene(u8 scene) {
         mDrawScene = scene;
     }
+
+#if defined(VERSION_RSPE01_01)
+    u8 GetPriorityOpa() const { return unk3; }
+#endif
 
     u8 GetUnk4() const {
         return unk4;
