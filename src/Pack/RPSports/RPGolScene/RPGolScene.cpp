@@ -1,12 +1,6 @@
 #include <Pack/RPSports/RPGolScene/RPGolScene.h>
+#include <Pack/RPSports/RPGolScene/RPGolMain.h>
 
-class RPGolMain {
-public:
-    u32 mUnk0;
-    RPGolScene* mpScene;
-};
-
-extern RPGolMain* lbl_804BF850;
 extern "C" void fn_8028E858();
 extern "C" void fn_8028E584(RPGolMain*);
 extern "C" void fn_8028E40C(RPGolMain*);

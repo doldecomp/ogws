@@ -50,19 +50,22 @@ f32 RPGolClubPT::VF_0x34() { return 0.0f; }
 f32 RPGolClubPT::VF_0x14(f32, f32) { return 0.0f; }
 
 f32 RPGolClubPT::VF_0x18(f32 power, u16 surface) {
-    f32 x = power * sScale[surface];
-    f32 split = ApplyCurve(0.42f, (0.15f - lbl_804C4640) / (1.0f - lbl_804C4640));
-    f32 base = lbl_804C4640;
-    split = (1.0f - base) * split + base;
+    f32 lo = lbl_804C4640;
+    f32 scale = sScale[surface];
+    power *= scale;
+    f32 split = ApplyCurve(0.42f, (0.15f - lo) / (1.0f - lo));
+    f32 start = lbl_804C4640;
+    f32 boundary = (1.0f - start) * split + start;
     f32 value;
-    if (x > 0.15f) {
-        value = ApplyCurve(0.42f, (x - lbl_804C4640) / (1.0f - lbl_804C4640));
+    if (power > 0.15f) {
+        value = ApplyCurve(0.42f, (power - lbl_804C4640) / (1.0f - lbl_804C4640));
         f32 base = lbl_804C4640;
         value = (1.0f - base) * value + base;
     } else {
-        value = ApplyCurve(lbl_804C4390, (x - lbl_804C4640) / (0.15f - lbl_804C4640));
+        value = ApplyCurve(lbl_804C4390, (power - lbl_804C4640) / (0.15f - lbl_804C4640));
         f32 base = lbl_804C4640;
-        value = (split - base) * value + base;
+        split = boundary - base;
+        value = split * value + base;
     }
     if (surface == 2) {
         return fn_8029683C(value, lbl_804C4640, 1.0f);

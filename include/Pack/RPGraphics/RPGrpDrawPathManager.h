@@ -43,6 +43,10 @@ public:
 
     virtual void scnProcDraw(u16 idx) override; // at 0xC
 
+    RPGrpDrawPathSV* GetDrawPathSV() const {
+        return mpDrawPathSV;
+    }
+
     RPGrpDrawPathLightMap* GetDrawPathLightMap() const {
         return mpDrawPathLightMap;
     }

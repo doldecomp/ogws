@@ -11,6 +11,7 @@ public:
     RPBsbRemote();
     virtual ~RPBsbRemote();
 
+    void SetChannel(s32 channel) { mChannel = channel; }
     void Reset();
     void Update();
     u32 GetHold() const;

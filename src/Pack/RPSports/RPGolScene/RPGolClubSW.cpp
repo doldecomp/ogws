@@ -50,43 +50,38 @@ int RPGolClubSW::VF_0x2C() { return 55; }
 f32 RPGolClubSW::VF_0x30() { return 8.3f; }
 f32 RPGolClubSW::VF_0x34() { return 6.0f; }
 
-static inline f32 Interpolate(f32 x, f32 a, f32 b, f32 low, f32 high) {
-    f32 width = b - a;
-    if (0.0f == width) {
-        return low;
-    }
-    return low + (high - low) * (x - a) / width;
-}
-
 f32 RPGolClubSW::VF_0x14(f32 start, f32 end) {
     f32 delta = (end > lbl_804C44AC ? lbl_804C44AC : end) - start;
     if (delta <= 0.0f) {
         return 0.0f;
     }
 
-    f32 value = 0.2f;
+    f32 value;
     if (delta < lbl_804C44A8) {
-        value = Interpolate(delta, 0.0f, lbl_804C44A8, 0.2f, 1.0f);
+        value = Interpolate(delta, 0.0f, 0.2f, 1.0f, lbl_804C44A8);
     } else {
-        value = Interpolate(delta, lbl_804C44A8, 1.0f, 1.0f, lbl_804BE880);
+        value = Interpolate(delta, lbl_804C44A8, 1.0f, lbl_804BE880, 1.0f);
     }
     return value < 0.2f ? 0.2f : value;
 }
 
 f32 RPGolClubSW::VF_0x18(f32 power, u16 surface) {
-    f32 x = power * sScale[surface];
-    f32 split = ApplyCurve(0.5f, (0.2f - lbl_804C4644) / (1.0f - lbl_804C4644));
-    f32 base = lbl_804C4644;
-    split = (1.0f - base) * split + base;
+    f32 lo = lbl_804C4644;
+    f32 scale = sScale[surface];
+    power *= scale;
+    f32 split = ApplyCurve(0.5f, (0.2f - lo) / (1.0f - lo));
+    f32 start = lbl_804C4644;
+    f32 boundary = (1.0f - start) * split + start;
     f32 value;
-    if (x > 0.2f) {
-        value = ApplyCurve(0.5f, (x - lbl_804C4644) / (1.0f - lbl_804C4644));
+    if (power > 0.2f) {
+        value = ApplyCurve(0.5f, (power - lbl_804C4644) / (1.0f - lbl_804C4644));
         f32 base = lbl_804C4644;
         value = (1.0f - base) * value + base;
     } else {
-        value = ApplyCurve(lbl_804C4390, (x - lbl_804C4644) / (0.2f - lbl_804C4644));
+        value = ApplyCurve(lbl_804C4390, (power - lbl_804C4644) / (0.2f - lbl_804C4644));
         f32 base = lbl_804C4644;
-        value = (split - base) * value + base;
+        split = boundary - base;
+        value = split * value + base;
     }
     if (surface == 2) {
         return fn_8029683C(value, lbl_804C4644, 1.0f);

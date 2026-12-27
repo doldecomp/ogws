@@ -8,16 +8,25 @@ struct RPBoxLayoutArg {
     u32 unk00;
     u8 unk04;
     s32 unk08;
-    f32 unk0C;
-    f32 unk10;
-    u8 unk14[0xC];
+    struct Pair {
+        f32 values[2];
+        Pair() {}
+        Pair(f32 x, f32 y) {
+            values[0] = x;
+            values[1] = y;
+        }
+    } unk0C;
+    struct Words {
+        u32 values[2];
+    } unk14;
+    u32 unk1C;
     u32 unk20;
     f32 unk24;
     u32 unk28;
-    u8 unk2C[4];
+    u32 unk2C;
     u32 unk30;
     u32 unk34;
-    u8 unk38[8];
+    Words unk38;
     u32 unk40;
     u32 unk44;
 };

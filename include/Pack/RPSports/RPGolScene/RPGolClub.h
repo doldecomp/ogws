@@ -45,6 +45,15 @@ public:
                   f32 loft, f32 maxSpin);
     RPGolModel* GetModel() const;
 
+protected:
+    static inline f32 Interpolate(f32 x, f32 a, f32 low, f32 high, f32 b) {
+        b -= a;
+        if (0.0f == b) {
+            return low;
+        }
+        return low + (high - low) * (x - a) / b;
+    }
+
 private:
     int mType;
     RPGolModel* mpModelA;
