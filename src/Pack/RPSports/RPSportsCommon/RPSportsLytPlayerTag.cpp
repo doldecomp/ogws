@@ -1,28 +1,5 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytPlayerTag.h>
-
-struct TagPlayer {
-    u8 padding[0x68];
-    wchar_t name[11];
-};
-
-struct TagPlayers {
-    int count;
-    TagPlayer* players[4];
-    int channels[4];
-    const wchar_t* GetName(int i) { return players[i]->name; }
-    int GetChannel(int i) { return channels[i]; }
-};
-
-struct TagResources {
-    u8 padding[4];
-    int mode;
-    TagPlayers& GetList() { return list; }
-    TagPlayers list;
-    u8 reserved[0x74 - 8 - sizeof(TagPlayers)];
-    RPSysMessage* message;
-};
-
-extern "C" TagResources* lbl_804BF710;
+#include <Pack/RPSports/RPSportsCommon/RPSportsPlayerNumSelectMgr.h>
 
 bool RPSportsLytPlayerTag::StateMachine::IsCurrent(int state) const {
     return state == current && (state == next || !pending);
@@ -121,7 +98,7 @@ void RPSportsLytPlayerTag::LoadResource(EGG::Archive* archive) {
     mpLayout->findPicture("P_bg_01")->applyPlayerColor(mPlayer);
     mpLayout->findPicture("P_bgLine_00")->applyPlayerColor(mPlayer);
     int player = mPlayer;
-    RPSysMessage* message = lbl_804BF710->message;
+    RPSysMessage* message = RPSportsPlayerNumSelectMgr::GetInstance()->GetMessage();
     if (player < 2) {
         mpLayout->findTextBox("T_P_00")->setMessage(message, 630 + player, 0, 0);
     }
@@ -166,7 +143,7 @@ void RPSportsLytPlayerTag::SetVisible(bool visible) {
     }
 
     const char* lamps[] = {"P_lamp_00", "P_lamp_01", "P_lamp_02", "P_lamp_03"};
-    TagPlayers& list = lbl_804BF710->GetList();
+    RPSportsPlayerNumSelectMgr::Players& list = RPSportsPlayerNumSelectMgr::GetInstance()->GetList();
     for (int i = 0; i < 4; ++i) {
         nw4r::lyt::Pane* pane = mpLayout->findPane(lamps[i]);
         pane->UnbindAllAnimation(true);
@@ -181,8 +158,8 @@ void RPSportsLytPlayerTag::SetVisible(bool visible) {
     }
 
     mpLayout->findTextBox("T_name_00")->setMessage(
-        lbl_804BF710->message, 640, 0, list.GetName(mPlayer));
-    if (lbl_804BF710->mode == 0) {
+        RPSportsPlayerNumSelectMgr::GetInstance()->GetMessage(), 640, 0, list.GetName(mPlayer));
+    if (RPSportsPlayerNumSelectMgr::GetInstance()->GetMode() == 0) {
         mpLayout->findPane("P_bg_00")->SetVisible(true);
         mpLayout->findPane("N_lamp_00")->SetVisible(true);
         mpLayout->findPane("T_P_00")->SetVisible(false);

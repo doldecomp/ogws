@@ -176,6 +176,11 @@ public:
         mGenMode.cullMode = cullMode;
     }
 
+    void SetZUpdate(bool enable) {
+        mMatPix.zUpdate = enable;
+        SetSyncFlags(ESyncFlag_ResMatPix);
+    }
+
 private:
     bool GetChanCtrl(u8 id, ChanCtrl* pChanCtrl);
     void SetChanCtrl(u8 id, const ChanCtrl& rChanCtrl);

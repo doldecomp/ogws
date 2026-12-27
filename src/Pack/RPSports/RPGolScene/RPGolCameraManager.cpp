@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPGolScene/RPGolModel.h>
 #include <Pack/RPSports/RPGolScene/RPGolMath.h>
 #include <Pack/RPSports/RPGolScene/RPGolBall.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
@@ -133,7 +134,6 @@ extern GolfDemoContext* lbl_804BF868;
 extern "C" const Vec* fn_80292294(GolfDemoContext*);
 extern "C" bool fn_802970BC(RPGolBall*);
 extern "C" void fn_80294900(TiltContext*, RPGolCameraBase*);
-extern "C" void fn_80290390(f32 (*)[3]);
 
 static inline bool Beyond(const Vec& a, const Vec& b, f32 radius) {
     return RPGolVector2(a.x - b.x, a.z - b.z).LengthSq() > radius * radius;
@@ -181,7 +181,7 @@ void RPGolCameraManager::Update() {
     }
     mpActive->Apply();
     fn_80294900(lbl_804BF870, mpActive);
-    fn_80290390(mpActive->mpRotation);
+    RPGolModel::SetBillboardRotation(mpActive->mpRotation);
     mpMap->Update();
     mpMap->Apply();
     RPGolCameraBase::UpdateOffset();

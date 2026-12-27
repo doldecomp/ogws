@@ -13,10 +13,6 @@ using namespace nw4r::g3d;
 
 extern const u8 lbl_804C3F75;
 extern VEC3 lbl_804A89CC;
-extern "C" void fn_802902CC(RPGolModel*);
-extern "C" void fn_80290304(RPGolModel*);
-extern "C" void fn_80290580(RPGolModel*);
-extern "C" void fn_80290588(RPGolModel*, RPGrpHandle, int, const char*, int);
 extern "C" void fn_80291720(int, RPGrpModel*, int);
 extern "C" f32 fn_80295D74(const VEC3&, const VEC3&, const VEC3&);
 extern "C" const char* fn_8029D978();
@@ -85,20 +81,20 @@ void RPGolTree::Init(RPGolTreePlacement* placement, void* data, int type) {
     RPGolModel* tree = new RPGolModel;
     RPGrpHandle handle = RPGolResourceManager::createModel(
         path, RPGolResourceManager::EArchive_GameCommon);
-    fn_80290778(tree, placement, data, handle, name, 0, 0, 1, 0x204, 0);
+    tree->CreatePlaced(placement, data, handle, name, 0, 0, 1, 0x204, 0);
     tree->mpModel->SetPriorityOpa(lbl_804C3F75);
     if (GetTreeFile(handle).GetResAnmChr(name).IsValid()) {
-        fn_80290588(tree, handle, 0, name, 1);
+        tree->StartAnimation(handle, RPGrpModelAnm::Anm_Chr, name, 1);
     }
     if (GetTreeFile(handle).GetResAnmTexSrt(name).IsValid()) {
-        fn_80290588(tree, handle, 3, name, 1);
+        tree->StartAnimation(handle, RPGrpModelAnm::Anm_TexSrt, name, 1);
     }
     mpModel = tree;
 
     name = RPGolString::GetInstance()->FormatSlot(1, "glf_tree%d_LOD", type);
     RPGolModel* lod = new RPGolModel;
     handle = RPGolResourceManager::createModel(path, RPGolResourceManager::EArchive_GameCommon);
-    fn_80290778(lod, placement, data, handle, name, 0, 0, 1, 0, 0);
+    lod->CreatePlaced(placement, data, handle, name, 0, 0, 1, 0, 0);
     lod->mpModel->SetPriorityOpa(lbl_804C3F75);
     mpLod = lod;
     mType = type;
@@ -116,7 +112,7 @@ void RPGolTree::Init(RPGolTreePlacement* placement, void* data, int type) {
     name = RPGolString::GetInstance()->FormatSlot(1, "glf_tree%d_sh", type);
     RPGolModel* shadow = new RPGolModel;
     handle = RPGolResourceManager::createModel(path, RPGolResourceManager::EArchive_GameCommon);
-    fn_80290778(shadow, placement, data, handle, name, 0, 0, 1, 0, 0);
+    shadow->CreatePlaced(placement, data, handle, name, 0, 0, 1, 0, 0);
     shadow->mpModel->SetPriorityOpa(lbl_804C3F75);
     mpShadow = shadow;
     shadow->mpModel->CreateBoundingInfo(RPGrpModel::BoundOption_Sphere);
@@ -170,9 +166,9 @@ void RPGolTree::Update(const RPGolCameraBase* camera) {
     if (mpCurrent == NULL) {
         return;
     }
-    fn_80290580(mpModel);
-    fn_80290580(mpLod);
-    fn_80290580(mpShadow);
+    mpModel->UpdateFrame();
+    mpLod->UpdateFrame();
+    mpShadow->UpdateFrame();
     mDistanceSq = camera->ScaledDistanceSq(mPosition);
     if (mDistanceSq < 0.0f) {
         return;
@@ -208,9 +204,9 @@ void RPGolTree::Draw() {
         mpCurrentShadow->mpModel->Calc();
     }
     if (mpCurrent == mpLod) {
-        fn_80290304(mpCurrent);
+        mpCurrent->ApplyBillboard();
     }
-    fn_802902CC(mpCurrent);
+    mpCurrent->CalcAndEntry();
 }
 
 int RPGolTree::CheckCollision(const VEC3& point, f32 radius, VEC3* normal,

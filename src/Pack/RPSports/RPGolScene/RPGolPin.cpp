@@ -11,10 +11,6 @@ using nw4r::math::VEC3;
 using nw4r::math::MTX34;
 using EGG::DrawGX;
 
-extern "C" void fn_8028FA1C(RPGolPin*, bool);
-extern "C" void fn_802904BC(RPGolModel*);
-extern "C" void fn_802902CC(RPGolModel*);
-extern "C" void fn_80290580(RPGolModel*);
 extern "C" void fn_80291720(int, RPGrpModel*, int);
 extern "C" void fn_80291694(int, f32);
 extern "C" void fn_8029605C(VEC3*, const VEC3*);
@@ -46,7 +42,7 @@ inline void RPGolPin::CheckVisibility() {
             if (mVisible) {
                 mVisible = false;
             }
-            fn_8028FA1C(this, false);
+            SetZUpdate(false);
         }
     }
 }
@@ -55,7 +51,7 @@ inline void RPGolPin::ResetVisibility() {
     mVisible = true;
     CheckVisibility();
     mOpacity = mVisible ? 1.0f : 0.0f;
-    fn_8028FA1C(this, true);
+    SetZUpdate(true);
     mImpact = 0.0f;
 }
 
@@ -93,7 +89,7 @@ void RPGolPin::Update() {
         f32 opacity = mOpacity - 0.02f;
         mOpacity = opacity < 0.0f ? 0.0f : opacity;
     }
-    fn_80290580(this);
+    UpdateFrame();
     f32 depth = lbl_804BF860->GetActive()->ScaledDepth(
         *reinterpret_cast<const VEC3*>(mpPosition));
     f32 scale = ScaleByDistance(depth, 1000.0f, 2000.0f);
@@ -112,15 +108,15 @@ void RPGolPin::StartHole() {
 void RPGolPin::Draw() {
     mpModel->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_Clr, 0,
                                      (1.0f - mOpacity) * mFadeFrames);
-    fn_802904BC(this);
+    ApplyTransform();
     fn_80291720(2, mpModel, 0);
     fn_80291694(2, 1.375f * mOpacity);
-    fn_802902CC(this);
+    CalcAndEntry();
     mpModel->SetCallbackJointIndex(mFlagJoint);
     mBack.mpModel->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_Clr, 0,
                                            (1.0f - mOpacity) * mFadeFrames);
-    fn_802904BC(&mBack);
-    fn_802902CC(&mBack);
+    mBack.ApplyTransform();
+    mBack.CalcAndEntry();
 }
 
 void RPGolPin::DrawPole() {

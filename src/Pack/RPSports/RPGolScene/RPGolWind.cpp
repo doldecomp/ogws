@@ -37,12 +37,6 @@ public:
 struct GolfDemoContext;
 extern GolfDemoContext* lbl_804BF868;
 extern "C" void fn_80290BAC(GolfDemoContext*, int, f32);
-extern "C" void fn_802904BC(RPGolModel*);
-extern "C" void fn_802902CC(RPGolModel*);
-extern "C" void fn_80290580(RPGolModel*);
-extern "C" void fn_802908E8(RPGolModel*, RPGrpHandle, const char*, int, int,
-                            int, int, int, int);
-extern "C" void fn_80290588(RPGolModel*, RPGrpHandle, int, const char*, int);
 extern "C" f32 fn_8029683C(f32, f32, f32);
 extern "C" void fn_802B7DF8(RPGolSoundActor*, s8, int);
 
@@ -73,10 +67,10 @@ void RPGolWind::SetWind(int direction, int speed) {
 void RPGolWind::LoadResource() {
     RPGrpHandle handle = RPGolResourceManager::createModel(
         sPath, RPGolResourceManager::EArchive_GameCommon);
-    fn_802908E8(&mGround, handle, sGround, 1, 3, 1, 0, 0, 1);
-    fn_802908E8(&mArrow, handle, sArrow, 1, 3, 1, 0, 0, 1);
-    fn_80290588(&mArrow, handle, 3, sArrow, 1);
-    fn_80290588(&mArrow, handle, 1, sArrow, 0);
+    mGround.Create(handle, sGround, 1, 3, 1, 0, 0, 1);
+    mArrow.Create(handle, sArrow, 1, 3, 1, 0, 0, 1);
+    mArrow.StartAnimation(handle, RPGrpModelAnm::Anm_TexSrt, sArrow, 1);
+    mArrow.StartAnimation(handle, RPGrpModelAnm::Anm_Clr, sArrow, 0);
 }
 
 static inline bool IsSheltered() {
@@ -122,7 +116,7 @@ void RPGolWind::Update() {
     }
     mArrow.mpModel->GetModelAnm()->SetUpdateRate(RPGrpModelAnm::Anm_TexSrt,
                                                 0, rate);
-    fn_80290580(&mArrow);
+    mArrow.UpdateFrame();
     RPGolUtlMtx rotation;
     SetArrowRotation(rotation, mAngle, lbl_804BF8D0->settings->heading);
     RPGolUtlMtx* dst = reinterpret_cast<RPGolUtlMtx*>(mArrow.mpRotation);
@@ -165,11 +159,11 @@ void RPGolWind::Update() {
 void RPGolWind::Draw() {
     if (!IsSheltered()) {
         if (mStrength) {
-            fn_802904BC(&mArrow);
-            fn_802902CC(&mArrow);
+            mArrow.ApplyTransform();
+            mArrow.CalcAndEntry();
         }
-        fn_802904BC(&mGround);
-        fn_802902CC(&mGround);
+        mGround.ApplyTransform();
+        mGround.CalcAndEntry();
     }
 }
 

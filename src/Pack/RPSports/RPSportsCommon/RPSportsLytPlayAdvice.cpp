@@ -1,23 +1,13 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsLytPlayAdvice.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSystem/RPSysSaveDataMgr.h>
-
-struct AdviceResources {
-    u8 padding[0x74];
-    RPSysMessage* message;
-};
-
-extern "C" {
-extern AdviceResources* lbl_804BF710;
-bool fn_801EA678(const void* state, int index);
-}
+#include <Pack/RPSports/RPSportsCommon/RPSportsPlayerNumSelectMgr.h>
 
 void RPSportsLytPlayAdvice::StateMachine::RunEnter() {
     if (enter[current]) {
         (owner->*enter[current])();
     }
 }
-
 
 void RPSportsLytPlayAdvice::StateMachine::RunUpdate() {
     if (update[current]) {
@@ -197,11 +187,11 @@ void RPSportsLytPlayAdvice::Draw() {
 }
 
 void RPSportsLytPlayAdvice::Show(int advice, bool animateOut) {
-    if (!fn_801EA678(mpState, Hidden)) {
+    if (!mpState->IsCurrent(Hidden)) {
         return;
     }
 
-    RPSysMessage* message = lbl_804BF710->message;
+    RPSysMessage* message = RPSportsPlayerNumSelectMgr::GetInstance()->GetMessage();
     RPSysLytTextBox* text = mpLayout->findTextBox("T_advice_00");
     RPSysLytPicture* pause = mpLayout->findPicture("P_break_00");
     RPSysLytPicture* range = mpLayout->findPicture("P_range_00");
@@ -219,7 +209,7 @@ void RPSportsLytPlayAdvice::Show(int advice, bool animateOut) {
 }
 
 bool RPSportsLytPlayAdvice::Confirm(u32 speakers) {
-    if (!fn_801EA678(mpState, Wait)) {
+    if (!mpState->IsCurrent(Wait)) {
         return false;
     }
     mSpeakers = speakers;

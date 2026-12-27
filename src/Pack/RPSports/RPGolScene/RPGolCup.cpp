@@ -5,10 +5,6 @@ class RPGolKCol;
 extern RPGolKCol* lbl_804BF908;
 extern const f32 lbl_804C44B0;
 
-extern "C" void fn_802908E8(RPGolModel*, RPGrpHandle, const char*, int, int,
-                            int, int, int, int);
-extern "C" void fn_802904BC(RPGolModel*);
-extern "C" void fn_802902CC(RPGolModel*);
 extern "C" void fn_802A39E0(f32*, const f32*);
 extern "C" void fn_802A5324(RPGolKCol*, const f32*, f32);
 extern "C" bool fn_802A431C(RPGolKCol*);
@@ -29,15 +25,15 @@ static const char* sSideName = "glf_cup_side";
 void RPGolCup::Init() {
     RPGrpHandle handle = RPGolResourceManager::createModel(
         sPath, RPGolResourceManager::EArchive_GameCommon);
-    fn_802908E8(this, handle, sCupName, 0, 0, 1, 0, 0, 1);
-    fn_802908E8(&mSide, handle, sSideName, 0, 0, 1, 0, 0, 1);
+    Create(handle, sCupName, 0, 0, 1, 0, 0, 1);
+    mSide.Create(handle, sSideName, 0, 0, 1, 0, 0, 1);
 }
 
 void RPGolCup::Draw() {
-    fn_802904BC(this);
-    fn_802902CC(this);
-    fn_802904BC(&mSide);
-    fn_802902CC(&mSide);
+    ApplyTransform();
+    CalcAndEntry();
+    mSide.ApplyTransform();
+    mSide.CalcAndEntry();
 }
 
 void RPGolCup::SetPosition(const Vec& position) {

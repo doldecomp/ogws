@@ -323,6 +323,9 @@ public:
     RPGrpModelMaterial* GetMaterial(const char* pName) const {
         return mppMaterials[GetMaterialIndex(pName)];
     }
+    RPGrpModelMaterial* GetMaterialByIndex(int idx) const {
+        return mppMaterials[idx];
+    }
     RPGrpModelMaterial* GetMaterial(u16 idx) const {
         return mppMaterials[idx];
     }
@@ -341,6 +344,7 @@ public:
 
 #if defined(VERSION_RSPE01_01)
     void SetPriorityOpa(u8 priority) { unk3 = priority; }
+    void SetPriorityXlu(u8 priority) { unk4 = priority; }
     u8 GetPriorityOpa() const { return unk3; }
 #endif
 

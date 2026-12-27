@@ -15,6 +15,7 @@ public:
     bool Confirm(u32 speakers);
 
 private:
+    friend class RPSportsPlayerNumSelectMgr;
     enum State { Hidden, Enter, ShowButton, Wait, Press, Leave, Done, StateCount };
     enum Animation { In, ButtonIn, Blink, Out, AnimationCount };
     typedef void (RPSportsLytPlayAdvice::*Callback)();
@@ -26,6 +27,7 @@ private:
         void Calc() DECOMP_DONT_INLINE;
         void RunExit() DECOMP_DONT_INLINE;
         void RunUpdate() DECOMP_DONT_INLINE;
+        bool IsCurrent(int state) const DECOMP_DONT_INLINE;
         void RunEnter() DECOMP_DONT_INLINE;
 
         int current, previous, next, frame;
